@@ -1,0 +1,60 @@
+# Papers shown on matthewschulz.net. This list follows the author's ORCID works list
+# (https://orcid.org/0009-0000-0956-5743): a paper is added here when it is added to ORCID.
+# One Zenodo concept DOI per line, newest first; the title after it is only a reminder.
+10.5281/zenodo.24619997  And Jalad at Tanagra: How a Stranger Comes to Belong in a Village of Learning Minds
+10.5281/zenodo.24509876  Latching a Lock: How a Sled with No Motor Learns to Count, Sign and Pass a Note
+10.5281/zenodo.24488756  The Lobe Atlas Map Room: What a Lattice of Beacons Can Hold, Steer, Sort and Tell
+10.5281/zenodo.24301269  The Floor Drops Away: Rotors in Three Dimensions and the Zeros That Hold the Line
+10.5281/zenodo.24300481  Tanagra: Teaching a Learning Mind to Hear the Story Under the Surface
+10.5281/zenodo.24267717  Darmok and the Idea of a Raft: Teaching a Learning Mind through Metaphor and Allusion
+10.5281/zenodo.24237794  Past the Dead Edge: How Timing Alone Steers a Sled with No Motor and Teaches It to Remember
+10.5281/zenodo.24238491  Area or Count: where a loop keeps its leftover
+10.5281/zenodo.24233198  The Turing Zeta Rotor Model: Building Turing's 1939 zeta-function machine from his notes, and listening to it with a dial machine
+10.5281/zenodo.24206734  The Two-Needle Compass: Why a Learning Mind Needs a Second Needle, and Now and Then a Look at the Sky
+10.5281/zenodo.24204902  Guess Your Weight: What a registered guess is worth, read from five research benches that called their shots
+10.5281/zenodo.24128765  Does Claude Dream of Holonomic Sheep? Selected Works, Volume 1
+10.5281/zenodo.24128369  Does Claude Dream of Holonomic Sheep? (unabridged edition)
+10.5281/zenodo.24126137  Loop Walking: A Field Guide to Hacking the Universe with Holonomy (the reader's edition)
+10.5281/zenodo.24120415  Two Arrows: Why a Learning Mind Heals Its Answers Long Before Its Self
+10.5281/zenodo.24094163  Question the Substrate: Why a Learning Mind Can't Grade Its Own Homework
+10.5281/zenodo.24101154  A Mirror in Feigenbaum's Table: the published δ for maps of odd order, the maps' own values, and one sign that may explain the difference
+10.5281/zenodo.24100980  The Loop Atlas: the record - Every prediction a run judged, every other check a run made, how each came out, and every miss with its reason
+10.5281/zenodo.24100672  The Loop Atlas: A loop comes home to where it started. What did it leave behind?
+10.5281/zenodo.23999853  A Rider in Two Waves: Different music, the same moves
+10.5281/zenodo.23755473  Held, Rocking, Locked: The Islands of a Light Star Around an Eccentric Binary
+10.5281/zenodo.23068382  The Latch Atlas: Holonomy and Locks That Can't Be Picked
+10.5281/zenodo.23067245  Dancing on the Sun: A loop count that reads through holonomy, and the current it finds flowing in both polarities
+10.5281/zenodo.22906667  Linking Is the Latch: reading the integer on a linked filament, and why a bare filament sets no floor
+10.5281/zenodo.22906780  Instruments for the Magnetic Forest: A tool suite for the integer-forest lattice model, and what it verifies
+10.5281/zenodo.22908909  Jellyfish: the Holonomist of the Sea - What a bell taught an instrument about memory, hovering, and the loop that encloses nothing
+10.5281/zenodo.22652934  The Auditory Pathway as a General-Purpose Data Channel: capability scope, physical limits, and a dual-use analysis published alongside
+10.5281/zenodo.22653371  Ultrasonic Cochlear Excitation — Device Scoping: where the proposal lands in the functional chain, what it would have to be, and what would have to be shown
+10.5281/zenodo.22653456  Closing the Loop Behind the Cochlea: monitoring and device architecture for slow-growth retrocochlear hearing loss
+10.5281/zenodo.22106204  What the Sea Pushes Against: Choosing a coastal energy system when the site, not the technology, makes the decision
+10.5281/zenodo.22105828  Two Checks for Structures in a Moving Environment: Will the environment shake it apart, and will the environment outgrow it?
+10.5281/zenodo.22077658  The Magnetic Forest: a two-channel instrument for the integer orchestra, the gas it turns out to be, and the price of a coincidence
+10.5281/zenodo.22076451  Loop Walking Cascadia: a Triangle Lattice, its Rogues and Witnesses, and One Opening of the Vault
+10.5281/zenodo.22064125  The Crossover Atlas: One object, many walls — a translation companion to the Field Guide and the Tower papers
+10.5281/zenodo.22053824  A Coincidence Has No Single Price - The ladder underneath a numerical coincidence, and what it costs to climb
+10.5281/zenodo.21959607  Ruggedizing Haber-Bosch: Allocation, Efficiency, and Resilience in Fertilizer-Dependent Food Systems Under Supply Shock
+10.5281/zenodo.21857701  Memory by Subtraction A class-encoded memory architecture, its algebra, its read head, and the experiments that would kill it
+10.5281/zenodo.21845002  The Twelve Answers Problem Why a grain boundary has one angle and twelve rotations, and what that costs a defect map
+10.5281/zenodo.21817526  The Loopy Knot Walker, Take Two - What we predicted, what broke, and the knot that beats us on purpose
+10.5281/zenodo.21811588  Loop Walking: A Field Guide to Hacking the Universe with Holonomy
+10.5281/zenodo.21815319  Reading Nucleic-Acid Backbones with a Loop-Holonomy Instrument How much does a molecule move when nothing is wrong — and what that number rules out
+10.5281/zenodo.21786539  The Remote-Piloted Vessel: A Matriarch, Her Daughters, and the Ark They Were Built For
+10.5281/zenodo.21798310  The Tower Is Coordinate-Free: What Survives When You Change the Vertical Axis of a Prime Walk
+10.5281/zenodo.21449569  Taking a Loop Walk Through the Integer Forest - A Coordinate-Free Holonomy Instrument for Multiplicative Structure
+10.5281/zenodo.21450883  The Anchor and the Hammer: Why No Observer Reads Itself True, and the Only Known Way Across the Wall
+10.5281/zenodo.21448986  Walking the Loop A Quick Guide to Holonomy — the plain-language primer
+10.5281/zenodo.21367632  The Bifröst Memory Bridge: Crossing From Biology to Crystal on Two Forks — What to Store, and How — With Every Span Thrown Down to Be Broken
+10.5281/zenodo.21351574  Topological Linking-Number Heredity in a Crystalline Substrate, and the Open-Ended- Evolution Wall A Negative Result, with a Mechanism Worth Keeping
+10.5281/zenodo.21331651  Reading the Sky Through Loops Topological Loop-Holonomy as a Portable Instrument: Galactic Spiral Streaming and the Secular Aberration Drift, with a Mapped Competence Surface
+10.5281/zenodo.21287950  The Topological Tripwire: Detection by the Integer Noise Cannot Fake — a Verification Architecture, Validated Against Geodetic Ground Truth
+10.5281/zenodo.20587337  A Topological-Winding Memory Signed Multilevel Storage in Chiral Spin Textures, with Upgradeable Multimodal Readout, Intrinsic Radiation-Hardness, and Tamper-Response
+10.5281/zenodo.20550751  Trust in the Dark: Maintaining Map Fidelity Under Corruption, Cost, and Substrate Decay
+10.5281/zenodo.20502057  Comparative Biosonar & Navigation — A Method, Its Results, Its Corrections, and an Invitation
+10.5281/zenodo.20500530  The Red Queen's Prison: Frame-Lock and the Architecture of Organizational Collapse in Evolutionary Warfare
+10.5281/zenodo.20486046  Turtles, All the Way Up: A Substrate-Independent Framework for Minimal Life: One Fidelity Dial Across Memory, Navigation, Motion, Encoding, and Signaling
+10.5281/zenodo.20484437  Turtles, or Crystals: A Speculative Synthesis on Substrate-Independent Life and the Topological Defect as Memory, Morphogen, and Transducer
+10.5281/zenodo.20351050  From Warning to Trust: A Multi-Channel Convergence System for Tornado Detection and False-Alarm Reduction, with a Build Guide
