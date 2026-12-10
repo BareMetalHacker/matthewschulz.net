@@ -198,7 +198,6 @@ def related_links(p):
         if not ident.startswith("10.5281/zenodo"): continue
         c = v2c.get(ident, ident)
         if c == p["concept"] or c in seen: continue
-        if c.split(".")[-1] in OFF_C: continue
         seen.add(c)
         if c in by_concept:
             q = by_concept[c]; out.append(f'<li><a href="../{q["slug"]}/">{html.escape(q["title"])}</a><span class="d">{nice_date(q["first"])}</span></li>')
