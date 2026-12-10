@@ -19,10 +19,10 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
 
 ## Decisions held in `build_site.py`
 
-- Records are singled out by concept DOI, never by position: `OFF_C` (records the author keeps off
-  the site), `BUNDLE_C` (records with no single paper PDF, given abstract-only pages) and the erratum
-  that is shown on the Integer Forest page.
-- A new record is included automatically unless its concept DOI is added to `OFF_C`.
+- The site lists exactly the papers named in `site_papers.txt`, one Zenodo concept DOI per line. That
+  list follows the author's ORCID works list: a paper is added to it when it is added to ORCID.
+- Records are singled out by concept DOI, never by position: `BUNDLE_C` (records with no single paper
+  PDF, given abstract-only pages) and the erratum that is shown on the Integer Forest page.
 - Page addresses are permanent once indexed (GitHub Pages cannot redirect), so `SLUG_BY_CONCEPT`
   fixes the shorter names, and every other name is derived from the title.
 - Each paper page cites the concept DOI and dates the paper by its first published version.

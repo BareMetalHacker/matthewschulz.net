@@ -24,12 +24,15 @@ mainpdf = {r[0]: r for r in json.load(open(f"{DATA}/main_pdfs.json"))}
 # Records are singled out by concept DOI (zenodo record number), never by position in the list.
 ERRATUM_C, ERRATUM_TARGET_C = "21845073", "21449569"   # erratum folds onto the Integer Forest page
 BUNDLE_C = {"20502057", "20550751"}                    # records with no single paper PDF
-OFF_C = {"19846409", "19860845", "19846663", "19846969", "19847170", "19847428", "19848346", "19848691", "19862821", "19860356", "19860724", "19861371", "20174565", "19860623", "19872703", "19925891", "19926336", "19874109", "19874868", "19873060", "19872860", "19904202", "20353275", "20353230", "20353205", "20353001", "20352098", "19904307", "19903526", "19880364", "19928925"}  # 31 records the author keeps off the site
+# The site lists exactly the papers named in site_papers.txt, which follows the author's ORCID works list.
+_listfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_papers.txt")
+SHOWN_C = [l.split()[0].split(".")[-1] for l in open(_listfile, encoding="utf-8") if l.strip() and not l.startswith("#")]
 _n_of = {r["concept"].split(".")[-1]: i for i, r in enumerate(rows, 1)}
-assert len(OFF_C) == 31 and all(c in _n_of for c in OFF_C | BUNDLE_C | {ERRATUM_C, ERRATUM_TARGET_C})
+assert len(set(SHOWN_C)) == len(SHOWN_C), "a paper is listed twice in site_papers.txt"
+assert all(c in _n_of for c in set(SHOWN_C) | BUNDLE_C | {ERRATUM_C, ERRATUM_TARGET_C}), "a listed paper is not in the Zenodo data"
 ERRATUM_N, ERRATUM_TARGET_N = _n_of[ERRATUM_C], _n_of[ERRATUM_TARGET_C]
 BUNDLE_N = {_n_of[c] for c in BUNDLE_C}
-OFF = {_n_of[c] for c in OFF_C}
+SHOWN = {_n_of[c] for c in SHOWN_C}
 
 
 # ---------- abstract sanitiser: keep p, br, em, strong, h2->h3, sub, sup, a(href) ----------
@@ -73,7 +76,7 @@ def mb(n): return f"{n/1e6:.2f} MB"
 # ---------- assemble paper list ----------
 papers = []
 for n, r in enumerate(rows, 1):
-    if n in OFF or n == ERRATUM_N: continue
+    if n not in SHOWN or n == ERRATUM_N: continue
     h = recs[int(r["id"])]; m = h["metadata"]
     papers.append(dict(n=n, recid=r["id"], concept=h["conceptdoi"], title=m["title"].strip(),
         first=vers[n]["first_pubdate"], latest=m["publication_date"], nver=vers[n]["nver"],

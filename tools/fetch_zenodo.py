@@ -11,7 +11,6 @@ import csv, glob, hashlib, json, os, subprocess, sys, time, urllib.parse
 
 ORCID = "0009-0000-0956-5743"
 NAME_QUERY = 'creators.name:"Schulz, Matthew"'
-NO_ORCID_RECORDS = {"10.5281/zenodo.19860845"}   # the author's records deposited without the ORCID link
 API = "https://zenodo.org/api/records"
 D = sys.argv[1]
 os.makedirs(f"{D}/zen", exist_ok=True); os.makedirs(f"{D}/pdfs", exist_ok=True)
@@ -34,7 +33,7 @@ def search(q, all_versions=False, sort="newest"):
         page += 1
 
 def mine(h):
-    return any(c.get("orcid") == ORCID for c in h["metadata"]["creators"]) or h.get("conceptdoi") in NO_ORCID_RECORDS
+    return any(c.get("orcid") == ORCID for c in h["metadata"]["creators"])
 
 # 1. latest version of every record
 latest, _ = search(NAME_QUERY)
