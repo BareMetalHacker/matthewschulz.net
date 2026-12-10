@@ -3,19 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Red Queen&#x27;s Prison: Frame-Lock and the Architecture of Organizational Collapse in Evolutionary Warfare — Matthew “Bear” Schulz</title>
-<meta name="description" content="Part 3 of a trilogy on substrate-independent life. Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system&#x27;s confident but mistaken belief ">
+<meta name="description" content="Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system&#x27;s confident but mistaken belief that its communication substrate is secure when it ">
 <link rel="canonical" href="https://matthewschulz.net/papers/red-queens-prison/">
 <link rel="stylesheet" href="../../style.css">
 <meta name="citation_title" content="The Red Queen&#x27;s Prison: Frame-Lock and the Architecture of Organizational Collapse in Evolutionary Warfare">
 <meta name="citation_author" content="Schulz, Matthew">
 <meta name="citation_publication_date" content="2026/6/2">
-<meta name="citation_online_date" content="2026/6/2">
+<meta name="citation_online_date" content="2026/12/1">
 <meta name="citation_doi" content="10.5281/zenodo.20500530">
 <meta name="citation_abstract_html_url" content="https://matthewschulz.net/papers/red-queens-prison/">
 <meta name="citation_language" content="en">
 <meta name="DC.rights" content="https://creativecommons.org/licenses/by/4.0/">
 <meta name="citation_keywords" content="frame-lock">
-<meta name="citation_keywords" content="False Rung">
 <meta name="citation_keywords" content="single point of failure">
 <meta name="citation_keywords" content="cascading failure">
 <meta name="citation_keywords" content="mission command">
@@ -26,6 +25,12 @@
 <meta name="citation_keywords" content="Enigma">
 <meta name="citation_keywords" content="distributed systems">
 <meta name="citation_keywords" content="Red Queen">
+<meta name="citation_keywords" content="agent-based model">
+<meta name="citation_keywords" content="network topology">
+<meta name="citation_keywords" content="robust aggregation">
+<meta name="citation_keywords" content="reproducible research">
+<meta name="citation_keywords" content="False Rung">
+<meta name="citation_keywords" content="u-boat wolfpack">
 <meta name="citation_pdf_url" content="https://matthewschulz.net/papers/red-queens-prison/red-queens-prison.pdf">
 <script type="application/ld+json">
 {
@@ -48,7 +53,7 @@
   "sameAs": "https://orcid.org/0009-0000-0956-5743"
  },
  "datePublished": "2026-06-02",
- "dateModified": "2026-06-02",
+ "dateModified": "2026-12-01",
  "inLanguage": "en",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "isAccessibleForFree": true,
@@ -58,7 +63,6 @@
  },
  "keywords": [
   "frame-lock",
-  "False Rung",
   "single point of failure",
   "cascading failure",
   "mission command",
@@ -68,9 +72,15 @@
   "Ultra",
   "Enigma",
   "distributed systems",
-  "Red Queen"
+  "Red Queen",
+  "agent-based model",
+  "network topology",
+  "robust aggregation",
+  "reproducible research",
+  "False Rung",
+  "u-boat wolfpack"
  ],
- "abstract": "Part 3 of a trilogy on substrate-independent life. Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system's confident but mistaken belief that its communication substrate is secure when it is in fact compromised, so that the system leans harder on the failing channel instead of abandoning it. The paper develops the idea as an organizing lens (not a law) across five compounding layers, anchored on the documented case of the U-boat wolfpack and the breaking of Enigma, and states one falsifiable claim with its experiment: that intent-based (\"mission command\") architectures are more robust to corruption and flooding than centralized command. The accompanying simulation that would test this claim has not yet been run; the resilience figures discussed are labelled as predictions, not findings. Speculative synthesis; preprint, not peer-reviewed. Released CC BY 4.0 as a lens to argue with, and to break.",
+ "abstract": "Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system's confident but mistaken belief that its communication substrate is secure when it is in fact compromised, so that the system leans harder on the failing channel instead of abandoning it. The paper develops the idea as an organizing lens (not a law) across five compounding layers, anchored on the documented case of the U-boat wolfpack and the breaking of Enigma, and states one falsifiable claim with its experiment: that intent-based (\"mission command\") architectures are more robust to corruption and flooding than centralized command. A first, topology-only run of that experiment is reported in §8.2. One hundred agents track a drifting target through either a central hub (a star) or a mesh of neighbours, and the same corruption attack hits both. With a clean channel the hub is more accurate (error 0.10 against the mesh's 0.53), as a fair model must show. Once nodes are corrupted the ranking inverts: against an adversary that corrupts the hub, the star collapses to the full size of the lie, a robust median aggregator does not save it, and the mesh degrades gracefully, with about a threefold lower error at 10% corruption. The result is about the model, not about armies, and the broader mission-command thesis remains untested. Re-run on 30 November 2026. The shipped code writes a results file byte-identical to the one deposited in June, and every number in the paper reproduces. A script added in this version, honest_agents.py, counts the error of the uncorrupted agents alone, since the paper's score includes the corrupted agents' own actions, a floor no architecture can lower. Counted that way, the mesh's protection is far larger: under the targeted attack its honest agents stay within 1.5 to 2.0 of the target at every corruption level from 5% to 50%, while the star's honest agents take the full lie (about 30); at 10% corruption that is 1.55 against 29.98, about nineteen times rather than three. The deposited data also hold the cost, which the paper does not report: when the attack ends the star recovers at once (0.10), while the mesh carries an echo of the lie (1.08 after 10% random corruption, 2.71 after 50%). Where things are. The paper is The_Red_Queens_Prison_v4.pdf; its last three pages (14 to 16) are its declaration and tool disclosure. frame-lock-hypothesis_v4.zip holds the experiment (topology_experiment.py, plot_results.py, topology_results.json and the figure), honest_agents.py with its results and printout, a README, the license and a copy of the paper. Version 3 (1 December 2026). Added a declaration and tool disclosure as the last three pages of the paper PDF, honest_agents.py with its output, and contact details (name, email and website) in the scripts, the README and the license. The paper's own pages are unchanged, and the experiment prints the same output as before apart from a contact line at the top. The description of versions 1 and 2 said the simulation had not yet been run; the paper in every version reports the run. The series. \"Part 3 of a trilogy\" on the paper's first page means the June trilogy with Turtles, or Crystals and Turtles, All the Way Up. It is not Part Three of the Crystal family (The Bifröst Memory Bridge). Trust in the Dark carries the frame-lock line forward. Speculative synthesis; preprint, not peer-reviewed. Released CC BY 4.0 as a lens to argue with, and to break. Matthew \"Bear\" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743",
  "encoding": {
   "@type": "MediaObject",
   "contentUrl": "https://matthewschulz.net/papers/red-queens-prison/red-queens-prison.pdf",
@@ -84,18 +94,25 @@
 <main>
 <h1>The Red Queen&#x27;s Prison: Frame-Lock and the Architecture of Organizational Collapse in Evolutionary Warfare</h1>
 <p class="byline">Matthew “Bear” Schulz · <a href="https://orcid.org/0009-0000-0956-5743">ORCID 0009-0000-0956-5743</a></p>
-<p class="meta">First published 2 June 2026</p>
+<p class="meta">First published 2 June 2026 · this version 1 December 2026</p>
 <p class="meta">DOI <a href="https://doi.org/10.5281/zenodo.20500530">10.5281/zenodo.20500530</a> · licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><span class="status">Preprint · not peer reviewed</span></p>
-<div class="actions"><a class="primary" href="red-queens-prison.pdf">Read the paper (PDF, 0.21 MB)</a><a href="https://doi.org/10.5281/zenodo.20500530">Record on Zenodo</a></div>
+<div class="actions"><a class="primary" href="red-queens-prison.pdf">Read the paper (PDF, 0.32 MB)</a><a href="https://doi.org/10.5281/zenodo.20500530">Record on Zenodo</a></div>
 
 <h2>Abstract</h2>
-<div class="abstract"><p>Part 3 of a trilogy on substrate-independent life. Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system's confident but mistaken belief that its communication substrate is secure when it is in fact compromised, so that the system leans harder on the failing channel instead of abandoning it. The paper develops the idea as an organizing lens (not a law) across five compounding layers, anchored on the documented case of the U-boat wolfpack and the breaking of Enigma, and states one falsifiable claim with its experiment: that intent-based ("mission command") architectures are more robust to corruption and flooding than centralized command. The accompanying simulation that would test this claim has not yet been run; the resilience figures discussed are labelled as predictions, not findings. Speculative synthesis; preprint, not peer-reviewed. Released CC BY 4.0 as a lens to argue with, and to break.</p></div>
+<div class="abstract"><p>Some systems optimize so completely for one mode of coordination that they cannot change modes even when changing is survival — a state this paper calls frame-lock. Its most dangerous form is the False Rung: a system's confident but mistaken belief that its communication substrate is secure when it is in fact compromised, so that the system leans harder on the failing channel instead of abandoning it. The paper develops the idea as an organizing lens (not a law) across five compounding layers, anchored on the documented case of the U-boat wolfpack and the breaking of Enigma, and states one falsifiable claim with its experiment: that intent-based ("mission command") architectures are more robust to corruption and flooding than centralized command.</p>
+<p>A first, topology-only run of that experiment is reported in §8.2. One hundred agents track a drifting target through either a central hub (a star) or a mesh of neighbours, and the same corruption attack hits both. With a clean channel the hub is more accurate (error 0.10 against the mesh's 0.53), as a fair model must show. Once nodes are corrupted the ranking inverts: against an adversary that corrupts the hub, the star collapses to the full size of the lie, a robust median aggregator does not save it, and the mesh degrades gracefully, with about a threefold lower error at 10% corruption. The result is about the model, not about armies, and the broader mission-command thesis remains untested.</p>
+<p><strong>Re-run on 30 November 2026.</strong> The shipped code writes a results file byte-identical to the one deposited in June, and every number in the paper reproduces. A script added in this version, honest_agents.py, counts the error of the uncorrupted agents alone, since the paper's score includes the corrupted agents' own actions, a floor no architecture can lower. Counted that way, the mesh's protection is far larger: under the targeted attack its honest agents stay within 1.5 to 2.0 of the target at every corruption level from 5% to 50%, while the star's honest agents take the full lie (about 30); at 10% corruption that is 1.55 against 29.98, about nineteen times rather than three. The deposited data also hold the cost, which the paper does not report: when the attack ends the star recovers at once (0.10), while the mesh carries an echo of the lie (1.08 after 10% random corruption, 2.71 after 50%).</p>
+<p><strong>Where things are.</strong> The paper is The_Red_Queens_Prison_v4.pdf; its last three pages (14 to 16) are its declaration and tool disclosure. frame-lock-hypothesis_v4.zip holds the experiment (topology_experiment.py, plot_results.py, topology_results.json and the figure), honest_agents.py with its results and printout, a README, the license and a copy of the paper.</p>
+<p><strong>Version 3 (1 December 2026).</strong> Added a declaration and tool disclosure as the last three pages of the paper PDF, honest_agents.py with its output, and contact details (name, email and website) in the scripts, the README and the license. The paper's own pages are unchanged, and the experiment prints the same output as before apart from a contact line at the top. The description of versions 1 and 2 said the simulation had not yet been run; the paper in every version reports the run.</p>
+<p><strong>The series.</strong> "Part 3 of a trilogy" on the paper's first page means the June trilogy with Turtles, or Crystals and Turtles, All the Way Up. It is not Part Three of the Crystal family (The Bifröst Memory Bridge). Trust in the Dark carries the frame-lock line forward.</p>
+<p>Speculative synthesis; preprint, not peer-reviewed. Released CC BY 4.0 as a lens to argue with, and to break.</p>
+<p>Matthew "Bear" Schulz · <a>mattschulz97@protonmail.com</a> · <a href="https://matthewschulz.net">https://matthewschulz.net</a> · ORCID 0009-0000-0956-5743</p></div>
 <h2>Keywords</h2>
-<p class="keywords">frame-lock · False Rung · single point of failure · cascading failure · mission command · Auftragstaktik · command and control · organizational resilience · Ultra · Enigma · distributed systems · Red Queen</p>
+<p class="keywords">frame-lock · single point of failure · cascading failure · mission command · Auftragstaktik · command and control · organizational resilience · Ultra · Enigma · distributed systems · Red Queen · agent-based model · network topology · robust aggregation · reproducible research · False Rung · u-boat wolfpack</p>
 <h2>How to cite</h2>
 <p class="cite">Schulz, M. (2026). The Red Queen&#x27;s Prison: Frame-Lock and the Architecture of Organizational Collapse in Evolutionary Warfare. Preprint, Zenodo. https://doi.org/10.5281/zenodo.20500530</p>
-<h2>Related papers</h2><ul class="list"><li><a href="../turtles-or-crystals/">Turtles, or Crystals: A Speculative Synthesis on Substrate-Independent Life and the Topological Defect as Memory, Morphogen, and Transducer</a><span class="d">1 June 2026</span></li><li><a href="../turtles-all-the-way-up/">Turtles, All the Way Up: A Substrate-Independent Framework for Minimal Life: One Fidelity Dial Across Memory, Navigation, Motion, Encoding, and Signaling</a><span class="d">1 June 2026</span></li></ul>
+<h2>Related papers</h2><ul class="list"><li><a href="../turtles-or-crystals/">Turtles, or Crystals: A Speculative Synthesis on Substrate-Independent Life and the Topological Defect as Memory, Morphogen, and Transducer</a><span class="d">1 June 2026</span></li><li><a href="../turtles-all-the-way-up/">Turtles, All the Way Up: A Substrate-Independent Framework for Minimal Life: One Fidelity Dial Across Memory, Navigation, Motion, Encoding, and Signaling</a><span class="d">1 June 2026</span></li><li><a href="../trust-in-the-dark/">Trust in the Dark: Maintaining Map Fidelity Under Corruption, Cost, and Substrate Decay</a><span class="d">5 June 2026</span></li><li><a href="../anchor-and-the-hammer/">The Anchor and the Hammer: Why No Observer Reads Itself True, and the Only Known Way Across the Wall</a><span class="d">20 July 2026</span></li></ul>
 </main>
 <footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
 None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
