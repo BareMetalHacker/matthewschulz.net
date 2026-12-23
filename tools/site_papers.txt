@@ -1,6 +1,8 @@
 # Papers shown on matthewschulz.net. This list follows the author's ORCID works list
 # (https://orcid.org/0009-0000-0956-5743): a paper is added here when it is added to ORCID.
 # One Zenodo concept DOI per line, newest first; the title after it is only a reminder.
+10.5281/zenodo.25575044  Ό,τι περισσεύει από τον ουρανό, σε χαλκό και μετάξι (the Greek edition of The Sky's Leftover, in Bronze and Silk)
+10.5281/zenodo.25551470  The Sky's Leftover, in Bronze and Silk: rebuilding the Antikythera mechanism three times from its surviving gears, and scoring every build on the real sky
 10.5281/zenodo.24619997  And Jalad at Tanagra: How a Stranger Comes to Belong in a Village of Learning Minds
 10.5281/zenodo.24509876  Latching a Lock: How a Sled with No Motor Learns to Count, Sign and Pass a Note
 10.5281/zenodo.24488756  The Lobe Atlas Map Room: What a Lattice of Beacons Can Hold, Steer, Sort and Tell
