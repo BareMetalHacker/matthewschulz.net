@@ -60,6 +60,11 @@ def sanitise(s):
 def plain(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
+LANG_BY_ZENODO = {"eng": "en", "ell": "el"}   # a record in another language needs its code added here
+def la(p):
+    """lang attribute for text in the paper's own language; the site's frame stays English."""
+    return "" if p["lang"] == "en" else f' lang="{p["lang"]}"'
+
 def slugify(title):
     t = re.split(r"\s[-—–:]\s|:\s", title)[0]
     t = t.replace("’", "").replace("'", "")
@@ -83,6 +88,7 @@ for n, r in enumerate(rows, 1):
         abstract=sanitise(m.get("description", "")), abstract_plain=plain(m.get("description", "")),
         keywords=m.get("keywords", []), related=m.get("related_identifiers", []),
         zenodo_url=f"https://doi.org/{h['conceptdoi']}", bundle=n in BUNDLE_N,
+        lang=LANG_BY_ZENODO.get(m.get("language") or "eng", "en"),
         files=h["files"]))
 # Permanent URLs: GitHub Pages cannot send 301 redirects, so these names are fixed once indexed.
 SLUG_BY_CONCEPT = {"20502057": "comparative-biosonar", "20587337": "topological-winding-memory",
@@ -91,7 +97,8 @@ SLUG_BY_CONCEPT = {"20502057": "comparative-biosonar", "20587337": "topological-
     "21857701": "memory-by-subtraction", "21449569": "integer-forest-loop-walk", "22105828": "two-checks-moving-environment",
     "22652934": "auditory-pathway-data-channel", "21811588": "loop-walking-field-guide", "22908909": "jellyfish-holonomist-of-the-sea",
     "24100980": "loop-atlas-record", "24126137": "loop-walking-field-guide-readers-edition",
-    "24128369": "holonomic-sheep-unabridged", "24128765": "holonomic-sheep-selected-works-volume-1"}
+    "24128369": "holonomic-sheep-unabridged", "24128765": "holonomic-sheep-selected-works-volume-1",
+    "25575044": "skys-leftover-in-bronze-and-silk-greek"}
 SLUG_OVERRIDE = {_n_of[c]: s for c, s in SLUG_BY_CONCEPT.items()}
 slugs = {}
 for p in papers:
@@ -152,7 +159,7 @@ Corrections are shown on the page of the paper they correct.</footer>
 def keywords_html(p):
     """Every keyword from the Zenodo record, as text a reader (and a search engine) can see."""
     if not p["keywords"]: return ""
-    return '<h2>Keywords</h2>\n<p class="keywords">' + " · ".join(html.escape(k) for k in p["keywords"]) + "</p>"
+    return f'<h2>Keywords</h2>\n<p class="keywords"{la(p)}>' + " · ".join(html.escape(k) for k in p["keywords"]) + "</p>"
 
 # The papers-list line for a record whose Zenodo description has no descriptive sentence (only a version note
 # and keywords); taken from the description's own words. Replace once that description is rewritten on Zenodo.
@@ -184,7 +191,7 @@ def jsonld(p, url, pdf_url):
          "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": p["concept"]},
          "author": {"@type": "Person", "name": "Matthew Schulz", "alternateName": "Bear",
                     "identifier": f"https://orcid.org/{ORCID}", "sameAs": f"https://orcid.org/{ORCID}"},
-         "datePublished": p["first"], "dateModified": p["latest"], "inLanguage": "en",
+         "datePublished": p["first"], "dateModified": p["latest"], "inLanguage": p["lang"],
          "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
          "publisher": {"@type": "Organization", "name": "Zenodo"},
          "keywords": p["keywords"], "abstract": p["abstract_plain"]}
@@ -203,7 +210,7 @@ def related_links(p):
         if c == p["concept"] or c in seen: continue
         seen.add(c)
         if c in by_concept:
-            q = by_concept[c]; out.append(f'<li><a href="../{q["slug"]}/">{html.escape(q["title"])}</a><span class="d">{nice_date(q["first"])}</span></li>')
+            q = by_concept[c]; out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a><span class="d">{nice_date(q["first"])}</span></li>')
         elif c == erratum["concept"]:
             continue
         else:
@@ -225,7 +232,7 @@ for p in papers:
             f'<meta name="citation_online_date" content="{meta_date(p["latest"])}">',
             f'<meta name="citation_doi" content="{p["concept"]}">',
             f'<meta name="citation_abstract_html_url" content="{url}">',
-            '<meta name="citation_language" content="en">',
+            f'<meta name="citation_language" content="{p["lang"]}">',
             '<meta name="DC.rights" content="https://creativecommons.org/licenses/by/4.0/">']
     for k in p["keywords"]:   # every keyword from the Zenodo record, no cap
         tags.append(f'<meta name="citation_keywords" content="{html.escape(k)}">')
@@ -264,7 +271,7 @@ for p in papers:
     year = p["first"][:4]
     actions = f'<div class="actions">{pdf_html}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
     page = head(f"{p['title']} — {AUTHOR_DISPLAY}", p["abstract_plain"], url, "\n".join(tags) + "\n", root="../../") + f"""<main>
-<h1>{html.escape(p['title'])}</h1>
+<h1{la(p)}>{html.escape(p['title'])}</h1>
 <p class="byline">{AUTHOR_DISPLAY} · <a href="https://orcid.org/{ORCID}">ORCID {ORCID}</a></p>
 <p class="meta">{dates}</p>
 <p class="meta">DOI <a href="https://doi.org/{p['concept']}">{p['concept']}</a> · licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
@@ -272,10 +279,10 @@ for p in papers:
 {actions}
 {box}
 <h2>Abstract</h2>
-<div class="abstract">{p['abstract']}</div>
+<div class="abstract"{la(p)}>{p['abstract']}</div>
 {keywords_html(p)}
 <h2>How to cite</h2>
-<p class="cite">Schulz, M. ({year}). {html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
+<p class="cite">Schulz, M. ({year}). {f'<span{la(p)}>' + html.escape(p['title']) + '</span>' if la(p) else html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
 {rel_html}
 </main>
 """ + FOOT
@@ -283,8 +290,8 @@ for p in papers:
 
 # ---------- papers list (newest first by first-published date) ----------
 papers_sorted = sorted(papers, key=lambda p: (p["first"], p["n"]), reverse=True)
-items = "".join(f'<li><a href="{p["slug"]}/">{html.escape(p["title"])}</a>'
-                f'<span class="s">{html.escape(LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"]))}</span>'
+items = "".join(f'<li><a href="{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a>'
+                f'<span class="s"{la(p)}>{html.escape(LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"]))}</span>'
                 f'<span class="d">{nice_date(p["first"])} · doi.org/{p["concept"]}</span></li>' for p in papers_sorted)
 os.makedirs(f"{SITE}/papers", exist_ok=True)
 open(f"{SITE}/papers/index.html", "w").write(head(f"Papers — {AUTHOR_DISPLAY}", f"All preprints by {AUTHOR_DISPLAY}, newest first.", f"{BASE}/papers/", root="../") +
@@ -294,7 +301,7 @@ open(f"{SITE}/papers/index.html", "w").write(head(f"Papers — {AUTHOR_DISPLAY}"
 """ + FOOT)
 
 # ---------- home ----------
-latest5 = "".join(f'<li><a href="papers/{p["slug"]}/">{html.escape(p["title"])}</a><span class="d">{nice_date(p["first"])}</span></li>' for p in papers_sorted[:5])
+latest5 = "".join(f'<li><a href="papers/{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a><span class="d">{nice_date(p["first"])}</span></li>' for p in papers_sorted[:5])
 ABOUT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "about.html")).read()
 open(f"{SITE}/index.html", "w").write(head(AUTHOR_DISPLAY + " — research", "Preprints on coordinate-free holonomy instruments and their uses across many fields, by an independent researcher.", f"{BASE}/") +
     f"""<main><h1>{AUTHOR_DISPLAY}</h1>
