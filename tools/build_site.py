@@ -30,6 +30,16 @@ SHOWN_C = [l.split()[0].split(".")[-1] for l in open(_listfile, encoding="utf-8"
 _n_of = {r["concept"].split(".")[-1]: i for i, r in enumerate(rows, 1)}
 assert len(set(SHOWN_C)) == len(SHOWN_C), "a paper is listed twice in site_papers.txt"
 assert all(c in _n_of for c in set(SHOWN_C) | BUNDLE_C | {ERRATUM_C, ERRATUM_TARGET_C}), "a listed paper is not in the Zenodo data"
+# One plain line per paper page (site_plain_lines.txt), in a stranger's search words: the opening words of the
+# sentence under the heading, a short title for the page's title line, and the line itself.
+_plainfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_plain_lines.txt")
+PLAIN = {}
+for _l in open(_plainfile, encoding="utf-8"):
+    if not _l.strip() or _l.startswith("#"): continue
+    _doi, _frame, _short, _line = _l.rstrip("\n").split("\t")
+    assert _doi not in PLAIN, f"{_doi} has two plain lines in site_plain_lines.txt"
+    PLAIN[_doi] = (_frame, _short, _line)
+assert [d.split(".")[-1] for d in PLAIN] == SHOWN_C, "site_plain_lines.txt must list the same papers as site_papers.txt, in the same order"
 ERRATUM_N, ERRATUM_TARGET_N = _n_of[ERRATUM_C], _n_of[ERRATUM_TARGET_C]
 BUNDLE_N = {_n_of[c] for c in BUNDLE_C}
 SHOWN = {_n_of[c] for c in SHOWN_C}
@@ -174,7 +184,7 @@ def lead(text, title, limit=240):
         m = re.match(r"(.+?(?<!\s[A-Z])[.!?])\s+", t + " ")
         if not m or m.end() >= len(t): break
         first = m.group(1)
-        if re.search(r"not peer|^preprint|perspective preprint|^matthew|schulz|orcid|independent researcher|^v\d+(\.\d+)*\b", first, re.I) or first.lower().startswith(title.lower()[:25]):
+        if re.search(r"not peer|^preprint|perspective preprint|^matthew|schulz|orcid|independent researcher|^v(ersion)?\s?\d+(\.\d+)*\b", first, re.I) or first.lower().startswith(title.lower()[:25]):
             t = t[m.end():]
         else:
             break
@@ -270,8 +280,14 @@ for p in papers:
         dates += f" · this version {nice_date(p['latest'])}"
     year = p["first"][:4]
     actions = f'<div class="actions">{pdf_html}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
-    page = head(f"{p['title']} — {AUTHOR_DISPLAY}", p["abstract_plain"], url, "\n".join(tags) + "\n", root="../../") + f"""<main>
+    frame, short, pline = PLAIN[p["concept"]]
+    plain_sentence = f"{frame} {pline}."
+    desc = plain_sentence + " " + (LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"], limit=300))
+    if len(desc) > 300:
+        desc = desc[:299].rsplit(" ", 1)[0].rstrip(",;:—–- ") + "…"
+    page = head(f"{short} — {pline} — {AUTHOR_DISPLAY}", desc, url, "\n".join(tags) + "\n", root="../../") + f"""<main>
 <h1{la(p)}>{html.escape(p['title'])}</h1>
+<p class="plain">{html.escape(plain_sentence)}</p>
 <p class="byline">{AUTHOR_DISPLAY} · <a href="https://orcid.org/{ORCID}">ORCID {ORCID}</a></p>
 <p class="meta">{dates}</p>
 <p class="meta">DOI <a href="https://doi.org/{p['concept']}">{p['concept']}</a> · licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
