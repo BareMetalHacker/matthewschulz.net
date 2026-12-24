@@ -1,0 +1,62 @@
+# One plain line per paper page, in the words a stranger would type into a search box.
+# Columns, tab-separated: concept DOI, the opening words, the short title used in the page's title line, the plain line.
+# Same papers and order as site_papers.txt; build_site.py stops if the two lists differ.
+10.5281/zenodo.25575044	This is the Greek edition of a paper about	Ό,τι περισσεύει από τον ουρανό, σε χαλκό και μετάξι	rebuilding the Antikythera mechanism from its surviving gears
+10.5281/zenodo.25551470	This paper is about	The Sky's Leftover, in Bronze and Silk	rebuilding the Antikythera mechanism from its surviving gears
+10.5281/zenodo.24619997	This paper is about	And Jalad at Tanagra	how a newcomer earns trust in a simulated village of small AIs
+10.5281/zenodo.24509876	This book is about	Latching a Lock	mechanical memory in a motorless sled on a vibrating track
+10.5281/zenodo.24488756	This book is about	The Lobe Atlas Map Room	dark spots, acoustic levitation and sorting in waves from an array of sources
+10.5281/zenodo.24301269	This paper is about	The Floor Drops Away	the Riemann zeta zeros and rotations in three dimensions
+10.5281/zenodo.24300481	This paper is about	Tanagra	teaching a small AI to look past surface features (shortcut learning)
+10.5281/zenodo.24267717	This paper is about	Darmok and the Idea of a Raft	teaching a small AI through metaphor
+10.5281/zenodo.24237794	This book is about	Past the Dead Edge	how timing alone steers a motorless sled on a vibrating track
+10.5281/zenodo.24238491	This paper is about	Area or Count	geometric phase, winding number and hysteresis, shown with a trick rope
+10.5281/zenodo.24233198	This paper is about	The Turing Zeta Rotor Model	rebuilding Alan Turing's 1939 Riemann zeta machine in software
+10.5281/zenodo.24206734	This paper is about	The Two-Needle Compass	how a learning machine avoids becoming a yes-man (sycophancy)
+10.5281/zenodo.24204902	This paper is about	Guess Your Weight	what writing down a prediction before an experiment is worth
+10.5281/zenodo.24128765	This book is about	Does Claude Dream of Holonomic Sheep? Selected Works, Volume 1	an AI's short poetic readings of research data, a selection
+10.5281/zenodo.24128369	This book is about	Does Claude Dream of Holonomic Sheep? (unabridged)	an AI's short poetic readings of research data, the full collection
+10.5281/zenodo.24126137	This guide is about	Loop Walking (the reader's edition)	a field guide to holonomy and geometric phase, the reader's edition
+10.5281/zenodo.24120415	This paper is about	Two Arrows	why a neural network's answers recover long before its inner workings
+10.5281/zenodo.24094163	This paper is about	Question the Substrate	why an AI can't safely train on its own labels (model collapse)
+10.5281/zenodo.24101154	This paper is about	A Mirror in Feigenbaum's Table	checking the published Feigenbaum constants for odd-order maps
+10.5281/zenodo.24100980	This record holds	The Loop Atlas: the record	every prediction and result behind The Loop Atlas
+10.5281/zenodo.24100672	This book is about	The Loop Atlas	what a loop leaves behind: geometric phase in machines and animals
+10.5281/zenodo.23999853	This book is about	A Rider in Two Waves	the driven pendulum and the Josephson junction: phase locking and Shapiro steps
+10.5281/zenodo.23755473	This paper is about	Held, Rocking, Locked	orbital resonance and escape around an eccentric binary star (three-body problem)
+10.5281/zenodo.23068382	This book is about	The Latch Atlas	whole-number locks in nature, from superconducting rings to DNA supercoiling
+10.5281/zenodo.23067245	This paper is about	Dancing on the Sun	reading electric currents in sunspot magnetic fields from SDO data
+10.5281/zenodo.22906667	This paper is about	Linking Is the Latch	measuring the linking number of linked and knotted loops
+10.5281/zenodo.22906780	This paper is about	Instruments for the Magnetic Forest	software tools for the Hofstadter butterfly on a number-theory lattice
+10.5281/zenodo.22908909	This paper is about	Jellyfish: the Holonomist of the Sea	how a jellyfish swims and hovers, in a fluid simulation
+10.5281/zenodo.22652934	This paper is about	The Auditory Pathway as a General-Purpose Data Channel	using hearing implants as a general data channel, with a misuse analysis
+10.5281/zenodo.22653371	This paper is about	Ultrasonic Cochlear Excitation	could ultrasound stimulate the cochlea? a device scoping study
+10.5281/zenodo.22653456	This paper is about	Closing the Loop Behind the Cochlea	monitoring slow hearing loss from an acoustic neuroma (vestibular schwannoma)
+10.5281/zenodo.22106204	This paper is about	What the Sea Pushes Against	choosing wave energy systems for coastal and island communities
+10.5281/zenodo.22105828	This paper is about	Two Checks for Structures in a Moving Environment	two design checks for structures under wind, waves, current and ice
+10.5281/zenodo.22077658	This paper is about	The Magnetic Forest	reading prime-number structure with a magnetic lattice and an interference screen
+10.5281/zenodo.22076451	This paper is about	Loop Walking Cascadia	catching slowly drifting GPS stations in the Cascadia network
+10.5281/zenodo.22064125	This book is about	The Crossover Atlas	one topological idea translated across eight fields of mathematics and physics
+10.5281/zenodo.22053824	This paper is about	A Coincidence Has No Single Price	how to tell whether a numerical coincidence in physics means anything
+10.5281/zenodo.21959607	This paper is about	Ruggedizing Haber-Bosch	how to share scarce fertilizer during a supply shock
+10.5281/zenodo.21857701	This paper is about	Memory by Subtraction	a proposed archival memory that stores each bit as a count of holes in glass
+10.5281/zenodo.21845002	This paper is about	The Twelve Answers Problem	why a grain boundary's rotation is not unique in EBSD crystal maps
+10.5281/zenodo.21817526	This paper is about	The Loopy Knot Walker, Take Two	detecting knots in protein structures with a loop instrument
+10.5281/zenodo.21811588	This guide is about	Loop Walking	a field guide to holonomy and geometric phase across the sciences
+10.5281/zenodo.21815319	This paper is about	Reading Nucleic-Acid Backbones	how much DNA, RNA and proteins move at rest, from NMR ensembles
+10.5281/zenodo.21786539	This paper is about	The Remote-Piloted Vessel	a design for a parent vessel commanding a swarm of tiny crystal agents
+10.5281/zenodo.21798310	This paper is about	The Tower Is Coordinate-Free	what a prime-number walk keeps when you change its vertical axis
+10.5281/zenodo.21449569	This paper is about	Taking a Loop Walk Through the Integer Forest	picturing prime factorization as a golden-angle spiral walk
+10.5281/zenodo.21450883	This paper is about	The Anchor and the Hammer	why no system can check its own truth, from crystals to living things
+10.5281/zenodo.21448986	This guide is about	Walking the Loop	a short introduction to holonomy without equations
+10.5281/zenodo.21367632	This paper is about	The Bifröst Memory Bridge	how living things store memory, set beside a crystal memory
+10.5281/zenodo.21351574	This paper is about	Topological Linking-Number Heredity in a Crystalline Substrate	could a crystal pass on inherited information? a negative result
+10.5281/zenodo.21331651	This paper is about	Reading the Sky Through Loops	mapping the Milky Way's spiral motion in Gaia star data
+10.5281/zenodo.21287950	This paper is about	The Topological Tripwire	detecting fault creep and slow slip in GPS data with whole-number checks
+10.5281/zenodo.20587337	This paper is about	A Topological-Winding Memory	a proposed computer memory that stores data in magnetic skyrmions
+10.5281/zenodo.20550751	This paper is about	Trust in the Dark	how a system keeps an accurate picture of a changing, deceptive world
+10.5281/zenodo.20502057	This record is about	Comparative Biosonar & Navigation	how echolocating animals sense and find their way, compared across species
+10.5281/zenodo.20500530	This paper is about	The Red Queen's Prison	why organizations collapse when their trusted codes are broken (Enigma, U-boats)
+10.5281/zenodo.20486046	This paper is about	Turtles, All the Way Up	a framework for minimal life that does not depend on chemistry
+10.5281/zenodo.20484437	This paper is about	Turtles, or Crystals	could life be built on crystals instead of carbon?
+10.5281/zenodo.20351050	This paper is about	From Warning to Trust	a tornado detection system designed to cut false alarms, with a build guide
