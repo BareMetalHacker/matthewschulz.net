@@ -2,7 +2,7 @@
 """build_site.py — builds the static site for matthewschulz.net from Zenodo API records.
 Inputs (in DATA dir): zen/name_p*.json (latest versions), versions.json (first-published dates),
 version_to_concept.json, main_pdfs.json, pdfs/<recid>.pdf.  Output: SITE dir."""
-import json, glob, csv, re, os, sys, shutil, html, hashlib, datetime as dt
+import json, glob, csv, re, os, sys, shutil, html, hashlib, math, random, collections, datetime as dt
 from html.parser import HTMLParser
 
 DATA, SITE = sys.argv[1], sys.argv[2]
@@ -158,7 +158,7 @@ def head(title, desc, canonical, extra="", root=""):
 <link rel="stylesheet" href="{root}style.css">
 {extra}</head><body><div class="wrap">
 <header class="site"><a class="name" href="{root or './'}">{AUTHOR_DISPLAY}</a>
-<nav><a href="{root}papers/">Papers</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
+<nav><a href="{root}papers/">Papers</a><a href="{root}atlas/">Atlas</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
 """
 FOOT = f"""<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
 None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
@@ -228,6 +228,38 @@ def related_links(p):
             label = "another record by the author on Zenodo" if c in set(v2c.values()) else "a record by other authors on Zenodo"
             out.append(f'<li><a href="https://doi.org/{c}">doi.org/{c}</a><span class="d">{label}</span></li>')
     return out
+
+
+# ---------- the atlas: families (site_families.txt) and each paper's nearest papers by shared keywords ----------
+_famfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_families.txt")
+FAMILIES, FAM_OF = [], {}
+for _l in open(_famfile, encoding="utf-8"):
+    if not _l.strip() or _l.startswith("#"): continue
+    _a, _b = _l.rstrip("\n").split("\t")[:2]
+    if _a == "family": FAMILIES.append(_b)
+    else:
+        assert _a not in FAM_OF, f"{_a} is placed twice in site_families.txt"; FAM_OF[_a] = FAMILIES.index(_b)
+assert sorted(FAM_OF) == sorted(p["concept"] for p in papers), "site_families.txt must place every listed paper exactly once"
+TWIN_OF = {"10.5281/zenodo.25575044": "10.5281/zenodo.25551470"}   # a translated edition is matched on its original's keywords
+def _tkey(k): return re.sub(r"[\s\-\u2013\u2014_]+", "", k.strip().lower())   # spelling twins (spaces, hyphens, dashes) are one keyword
+TAGS, _disp = {}, collections.defaultdict(collections.Counter)
+for p in papers:
+    src = by_concept[TWIN_OF.get(p["concept"], p["concept"])]
+    TAGS[p["concept"]] = {_tkey(k) for k in src["keywords"]}
+    for k in src["keywords"]: _disp[_tkey(k)][k.strip()] += 1
+TAGNAME = {k: sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] for k, v in _disp.items()}
+DF = collections.Counter(k for c in TAGS for k in TAGS[c])
+IDF = {k: math.log(len(papers) / n) for k, n in DF.items()}   # a keyword few papers share weighs more than a common one
+def _w(a, b): return sum(IDF[k] for k in TAGS[a] & TAGS[b])
+NEIGH = {c: sorted((x for x in TAGS if x != c and _w(c, x) > 0), key=lambda x: (-_w(c, x), by_concept[x]["slug"])) for c in TAGS}
+def neighbours_html(p):
+    c, out = p["concept"], []
+    for x in NEIGH[c][:4]:
+        q = by_concept[x]; ks = sorted(TAGS[c] & TAGS[x], key=lambda k: (-IDF[k], k))[:3]
+        out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a><span class="d">Shared keywords: {html.escape(", ".join(TAGNAME[k] for k in ks))}</span></li>')
+    if not out: return ""
+    return ('<h2>Nearest papers by shared keywords</h2><ul class="list">' + "".join(out) +
+            '</ul><p class="meta">See every paper placed this way in <a href="../../atlas/">the atlas of the papers</a>.</p>')
 
 os.makedirs(SITE, exist_ok=True)
 open(f"{SITE}/style.css", "w").write(CSS)
@@ -300,6 +332,7 @@ for p in papers:
 <h2>How to cite</h2>
 <p class="cite">Schulz, M. ({year}). {f'<span{la(p)}>' + html.escape(p['title']) + '</span>' if la(p) else html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
 {rel_html}
+{neighbours_html(p)}
 </main>
 """ + FOOT
     open(f"{d}/index.html", "w").write(page)
@@ -312,7 +345,7 @@ items = "".join(f'<li><a href="{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a
 os.makedirs(f"{SITE}/papers", exist_ok=True)
 open(f"{SITE}/papers/index.html", "w").write(head(f"Papers — {AUTHOR_DISPLAY}", f"All preprints by {AUTHOR_DISPLAY}, newest first.", f"{BASE}/papers/", root="../") +
     f"""<main><h1>Papers</h1>
-<p>All {len(papers)} preprints, newest first by the date each first appeared. Every paper is open access under CC BY 4.0 and has a permanent DOI on Zenodo.</p>
+<p>All {len(papers)} preprints, newest first by the date each first appeared. Every paper is open access under CC BY 4.0 and has a permanent DOI on Zenodo. <a href="../atlas/">The atlas of the papers</a> shows them by family and by the keywords they share.</p>
 <ul class="list">{items}</ul></main>
 """ + FOOT)
 
@@ -322,13 +355,126 @@ ABOUT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "about.htm
 open(f"{SITE}/index.html", "w").write(head(AUTHOR_DISPLAY + " — research", "Preprints on coordinate-free holonomy instruments and their uses across many fields, by an independent researcher.", f"{BASE}/") +
     f"""<main><h1>{AUTHOR_DISPLAY}</h1>
 {ABOUT}
-<div class="actions"><a class="primary" href="papers/">All {len(papers)} papers</a><a href="https://orcid.org/{ORCID}">ORCID {ORCID}</a></div>
+<div class="actions"><a class="primary" href="papers/">All {len(papers)} papers</a><a href="atlas/">The atlas of the papers</a><a href="https://orcid.org/{ORCID}">ORCID {ORCID}</a></div>
 <h2>Most recent</h2><ul class="list">{latest5}</ul></main>
 """ + FOOT)
 
+# ---------- the atlas page: every paper placed by shared keywords, in families, with no script (links and CSS only) ----------
+def atlas_page():
+    cs = [p["concept"] for p in papers]
+    nf = len(FAMILIES)
+    links = sorted({tuple(sorted((c, x))) for c in cs for x in NEIGH[c][:4]})
+    maxw = max(_w(a, b) for a, b in links)
+    centre = {i: (500 + 270 * math.cos(2 * math.pi * i / nf - math.pi / 2), 345 + 185 * math.sin(2 * math.pi * i / nf - math.pi / 2)) for i in range(nf)}
+    rnd = random.Random(7)   # a fixed seed: the same data always draws the same map
+    pos = {c: [centre[FAM_OF[c]][0] + rnd.uniform(-30, 30), centre[FAM_OF[c]][1] + rnd.uniform(-30, 30)] for c in cs}
+    K = 52.0
+    for it in range(700):   # a force layout: dots push apart, shared keywords pull, each family pulls toward its own centre
+        t = 24 * (1 - it / 700) + 0.4
+        disp = {c: [0.0, 0.0] for c in cs}
+        for i, a in enumerate(cs):
+            for b in cs[i + 1:]:
+                dx, dy = pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]; d = math.hypot(dx, dy) + 0.01
+                f = K * K / d / d
+                disp[a][0] += dx * f; disp[a][1] += dy * f; disp[b][0] -= dx * f; disp[b][1] -= dy * f
+        for a, b in links:
+            dx, dy = pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]; d = math.hypot(dx, dy) + 0.01
+            f = 0.5 * d / K * (0.3 + 0.7 * _w(a, b) / maxw)
+            disp[a][0] += dx * f; disp[a][1] += dy * f; disp[b][0] -= dx * f; disp[b][1] -= dy * f
+        for c in cs:
+            cx, cy = centre[FAM_OF[c]]
+            disp[c][0] += (cx - pos[c][0]) * 1.2; disp[c][1] += (cy - pos[c][1]) * 1.2
+            m = math.hypot(*disp[c]) + 1e-9
+            pos[c][0] = min(930, max(70, pos[c][0] + disp[c][0] / m * min(m, t)))
+            pos[c][1] = min(630, max(70, pos[c][1] + disp[c][1] / m * min(m, t)))
+    for g, e in TWIN_OF.items(): pos[g] = [pos[e][0] + 13, pos[e][1] + 9]
+    W_CH = 6.4   # rough width of a 12px label character, for keeping labels apart
+    def box(x, y, txt, anchor):
+        w = W_CH * len(txt); x0 = x if anchor == "start" else x - w
+        return (x0, y - 11, x0 + w, y + 3)
+    def hit(b, others): return any(not (b[2] < o[0] or o[2] < b[0] or b[3] < o[1] or o[3] < b[1]) for o in others)
+    # family names: above each family's dots, nudged up or down until no two overlap
+    fam_lab = {}
+    for i in range(nf):
+        xs = [pos[c] for c in cs if FAM_OF[c] == i]
+        fx = min(890, max(110, sum(p[0] for p in xs) / len(xs))); fy = max(22, min(p[1] for p in xs) - 16)
+        name = FAMILIES[i]
+        for dy in [0, -16, 16, -32, 32, -48, 48, 64, -64, 80]:
+            b = (fx - 3.6 * len(name), fy + dy - 12, fx + 3.6 * len(name), fy + dy + 3)
+            if not hit(b, fam_lab.values()) and fy + dy > 14: fam_lab[i] = b; break
+        else: fam_lab[i] = b
+    # paper names: right of the dot, else left, above or below, avoiding the other names in the same family
+    dot_lab = {}
+    for i in range(nf):
+        placed = []
+        for c in sorted((c for c in cs if FAM_OF[c] == i), key=lambda c: pos[c][1]):
+            x, y = pos[c]; s = PLAIN[c][1]
+            for (lx, ly, an) in [(x + 9, y + 4, "start"), (x - 9, y + 4, "end"), (x + 9, y - 10, "start"), (x + 9, y + 18, "start"), (x - 9, y - 10, "end"), (x - 9, y + 18, "end")]:
+                if an == "start" and lx + W_CH * len(s) > 995: continue
+                if an == "end" and lx - W_CH * len(s) < 5: continue
+                b = box(lx, ly, s, an)
+                if not hit(b, placed): break
+            placed.append(b); dot_lab[c] = (lx, ly, an)
+    shared = sorted((k for k in DF if DF[k] >= 2), key=lambda k: (-DF[k], TAGNAME[k].lower()))
+    kid = {k: f"k{n}" for n, k in enumerate(shared)}
+    E = html.escape
+    def cls(c): return f"n f{FAM_OF[c]} " + " ".join(kid[k] for k in TAGS[c] if k in kid)
+    svg_links = "".join(f'<line x1="{pos[a][0]:.1f}" y1="{pos[a][1]:.1f}" x2="{pos[b][0]:.1f}" y2="{pos[b][1]:.1f}" class="'
+                        + (f"f{FAM_OF[a]} " if FAM_OF[a] == FAM_OF[b] else "") + " ".join(kid[k] for k in TAGS[a] & TAGS[b] if k in kid) + '"/>' for a, b in links)
+    svg_nodes = "".join(f'<a href="../papers/{by_concept[c]["slug"]}/" class="{cls(c)}"><circle cx="{pos[c][0]:.1f}" cy="{pos[c][1]:.1f}" r="6"/>'
+                        f'<text x="{dot_lab[c][0]:.1f}" y="{dot_lab[c][1]:.1f}" text-anchor="{dot_lab[c][2]}"{la(by_concept[c])}>{E(PLAIN[c][1])}</text>'
+                        f'<title>{E(PLAIN[c][1])} · {E(FAMILIES[FAM_OF[c]])}</title></a>' for c in cs)
+    svg_fam = "".join(f'<text x="{(b[0]+b[2])/2:.1f}" y="{b[3]-3:.1f}" text-anchor="middle" class="fl fl{i}">{E(FAMILIES[i])}</text>' for i, b in fam_lab.items())
+    css = ["svg.map{width:100%;height:auto;border:1px solid var(--line);border-radius:4px;display:block}",
+           ":root{--hi:#257de0;--ctx:#8a877f}@media (prefers-color-scheme:dark){:root{--hi:#338ced;--ctx:#77746c}}",
+           ".map line{stroke:var(--line);stroke-width:1}.map circle{fill:var(--ctx);stroke:var(--bg);stroke-width:2}",
+           ".map a text{display:none;font:12px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}",
+           ".map a:hover text,.map a:focus text{display:block}.map a:hover circle,.map a:focus circle{fill:var(--hi)}",
+           ".map .fl{font:600 13px system-ui,sans-serif;fill:var(--soft)}",
+           ".chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}.chips a{font:.85rem system-ui,sans-serif;border:1px solid var(--line);background:var(--note);color:var(--ink);border-radius:999px;padding:.25rem .65rem;text-decoration:none}",
+           ".chips a span{color:var(--soft)}.hl{display:block;height:0;scroll-margin-top:1rem}",
+           ".hl:target~figure circle{opacity:.22}.hl:target~figure line{opacity:.35}",
+           "ul.fam,ul.tags{padding-left:1.1rem}ul.fam li,ul.tags li{margin:.35rem 0}.d{color:var(--soft);font-size:.9rem}",
+           "figure{margin:1rem 0}figcaption{color:var(--soft);font-size:.9rem;margin-top:.4rem}"]
+    for i in range(nf):
+        css.append(f"#f{i}:target~figure .f{i} circle{{fill:var(--hi);opacity:1}}#f{i}:target~figure line.f{i}{{stroke:var(--hi);opacity:1;stroke-width:2}}"
+                   f"#f{i}:target~figure .f{i} text{{display:block}}#f{i}:target~figure .fl{i}{{fill:var(--ink)}}")
+    for k, n in kid.items():
+        css.append(f"#{n}:target~figure .{n} circle{{fill:var(--hi);opacity:1}}#{n}:target~figure line.{n}{{stroke:var(--hi);opacity:1;stroke-width:2}}")
+    chips = "".join(f'<a href="#f{i}">{E(n)} <span>{sum(1 for c in cs if FAM_OF[c] == i)}</span></a>' for i, n in enumerate(FAMILIES)) + '<a href="#map">Show all</a>'
+    targets = "".join(f'<span class="hl" id="f{i}"></span>' for i in range(nf)) + "".join(f'<span class="hl" id="{n}"></span>' for n in kid.values()) + '<span class="hl" id="map"></span>'
+    fam_lists = "".join(f'<h3>{E(n)}</h3><ul class="fam">' + "".join(
+        f'<li><a href="../papers/{by_concept[c]["slug"]}/"{la(by_concept[c])}>{E(by_concept[c]["title"])}</a></li>' for c in cs if FAM_OF[c] == i) + "</ul>" for i, n in enumerate(FAMILIES))
+    tag_index = "".join(f'<li><a href="#{kid[k]}">{E(TAGNAME[k])}</a> <span class="d">{DF[k]} papers</span>: ' +
+        ", ".join(f'<a href="../papers/{by_concept[c]["slug"]}/"{la(by_concept[c])}>{E(PLAIN[c][1])}</a>' for c in cs if k in TAGS[c]) + "</li>" for k in shared)
+    n = len(cs)
+    desc = f"A map of all {n} papers by {AUTHOR_DISPLAY}, placed by the keywords they share, in {nf} families, with an index of every keyword two or more of the papers have in common."
+    body = head(f"The atlas of the papers — {AUTHOR_DISPLAY}", desc, f"{BASE}/atlas/", "<style>\n" + "\n".join(css) + "\n</style>\n", root="../") + f"""<main>
+<h1>The atlas of the papers</h1>
+<p>Every paper on this site carries the keywords it was published with on Zenodo. This map places all {n} papers by the keywords they share. Two papers sit close together when they have rare keywords in common, and a line joins each paper to its four strongest neighbours. The papers fall into {nf} families.</p>
+<p>Choose a family below to light up its papers, or choose any keyword in the index further down the page. Point at a dot to see its paper's name, and open the dot to read the paper.</p>
+<nav class="chips" aria-label="Families">{chips}</nav>
+{targets}
+<figure>
+<svg class="map" viewBox="0 0 1000 680" role="img" aria-label="Map of {n} papers placed by shared keywords, in {nf} families">
+<g>{svg_links}</g><g>{svg_fam}</g><g>{svg_nodes}</g></svg>
+<figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many. Spelling twins, such as pre-registration and preregistration, count as one keyword. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
+</figure>
+<h2>The families</h2>
+{fam_lists}
+<h2>Every keyword shared by two or more papers</h2>
+<p>{len(shared)} of the {len(DF)} different keywords on the papers appear on two or more of them. Choose one to light up its papers on the map. The others belong to one paper each and are listed on that paper's page.</p>
+<ul class="tags">{tag_index}</ul>
+</main>
+""" + FOOT
+    os.makedirs(f"{SITE}/atlas", exist_ok=True)
+    open(f"{SITE}/atlas/index.html", "w").write(body)
+    return n, len(links), len(shared), len(DF)
+_atlas = atlas_page()
+
 # ---------- robots, sitemap, CNAME, 404, .nojekyll ----------
 open(f"{SITE}/robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-urls = [f"{BASE}/", f"{BASE}/papers/"] + [f"{BASE}/papers/{p['slug']}/" for p in papers_sorted]
+urls = [f"{BASE}/", f"{BASE}/papers/", f"{BASE}/atlas/"] + [f"{BASE}/papers/{p['slug']}/" for p in papers_sorted]
 open(f"{SITE}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 if len(sys.argv) > 4 and sys.argv[4] == "cname":
@@ -343,4 +489,4 @@ open(f"{SITE}/404.html", "w").write(head("Page not found", "Page not found", f"{
 json.dump([dict(slug=p["slug"], n=p["n"], concept=p["concept"], title=p["title"], first=p["first"], bundle=p["bundle"]) for p in papers_sorted],
           open(f"{SITE}/../site_index.json", "w"), indent=1)
 json.dump(manifest, open(f"{SITE}/../pdf_manifest.json", "w"), indent=1)
-print("papers", len(papers), "pdfs", len(manifest))
+print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas)

@@ -1,0 +1,71 @@
+# The families shown in the atlas of the papers (docs/atlas/). Lines 'family<TAB>name' set the families and their order;
+# every other line places one paper: its Zenodo concept DOI, a tab, its family, then a tab and a reminder of its title.
+# Every paper in site_papers.txt must be placed exactly once; build_site.py stops otherwise.
+family	Holonomy and Loop Walking
+family	The Atlas Projects
+family	Artificial Life: the Crystal Family
+family	Substrate Fidelity
+family	Teaching Little Minds
+family	Speculative Engineering
+family	Engineering for the Real World
+family	Working With AI: Guessing Better
+family	Pure Mathematics and Geometry
+10.5281/zenodo.21811588	Holonomy and Loop Walking	Loop Walking: A Field Guide to Hacking the Universe with Holonomy
+10.5281/zenodo.24126137	Holonomy and Loop Walking	Loop Walking: A Field Guide to Hacking the Universe with Holonomy (the
+10.5281/zenodo.21448986	Holonomy and Loop Walking	Walking the Loop A Quick Guide to Holonomy — the plain-language primer
+10.5281/zenodo.21287950	Holonomy and Loop Walking	The Topological Tripwire: Detection by the Integer Noise Cannot Fake —
+10.5281/zenodo.21331651	Holonomy and Loop Walking	Reading the Sky Through Loops Topological Loop-Holonomy as a Portable 
+10.5281/zenodo.22076451	Holonomy and Loop Walking	Loop Walking Cascadia: a Triangle Lattice, its Rogues and Witnesses, a
+10.5281/zenodo.21815319	Holonomy and Loop Walking	Reading Nucleic-Acid Backbones with a Loop-Holonomy Instrument How muc
+10.5281/zenodo.21817526	Holonomy and Loop Walking	The Loopy Knot Walker, Take Two - What we predicted, what broke, and t
+10.5281/zenodo.23067245	Holonomy and Loop Walking	Dancing on the Sun: A loop count that reads through holonomy, and the 
+10.5281/zenodo.22906667	Holonomy and Loop Walking	Linking Is the Latch: reading the integer on a linked filament, and wh
+10.5281/zenodo.22077658	Holonomy and Loop Walking	The Magnetic Forest: a two-channel instrument for the integer orchestr
+10.5281/zenodo.22906780	Holonomy and Loop Walking	Instruments for the Magnetic Forest: A tool suite for the integer-fore
+10.5281/zenodo.23755473	Holonomy and Loop Walking	Held, Rocking, Locked: The Islands of a Light Star Around an Eccentric
+10.5281/zenodo.23999853	The Atlas Projects	A Rider in Two Waves: Different music, the same moves
+10.5281/zenodo.24100672	The Atlas Projects	The Loop Atlas: A loop comes home to where it started. What did it lea
+10.5281/zenodo.24100980	The Atlas Projects	The Loop Atlas: the record - Every prediction a run judged, every othe
+10.5281/zenodo.23068382	The Atlas Projects	The Latch Atlas: Holonomy and Locks That Can't Be Picked
+10.5281/zenodo.22064125	The Atlas Projects	The Crossover Atlas: One object, many walls — a translation companion 
+10.5281/zenodo.24488756	The Atlas Projects	The Lobe Atlas Map Room: What a Lattice of Beacons Can Hold, Steer, So
+10.5281/zenodo.20484437	Artificial Life: the Crystal Family	Turtles, or Crystals: A Speculative Synthesis on Substrate-Independent
+10.5281/zenodo.20486046	Artificial Life: the Crystal Family	Turtles, All the Way Up: A Substrate-Independent Framework for Minimal
+10.5281/zenodo.21351574	Artificial Life: the Crystal Family	Topological Linking-Number Heredity in a Crystalline Substrate, and th
+10.5281/zenodo.21367632	Artificial Life: the Crystal Family	The Bifröst Memory Bridge: Crossing From Biology to Crystal on Two For
+10.5281/zenodo.21450883	Artificial Life: the Crystal Family	The Anchor and the Hammer: Why No Observer Reads Itself True, and the 
+10.5281/zenodo.21786539	Artificial Life: the Crystal Family	The Remote-Piloted Vessel: A Matriarch, Her Daughters, and the Ark The
+10.5281/zenodo.20550751	Substrate Fidelity	Trust in the Dark: Maintaining Map Fidelity Under Corruption, Cost, an
+10.5281/zenodo.20500530	Substrate Fidelity	The Red Queen's Prison: Frame-Lock and the Architecture of Organizatio
+10.5281/zenodo.20502057	Substrate Fidelity	Comparative Biosonar & Navigation — A Method, Its Results, Its Correct
+10.5281/zenodo.24094163	Teaching Little Minds	Question the Substrate: Why a Learning Mind Can't Grade Its Own Homewo
+10.5281/zenodo.24120415	Teaching Little Minds	Two Arrows: Why a Learning Mind Heals Its Answers Long Before Its Self
+10.5281/zenodo.24206734	Teaching Little Minds	The Two-Needle Compass: Why a Learning Mind Needs a Second Needle, and
+10.5281/zenodo.24267717	Teaching Little Minds	Darmok and the Idea of a Raft: Teaching a Learning Mind through Metaph
+10.5281/zenodo.24300481	Teaching Little Minds	Tanagra: Teaching a Learning Mind to Hear the Story Under the Surface
+10.5281/zenodo.24619997	Teaching Little Minds	And Jalad at Tanagra: How a Stranger Comes to Belong in a Village of L
+10.5281/zenodo.24509876	Speculative Engineering	Latching a Lock: How a Sled with No Motor Learns to Count, Sign and Pa
+10.5281/zenodo.24237794	Speculative Engineering	Past the Dead Edge: How Timing Alone Steers a Sled with No Motor and T
+10.5281/zenodo.22908909	Speculative Engineering	Jellyfish: the Holonomist of the Sea - What a bell taught an instrumen
+10.5281/zenodo.21857701	Speculative Engineering	Memory by Subtraction A class-encoded memory architecture, its algebra
+10.5281/zenodo.20587337	Speculative Engineering	A Topological-Winding Memory Signed Multilevel Storage in Chiral Spin 
+10.5281/zenodo.20351050	Engineering for the Real World	From Warning to Trust: A Multi-Channel Convergence System for Tornado 
+10.5281/zenodo.21959607	Engineering for the Real World	Ruggedizing Haber-Bosch: Allocation, Efficiency, and Resilience in Fer
+10.5281/zenodo.22106204	Engineering for the Real World	What the Sea Pushes Against: Choosing a coastal energy system when the
+10.5281/zenodo.22105828	Engineering for the Real World	Two Checks for Structures in a Moving Environment: Will the environmen
+10.5281/zenodo.22652934	Engineering for the Real World	The Auditory Pathway as a General-Purpose Data Channel: capability sco
+10.5281/zenodo.22653371	Engineering for the Real World	Ultrasonic Cochlear Excitation — Device Scoping: where the proposal la
+10.5281/zenodo.22653456	Engineering for the Real World	Closing the Loop Behind the Cochlea: monitoring and device architectur
+10.5281/zenodo.24204902	Working With AI: Guessing Better	Guess Your Weight: What a registered guess is worth, read from five re
+10.5281/zenodo.22053824	Working With AI: Guessing Better	A Coincidence Has No Single Price - The ladder underneath a numerical 
+10.5281/zenodo.24128765	Working With AI: Guessing Better	Does Claude Dream of Holonomic Sheep? Selected Works, Volume 1
+10.5281/zenodo.24128369	Working With AI: Guessing Better	Does Claude Dream of Holonomic Sheep? (unabridged edition)
+10.5281/zenodo.21798310	Pure Mathematics and Geometry	The Tower Is Coordinate-Free: What Survives When You Change the Vertic
+10.5281/zenodo.21449569	Pure Mathematics and Geometry	Taking a Loop Walk Through the Integer Forest - A Coordinate-Free Holo
+10.5281/zenodo.24101154	Pure Mathematics and Geometry	A Mirror in Feigenbaum's Table: the published δ for maps of odd order,
+10.5281/zenodo.24233198	Pure Mathematics and Geometry	The Turing Zeta Rotor Model: Building Turing's 1939 zeta-function mach
+10.5281/zenodo.24238491	Pure Mathematics and Geometry	Area or Count: where a loop keeps its leftover
+10.5281/zenodo.24301269	Pure Mathematics and Geometry	The Floor Drops Away: Rotors in Three Dimensions and the Zeros That Ho
+10.5281/zenodo.21845002	Pure Mathematics and Geometry	The Twelve Answers Problem Why a grain boundary has one angle and twel
+10.5281/zenodo.25551470	Pure Mathematics and Geometry	The Sky's Leftover, in Bronze and Silk: rebuilding the Antikythera mec
+10.5281/zenodo.25575044	Pure Mathematics and Geometry	Ό,τι περισσεύει από τον ουρανό, σε χαλκό και μετάξι (the Greek edition
