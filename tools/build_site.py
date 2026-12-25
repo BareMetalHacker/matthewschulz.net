@@ -252,11 +252,19 @@ DF = collections.Counter(k for c in TAGS for k in TAGS[c])
 IDF = {k: math.log(len(papers) / n) for k, n in DF.items()}   # a keyword few papers share weighs more than a common one
 def _w(a, b): return sum(IDF[k] for k in TAGS[a] & TAGS[b])
 NEIGH = {c: sorted((x for x in TAGS if x != c and _w(c, x) > 0), key=lambda x: (-_w(c, x), by_concept[x]["slug"])) for c in TAGS}
+TWINS_OF = collections.defaultdict(list)
+for _g, _e in TWIN_OF.items(): TWINS_OF[_e].append(_g)
+def _orig(c): return TWIN_OF.get(c, c)
 def neighbours_html(p):
-    c, out = p["concept"], []
-    for x in NEIGH[c][:4]:
+    c, out, seen = p["concept"], [], {_orig(p["concept"])}
+    for x in NEIGH[c]:
+        if len(out) == 4: break
+        x = _orig(x)   # a translated edition and its original count as one neighbour, shown by the original
+        if x in seen: continue
+        seen.add(x)
         q = by_concept[x]; ks = sorted(TAGS[c] & TAGS[x], key=lambda k: (-IDF[k], k))[:3]
-        out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a><span class="d">Shared keywords: {html.escape(", ".join(TAGNAME[k] for k in ks))}</span></li>')
+        also = "".join(f' · <a href="../{by_concept[g]["slug"]}/">also in {"Greek" if by_concept[g]["lang"] == "el" else by_concept[g]["lang"]}</a>' for g in TWINS_OF.get(x, []))
+        out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a>{also}<span class="d">Shared keywords: {html.escape(", ".join(TAGNAME[k] for k in ks))}</span></li>')
     if not out: return ""
     return ('<h2>Nearest papers by shared keywords</h2><ul class="list">' + "".join(out) +
             '</ul><p class="meta">See every paper placed this way in <a href="../../atlas/">the atlas of the papers</a>.</p>')
@@ -365,10 +373,10 @@ def atlas_page():
     nf = len(FAMILIES)
     links = sorted({tuple(sorted((c, x))) for c in cs for x in NEIGH[c][:4]})
     maxw = max(_w(a, b) for a, b in links)
-    centre = {i: (500 + 270 * math.cos(2 * math.pi * i / nf - math.pi / 2), 345 + 185 * math.sin(2 * math.pi * i / nf - math.pi / 2)) for i in range(nf)}
+    centre = {i: (500 + 330 * math.cos(2 * math.pi * i / nf - math.pi / 2), 350 + 225 * math.sin(2 * math.pi * i / nf - math.pi / 2)) for i in range(nf)}
     rnd = random.Random(7)   # a fixed seed: the same data always draws the same map
     pos = {c: [centre[FAM_OF[c]][0] + rnd.uniform(-30, 30), centre[FAM_OF[c]][1] + rnd.uniform(-30, 30)] for c in cs}
-    K = 52.0
+    K = 40.0
     for it in range(700):   # a force layout: dots push apart, shared keywords pull, each family pulls toward its own centre
         t = 24 * (1 - it / 700) + 0.4
         disp = {c: [0.0, 0.0] for c in cs}
@@ -379,11 +387,11 @@ def atlas_page():
                 disp[a][0] += dx * f; disp[a][1] += dy * f; disp[b][0] -= dx * f; disp[b][1] -= dy * f
         for a, b in links:
             dx, dy = pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]; d = math.hypot(dx, dy) + 0.01
-            f = 0.5 * d / K * (0.3 + 0.7 * _w(a, b) / maxw)
+            f = 0.5 * d / K * (0.3 + 0.7 * _w(a, b) / maxw) * (1.0 if FAM_OF[a] == FAM_OF[b] else 0.25)
             disp[a][0] += dx * f; disp[a][1] += dy * f; disp[b][0] -= dx * f; disp[b][1] -= dy * f
         for c in cs:
             cx, cy = centre[FAM_OF[c]]
-            disp[c][0] += (cx - pos[c][0]) * 1.2; disp[c][1] += (cy - pos[c][1]) * 1.2
+            disp[c][0] += (cx - pos[c][0]) * 2.4; disp[c][1] += (cy - pos[c][1]) * 2.4
             m = math.hypot(*disp[c]) + 1e-9
             pos[c][0] = min(930, max(70, pos[c][0] + disp[c][0] / m * min(m, t)))
             pos[c][1] = min(630, max(70, pos[c][1] + disp[c][1] / m * min(m, t)))
@@ -433,7 +441,7 @@ def atlas_page():
            ".map .fl{font:600 13px system-ui,sans-serif;fill:var(--soft)}",
            ".chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}.chips a{font:.85rem system-ui,sans-serif;border:1px solid var(--line);background:var(--note);color:var(--ink);border-radius:999px;padding:.25rem .65rem;text-decoration:none}",
            ".chips a span{color:var(--soft)}.hl{display:block;height:0;scroll-margin-top:1rem}",
-           ".hl:target~figure circle{opacity:.22}.hl:target~figure line{opacity:.35}",
+           ".hl:not(#map):target~figure circle{opacity:.22}.hl:not(#map):target~figure line{opacity:.35}",   # "Show all" (#map) dims nothing
            "ul.fam,ul.tags{padding-left:1.1rem}ul.fam li,ul.tags li{margin:.35rem 0}.d{color:var(--soft);font-size:.9rem}",
            "figure{margin:1rem 0}figcaption{color:var(--soft);font-size:.9rem;margin-top:.4rem}"]
     for i in range(nf):
@@ -458,7 +466,7 @@ def atlas_page():
 <figure>
 <svg class="map" viewBox="0 0 1000 680" role="img" aria-label="Map of {n} papers placed by shared keywords, in {nf} families">
 <g>{svg_links}</g><g>{svg_fam}</g><g>{svg_nodes}</g></svg>
-<figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many. Spelling twins, such as pre-registration and preregistration, count as one keyword. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
+<figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many, and papers of one family are held near each other. Spelling twins, such as pre-registration and preregistration, count as one keyword. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
 </figure>
 <h2>The families</h2>
 {fam_lists}
