@@ -243,19 +243,27 @@ for _l in open(_famfile, encoding="utf-8"):
         assert _a not in FAM_OF, f"{_a} is placed twice in site_families.txt"; FAM_OF[_a] = FAMILIES.index(_b)
 assert sorted(FAM_OF) == sorted(p["concept"] for p in papers), "site_families.txt must place every listed paper exactly once"
 TWIN_OF = {"10.5281/zenodo.25575044": "10.5281/zenodo.25551470"}   # a translated edition is matched on its original's keywords
-def _tkey(k): return re.sub(r"[\s\-\u2013\u2014_]+", "", k.strip().lower())   # spelling twins (spaces, hyphens, dashes) are one keyword
+def _tkey(k): return re.sub(r"[\s\-\u2013\u2014_]+", "", k.strip().lower().rstrip(".,;:"))   # spelling twins (spaces, hyphens, dashes, a stray comma) are one keyword
 _RAW = sorted({_tkey(k) for p in papers for k in by_concept[TWIN_OF.get(p["concept"], p["concept"])]["keywords"]})
 # a plural is the same keyword as its singular whenever some paper carries the singular ("topological invariants" joins
 # "topological invariant", "near misses" joins "near miss"); a plural no paper carries in the singular is left as it is
 PLURAL_OF = {k: (k[:-1] if k[:-1] in _RAW else k[:-2]) for k in _RAW
              if (k.endswith("s") and k[:-1] in _RAW) or (k.endswith("es") and k[:-2] in _RAW)}
-def _fkey(k): t = _tkey(k); return PLURAL_OF.get(t, t)
+_synfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_synonyms.txt")
+SYNONYM_OF = {}   # each word of a group in site_synonyms.txt points at the group's first word
+for _l in open(_synfile, encoding="utf-8"):
+    if not _l.strip() or _l.startswith("#"): continue
+    _g = [PLURAL_OF.get(_tkey(w), _tkey(w)) for w in _l.rstrip("\n").split("\t") if w.strip()]
+    for _w in _g[1:]:
+        assert _w not in SYNONYM_OF and _w != _g[0], f"{_w} is in two synonym groups"; SYNONYM_OF[_w] = _g[0]
+def _fkey(k): t = _tkey(k); t = PLURAL_OF.get(t, t); return SYNONYM_OF.get(t, t)
 TAGS, _disp = {}, collections.defaultdict(collections.Counter)
 for p in papers:
     src = by_concept[TWIN_OF.get(p["concept"], p["concept"])]
     TAGS[p["concept"]] = {_fkey(k) for k in src["keywords"]}
     for k in src["keywords"]: _disp[_fkey(k)][k.strip()] += 1
 print("atlas: plurals joined to their singulars:", len(PLURAL_OF), "|", "; ".join(f"{k} -> {v}" for k, v in sorted(PLURAL_OF.items())))
+print("atlas: synonyms joined (site_synonyms.txt):", len(SYNONYM_OF), "|", "; ".join(f"{k} -> {v}" for k, v in sorted(SYNONYM_OF.items())))
 TAGNAME = {k: sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] for k, v in _disp.items()}
 DF = collections.Counter(k for c in TAGS for k in TAGS[c])
 IDF = {k: math.log(len(papers) / n) for k, n in DF.items()}   # a keyword few papers share weighs more than a common one
