@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Cascadia Block Explorer v1.1</title>
+<style>
+ body{background:#0d1117;color:#c9d1d9;font-family:Segoe UI,Arial,sans-serif;
+      margin:0;padding:10px 14px;}
+ h1{font-size:18px;margin:2px 0 0 0;color:#e6edf3;}
+ .sub{font-size:11px;color:#8b949e;margin-bottom:6px;}
+ #wrap{display:flex;gap:12px;}
+ canvas{display:block;background:#0d1117;border:1px solid #21262d;border-radius:6px;}
+ #panel{width:265px;font-size:12px;max-height:92vh;overflow-y:auto;}
+ .box{background:#161b22;border:1px solid #30363d;border-radius:6px;
+      padding:8px 10px;margin-bottom:8px;}
+ .blk{display:flex;align-items:center;gap:6px;margin:2px 0;cursor:pointer;}
+ .blk .sw{width:11px;height:11px;border-radius:3px;display:inline-block;}
+ .blk .solo{margin-left:auto;color:#58a6ff;font-size:10px;cursor:pointer;}
+ .blk .solo:hover{text-decoration:underline;}
+ button{background:#21262d;border:1px solid #30363d;color:#c9d1d9;
+        padding:4px 10px;border-radius:5px;font-size:11.5px;cursor:pointer;margin:2px 3px 2px 0;}
+ button:hover{background:#30363d;}
+ button.preset{background:#1f3a2a;border-color:#2ea043;}
+ .tog{display:block;margin:3px 0;cursor:pointer;}
+ #info b{color:#e6edf3;}
+ .foot{font-size:10px;color:#484f58;margin-top:8px;line-height:1.5;}
+</style></head><body>
+<h1>Cascadia Block Explorer <span style="font-size:11px;color:#8b949e">
+block_explorer v1.1 &middot; run 20260819_224258</span></h1>
+<div class="sub"><span id="nblk">?</span> populated kinematic charts, clickable &middot; solo a block to
+label every member &middot; hulls shade each enabled block's territory &middot;
+click any station to identify it</div>
+<div id="wrap">
+<canvas id="map"></canvas>
+<div id="panel">
+ <div class="box">
+  <button class="preset" onclick="preset('micro')">micro-block solo</button>
+  <button class="preset" onclick="preset('dipole')">dipole neighborhood</button>
+  <button class="preset" onclick="preset('pool')">witness pool</button><br>
+  <button onclick="setAll(true)">all blocks</button>
+  <button onclick="setAll(false)">none</button>
+ </div>
+ <div class="box" id="blocks"></div>
+ <div class="box">
+  <label class="tog"><input type="checkbox" id="t_hull" checked> block hulls</label>
+  <label class="tog"><input type="checkbox" id="t_lbl"> label all visible stations</label>
+  <label class="tog"><input type="checkbox" id="t_pool"> witness-pool rings</label>
+  <label class="tog"><input type="checkbox" id="t_rog"> rogue rings</label>
+  <label class="tog"><input type="checkbox" id="t_div" checked> 46.11&deg;N divide</label>
+ </div>
+ <div class="box" id="info"><span style="color:#8b949e">click a station</span></div>
+</div></div>
+<div class="foot">Of eighteen labels emitted by the clustering, three hold only
+quarantined stations and so carry no chart here: chart 9 (BCNN, BCSC),
+chart 16 (OYLR), chart 17 (SKMA) &mdash; emptied by quality control, not
+nonexistent (paper &sect;1). &middot; Provenance: sources: run_qualitycards_2026-08-11 + run_stage1_2026-08-11\clusters.json · rogues from run_station_phase_20260812_183234\station_phase_data_20260812_183234.json (69) &middot; witness pool = frozen 28 (stamp
+212659) &middot; micro-block + dipole per the paper's §3/§2 &middot; fully
+offline, no network, no libraries.</div>
+<script>
+const D = {"stations":{"BAMF":[48.8353,-125.1351,1],"BCLC":[49.1038,-122.6574,5],"BCLI":[49.1151,-123.1471,0],"BCMR":[49.2212,-122.5385,0],"BCSF":[49.1921,-122.8601,5],"BCVC":[49.2758,-123.0893,0],"BELI":[48.7553,-122.479,5],"CABL":[42.8361,-124.5633,10],"CATH":[46.1973,-123.3673,11],"CHLW":[49.1435,-121.9952,15],"CHWK":[49.1566,-122.0084,11],"CLCV":[42.976,-122.0894,0],"CLRS":[48.8203,-124.1309,0],"CNCR":[48.5387,-121.7493,11],"CPXF":[46.8401,-122.2565,11],"CPXX":[46.8401,-122.2565,11],"CROK":[46.2746,-122.9125,11],"CSKI":[47.3806,-122.2358,11],"CULM":[47.9754,-121.6869,5],"CUSH":[47.4233,-123.2199,0],"CVO1":[45.6109,-122.4961,1],"DCSO":[43.211,-123.3415,3],"GLDR":[49.6815,-126.1273,2],"GOLY":[45.8287,-120.8025,1],"GRMD":[46.7955,-123.0226,11],"KELS":[46.1182,-122.8961,11],"KTBW":[47.5473,-122.7954,5],"LNG2":[49.0581,-122.7033,0],"MHTL":[45.3287,-121.7112,1],"MIS1":[49.1592,-122.2876,0],"MKAH":[48.3707,-124.5892,2],"NANA":[49.1638,-123.9381,0],"NCOW":[48.8239,-123.7199,0],"OAKR":[43.7383,-122.4446,2],"OLMP":[47.0448,-122.8952,5],"ORBN":[44.0943,-121.3019,1],"OREU":[44.045,-123.1619,1],"ORFL":[43.9864,-124.1113,1],"ORK5":[42.2888,-121.6693,0],"ORK6":[42.2888,-121.6697,0],"ORKF":[42.1434,-121.8086,1],"ORMF":[42.3799,-122.8845,1],"ORMO":[45.1545,-122.602,1],"ORRB":[43.2984,-123.3492,1],"ORSH":[44.3977,-122.7276,1],"ORWA":[45.5864,-120.6866,1],"P058":[40.8763,-124.0754,12],"P062":[43.1124,-121.0907,6],"P063":[44.9227,-120.9462,1],"P148":[40.4186,-120.806,12],"P154":[41.8071,-123.3601,11],"P155":[41.2724,-123.1888,12],"P157":[40.2475,-124.3081,12],"P158":[40.4225,-124.1072,12],"P160":[40.5513,-124.1333,12],"P161":[40.6374,-124.2131,12],"P162":[40.6911,-124.237,12],"P163":[40.2196,-124.0573,12],"P164":[40.1193,-123.6933,12],"P165":[40.2455,-123.8533,12],"P166":[40.4352,-123.8628,12],"P167":[40.5437,-123.8802,12],"P168":[40.6686,-123.8815,12],"P169":[40.7911,-123.9677,12],"P179":[42.099,-123.6856,11],"P191":[42.2754,-123.6323,11],"P324":[40.2568,-123.6557,12],"P326":[40.5753,-123.6989,12],"P327":[40.4789,-123.5731,12],"P332":[40.5467,-123.1745,12],"P338":[40.7476,-122.923,12],"P345":[40.2712,-122.2708,12],"P349":[40.7311,-122.3194,12],"P362":[42.2091,-124.2258,11],"P363":[42.8601,-124.054,1],"P364":[43.0903,-124.4093,0],"P365":[43.3955,-124.2535,0],"P366":[43.6143,-123.9796,0],"P367":[44.5852,-124.0616,1],"P369":[43.1401,-123.4295,0],"P370":[42.191,-122.6564,11],"P374":[44.3819,-123.5906,2],"P375":[44.6893,-123.427,1],"P376":[44.9412,-123.1023,1],"P377":[44.0521,-122.8871,2],"P378":[44.535,-122.9309,1],"P380":[42.2597,-121.7797,11],"P382":[43.1771,-121.7696,0],"P383":[44.3422,-122.2172,1],"P387":[44.2968,-121.5745,2],"P389":[43.812,-120.6034,0],"P395":[45.0223,-123.8575,1],"P397":[46.4216,-123.7992,11],"P398":[46.9258,-123.9161,0],"P400":[47.5133,-123.8125,2],"P401":[47.9372,-124.557,1],"P402":[47.7662,-124.3059,1],"P404":[45.1585,-123.3903,1],"P406":[45.1904,-123.1523,1],"P407":[45.9546,-123.931,1],"P408":[46.2005,-123.3766,11],"P409":[45.8513,-123.2395,1],"P411":[45.538,-123.1574,1],"P414":[45.8349,-122.6928,1],"P417":[46.5747,-123.2979,11],"P418":[47.2366,-123.4078,5],"P421":[46.5319,-122.4292,11],"P423":[47.2879,-122.9412,5],"P424":[47.8232,-122.8747,0],"P425":[46.4527,-122.8454,11],"P427":[45.4302,-122.3406,1],"P432":[46.6229,-121.6832,11],"P434":[47.7402,-121.0756,11],"P435":[48.0595,-123.5033,0],"P437":[48.0018,-122.4592,0],"P439":[48.7082,-122.9093,0],"P442":[48.2605,-121.6155,11],"P445":[45.5901,-120.6722,1],"P446":[46.1157,-122.8928,11],"P657":[41.3812,-122.2938,10],"P732":[43.3925,-123.8914,0],"P733":[42.442,-124.4133,6],"P734":[42.0766,-124.2933,11],"P736":[42.5798,-121.8801,11],"P784":[41.8308,-122.4205,11],"P786":[41.8455,-123.9808,11],"P793":[40.4788,-123.5731,12],"P820":[42.8619,-124.0539,1],"PFLD":[47.8985,-122.2822,5],"PGC5":[48.6485,-123.4511,0],"PNVL":[44.3129,-120.8465,1],"PSPT":[42.7548,-122.4895,11],"PTAA":[48.1168,-123.4944,0],"PTAL":[49.2563,-124.861,0],"PTRF":[48.5443,-124.4131,0],"QUAD":[50.1325,-125.3308,5],"REDM":[44.2598,-121.1479,6],"RMDB":[44.2598,-121.1479,1],"RMRK":[46.7495,-120.7923,11],"SAMM":[47.5399,-122.0332,5],"SC04":[48.9232,-123.7041,0],"SEDR":[48.5216,-122.2238,11],"SEQM":[48.0914,-123.1135,0],"SQMS":[49.7252,-123.1417,7],"STAY":[44.8307,-122.8209,1],"SWNB":[43.6727,-121.3554,1],"TACO":[47.2289,-122.4715,11],"TFNO":[49.1541,-125.9078,1],"TPW2":[46.2074,-123.7684,5],"TRND":[41.0539,-124.1509,12],"UFDA":[47.755,-122.6674,0],"VCWA":[45.6176,-122.5161,1],"WACS":[46.6754,-122.97,11],"WAEL":[46.9835,-120.547,11],"WAEV":[47.9815,-122.2081,5],"WAFH":[48.5327,-123.0186,0],"WAKL":[46.1135,-122.8895,11],"WAMC":[45.2238,-121.2736,1],"WAMS":[46.9776,-123.6024,0],"WAOL":[47.0465,-122.8438,5],"WAYA":[46.6167,-120.5511,11],"WDBN":[45.1709,-122.8701,1],"WEBG":[45.7796,-122.5628,1],"AL2H":[48.3898,-123.4875,0],"ALBH":[48.3898,-123.4875,0],"ARLI":[48.1741,-122.1419,5],"BCAB":[49.0522,-122.3295,1],"BCBU":[49.2514,-123.0002,0],"BCCH":[49.1466,-122.0026,0],"BCCQ":[49.2786,-122.7911,0],"BCES":[48.4293,-123.4287,0],"BCNS":[48.6485,-123.451,5],"BCVI":[48.4807,-123.3916,0],"BCWS":[50.1313,-122.9546,8],"BEND":[44.0572,-121.3152,2],"BILS":[47.5393,-124.2525,1],"CBRV":[50.0015,-125.2469,0],"CIHL":[43.7509,-121.1487,1],"CME5":[40.4418,-124.3963,12],"COUP":[48.2173,-122.6856,0],"COUR":[49.6896,-124.9956,0],"DEEJ":[47.4688,-123.9261,0],"JIME":[45.5231,-122.9905,1],"JOBO":[48.5624,-122.4373,0],"LINH":[47.0003,-120.5385,13],"LPSB":[44.0512,-123.0901,0],"MUIR":[46.8356,-121.7332,4],"NANO":[49.2948,-124.0865,5],"NINT":[47.4951,-121.7971,11],"NWE3":[49.2002,-122.9417,3],"OCEN":[46.9524,-124.1597,0],"ODOT":[44.8967,-123.0008,1],"OROR":[43.7464,-122.4853,1],"ORSL":[44.973,-122.9553,1],"ORTA":[44.5583,-123.1111,1],"ORTI":[45.4856,-123.8462,1],"P060":[40.9976,-122.4149,12],"P316":[41.5591,-124.0861,11],"P325":[41.1517,-123.8826,14],"P337":[40.2962,-122.8688,12],"P339":[40.0341,-122.6682,12],"P341":[40.6507,-122.6069,12],"P343":[40.8871,-123.3342,12],"P373":[43.6225,-123.3333,6],"P379":[44.4965,-122.577,1],"P396":[45.3095,-123.8229,1],"P410":[46.1111,-123.0786,11],"P416":[47.0399,-121.5969,11],"P441":[48.916,-122.1396,5],"P670":[40.5399,-121.5772,10],"P672":[41.7116,-121.5069,12],"P692":[46.2245,-122.1842,11],"P701":[46.1946,-122.1334,11],"P816":[47.9371,-124.5571,1],"PABH":[47.2128,-124.2046,1],"PCOL":[47.1721,-122.5708,5],"PKWD":[46.5998,-121.677,11],"PTSG":[41.7827,-124.2552,12],"QMAR":[47.7751,-120.9656,11],"SC00":[46.9509,-120.7246,11],"SC02":[48.5462,-123.0076,0],"SCMV":[48.4179,-122.3372,5],"SMAI":[47.5236,-122.3451,11],"SNOQ":[47.3913,-121.3883,11],"SSHO":[47.6823,-122.3152,11],"UCLU":[48.9256,-125.5416,1],"WAEN":[47.2033,-121.9854,8],"WAPS":[47.4512,-122.3208,5],"YBHB":[41.7317,-122.7107,12]},"pool":["GOLY","P324","P162","P407","P396","P349","SC04","RMRK","P158","PKWD","P161","P410","P786","P408","STAY","CATH","P367","UCLU","P411","P337","P736","CNCR","P343","CROK","P793","WAMC","P398","P376"],"rogues":["BAMF","BCES","BCLC","BCMR","BCNS","BCWS","BEND","BILS","CHWK","CLRS","DEEJ","GLDR","KTBW","LINH","LPSB","NINT","NWE3","ORBN","OREU","ORFL","ORKF","OROR","ORSH","ORTA","P062","P154","P164","P167","P168","P325","P338","P341","P363","P365","P370","P373","P382","P401","P404","P406","P416","P423","P434","P437","P657","P670","P672","P733","P734","P816","PCOL","PGC5","PTAL","PTRF","PTSG","QMAR","REDM","SC00","SC02","SMAI","SNOQ","SWNB","TFNO","TRND","WAEN","WAFH","WAMS","WAOL","WAPS"],"dipole":["OCEN","P397","P398","PABH"],"micro":["P062","P373","P733","REDM"],"divide":46.11};
+const PAL = ["#e6194b","#3cb44b","#4363d8","#f58231","#911eb4","#42d4f4",
+             "#f032e6","#9A6324","#800000","#808000","#000075","#469990",
+             "#bfef45","#fabed4","#dcbeff","#22a7f0","#ffd8b1","#aaffc3"];
+const names = Object.keys(D.stations).sort();
+const blocks = [...new Set(names.map(n=>String(D.stations[n][2])))].sort(
+  (a,b)=>{const x=+a,y=+b;return isNaN(x)||isNaN(y)?a.localeCompare(b):x-y;});
+const bcol = {}; blocks.forEach((b,i)=>bcol[b]=PAL[i%PAL.length]);
+document.getElementById('nblk').textContent = blocks.length;
+const enabled = {}; blocks.forEach(b=>enabled[b]=true);
+const cv = document.getElementById('map'), cx = cv.getContext('2d');
+let W=900,H=940;
+function fit(){
+  W = Math.max(560, window.innerWidth - 330); H = Math.max(520, window.innerHeight - 130);
+  cv.width=W; cv.height=H; prep();
+}
+let P={}, la0,la1,lo0,lo1,cosm,sc,ox,oy;
+function prep(){
+  const lats=names.map(n=>D.stations[n][0]), lons=names.map(n=>D.stations[n][1]);
+  la0=Math.min(...lats); la1=Math.max(...lats);
+  lo0=Math.min(...lons); lo1=Math.max(...lons);
+  cosm=Math.cos((la0+la1)/2*Math.PI/180);
+  const m=30, pw=(lo1-lo0)*cosm, ph=(la1-la0);
+  sc=Math.min((W-2*m)/pw,(H-2*m)/ph);
+  ox=(W-pw*sc)/2; oy=(H-ph*sc)/2;
+  P={};
+  for (const n of names){
+    const s=D.stations[n];
+    P[n]=[ox+(s[1]-lo0)*cosm*sc, oy+(la1-s[0])*sc];
+  }
+}
+function hull(pts){
+  if (pts.length<3) return pts;
+  pts=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for (const p of pts){
+    while (lo.length>=2 && cross(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop();
+    lo.push(p);
+  }
+  for (const p of pts.reverse()){
+    while (up.length>=2 && cross(up[up.length-2],up[up.length-1],p)<=0) up.pop();
+    up.push(p);
+  }
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+function visible(){ return names.filter(n=>enabled[String(D.stations[n][2])]); }
+function tg(id){ return document.getElementById(id).checked; }
+function draw(){
+  cx.clearRect(0,0,W,H);
+  if (tg('t_div') && la0<D.divide && D.divide<la1){
+    const y=oy+(la1-D.divide)*sc;
+    cx.strokeStyle='#30363d'; cx.setLineDash([5,5]);
+    cx.beginPath(); cx.moveTo(0,y); cx.lineTo(W,y); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle='#484f58'; cx.font='10px sans-serif';
+    cx.fillText('46.11\u00b0N', 6, y-4);
+  }
+  const vis = visible();
+  if (tg('t_hull')){
+    for (const b of blocks){
+      if (!enabled[b]) continue;
+      const pts = names.filter(n=>String(D.stations[n][2])===b).map(n=>P[n]);
+      if (pts.length<3) continue;
+      const h = hull(pts);
+      cx.beginPath(); cx.moveTo(h[0][0],h[0][1]);
+      for (const p of h.slice(1)) cx.lineTo(p[0],p[1]);
+      cx.closePath();
+      cx.fillStyle = bcol[b] + '22';
+      cx.strokeStyle = bcol[b] + '66';
+      cx.fill(); cx.stroke();
+    }
+  }
+  for (const n of vis){
+    const [x,y]=P[n], b=String(D.stations[n][2]);
+    cx.fillStyle=bcol[b];
+    cx.beginPath(); cx.arc(x,y,3.4,0,6.3); cx.fill();
+    cx.strokeStyle='#0d1117'; cx.lineWidth=0.6; cx.stroke();
+    if (tg('t_pool') && D.pool.includes(n)){
+      cx.strokeStyle='#2ea043'; cx.lineWidth=1.5;
+      cx.beginPath(); cx.arc(x,y,7.5,0,6.3); cx.stroke();
+    }
+    if (tg('t_rog') && D.rogues.includes(n)){
+      cx.strokeStyle='#f08000'; cx.lineWidth=1.3;
+      cx.beginPath(); cx.arc(x,y,7.5,0,6.3); cx.stroke();
+    }
+  }
+  const nOn = blocks.filter(b=>enabled[b]).length;
+  const doLabel = tg('t_lbl') || nOn<=3;
+  if (doLabel){
+    cx.font='10px sans-serif';
+    for (const n of vis){
+      const [x,y]=P[n];
+      cx.fillStyle='#e6edf3';
+      cx.fillText(n, x+6, y+3);
+    }
+  }
+  // amber cast labels always on top when their blocks are visible
+  cx.font='bold 10.5px sans-serif';
+  for (const n of D.dipole){ if (P[n] && vis.includes(n)){
+    cx.fillStyle='#e3b341'; cx.fillText(n, P[n][0]+6, P[n][1]-5); } }
+  for (const n of D.micro){ if (P[n] && vis.includes(n)){
+    cx.fillStyle='#d2a8ff'; cx.fillText(n, P[n][0]+6, P[n][1]-5); } }
+}
+function renderBlocks(){
+  const el = document.getElementById('blocks');
+  el.innerHTML = '';
+  for (const b of blocks){
+    const count = names.filter(n=>String(D.stations[n][2])===b).length;
+    const row = document.createElement('label');
+    row.className='blk';
+    row.innerHTML = '<input type="checkbox" '+(enabled[b]?'checked':'')+'> '+
+      '<span class="sw" style="background:'+bcol[b]+'"></span>'+
+      'block '+b+' ('+count+')<span class="solo">solo</span>';
+    row.querySelector('input').addEventListener('change', e=>{
+      enabled[b]=e.target.checked; draw();
+    });
+    row.querySelector('.solo').addEventListener('click', e=>{
+      e.preventDefault();
+      blocks.forEach(x=>enabled[x]=(x===b));
+      renderBlocks(); draw();
+    });
+    el.appendChild(row);
+  }
+}
+function setAll(v){ blocks.forEach(b=>enabled[b]=v); renderBlocks(); draw(); }
+function preset(which){
+  if (which==='micro'){
+    const mb = new Set(D.micro.map(n=>String((D.stations[n]||[0,0,'?'])[2])));
+    blocks.forEach(b=>enabled[b]=mb.has(b));
+  } else if (which==='dipole'){
+    const db = new Set(D.dipole.map(n=>String((D.stations[n]||[0,0,'?'])[2])));
+    blocks.forEach(b=>enabled[b]=db.has(b));
+  } else if (which==='pool'){
+    const pb = new Set(D.pool.map(n=>String((D.stations[n]||[0,0,'?'])[2])));
+    blocks.forEach(b=>enabled[b]=pb.has(b));
+    document.getElementById('t_pool').checked = true;
+  }
+  renderBlocks(); draw();
+}
+cv.addEventListener('click', ev=>{
+  const r=cv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+  let best=null, bd=90;
+  for (const n of visible()){
+    const d=(P[n][0]-x)**2+(P[n][1]-y)**2;
+    if (d<bd){ bd=d; best=n; }
+  }
+  const el=document.getElementById('info');
+  if (!best){ el.innerHTML='<span style="color:#8b949e">click a station</span>'; return; }
+  const s=D.stations[best];
+  const roles=[];
+  if (D.pool.includes(best)) roles.push('FROZEN-POOL WITNESS');
+  if (D.dipole.includes(best)) roles.push('dipole station');
+  if (D.micro.includes(best)) roles.push('inland-Oregon micro-block');
+  if (D.rogues.includes(best)) roles.push('WATCH / UNRESOLVABLE');
+  el.innerHTML='<b>'+best+'</b> \u00b7 block '+s[2]+
+    '<br>'+s[0].toFixed(3)+'\u00b0N, '+s[1].toFixed(3)+'\u00b0E'+
+    (roles.length?'<br>'+roles.join(' \u00b7 '):'');
+});
+window.addEventListener('resize', ()=>{fit(); draw();});
+fit(); renderBlocks(); draw();
+</script></body></html>

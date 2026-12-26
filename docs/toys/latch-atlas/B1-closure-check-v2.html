@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B1 read as a loop — seams and whole numbers</title>
+<style>
+  :root{--ink:#1c1b22;--paper:#f4efe6;--card:#fffdf9;--ind:#2c3e8c;--amb:#d99036;--red:#b8472e;--grn:#3c7a4e;--mute:#6b6675;--hair:#cfc9bf;--vio:#6a4c8c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.5;padding:24px 16px 60px}
+  .wrap{max-width:960px;margin:0 auto}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--vio);border:1px solid var(--vio);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+  h1{font-size:25px;margin:0 0 6px}
+  .sub{color:var(--mute);font-size:14.5px;margin:0 0 18px;max-width:780px}
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+  .row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+  label{font-size:12px;color:var(--mute);display:block;margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
+  input[type=range]{width:190px;accent-color:var(--ind)}
+  select,button{font-family:inherit;font-size:13px;padding:7px 12px;border-radius:10px;border:1.5px solid var(--ind);background:#fff;color:var(--ind)}
+  button{background:var(--ind);color:#fff;cursor:pointer}
+  .val{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+  canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--hair);background:#fffdf9}
+  h2{font-family:ui-monospace,Menlo,monospace;font-weight:400;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:2px 2px 8px}
+  .two{display:flex;gap:16px;flex-wrap:wrap}.two>div{flex:1 1 380px;min-width:0}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+  td,th{border-bottom:1px solid var(--hair);padding:6px 8px;text-align:left}
+  th{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;font-weight:normal}
+  .ok{color:var(--grn);font-weight:bold}.bad{color:var(--red);font-weight:bold}.neu{color:var(--ind);font-weight:bold}
+  .note{font-size:13px;color:var(--mute);margin-top:10px;max-width:820px}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">B1 · information layer · rebuilt 25 September 2026</span>
+  <h1>Does fracture change the linking number in whole quanta? Read it as a loop.</h1>
+  <p class="sub">A real reader samples the field's angle round a closed loop and adds up the steps, each taken the short way. That sum is <b>always a whole number of turns</b>, so noise can make it the wrong whole number but never a fraction, and asking "how far from an integer?" cannot tell a quantized fracture from a smeared one. Two questions can. <b>Does the loop still close?</b> A change that is not a whole number cannot close smoothly; it leaves a seam, one large jump on the walk, where a real field would have a tear or a zero. <b>How widely do the whole-number changes spread?</b> That is the registered test: quantized if at least 80% of daughters land within ±2 of the parent with at most 3 bits of entropy, scrambled if under 40% do.</p>
+
+  <div class="panel">
+    <div class="row">
+      <div><label>noise per sample <span class="val" id="sv">0.30</span> rad</label><input id="noise" type="range" min="0" max="1.2" step="0.05" value="0.30"/></div>
+      <div><label>samples round the loop</label><select id="ns"><option>16</option><option>32</option><option selected>64</option><option>128</option></select></div>
+      <div><label>the other world</label><select id="wb"><option value="smear" selected>smeared (continuous change, width 0.40)</option><option value="scramble">scrambled (whole numbers, −10 to +10)</option></select></div>
+      <div><label>fracture events <span class="val" id="nv">2000</span></label><input id="nev" type="range" min="200" max="6000" step="200" value="2000"/></div>
+      <div><button id="reseed">new seed</button> <span class="val" id="seedv"></span></div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div><h2>World A — faithful: whole-number change, mostly ±1</h2><canvas id="cA"></canvas></div>
+      <div><h2 id="hB">World B</h2><canvas id="cB"></canvas></div>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th></th><th>within ±2 of parent</th><th>entropy of the change</th><th>registered verdict</th><th>seam flagged</th></tr>
+      <tr><td>World A</td><td id="wA"></td><td id="hA"></td><td id="vA"></td><td id="sA"></td></tr>
+      <tr><td id="lB">World B</td><td id="wB2"></td><td id="hB2"></td><td id="vB"></td><td id="sB"></td></tr>
+    </table>
+    <p class="note" id="verdict"></p>
+  </div>
+
+  <div class="panel">
+    <h2>The ceiling: sweep the noise</h2>
+    <canvas id="cS"></canvas>
+    <p class="note">Solid lines: the share of each world the registered test calls correctly (A "quantized", B "scramble"; for a smeared B the test sees whole numbers near ±1 and cannot object, so the seam flag is B's only witness). Dashed: the seam flag, detections in World B and false alarms in World A. The seam flag answers only the smear question: against the scrambled world it is not used, because a large whole winding also makes large steps round a loop of few samples. The seam threshold is set on separate World-A shots at each noise (their 99.9th percentile), fixed before scoring. <b>The noise where the solid or dashed line you rely on falls is the read-noise ceiling</b>, the honest limit this check reports.</p>
+  </div>
+
+  <p class="note">Rebuilt from Bear's B1-closure-check.html. The earlier page added noise to the answer, which a loop read never does. The companion run is b1_closure_check.py, run B1_CLOSURE_CHECK 20260925_154521, which ports the earlier page, reads the same worlds as a loop, and applies the registered test. This page uses its own seeded random numbers, so its figures match that run in kind, not digit for digit. A stated model: the "smeared" world is a phase ramp that cannot close; a real tear may also show as the field's strength falling to zero on the walk.</p>
+</div>
+<script>
+(function(){
+"use strict";
+const TAU=Math.PI*2;
+let seed=20260925;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let R=mulberry(seed);
+function gauss(){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);}
+function wrap(a){a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI;}
+function kickA(){const r=R();return r<0.5?1:r<0.8?-1:r<0.92?2:-2;}
+function kickB(mode){ if(mode==="smear") return (R()<0.5?1:-1)*(1+gauss()*0.40); return Math.floor(R()*21)-10; }
+// read a field whose angle is T*s round a loop of N samples, noise sp per sample
+function loopRead(T,N,sp){let sum=0,maxStep=0,prev=null,first=null;
+  for(let k=0;k<=N;k++){const kk=k%N;const a=(k<N)?T*TAU*kk/N+sp*gauss():first;
+    if(k===0){first=a;prev=a;continue;} const st=wrap(a-prev);sum+=st;if(Math.abs(st)>maxStep)maxStep=Math.abs(st);prev=a;}
+  return {count:Math.round(sum/TAU),maxStep};}
+function registered(ds){const n=ds.length;let within=0;const h={};ds.forEach(d=>{if(Math.abs(d)<=2)within++;h[d]=(h[d]||0)+1;});
+  let H=0;for(const k in h){const p=h[k]/n;H-=p*Math.log2(p);} within/=n;
+  const call=(within>=0.8&&H<=3)?"quantized":(within<0.4?"scramble":"neither");return {within,H,call,h};}
+function seamThreshold(N,sp,M){const a=[];for(let i=0;i<M;i++){const W0=Math.floor(R()*4);a.push(loopRead(W0+kickA(),N,sp).maxStep);}
+  a.sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(0.999*a.length))];}
+function experiment(N,sp,mode,M){const thr=seamThreshold(N,sp,1500);const dA=[],dB=[];let sA=0,sB=0;
+  for(let i=0;i<M;i++){const W0=Math.floor(R()*4);const p=loopRead(W0,N,sp).count;
+    const a=loopRead(W0+kickA(),N,sp);dA.push(a.count-p);if(a.maxStep>thr)sA++;
+    const b=loopRead(W0+kickB(mode),N,sp);dB.push(b.count-p);if(b.maxStep>thr)sB++;}
+  return {A:registered(dA),B:registered(dB),seamA:sA/M,seamB:sB/M,thr};}
+function drawHist(cv,h,color){const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,hh=Math.round(w*0.55);
+  cv.width=w*dpr;cv.height=hh*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,hh);
+  const pl=34,pb=26,pt=10,pr=8,pw=w-pl-pr,ph=hh-pb-pt;let tot=0,mx=0;for(const k in h){tot+=h[k];}
+  for(let d=-12;d<=12;d++){const v=(h[d]||0)/tot;if(v>mx)mx=v;} mx=Math.max(mx,0.05);
+  c.fillStyle="rgba(60,122,78,0.10)";c.fillRect(pl+(10/25)*pw,pt,(5/25)*pw,ph);
+  for(let d=-12;d<=12;d++){const v=(h[d]||0)/tot;const x=pl+(d+12)/25*pw,bw=pw/25-2,bh=v/mx*ph*0.82;c.fillStyle=color;c.fillRect(x+1,pt+ph-bh,bw,bh);}
+  c.strokeStyle="rgba(28,27,34,0.25)";c.beginPath();c.moveTo(pl,pt+ph);c.lineTo(pl+pw,pt+ph);c.stroke();
+  c.fillStyle="#6b6675";c.font="10px ui-monospace,Menlo,monospace";c.textAlign="center";
+  for(let d=-12;d<=12;d+=4)c.fillText(d,pl+(d+12.5)/25*pw,hh-10);
+  c.textAlign="left";c.fillText("change in whole turns (shaded: within ±2)",pl+2,pt+8);}
+function pct(x){return (100*x).toFixed(1)+"%";}
+function cls(call,want){return call===want?"ok":(call==="neither"?"neu":"bad");}
+function run(){const sp=+document.getElementById("noise").value,N=+document.getElementById("ns").value,mode=document.getElementById("wb").value,M=+document.getElementById("nev").value;
+  document.getElementById("sv").textContent=sp.toFixed(2);document.getElementById("nv").textContent=M;document.getElementById("seedv").textContent="seed "+seed;
+  R=mulberry(seed);const e=experiment(N,sp,mode,M);
+  document.getElementById("hB").textContent=mode==="smear"?"World B — smeared: continuous change, ±(1 + 0.40 × Gaussian)":"World B — scrambled: whole numbers spread evenly over −10 … +10";
+  document.getElementById("lB").textContent=mode==="smear"?"World B (smeared)":"World B (scrambled)";
+  drawHist(document.getElementById("cA"),e.A.h,"#3c7a4e");drawHist(document.getElementById("cB"),e.B.h,"#b8472e");
+  document.getElementById("wA").textContent=pct(e.A.within);document.getElementById("hA").textContent=e.A.H.toFixed(2)+" bits";
+  const vA=document.getElementById("vA");vA.textContent=e.A.call;vA.className=cls(e.A.call,"quantized");
+  document.getElementById("sA").textContent=pct(e.seamA)+" (false alarms)";
+  document.getElementById("wB2").textContent=pct(e.B.within);document.getElementById("hB2").textContent=e.B.H.toFixed(2)+" bits";
+  const vB=document.getElementById("vB");vB.textContent=e.B.call;vB.className=mode==="scramble"?cls(e.B.call,"scramble"):"neu";
+  document.getElementById("sB").textContent=mode==="smear"?pct(e.seamB)+" (detections)":"not used: a large whole winding also makes large steps";
+  const v=document.getElementById("verdict");
+  if(mode==="smear"){v.innerHTML=e.seamB>0.5?"<b>The seam gives the smear away.</b> Every loop count is still a whole number, so the registered test sees an ordinary spread near ±1; the smeared world shows itself only where its loop fails to close. At this noise the seam flag catches "+pct(e.seamB)+" of smeared fractures against "+pct(e.seamA)+" false alarms. Some smears always escape: those that land very near a whole number are, to any reader, whole.":
+    "<b>Past the ceiling for smears.</b> The noise on each sample now makes ordinary steps as large as the seam, so the flag catches only "+pct(e.seamB)+". The counts are still whole numbers, and nothing in them says the change was smeared. Lower the noise or add samples before trusting a verdict about smearing.";}
+  else{v.innerHTML=(e.A.call==="quantized"&&e.B.call==="scramble")?"<b>The registered test decides.</b> The faithful world keeps "+pct(e.A.within)+" of daughters within ±2; the scrambled world only "+pct(e.B.within)+". On loop counts this test is robust: the noise it tolerates is set by how often a sample-level error flips a whole count, not by any fraction.":
+    "<b>Past the ceiling.</b> At this noise, read errors spread even the faithful world's counts, and the registered test no longer calls both worlds correctly. That noise is the ceiling to report.";}
+  sweep(N,mode);}
+function sweep(N,mode){const cv=document.getElementById("cS");const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,hh=Math.round(w*0.42);
+  cv.width=w*dpr;cv.height=hh*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,hh);
+  const pl=40,pb=30,pt=12,pr=10,pw=w-pl-pr,ph=hh-pb-pt;R=mulberry(seed+1);
+  const xs=[],a=[],b=[],sb=[],sa=[];for(let s=0;s<=1.2001;s+=0.1){const e=experiment(N,s,mode,600);xs.push(s);
+    a.push(e.A.call==="quantized"?e.A.within:0);b.push(mode==="scramble"?(e.B.call==="scramble"?1-e.B.within:0):NaN);sb.push(e.seamB);sa.push(e.seamA);}
+  c.strokeStyle="rgba(28,27,34,0.12)";for(let g=0;g<=4;g++){const y=pt+ph*g/4;c.beginPath();c.moveTo(pl,y);c.lineTo(pl+pw,y);c.stroke();}
+  c.fillStyle="#6b6675";c.font="10px ui-monospace,Menlo,monospace";c.textAlign="right";for(let g=0;g<=4;g++)c.fillText((1-g/4).toFixed(2),pl-6,pt+ph*g/4+3);
+  c.textAlign="center";xs.forEach((s,i)=>{if(i%2===0)c.fillText(s.toFixed(1),pl+s/1.2*pw,hh-14);});c.fillText("noise per sample (rad)",pl+pw/2,hh-2);
+  function line(arr,col,dash){c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash||[]);c.beginPath();let st=false;
+    arr.forEach((y,i)=>{if(isNaN(y))return;const X=pl+xs[i]/1.2*pw,Y=pt+ph*(1-y);st?c.lineTo(X,Y):c.moveTo(X,Y);st=true;});c.stroke();c.setLineDash([]);}
+  line(a,"#3c7a4e");if(mode==="scramble")line(b,"#b8472e");else line(sb,"#b8472e",[5,4]);line(sa,"#6b6675",[2,3]);
+  const ly=pt+ph*0.42;c.textAlign="left";c.fillStyle="#3c7a4e";c.fillText("—— A called quantized (share within ±2)",pl+pw*0.55,ly);
+  if(mode==="scramble"){c.fillStyle="#b8472e";c.fillText("—— B called scramble (share outside ±2)",pl+pw*0.55,ly+14);}
+  if(mode==="smear"){c.fillStyle="#b8472e";c.fillText("- - seam detections in B",pl+pw*0.55,ly+28);}c.fillStyle="#6b6675";c.fillText("· · seam false alarms in A",pl+pw*0.55,ly+42);}
+["noise","ns","wb","nev"].forEach(id=>document.getElementById(id).addEventListener("input",run));
+document.getElementById("wb").addEventListener("change",run);document.getElementById("ns").addEventListener("change",run);
+document.getElementById("reseed").onclick=()=>{seed=Math.floor(Math.random()*1e9);run();};
+window.addEventListener("resize",run);run();
+})();
+</script>
+</body>
+</html>

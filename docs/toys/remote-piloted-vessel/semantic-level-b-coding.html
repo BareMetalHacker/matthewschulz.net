@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level-B · goal-oriented coding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0710;--panel:#170f1e;--panel2:#1d1426;--hair:#3a2a45;--hairf:#241a30;
+    --fg:#f3eef7;--mut:#a895b5;--mut2:#6f5c80;
+    --goal:#46d6b0;     /* goal-aware */
+    --faith:#f0a64e;    /* bit-faithful */
+    --rel:#ffd34e;      /* relevant feature */
+    --violet:#b08bf6;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:radial-gradient(900px 600px at 80% -8%,rgba(176,139,246,.12),transparent 60%),var(--void);
+    color:var(--fg);font-family:"Sora",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,40px)}
+  .wrap{max-width:1000px;margin:0 auto}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--goal);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--goal);opacity:.7}
+  h1{font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1.04;margin:0 0 14px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--goal)}
+  .lede{max-width:66ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0 0 6px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .note{margin:16px 0 0;padding:11px 14px;border-left:2px solid var(--violet);background:linear-gradient(90deg,rgba(176,139,246,.08),transparent);font-size:13.5px;color:#d8cfe6;max-width:74ch;border-radius:0 6px 6px 0}
+  .note b{color:var(--violet);font-weight:600}
+  .deck{display:grid;gap:18px;margin-top:28px}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:14px;padding:18px;box-shadow:0 18px 40px -26px rgba(0,0,0,.85)}
+  .ptitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+  .ptitle h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2)}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 14px;max-width:82ch}
+  .row{display:grid;gap:18px}
+  @media(min-width:820px){.row{grid-template-columns:1fr 1fr}}
+  .ctl{margin:0 0 13px}
+  .ctl label{display:block;font-size:11.5px;color:var(--mut);margin:0 0 5px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em}
+  .ctl .v{color:var(--fg)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--goal),var(--violet));outline:none;margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);box-shadow:0 0 0 1px var(--hair);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(176,139,246,.5)}
+  .scene{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}
+  .feat{width:46px;height:46px;border-radius:9px;border:2px solid transparent;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:11px;color:#0a0710;font-weight:700}
+  .feat.rel{border-color:var(--rel);box-shadow:0 0 0 2px rgba(255,211,78,.25)}
+  .alloc{margin:2px 0 4px}
+  .alloc .lab{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut);margin-bottom:4px}
+  .bars{display:flex;gap:4px;align-items:flex-end;height:42px}
+  .bar{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+  .readout{display:grid;gap:9px;margin-top:6px}
+  .ro{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--hairf);padding-bottom:7px;font-size:12.5px}
+  .ro .k{color:var(--mut);font-family:"JetBrains Mono",monospace;font-size:11px}
+  .ro .val{font-family:"JetBrains Mono",monospace;font-weight:500}
+  .ro .val.g{color:var(--goal)} .ro .val.f{color:var(--faith)}
+  .plot{width:100%;aspect-ratio:16/10;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut);margin-top:8px}
+  .legend .ln{width:18px;height:3px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:middle}
+  footer{margin-top:26px;color:var(--mut2);font-size:12px;max-width:82ch;line-height:1.65}
+  footer b{color:var(--mut)} .inl{color:var(--violet);font-weight:600}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Semantic / Level-B · goal-oriented coding</p>
+  <h1>Spend bits on what the<br>task <em>means</em></h1>
+  <p class="lede">Shannon's <strong>Level A</strong> asks whether the symbols arrive. <strong>Level B</strong> asks whether the <em>meaning</em> arrives. Same channel, same bits — but if sender and receiver share the <strong>task</strong>, the sender can spend its scarce bits on the features that matter and leave the rest unsent. This measures the gap between coding for fidelity and coding for the goal — and shows the gap close at high rate, so nothing here beats Shannon.</p>
+  <p class="note"><b>The honest claim.</b> Goal-aware coding does not break the channel limit. At high bit budget both strategies hit 100% — the win is purely at <em>low</em> rate, by allocating bits to task-relevant features. The "meaning" lives in the shared task (which features count): the semantic codebook the channel never carries. This confirms the Level-A/Level-B fence rather than dissolving it.</p>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="ptitle"><h2>The scene &amp; the budget</h2><span class="tag">one target · a task · B bits</span></div>
+      <p class="psub">The target has D features (colored tiles); the task cares only about the <span style="color:var(--rel)">outlined</span> ones. Below, how each strategy spends its B bits across the features.</p>
+      <div class="row">
+        <div>
+          <div class="scene" id="scene"></div>
+          <div class="ctl"><label>D — features in the scene = <span class="v mono" id="dVal">4</span></label><input id="d" type="range" min="2" max="8" step="1" value="4"></div>
+          <div class="ctl"><label>V — values per feature = <span class="v mono" id="vVal">4</span></label><input id="v" type="range" min="2" max="8" step="1" value="4"></div>
+          <div class="ctl"><label>R — task-relevant features = <span class="v mono" id="rVal">1</span></label><input id="r" type="range" min="1" max="4" step="1" value="1"></div>
+          <div class="ctl"><label>B — bit budget = <span class="v mono" id="bVal">2.0</span> bits</label><input id="b" type="range" min="0" max="240" step="1" value="20"></div>
+        </div>
+        <div>
+          <div class="alloc"><div class="lab" style="color:var(--goal)">goal-aware allocation</div><div class="bars" id="barsG"></div></div>
+          <div class="alloc"><div class="lab" style="color:var(--faith)">bit-faithful allocation</div><div class="bars" id="barsF"></div></div>
+          <div class="readout">
+            <div class="ro"><span class="k">task success · goal-aware</span><span class="val g" id="roG">—</span></div>
+            <div class="ro"><span class="k">task success · bit-faithful</span><span class="val f" id="roF">—</span></div>
+            <div class="ro"><span class="k">bits to saturate · goal-aware</span><span class="val g" id="roSatG">—</span></div>
+            <div class="ro"><span class="k">bits to saturate · bit-faithful</span><span class="val f" id="roSatF">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>Task success vs. budget</h2><span class="tag">the gap, and where it closes</span></div>
+      <p class="psub">Sweep the budget. <span style="color:var(--goal)">Goal-aware</span> front-loads the relevant features and saturates early; <span style="color:var(--faith)">bit-faithful</span> spreads bits over everything and saturates only when it can describe the whole object. The vertical line is the current B.</p>
+      <canvas id="plot" class="plot" aria-label="task success versus bit budget"></canvas>
+      <div class="legend">
+        <span><span class="ln" style="background:var(--goal)"></span>goal-aware (Level B)</span>
+        <span><span class="ln" style="background:var(--faith)"></span>bit-faithful (Level A)</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Reading it honestly.</b> This is goal-oriented / semantic coding — Weaver's Level B layered on Shannon's Level A — and it does not beat the channel: the two curves meet at the top once the budget can carry the whole object. The entire advantage is at low rate, and it comes from a resource the channel never transmits: the shared task that says which features carry the meaning. Established framing (rate–distortion, the information bottleneck, and the 6G "semantic communication" program); the toy's only job is to make the Level-A/Level-B gap a number you can watch open and close. The deeper point we keep returning to: meaning rides a layer above the signal, and you reach it not by spending more dB but by agreeing, in advance, on what matters.
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const HUES=[8,40,140,190,260,310,90,220];
+  function feat(b,V){return Math.min(1,Math.pow(2,b)/V);}              // resolvable fraction
+  function successGoal(B,D,V,R){return Math.pow(feat(B/R,V),R);}        // all bits on R relevant
+  function successFaith(B,D,V,R){return Math.pow(feat(B/D,V),R);}       // spread over all D
+  const S={D:4,V:4,R:1,B:2};
+
+  function drawScene(){
+    const host=$("scene"); host.innerHTML="";
+    for(let i=0;i<S.D;i++){
+      const el=document.createElement("div"); el.className="feat"+(i<S.R?" rel":"");
+      const val=(i*3+1)%S.V; el.style.background=`hsl(${HUES[i%HUES.length]} 70% ${45+val*6}%)`;
+      el.textContent=i<S.R?"★":""; host.appendChild(el);
+    }
+  }
+  function drawAlloc(){
+    const full=S.D*Math.log2(S.V);
+    const mk=(host,perFeat)=>{ host.innerHTML="";
+      for(let i=0;i<S.D;i++){ const bar=document.createElement("div"); bar.className="bar";
+        const bits=perFeat(i); const h=Math.max(2,Math.min(42, 42*bits/Math.max(1,Math.log2(S.V))));
+        bar.style.height=h+"px"; bar.style.background=i<S.R?"var(--rel)":"var(--mut2)"; host.appendChild(bar); } };
+    mk($("barsG"), i=> i<S.R ? S.B/S.R : 0);
+    mk($("barsF"), i=> S.B/S.D);
+  }
+  function fmt(x){return (x*100).toFixed(0)+"%";}
+  function updateReadout(){
+    $("roG").textContent=fmt(successGoal(S.B,S.D,S.V,S.R));
+    $("roF").textContent=fmt(successFaith(S.B,S.D,S.V,S.R));
+    $("roSatG").textContent=(S.R*Math.log2(S.V)).toFixed(1)+" bits";
+    $("roSatF").textContent=(S.D*Math.log2(S.V)).toFixed(1)+" bits";
+  }
+  function drawPlot(){
+    const cv=$("plot"); const dpr=Math.min(window.devicePixelRatio||1,2);
+    const rect=cv.getBoundingClientRect(); cv.width=Math.round(rect.width*dpr); cv.height=Math.round(rect.height*dpr);
+    const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=rect.width,H=rect.height,pad={l:40,r:14,t:12,b:28};
+    ctx.clearRect(0,0,W,H);
+    const Bmax=S.D*Math.log2(S.V);
+    ctx.strokeStyle="#241a30"; ctx.fillStyle="#a895b5"; ctx.font='10px "JetBrains Mono",monospace'; ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){const yy=pad.t+(H-pad.t-pad.b)*g/4; ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke(); ctx.fillText((100-25*g)+"%",6,yy+3);}
+    ctx.textAlign="center"; ctx.fillText("bit budget  B",(pad.l+W-pad.r)/2,H-6); ctx.textAlign="left";
+    // current B line
+    const xB=pad.l+(W-pad.l-pad.r)*S.B/Bmax; ctx.strokeStyle="rgba(176,139,246,.6)"; ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(xB,pad.t);ctx.lineTo(xB,H-pad.b);ctx.stroke();ctx.setLineDash([]);
+    const curve=(fn,col)=>{ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.beginPath();
+      for(let i=0;i<=120;i++){const B=Bmax*i/120;const y=fn(B,S.D,S.V,S.R);const xx=pad.l+(W-pad.l-pad.r)*B/Bmax;const yy=pad.t+(H-pad.t-pad.b)*(1-y);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();};
+    curve(successFaith,"#f0a64e"); curve(successGoal,"#46d6b0");
+  }
+  function refresh(){ drawScene(); drawAlloc(); updateReadout(); drawPlot(); }
+
+  $("d").addEventListener("input",e=>{S.D=+e.target.value;$("dVal").textContent=S.D; if(S.R>S.D){S.R=S.D;$("r").value=S.R;$("rVal").textContent=S.R;} $("r").max=S.D; $("b").value=Math.min($("b").value, Math.round(S.D*Math.log2(S.V)*10*3)); refresh();});
+  $("v").addEventListener("input",e=>{S.V=+e.target.value;$("vVal").textContent=S.V;refresh();});
+  $("r").addEventListener("input",e=>{S.R=Math.min(+e.target.value,S.D);$("rVal").textContent=S.R;refresh();});
+  $("b").addEventListener("input",e=>{ const Bmax=S.D*Math.log2(S.V); S.B=(+e.target.value/240)*Bmax; $("bVal").textContent=S.B.toFixed(1); refresh(); });
+  // init B slider mapping
+  (function(){ const Bmax=S.D*Math.log2(S.V); $("b").value=Math.round(S.B/Bmax*240); $("bVal").textContent=S.B.toFixed(1); })();
+  let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawPlot,150);});
+  refresh();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Decoupling — spin mass vs spin pattern</title>
+<style>
+:root{--bg:#14161a;--ink:#e7e3da;--dim:#9a958b;--line:#3a3f47;--teal:#1d9e75;--blue:#378add;--coral:#d85a30;--amber:#d8a24f}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:14px}
+h1{font-size:16px;margin:0 0 2px}.sub{color:var(--dim);font-size:12px;margin-bottom:10px}
+canvas{background:#101216;border-radius:12px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+label{font-size:12px;color:var(--dim)}input[type=range]{accent-color:var(--teal);width:160px}
+button{background:#1c2026;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+button.on{background:var(--teal);border-color:var(--teal);color:#08120d;font-weight:600}
+.cap{font-size:11px;color:var(--dim);margin-top:6px;max-width:760px}
+</style></head><body>
+<h1>The decoupling: spinning MASS vs spinning the PATTERN</h1>
+<div class="sub">Both deliver angular momentum. Left drags 12 masses around. Right moves only a phase — the dots stay home.</div>
+<canvas id="c" width="760" height="380"></canvas>
+<div class="row">
+  <button id="play" class="on">⏸ Pause</button>
+  <label>mode m <input type="range" id="m" min="1" max="7" step="2" value="3"></label>
+  <label>speed <input type="range" id="spd" min="0" max="100" value="45"></label>
+</div>
+<div class="cap" id="cap"></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let playing=true,m=3,speed=45,t=0;
+const L=190,R=540,CY=200,rad=95;
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ Pause':'▶ Play';e.target.classList.toggle('on',playing);};
+document.getElementById('m').oninput=e=>m=+e.target.value;
+document.getElementById('spd').oninput=e=>speed=+e.target.value;
+function head(x1,y1,x2,y2,c,w){const a=Math.atan2(y2-y1,x2-x1),h=8,ah=0.45;
+ x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+ x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a-ah),y2-h*Math.sin(a-ah));x.moveTo(x2,y2);x.lineTo(x2-h*Math.cos(a+ah),y2-h*Math.sin(a+ah));x.stroke();}
+function draw(){
+  x.clearRect(0,0,760,380);
+  x.fillStyle='#e7e3da';x.font='600 13px sans-serif';x.textAlign='center';
+  // LEFT — spin the mass: dots physically rotate by angle t
+  x.strokeStyle='#3a3f47';x.lineWidth=1.2;x.beginPath();x.arc(L,CY,rad,0,7);x.stroke();
+  for(let i=0;i<12;i++){const th=2*Math.PI*i/12 + t;          // <-- mass position rotates
+    const px=L+rad*Math.cos(th),py=CY+rad*Math.sin(th);
+    x.fillStyle='#d85a30';x.beginPath();x.arc(px,py,6,0,7);x.fill();
+    head(px,py,px-13*Math.sin(th),py+13*Math.cos(th),'#d85a30',1.5);}
+  x.fillStyle='#d85a30';x.fillText('spin the mass',L,CY+rad+44);
+  x.fillStyle='#9a958b';x.font='10.5px sans-serif';
+  x.fillText('every dot travels · drags inertia',L,CY+rad+61);
+  x.fillText('pay ½Iω² to start AND stop',L,CY+rad+76);
+  // RIGHT — spin the pattern: dots FIXED on a WAVY rim whose hump-count = m
+  x.strokeStyle='#3a3f47';x.lineWidth=1.2;x.beginPath();x.arc(R,CY,rad,0,7);x.stroke();
+  // draw the m-lobed wave as a filled rippled rim (the humps show m clearly)
+  x.beginPath();
+  for(let i=0;i<=240;i++){const th=2*Math.PI*i/240;
+    const rr=rad+18*Math.cos(m*th - t);                      // <-- m humps, rotating
+    const px=R+rr*Math.cos(th),py=CY+rr*Math.sin(th);
+    i?x.lineTo(px,py):x.moveTo(px,py);}
+  x.closePath();x.fillStyle='#378add22';x.fill();x.strokeStyle='#378add';x.lineWidth=1.6;x.stroke();
+  // fixed dots, colored by the rotating pattern (+ lobes vs − lobes obvious)
+  for(let i=0;i<24;i++){const th=2*Math.PI*i/24;            // <-- dot fixed
+    const px=R+rad*Math.cos(th),py=CY+rad*Math.sin(th);
+    const v=Math.cos(m*th - t);
+    const col=v>0.33?'#1d9e75':(v<-0.33?'#378add':'#5b5f66');
+    x.fillStyle=col;x.beginPath();x.arc(px,py,7,0,7);x.fill();}
+  x.fillStyle='#1d9e75';x.font='600 13px sans-serif';x.fillText('spin the pattern (OAM / density wave)',R,CY+rad+44);
+  x.fillStyle='#9a958b';x.font='10.5px sans-serif';
+  x.fillText('dots stay put · only the +/− lobes rotate',R,CY+rad+61);
+  x.fillText('carries angular momentum ∝ m · little inertia dragged',R,CY+rad+76);
+  x.fillStyle='#e7e3da';x.font='600 15px sans-serif';x.fillText('The decoupling: mass moves (left) vs only phase moves (right)',380,28);
+  x.fillStyle='#5dcaa5';x.font='600 12px sans-serif';
+  x.fillText('m = '+m+'  →  '+m+' lobe-pair'+(m>1?'s':'')+' around the rim · angular momentum ∝ '+m,R,CY+rad+95);
+}
+let last=performance.now();
+function loop(now){const dt=(now-last)/1000;last=now;if(playing)t+=dt*(0.2+speed/100*2.5);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+document.getElementById('cap').textContent='Same angular momentum delivered — left hauls twelve masses around the ring; right just sweeps a phase pattern over stationary dots. That is why moving angular momentum as a wave is cheap: you never pay the inertia of dragging mass. (The efficiency win is for carrying/switching angular momentum in a field — not for thrusting a heavy payload.)';
+</script><div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body></html>

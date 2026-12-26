@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Loop Walk Bench v1.0 — carrying an arrow across fifteen domains</title>
+<style>
+:root{
+  --paper:#f6f4ef; --panel:#fffefb; --panel2:#eeebe2;
+  --ink:#1b1c19; --ink2:#53534b; --ink3:#8b8a7f;
+  --rule:#dcd8cd; --rule2:#c2bdaf;
+  --pos:#1a7f5e; --neg:#5b52c9; --warn:#ad6a12; --stop:#9c2b2b; --proved:#0d5f78;
+  --r:3px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:400 16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 26px 96px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+header{padding:62px 0 30px;display:flex;flex-wrap:wrap;gap:34px;align-items:center;
+  display:-webkit-box;display:-webkit-flex;display:flex}
+header>.htext{-webkit-flex:1 1 420px;flex:1 1 420px;min-width:300px}
+h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  font-size:46px;font-weight:600;letter-spacing:-.018em;line-height:1.04;margin:0 0 6px}
+.ver{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.18em;color:var(--pos);
+  text-transform:uppercase;margin:0 0 12px}
+.lede{font-size:17.5px;line-height:1.55;color:var(--ink2);margin:0 0 14px;max-width:52ch}
+.meta{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11.5px;color:var(--ink3);line-height:1.75}
+.glyph{-webkit-flex:0 0 220px;flex:0 0 220px;text-align:center}
+.glyph svg{width:210px;height:210px;display:inline-block;cursor:pointer}
+.orbit{-webkit-animation:orbit 5.2s cubic-bezier(.5,0,.5,1) 1 forwards;animation:orbit 5.2s cubic-bezier(.5,0,.5,1) 1 forwards}
+.carry{-webkit-animation:carry 5.2s cubic-bezier(.5,0,.5,1) 1 forwards;animation:carry 5.2s cubic-bezier(.5,0,.5,1) 1 forwards}
+.wedge{opacity:0;-webkit-animation:fadein .8s ease 5s 1 forwards;animation:fadein .8s ease 5s 1 forwards}
+@-webkit-keyframes orbit{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(360deg)}}
+@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@-webkit-keyframes carry{from{-webkit-transform:rotate(0)}to{-webkit-transform:rotate(-317deg)}}
+@keyframes carry{from{transform:rotate(0)}to{transform:rotate(-317deg)}}
+@keyframes fadein{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .orbit{animation:none;transform:rotate(360deg)}
+  .carry{animation:none;transform:rotate(-317deg)}
+  .wedge{opacity:1;animation:none}}
+.glyph figcaption{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--ink3);line-height:1.5}
+
+section{padding-top:50px}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);
+  border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:11px}
+h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:26px;font-weight:600;letter-spacing:-.012em;margin:0 0 10px;line-height:1.2}
+h3{font-size:15.5px;font-weight:600;margin:22px 0 5px}
+p{margin:0 0 13px;color:var(--ink2);max-width:74ch}
+p strong,li strong,td strong{color:var(--ink);font-weight:600}
+.note{background:var(--panel2);border-left:3px solid var(--rule2);padding:13px 17px;
+  border-radius:0 var(--r) var(--r) 0;font-size:14.2px;color:var(--ink2);margin:16px 0;max-width:none}
+.note.warn{border-left-color:var(--warn)}
+
+.grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:18px -4px 8px}
+.grid>*{-webkit-flex:1 1 192px;flex:1 1 192px;margin:4px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);
+  padding:11px 13px;cursor:pointer;position:relative;overflow:hidden;
+  -webkit-transition:.14s;transition:.14s}
+.card:hover{border-color:var(--rule2)}
+.card:focus{outline:2px solid var(--pos);outline-offset:2px}
+.card.on{border-color:var(--pos);background:var(--panel2)}
+.card.tier-p:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--proved)}
+.card .dom{font-size:13.6px;font-weight:600;line-height:1.3}
+.card .arw{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.4}
+.detail{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);
+  padding:20px 22px;margin-top:10px}
+.detail .row{display:-webkit-flex;display:flex;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.detail .row:last-child{border-bottom:none}
+.detail .k{-webkit-flex:0 0 156px;flex:0 0 156px;color:var(--ink3);font-size:12.4px;
+  font-family:ui-monospace,monospace;letter-spacing:.03em;padding-top:1px;padding-right:14px}
+.detail .v{-webkit-flex:1;flex:1;color:var(--ink)}
+.pill{display:inline-block;padding:1px 9px;border-radius:11px;font-size:11.5px;
+  border:1px solid var(--rule2);font-family:ui-monospace,monospace;letter-spacing:.04em}
+.pill.m{color:var(--pos);border-color:var(--pos)}
+.pill.p{color:var(--proved);border-color:var(--proved)}
+.pill.n{color:var(--warn);border-color:var(--warn)}
+
+/* the dial */
+.dial{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px}
+.shapes{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px 14px}
+.shapes>button{-webkit-flex:1 1 auto;flex:1 1 auto;margin:3px;font:inherit;font-size:12.8px;
+  padding:7px 12px;background:transparent;color:var(--ink2);border:1px solid var(--rule2);
+  border-radius:15px;cursor:pointer;-webkit-transition:.14s;transition:.14s}
+.shapes>button:hover{border-color:var(--ink3);color:var(--ink)}
+.shapes>button.on{background:var(--pos);border-color:var(--pos);color:#fff;font-weight:600}
+.dout .hk{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:20px;
+  font-weight:600;color:var(--ink);margin-bottom:5px}
+.dout .why{font-size:14.3px;color:var(--ink2);margin-bottom:12px}
+.dout .who{font-family:ui-monospace,monospace;font-size:12.2px;color:var(--ink3);
+  border-top:1px solid var(--rule);padding-top:10px;line-height:1.75}
+.dout .who b{color:var(--pos);font-weight:400}
+
+/* the gate */
+.gate{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px}
+.inputs{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -10px 12px}
+.field{margin:0 10px 10px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.field label{font-size:11.5px;color:var(--ink3);letter-spacing:.09em;text-transform:uppercase;
+  font-family:ui-monospace,monospace;margin-bottom:5px}
+.field input{width:130px;padding:7px 10px;font-size:15px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--rule2);border-radius:var(--r);font-family:ui-monospace,monospace}
+.snr{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:34px;line-height:1.15;font-weight:600}
+.presets{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -3px 14px}
+.presets>button{margin:3px;font:inherit;font-size:12.4px;padding:4px 11px;border-radius:13px;
+  border:1px solid var(--rule2);background:transparent;color:var(--ink2);cursor:pointer}
+.presets>button:hover{border-color:var(--pos);color:var(--ink)}
+.verdict{padding:14px 17px;border-radius:var(--r);background:var(--panel2);
+  border-left:3px solid var(--pos);font-size:14.4px;color:var(--ink2)}
+.verdict.bad{border-left-color:var(--stop)}
+.verdict b{color:var(--ink)}
+
+/* diagnostic */
+.diag{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px}
+.q{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;
+  padding:11px 0;border-bottom:1px solid var(--rule);-webkit-align-items:center;align-items:center}
+.q:last-of-type{border-bottom:none}
+.q .qt{-webkit-flex:1 1 300px;flex:1 1 300px;font-size:14.4px;color:var(--ink);padding-right:14px}
+.q .qt em{color:var(--ink3);font-style:normal;font-size:12.6px;display:block;margin-top:2px}
+.yn{-webkit-flex:0 0 132px;flex:0 0 132px;display:-webkit-flex;display:flex}
+.yn button{-webkit-flex:1;flex:1;margin-right:5px;padding:6px 0;font:inherit;font-size:13px;
+  background:transparent;color:var(--ink2);border:1px solid var(--rule2);border-radius:var(--r);cursor:pointer}
+.yn button.sel{background:var(--pos);border-color:var(--pos);color:#fff;font-weight:600}
+.dv{margin-top:16px;padding:16px 18px;border-radius:var(--r);background:var(--panel2);
+  border-left:3px solid var(--rule2);font-size:14.4px;color:var(--ink2)}
+.dv .vh{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px;
+  font-weight:600;color:var(--ink);margin-bottom:5px;display:block}
+
+.ff{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:18px -4px}
+.ff>*{-webkit-flex:1 1 286px;flex:1 1 286px;margin:4px}
+.ffc{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:13px 15px}
+.ffc .not{font-weight:600;font-size:14.2px;color:var(--stop);line-height:1.35}
+.ffc .why{font-size:13.2px;color:var(--ink2);margin-top:5px;line-height:1.5}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--ink3);font-size:11.4px;letter-spacing:.1em;
+  text-transform:uppercase;border-bottom:1px solid var(--rule2);padding:8px 12px 8px 0;
+  font-family:ui-monospace,monospace}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink2)}
+td.first{color:var(--ink);font-weight:500}
+ol{color:var(--ink2);padding-left:0;list-style:none}
+ol li{margin-bottom:11px;padding-left:34px;position:relative;max-width:74ch}
+ol li .num{position:absolute;left:0;top:1px;font-family:ui-monospace,monospace;font-size:11.5px;
+  color:var(--ink3);border:1px solid var(--rule2);border-radius:50%;width:23px;height:23px;
+  line-height:21px;text-align:center}
+ul.plain{list-style:none;padding-left:0;color:var(--ink2)}
+ul.plain li{margin-bottom:8px;padding-left:16px;position:relative;max-width:74ch}
+ul.plain li:before{content:"—";position:absolute;left:0;color:var(--ink3)}
+footer{margin-top:62px;padding-top:22px;border-top:1px solid var(--rule);
+  font-size:12.6px;color:var(--ink3);line-height:1.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="htext">
+    <h1>The Loop Walk Bench</h1>
+    <p class="ver">version 1.0 · the lessons-learned carry file</p>
+    <p class="lede">Carry an arrow around a closed path and it comes home turned. Fifteen fields have a name for that. This is all fifteen, what to attach to each one, and what it cost us to find out.</p>
+    <p class="meta">Companion to <em>Loop Walking: A Field Guide</em> · CC BY 4.0<br>
+    Matthew "Bear" Schulz · ORCID 0009-0000-0956-5743<br>
+    Ships with every deposit in this program. Works offline. No network calls.</p>
+  </div>
+  <figure class="glyph" style="margin:0">
+    <svg viewBox="0 0 200 200" id="hglyph" role="img" aria-label="An arrow carried once around a closed loop returns rotated by a defect angle.">
+      <circle cx="100" cy="100" r="62" fill="none" stroke="#c2bdaf" stroke-width="1.4" stroke-dasharray="2 4"/>
+      <g class="wedge">
+        <path d="M100 38 A62 62 0 0 1 132.9 47.6" fill="none" stroke="#9c2b2b" stroke-width="2.4"/>
+        <text x="100" y="26" text-anchor="middle" font-size="11" fill="#9c2b2b" font-family="ui-monospace,monospace">holonomy</text>
+      </g>
+      <g opacity=".34">
+        <line x1="100" y1="38" x2="100" y2="14" stroke="#8b8a7f" stroke-width="2"/>
+        <path d="M100 12 l-4 7 h8 z" fill="#8b8a7f"/>
+      </g>
+      <g class="orbit" style="-webkit-transform-origin:100px 100px;transform-origin:100px 100px">
+        <g transform="translate(100,38)">
+          <g class="carry" style="-webkit-transform-origin:0 0;transform-origin:0 0">
+            <line x1="0" y1="0" x2="0" y2="-24" stroke="#1a7f5e" stroke-width="2.4"/>
+            <path d="M0 -26 l-4.4 7.6 h8.8 z" fill="#1a7f5e"/>
+          </g>
+          <circle r="3.4" fill="#1a7f5e"/>
+        </g>
+      </g>
+    </svg>
+    <figcaption>one lap · click to replay</figcaption>
+  </figure>
+</header>
+
+<section>
+  <div class="eyebrow">00 — what the thing is</div>
+  <h2>One paragraph, before anything else</h2>
+  <p>Choose a base space — arc length along a curve, the parameter of your data, a ring of stations. Attach a frame at every point of it. Transport that frame by a stated rule, all the way around and back to the start. <strong>What comes home changed is the holonomy.</strong> A differential geometer calls that setup a principal bundle with a connection; you can do the whole thing without ever using those words, and the measurement is the same either way.</p>
+  <p>The essential property, and the one people forget: <strong>holonomy is a difference.</strong> Frame at the end against frame at the start. There is no absolute value to report. Every classic result in this family is an interferometer or a paired comparison, and not by convention — the quantity has nothing absolute to say.</p>
+</section>
+
+<section id="substrates">
+  <div class="eyebrow">01 — the catalogue</div>
+  <h2>The same arrow, fifteen names</h2>
+  <p>Pick a substrate. It tells you what plays the part of the arrow, what the loop is made of, what comes home changed, whether anyone has measured how much the reading wobbles when nothing is wrong — and what the off-the-shelf tool is, where one exists.</p>
+  <p><strong>Two of the fifteen have a floor that is a theorem rather than a measurement.</strong> They carry a rule down the left edge. Everywhere else, somebody has to do a run.</p>
+  <div class="grid" id="grid"></div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section id="dial">
+  <div class="eyebrow">02 — pick your hook</div>
+  <h2>The dial</h2>
+  <p>The hook is what you attach to the substrate before you start walking. Getting it wrong is the most expensive error available, because everything downstream is honest and wrong together. <strong>Turn the dial to the shape your data actually has</strong> — not the shape you wish it had — and it names the hook, says why, and shows who else in the catalogue is holding the same shape.</p>
+  <div class="dial">
+    <div class="shapes" id="shapes"></div>
+    <div class="dout" id="dout"></div>
+  </div>
+  <div class="note"><strong>What the dial cannot do for you.</strong> Some data has to be decomposed before it has a shape at all. A GPS time series or a weather-radar sweep is a composite; it becomes a loop walk only once you break it into vectors and find the component that winds up or down. Look for the rotating part first. If nothing rotates, nothing here applies, and that is a fast, cheap answer.</div>
+</section>
+
+<section id="gate">
+  <div class="eyebrow">03 — the gate before any claim</div>
+  <h2>Effect over floor</h2>
+  <p>Between the instrument and the claim sits one number you cannot skip: the size of your effect divided by the size of the floor. <strong>Below one, no sample size rescues you</strong> — the thing you are measuring is smaller than the wobble of the same object sitting still.</p>
+  <p>The presets are real cases from this program, labelled by the lesson rather than by the molecule, because the lesson is what transfers.</p>
+  <div class="gate">
+    <div class="inputs">
+      <div class="field"><label for="eff">Effect size</label><input id="eff" type="number" step="any" value="0.46"></div>
+      <div class="field"><label for="flr">Noise floor</label><input id="flr" type="number" step="any" value="0.18"></div>
+      <div class="field"><label>Ratio</label><div class="snr" id="snr">2.6</div></div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="note warn"><strong>This ratio is a gate, not a leaderboard.</strong> It rules channels out reliably. It does <em>not</em> rank them confidently — that ranking was validated on the corpus that produced its own effect sizes, which was partly circular, and it failed its first genuinely out-of-sample test.</div>
+</section>
+
+<section id="diagnostic">
+  <div class="eyebrow">04 — is your quantity this object?</div>
+  <h2>Five questions</h2>
+  <p>This object gets rediscovered roughly once per field per generation. That is nobody's fault — it is what happens when a quantity is natural enough to fall out of a dozen setups. Before claiming yours is new, answer these. Question five does the work, and it is checkable in one run.</p>
+  <div class="diag">
+    <div id="questions"></div>
+    <div class="dv" id="dverdict"></div>
+  </div>
+</section>
+
+<section id="falsefriends">
+  <div class="eyebrow">05 — each one cost something</div>
+  <h2>False friends</h2>
+  <p>Pairs that look like the same object and are not. Every one was paid for here — a wrong bar, a retracted section, a week.</p>
+  <div class="ff" id="ff"></div>
+</section>
+
+<section id="oam">
+  <div class="eyebrow">06 — the second channel</div>
+  <h2>Quadrature, and the twist that carries momentum</h2>
+  <p>Quadrature means two readings of the same oscillation a quarter-cycle apart, carrying phase that neither carries alone.</p>
+  <div class="note"><strong>The test that separates a real quadrature pair from mere perpendicularity:</strong> are they the same oscillation a quarter cycle apart <em>in time</em>? Yes → deep quadrature, it carries phase. Only perpendicular in space with no time offset → geometry wearing a costume.</div>
+  <h3>The settled pairs</h3>
+  <table>
+  <thead><tr><th>Domain</th><th>The pair</th><th>What the pairing buys</th></tr></thead>
+  <tbody>
+  <tr><td class="first">Mechanical</td><td>position &amp; velocity</td><td>The original pair. Displacement maximum sits where velocity is zero.</td></tr>
+  <tr><td class="first">Circular motion</td><td>velocity &amp; centripetal acceleration</td><td>Tangent perpendicular to radius, always. Centripetal force does <strong>no work</strong> — it only turns. Circular motion is quadrature made mechanical.</td></tr>
+  <tr><td class="first">Electrical</td><td>voltage &amp; current in a capacitor or inductor</td><td>The source of reactive power — energy sloshing with no net work, and you can watch it on a scope.</td></tr>
+  <tr><td class="first">Radio</td><td>I and Q</td><td>Every phone splits the signal this way because the pair carries full phase and doubles the data. Quadrature as deployed engineering, in your pocket.</td></tr>
+  <tr><td class="first">Acoustic</td><td>pressure &amp; velocity in a <em>standing</em> wave</td><td>Pressure node is velocity antinode. Why organ pipes work. In a travelling sound wave they are in phase.</td></tr>
+  <tr><td class="first">Music DSP</td><td>a note &amp; its analytic twin</td><td>Pitch trackers build the quadrature partner of a sound to read instantaneous phase.</td></tr>
+  </tbody>
+  </table>
+  <div class="note warn"><strong>The fence, and it is over-claimed constantly.</strong> In a <em>travelling</em> light wave E and B are in phase, not in quadrature. They are 90° apart only in a standing wave.</div>
+
+  <h3>Orbital angular momentum — the recognition ladder</h3>
+  <p>Momentum carried by a wave's twist rather than by its mass. The ladder is not about which cases are real. They are all real. It is about which ones people already connect to the same object.</p>
+  <p><strong>Recognised:</strong> optical vortex beams — the donut beam, used in tweezers and comms. Spiral-galaxy density waves. <strong>Hurricanes and tornadoes.</strong></p>
+  <p><strong>Real, and rarely connected to it:</strong> acoustic and ultrasonic vortex beams. Electron and neutron vortex beams. Gravitational-wave OAM. The rotational components of water and seismic waves.</p>
+  <h3>Why acoustic vortices are underused, honestly</h3>
+  <p>They are simple, cheap and powerful — a ring of phased transducers. The reasons they are unpopular are practical, not fundamental, which is exactly why a builder has an opening:</p>
+  <ul class="plain">
+    <li><strong>Optics got there first and got the funding.</strong> Laser OAM exploded in the 1990s. Acoustics is behind in attention, not in merit.</li>
+    <li><strong>No monopoly application yet.</strong> Optical OAM rode the telecom bandwidth wave. Acoustic OAM's best targets — particle manipulation, tissue and non-destructive imaging, underwater comms — are real but newer and fragmented.</li>
+    <li><strong>Phased-array control was expensive until recently.</strong> Cheap microcontrollers and multi-channel drivers only just made a lab phased ring trivial.</li>
+    <li><strong>Acoustics reads as unglamorous.</strong> Prestige flows to photonics and quantum. That is a perception gap, not a physics gap.</li>
+  </ul>
+  <div class="note"><strong>The fence stays the filter.</strong> Pick one real task and measure that you beat the conventional tool. An open lane is not the same as a result.</div>
+</section>
+
+<section id="dayone">
+  <div class="eyebrow">07 — day one on a new substrate</div>
+  <h2>Before you walk your first loop</h2>
+  <ol id="steps"></ol>
+  <p>Steps 1 through 8 take about ninety minutes. Skipping them has cost this program a shelved paper, a withdrawn section, and four separate experiments run on a channel whose effect was one eleventh of its own noise.</p>
+</section>
+
+<footer>Released CC BY 4.0. Reuse, teach from it, remix — attribution appreciated, permission not required.<br>
+Numbers marked <span class="pill m">MEASURED</span> trace to a run log; <span class="pill p">PROVED</span> to a cited theorem; UNMEASURED means nobody has done it yet, including us.<br>
+This file is the carry-forward record for the whole program. Every deposit ships the current version; every substrate that gets worked adds a row.</footer>
+
+</div>
+
+<script>
+/* ES5 only. No arrow functions, no template literals, no const/let, no spread,
+   no Array.from, no findIndex. Runs in anything back to about 2011. */
+(function(){
+"use strict";
+function id(s){return document.getElementById(s);}
+function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e;}
+function txt(e,s){e.appendChild(document.createTextNode(s));return e;}
+
+var D=[
+ {"d":"Foucault pendulum","a":"swing plane","loop":"one rotation of the Earth","home":"the plane has precessed","int":"—","cont":"precession angle, sets latitude","flr":"UNMEASURED here","st":"m","note":"The oldest version anyone has stood next to. Nothing twists the pendulum; the floor turns beneath it.","shape":"closed","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"GPS station ring","a":"the local strain frame","loop":"a polygon of stations","home":"an accumulated rotation","int":"—","cont":"rotor sweep amplitude","flr":"UNMEASURED — and skipping it shelved a paper","st":"n","note":"Ring shape turned out to matter: swap to the worst-conditioned valid polygon and a control channel flipped dirty.","shape":"array","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Crystal / metal lattice","a":"the lattice step","loop":"a circuit around a dislocation","home":"the circuit fails to close","int":"Burgers vector — an integer","cont":"elastic strain field","flr":"UNMEASURED here","st":"m","note":"A Burgers circuit is a loop walk with a name from 1939. Step atom to atom; the closure failure is the defect.","shape":"closed","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Gravity Probe B","a":"a gyroscope's spin axis","loop":"one orbit of the Earth","home":"axis drifted from the guide star","int":"—","cont":"geodetic precession, ~6.6 arcsec/yr","flr":"UNMEASURED here","st":"m","note":"Spacetime curvature is not waiting to be proven — this is the same holonomy on a bigger loop, already measured.","shape":"paired","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Robotics / the falling cat","a":"body orientation","loop":"a cycle in shape space","home":"net reorientation, zero angular momentum","int":"—","cont":"the geometric phase of the gait","flr":"UNMEASURED here","st":"m","note":"Nothing pushes on the cat. It changes shape in a loop and comes home facing elsewhere.","shape":"closed","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Quasar array (ICRF)","a":"apparent position","loop":"the array as a whole, over years","home":"a systematic drift pattern","int":"—","cont":"secular aberration, µas/yr","flr":"UNMEASURED here","st":"m","note":"No single quasar says anything. The pattern across the array is the signal — which is the array figure, at the largest scale available.","shape":"array","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Coiled optical fibre","a":"the polarisation","loop":"the fibre's path in space","home":"polarisation rotated","int":"—","cont":"solid angle swept by the propagation direction","flr":"UNMEASURED here","st":"m","note":"The tangent indicatrix made literal — the arrow is the direction the light is going.","shape":"closed","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Aharonov–Bohm","a":"electron phase","loop":"two paths around a solenoid","home":"fringes displaced","int":"flux quantum","cont":"the phase shift","flr":"UNMEASURED here","st":"m","note":"The field is zero everywhere the electron goes. The potential is not, and the loop reads it.","shape":"paired","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Berry phase (spin)","a":"the quantum state","loop":"a circuit in parameter space","home":"an extra phase, path-dependent","int":"—","cont":"half the enclosed solid angle","flr":"UNMEASURED here","st":"m","note":"Berry's original needs the circuit traversed slowly. Aharonov and Anandan removed that: any cyclic evolution, however fast, keeps the geometric part.","shape":"closed","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Relativistic velocity space","a":"the spatial axes of a boosted frame","loop":"a closed circuit of boosts in rapidity space","home":"the axes come back rotated","int":"—","cont":"the Thomas–Wigner angle","flr":"PROVED — rapidity space has constant curvature −1/c²; angle = enclosed hyperbolic area, exactly","st":"p","note":"Two pure boosts do not compose to a pure boost. What is left over is a rotation, and it equals the hyperbolic area the circuit encloses — Gauss–Bonnet with K = −1. Checked two independent ways (boost-product polar decomposition against enclosed area) across seven circuits: worst disagreement 6.6e−14. Nothing torques the gyroscope. The geometry of velocity space does it.","shape":"commute","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Integer forest / prime tower","a":"golden-angle heading","loop":"the compass walk to an integer","home":"a closure deficit","int":"Ω(n), rung, determinant address","cont":"the deficit D(n)","flr":"PROVED — Baker's theorem, effective and uniform","st":"p","note":"One of only two substrates here whose floor is discharged by citation rather than by a run — the other is velocity space. log 2 and log 3 are not chosen; they are what the primes are.","shape":"integers","shelf":"Not catalogued in this corpus. If you know the standard tool for this substrate, that is a contribution."},
+ {"d":"Protein backbone","a":"the Bishop normal","loop":"the Cα trace","home":"a defect angle","int":"knot determinant |Δ(−1)|","cont":"writhe, defect angle","flr":"35.81° defect · 0.1886 |Wr| — MEASURED, 24,864 conformers","st":"m","note":"The floor is larger than the knotted-vs-unknotted gap of 3.3°. That single fact retired a classifier claim.","shape":"arc","shelf":"AlphaKnot 2.0 (HOMFLY-PT, to 12 crossings, reports composite knots) · KnotProt 2.0 · Topoly · Knoto-ID · KymoKnot · pKNOT v2. These are mature and better at naming a knot than this instrument is."},
+ {"d":"DNA duplex","a":"the base-pair frame","loop":"the helical axis — not either strand","home":"twist and writhe","int":"linking number Lk","cont":"Tw and Wr, which sum to Lk","flr":"1.360°/bp twist — MEASURED, 48 ensembles","st":"m","note":"Walking a backbone instead of the axis inverted a sign twice. The strands wind around the curve; they are not the curve.","shape":"closed","shelf":"3DNA / CURVES+ for helical parameters. Topology tooling is thinner here than for proteins."},
+ {"d":"RNA backbone","a":"the frame on the P trace","loop":"the phosphate backbone itself","home":"writhe, ACN, defect","int":"determinant","cont":"average crossing number","flr":"0.0640 |Wr| · 0.1258 ACN — MEASURED, 3,214 conformers","st":"m","note":"RNA is single-stranded and folds back on itself, so here the backbone IS the curve. That does not carry over to DNA.","shape":"arc","shelf":"AlphaKnot 2.0 · Topoly · Knoto-ID. Same lineage as the protein tools."},
+ {"d":"Nucleosomal DNA","a":"the base-pair frame","loop":"the superhelical axis, ~1.65 turns","home":"a large negative writhe","int":"ΔLk per nucleosome","cont":"axis writhe ≈ −0.46","flr":"~0.18 — MEASURED on crystal replicates","st":"m","note":"Three substrates, three floors, spanning a factor of three. One floor does not serve three claims.","shape":"paired","shelf":"3DNA / CURVES+ for the base-pair frame. No topology package specific to superhelical axes is catalogued here."}
+];
+
+var SHAPES=[
+ {k:"array",  n:"A sparse array of fixed points",
+  hook:"A polygon circuit — and vary its order and placement",
+  why:"The reading is what the loop encloses, not its outline. Changing the ring's size and position triangulates the source. Shape matters more than you expect: swapping to the worst-conditioned valid polygon flipped a control channel dirty and that is what shelved a paper."},
+ {k:"closed", n:"A closed curve",
+  hook:"The integer channel — winding, linking, determinant",
+  why:"Noise cannot make a loop go around one and a half times. This is the one hook that is immune to the floor, which is why it is worth the extra work to get a genuinely closed curve."},
+ {k:"arc",    n:"An open arc",
+  hook:"A multi-seed mean with its spread — never one number",
+  why:"The start and end tangents differ, so the reading depends on where you first pointed. Three starting frames on one unchanging structure spanned 12.653°."},
+ {k:"paired", n:"One object in two states",
+  hook:"A paired difference",
+  why:"Holonomy has no absolute value. Every classic result in this family is a differential — apo against holo, before against after, predicted against solved."},
+ {k:"commute",n:"Two transformations that refuse to commute",
+  hook:"Whatever is left after you undo the net transformation",
+  why:"The failure to commute is the holonomy; you do not need a field to point at. Compose two boosts and what is left over is a rotation."},
+ {k:"integers",n:"Integers",
+  hook:"Both channels, and skip the floor run",
+  why:"On the integers the floor is a theorem — Baker's bound on linear forms in logarithms. Proved, effective, uniform. This is the one substrate that pays back a floor measurement you never have to make."},
+ {k:"symm",   n:"A quantity that vanishes by symmetry on part of your corpus",
+  hook:"Its unsigned twin",
+  why:"Signed writhe cancels on a knot that is its own mirror image; the same integral with absolute values does not. One line of algebra, knowable before any data exists."},
+ {k:"lonely", n:"One object, no partner at all",
+  hook:"A population prior — but check its spread first",
+  why:"A tight prior can detect. A loose one cannot, at any sample size. Measure the spread before you build anything on top of it."}
+];
+
+var FF=[
+ ["Total curvature is not holonomy.","The theorem runs one way only."],
+ ["Twist, writhe and linking are three things.","And two of the three are not integers."],
+ ["Chern classes vanish identically over a curve.","There is nothing to compute. We looked."],
+ ["Chern\u2013Simons gives Jones, not Alexander.","The famous bridge is not automatically yours if your invariant is the Alexander determinant."],
+ ["The turning number is a winding number but NOT a knot invariant.","Projection-dependent and antipodally odd \u2014 a pose read, not a shape read."],
+ ["Purity is not confidence.","It is a vote-fraction estimate. It can fall while replicate agreement rises, and on one structure it did exactly that."],
+ ["Agreement is not certainty.","Replicate consensus went 50% to 100% on an answer the object cannot have, while purity fell."],
+ ["\u201CZero curvature\u201D is a boundary, not a blend.","It is where two signed regimes meet, and nothing is superposed there."],
+ ["Subduction is not a geometric operation.","Torsion, shear and translation act on a frame. Subduction is a geological process and does not belong in that list."],
+ ["A SHA-256 is not an identity check.","It confirms the bytes arrived. It is computed on whatever you fetched \u2014 including the wrong accession, cleanly."],
+ ["A determinant is an address, never a resident.","Two different knots can share one. An address tells you where to look, not who lives there."]
+];
+
+var STEPS=[
+ ["Find your repeats.","Several legitimate answers to the same question \u2014 ensemble models, repeat depositions, simulation frames. No repeats is your first problem, not a detail."],
+ ["Measure the floor.","Spread across those repeats. No labels, no hard computation, usually minutes."],
+ ["Build one fake example with a known answer","and run the whole pipeline on it. If it cannot recover a number you put in yourself, stop."],
+ ["Divide the expected effect by the floor.","Below one, that channel cannot answer your question. Do not run it."],
+ ["Check for a symmetry that kills your reading.","Knowable from the definition, before any data exists."],
+ ["Assert identity out of band.","A checksum proves the bytes arrived; it can never prove you asked for the right thing."],
+ ["Write down what \u201Cinconclusive\u201D looks like","before collecting anything."],
+ ["Search the literature for your framing,","not just your result."]
+];
+
+var PRESETS=[
+ ["An effect one eleventh of its floor",3.3,35.81,"Four separate experiments were run on this channel before anyone measured the floor. All four were predictable failures, without labels, before any of them ran."],
+ ["A symmetry blind spot",4.313,0.1886,"On a 51-curve label-verified corpus this reads 0.9808 on chiral cases and 0.5128 on symmetric ones \u2014 0.82 over the mixed set. The split is knowable from the definition in one line of algebra. A good ratio is not a guarantee."],
+ ["A paired comparison that worked",0.46,0.18,"This one held up \u2014 as a paired comparison against a synthetic of known answer, which is exactly what a ratio this size supports."],
+ ["An artefact at 460\u00d7 the floor",82.9,0.18,"The largest ratio in the whole program, and it is measuring a modelling artefact rather than the object."],
+ ["Precision that was only agreement",0.19,1.36,"Looked like precision until a floor existed. It is agreement, not resolution."]
+];
+
+var Q=[
+ ["Is it base-point independent?","Same answer wherever on the loop you start."],
+ ["Is it additive over glued loops?","Walk two loops sharing an edge; the answers add."],
+ ["Is it zero on a trivial loop?","A loop that encloses nothing returns nothing."],
+ ["Does its sign flip under mirroring?","Reflect the whole configuration and read again."],
+ ["Does its sign flip when the observer moves to the antipode?","Read it from the opposite side of the sphere."]
+];
+
+/* ---------- catalogue ---------- */
+var TIER={m:["MEASURED or classical","m"],p:["PROVED","p"],n:["MISSING \u2014 and it cost","n"]};
+var grid=id("grid"),det=id("detail");
+function mkcard(x,i){
+  var c=el("div","card"+(x.st==="p"?" tier-p":""));
+  c.tabIndex=0;
+  txt(el("div","dom"),x.d);
+  var a=el("div","dom");txt(a,x.d);
+  var b=el("div","arw");txt(b,"carries: "+x.a);
+  c.appendChild(a);c.appendChild(b);
+  c.onclick=function(){pick(i);};
+  c.onkeydown=function(e){var k=e.which||e.keyCode;if(k===13||k===32){e.preventDefault();pick(i);}};
+  return c;
+}
+for(var i=0;i<D.length;i++){grid.appendChild(mkcard(D[i],i));}
+function drow(k,v){
+  var r=el("div","row"),a=el("div","k"),b=el("div","v");
+  txt(a,k);txt(b,v);r.appendChild(a);r.appendChild(b);return r;
+}
+function pick(i){
+  var x=D[i],j;
+  for(j=0;j<grid.childNodes.length;j++){
+    grid.childNodes[j].className="card"+(D[j].st==="p"?" tier-p":"")+(j===i?" on":"");
+  }
+  while(det.firstChild)det.removeChild(det.firstChild);
+  var h=el("h3");h.style.margin="0 0 6px";txt(h,x.d);det.appendChild(h);
+  var p=el("p");p.style.margin="0 0 13px";p.style.fontSize="14px";txt(p,x.note);det.appendChild(p);
+  det.appendChild(drow("What is carried",x.a));
+  det.appendChild(drow("The loop",x.loop));
+  det.appendChild(drow("What comes home",x.home));
+  det.appendChild(drow("Integer channel",x.int));
+  det.appendChild(drow("Continuous channel",x.cont));
+  var r=el("div","row"),ka=el("div","k"),vb=el("div","v");
+  txt(ka,"Noise floor");
+  var pill=el("span","pill "+TIER[x.st][1]);txt(pill,TIER[x.st][0]);
+  vb.appendChild(pill);txt(vb," "+x.flr);
+  r.appendChild(ka);r.appendChild(vb);det.appendChild(r);
+  det.appendChild(drow("Off the shelf",x.shelf));
+  var sh=null,s;
+  for(s=0;s<SHAPES.length;s++){if(SHAPES[s].k===x.shape)sh=SHAPES[s];}
+  det.appendChild(drow("Data shape",sh?sh.n+" \u2192 "+sh.hook:"\u2014"));
+}
+
+/* ---------- the dial ---------- */
+var shapesBox=id("shapes"),dout=id("dout");
+function turn(k){
+  var s=null,i;
+  for(i=0;i<SHAPES.length;i++){if(SHAPES[i].k===k)s=SHAPES[i];}
+  for(i=0;i<shapesBox.childNodes.length;i++){
+    shapesBox.childNodes[i].className=(SHAPES[i].k===k?"on":"");
+  }
+  while(dout.firstChild)dout.removeChild(dout.firstChild);
+  txt(el("div","hk"),"");
+  var hk=el("div","hk");txt(hk,s.hook);dout.appendChild(hk);
+  var wy=el("div","why");txt(wy,s.why);dout.appendChild(wy);
+  var who=el("div","who"),names=[];
+  for(i=0;i<D.length;i++){if(D[i].shape===k)names.push(D[i].d);}
+  txt(who,"Same shape in the catalogue:  ");
+  if(names.length){
+    for(i=0;i<names.length;i++){
+      var bb=el("b");txt(bb,names[i]);who.appendChild(bb);
+      if(i<names.length-1)txt(who,"  ·  ");
+    }
+  } else { txt(who,"nothing yet \u2014 an empty row is an invitation."); }
+  dout.appendChild(who);
+}
+for(var si=0;si<SHAPES.length;si++){
+  (function(k){
+    var b=el("button");txt(b,SHAPES[si].n);
+    b.onclick=function(){turn(k);};
+    shapesBox.appendChild(b);
+  })(SHAPES[si].k);
+}
+
+/* ---------- the gate ---------- */
+var GEARS=[
+ [0, "The gate is shut.","Your effect is smaller than the wobble of the thing sitting still. No sample size fixes this. Measure something else, or find a tighter observable."],
+ [1, "Paired comparisons only.","Compare the object to itself: two states, before and after, predicted against solved. Do not compare across different objects."],
+ [3, "Ranking and correlation.","Rank and correlate, holding the obvious covariates. State the confound you did not control."],
+ [10,"A screen, at a stated recall.","Defensible if you quote the recall and the work saved, and name any symmetry blind spot."],
+ [30,"Classification is on the table.","It still needs an out-of-sample corpus. This ratio has failed one before."]
+];
+function calc(extra){
+  var e=parseFloat(id("eff").value)||0, f=parseFloat(id("flr").value)||0;
+  var r=f>0?Math.abs(e)/Math.abs(f):0, k=0, i;
+  id("snr").innerHTML="";
+  txt(id("snr"), r<10?r.toFixed(2):r.toFixed(0));
+  for(i=0;i<GEARS.length;i++){if(r>=GEARS[i][0])k=i;}
+  var v=id("verdict");
+  v.className="verdict"+(k===0?" bad":"");
+  while(v.firstChild)v.removeChild(v.firstChild);
+  var b=el("b");txt(b,GEARS[k][1]);v.appendChild(b);
+  txt(v," "+GEARS[k][2]);
+  if(extra){
+    var d=el("div");d.style.marginTop="9px";d.style.fontSize="13.5px";d.style.color="var(--ink3)";
+    txt(d,extra);v.appendChild(d);
+  }
+}
+var pw=id("presets");
+for(var pi=0;pi<PRESETS.length;pi++){
+  (function(p){
+    var b=el("button");txt(b,p[0]);
+    b.onclick=function(){id("eff").value=p[1];id("flr").value=p[2];calc(p[3]);};
+    pw.appendChild(b);
+  })(PRESETS[pi]);
+}
+id("eff").oninput=function(){calc();};
+id("flr").oninput=function(){calc();};
+
+/* ---------- five questions ---------- */
+var A=[null,null,null,null,null];
+var qw=id("questions");
+for(var qi=0;qi<Q.length;qi++){
+  (function(n){
+    var d=el("div","q"),t=el("div","qt");
+    txt(t,Q[n][0]);
+    var em=el("em");txt(em,Q[n][1]);t.appendChild(em);
+    var yn=el("div","yn"),labs=["Yes","No"],bi;
+    for(bi=0;bi<2;bi++){
+      (function(k){
+        var b=el("button");txt(b,labs[k]);
+        b.onclick=function(){
+          A[n]=(k===0);
+          for(var z=0;z<yn.childNodes.length;z++){yn.childNodes[z].className=(z===k?"sel":"");}
+          verdict();
+        };
+        yn.appendChild(b);
+      })(bi);
+    }
+    d.appendChild(t);d.appendChild(yn);qw.appendChild(d);
+  })(qi);
+}
+function verdict(){
+  var v=id("dverdict"),n=0,i,head,body,col;
+  for(i=0;i<5;i++){if(A[i]!==null)n++;}
+  while(v.firstChild)v.removeChild(v.firstChild);
+  if(n<5){
+    var s=el("span","vh");txt(s,n+" of 5 answered");v.appendChild(s);
+    txt(v,"The verdict names what you are holding and how to compute it.");
+    v.style.borderLeftColor="#c2bdaf";return;
+  }
+  if(!(A[0]&&A[1]&&A[2])){
+    head="Not this object.";col="#9c2b2b";
+    var miss=[];
+    if(!A[0])miss.push("base-point independence");
+    if(!A[1])miss.push("additivity over glued loops");
+    if(!A[2])miss.push("vanishing on a trivial loop");
+    body="It fails "+miss.join(" and ")+". Those three are what make a quantity a holonomy at all, so nothing on this bench transfers to it. That is a useful answer \u2014 it saves you the afternoon of looking for the analogy.";
+  } else if(!A[3]){
+    head="The unsigned cousin.";col="#ad6a12";
+    body="Questions 1 to 3 pass but the sign does not flip under mirroring, so you are holding the unsigned twin \u2014 a real quantity answering a different question. It does not cancel where the signed one does, which is exactly why it survives on symmetric cases where the signed version reads zero.";
+  } else if(A[4]){
+    head="You have it \u2014 and it is a dipole.";col="#5b52c9";
+    body="All four structural tests pass, so you are holding this object under your field's local name. The sign flips at the antipode, which makes it a pose read rather than a shape read: averaging over viewpoint will destroy it. Report it per-viewpoint, never pooled. The turning number is the worked example.";
+  } else {
+    head="You have it \u2014 and it is a monopole.";col="#1a7f5e";
+    body="All four structural tests pass and the sign holds at the antipode, so you are holding this object under your field's local name, and it is a shape read. Averaging over viewpoint is how you should compute it, not something that destroys it. Writhe is the worked example.";
+  }
+  var sp=el("span","vh");txt(sp,head);v.appendChild(sp);
+  txt(v,body);v.style.borderLeftColor=col;
+}
+
+/* ---------- false friends ---------- */
+var fw=id("ff");
+for(var fi=0;fi<FF.length;fi++){
+  var c=el("div","ffc"),a1=el("div","not"),b1=el("div","why");
+  txt(a1,FF[fi][0]);txt(b1,FF[fi][1]);
+  c.appendChild(a1);c.appendChild(b1);fw.appendChild(c);
+}
+
+/* ---------- day one ---------- */
+var sw=id("steps");
+for(var ti=0;ti<STEPS.length;ti++){
+  var li=el("li"),num=el("span","num");
+  txt(num,String(ti+1));li.appendChild(num);
+  var st=el("strong");txt(st,STEPS[ti][0]);li.appendChild(st);
+  txt(li," "+STEPS[ti][1]);
+  sw.appendChild(li);
+}
+
+/* ---------- glyph replay ---------- */
+var hg=id("hglyph");
+hg.onclick=function(){
+  var ns=hg.getElementsByTagName("g"),i;
+  for(i=0;i<ns.length;i++){
+    var cls=ns[i].getAttribute("class");
+    if(cls&&(cls==="orbit"||cls==="carry"||cls==="wedge")){
+      ns[i].setAttribute("class","");
+      /* force reflow */
+      if(hg.getBoundingClientRect)hg.getBoundingClientRect();
+      ns[i].setAttribute("class",cls);
+    }
+  }
+};
+
+/* ---------- boot ---------- */
+var start=0;
+for(var bi2=0;bi2<D.length;bi2++){if(D[bi2].d==="GPS station ring")start=bi2;}
+pick(start);
+turn("array");
+calc(PRESETS[2][3]);
+verdict();
+})();
+</script>
+</body>
+</html>

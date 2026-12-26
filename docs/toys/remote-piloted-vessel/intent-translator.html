@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Intent Translator · a self-tuning glyph language</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600&display=swap" rel="stylesheet">
+<style>
+  :root{--void:#04090b;--panel:#0a1418;--panel2:#0d1c20;--hair:#1d3940;--hairf:#13282d;--fg:#eaf4f2;--mut:#83a9a6;--mut2:#4e6e6c;--teal:#34e0c2;--gold:#f3b13e;--violet:#9fb6ff;--red:#fb6f6f;--green:#39d39a}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:radial-gradient(1100px 700px at 80% -10%,rgba(52,224,194,.10),transparent 60%),radial-gradient(800px 500px at 5% 112%,rgba(243,177,62,.06),transparent 55%),var(--void);color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,42px)}
+  .wrap{max-width:1040px;margin:0 auto}.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);margin:0 0 14px;display:flex;align-items:center;gap:10px}.eyebrow::before{content:"";width:28px;height:1px;background:var(--teal);opacity:.7}
+  h1{font-family:"Cormorant Garamond",serif;font-size:clamp(32px,6vw,58px);font-weight:600;line-height:1.02;margin:0 0 8px}h1 em{font-style:italic;color:var(--gold)}
+  .sub{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut2);margin:0 0 18px}
+  .lede{max-width:72ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0}.lede strong{color:var(--fg);font-weight:600}.lede em{color:var(--teal);font-style:normal}
+  .deck{display:grid;gap:18px;margin-top:28px}.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:16px;padding:20px;box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
+  .ptitle{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}.ptitle h2{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:600;margin:0}.ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut2);margin-left:auto}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 16px;max-width:86ch}
+  .intents{display:flex;gap:9px;flex-wrap:wrap}
+  .ib{border:1px solid var(--hair);border-radius:10px;padding:9px 13px;background:#081316;color:var(--fg);cursor:pointer;font-size:13px;display:flex;flex-direction:column;gap:2px;min-width:120px;transition:.15s}
+  .ib:hover{border-color:var(--teal);transform:translateY(-1px)}.ib.sel{border-color:var(--gold);box-shadow:0 0 0 1px rgba(243,177,62,.3)}
+  .ib .lb{font-weight:600}.ib .tg{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+  .ib .tg.critical{color:var(--red)}.ib .tg.routine{color:var(--teal)}.ib .tg.chatter{color:var(--mut2)}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--hairf)}
+  .ctl label{display:block;font-size:11px;color:var(--mut);margin:0 0 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}.ctl label .v{color:var(--fg)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:240px;max-width:60vw;height:7px;border-radius:7px;background:linear-gradient(90deg,var(--red),var(--gold),var(--teal));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);cursor:pointer}
+  .tog{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:9px;padding:9px 14px;font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;align-self:flex-end}.tog[data-on=true]{border-color:var(--gold);color:var(--gold)}.tog .k{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .regs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .reg{display:flex;flex-direction:column;align-items:center;gap:7px;transition:.25s}
+  .reg canvas{width:84px;height:84px;border-radius:10px;background:#020708;box-shadow:0 0 0 1px var(--hair);image-rendering:pixelated}
+  .reg.lost{opacity:.18;filter:grayscale(1)}
+  .reg .role{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut2)}
+  .reg .val{font-size:13px;font-weight:600}.reg.lost .val{text-decoration:line-through;color:var(--mut2)}
+  .reg .rob{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--mut2)}
+  .arrow{text-align:center;color:var(--mut2);font-family:"JetBrains Mono",monospace;font-size:11px;margin:14px 0}
+  .recv{display:grid;gap:14px}@media(min-width:640px){.recv{grid-template-columns:1fr 190px}}
+  .decoded{font-family:"Cormorant Garamond",serif;font-size:clamp(22px,3.4vw,32px);line-height:1.2;color:var(--fg)}
+  .decoded .core{color:var(--gold)}.decoded .ref{color:var(--teal)}.decoded .lost{color:var(--mut2);font-style:italic;font-size:.7em}
+  .safelamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--hair);border-radius:13px;padding:14px;background:var(--panel)}
+  .safelamp .bulb{width:46px;height:46px;border-radius:50%;background:#08110f;border:1px solid var(--hair);display:grid;place-items:center}.safelamp .bulb::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--mut2);transition:.3s}
+  .safelamp[data-s=ok] .bulb::after{background:var(--green);box-shadow:0 0 20px 2px rgba(57,211,154,.5)}
+  .safelamp[data-s=bad] .bulb::after{background:var(--red);box-shadow:0 0 20px 2px rgba(251,111,111,.5)}
+  .safelamp .t{font-size:12px;text-align:center;color:var(--mut)}.safelamp[data-s=ok] .t b{color:var(--green)}.safelamp[data-s=bad] .t b{color:var(--red)}
+  .bars{display:grid;gap:7px;margin-top:6px}
+  .bar{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;font-size:12px}
+  .bar .nm{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .bar .track{height:9px;background:#081316;border-radius:6px;overflow:hidden}.bar .fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--violet));border-radius:6px;transition:width .3s}
+  .bar .cl{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--gold)}
+  .stat{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}.stat .s .n{font-family:"JetBrains Mono",monospace;font-size:20px;color:var(--teal)}.stat .s .l{font-size:10px;color:var(--mut);font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+  footer{margin-top:24px;color:var(--mut2);font-size:12px;max-width:86ch;line-height:1.7}footer b{color:var(--mut)}footer .inl{color:var(--teal);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Goal-oriented · self-tuning · graceful</p>
+  <h1>The <em>Intent</em> Translator</h1>
+  <p class="sub">a language that spends its clarity on what matters</p>
+  <p class="lede">Pick an intent. The translator encodes it as a composed glyph — <strong>core</strong> (the irreducible operation), <strong>mantle</strong> (subject), <strong>rim</strong> (modifier) — and places each register on a vibrational mode by how much it matters. Then drag the water from clear to murk. Watch the fragile detail fall away first while the <strong>critical core holds</strong> — <em>if</em> the language is tuning itself. Turn auto-tune off and a life-or-death "FAULT" degrades exactly like idle chatter. That difference is the whole point.</p>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="ptitle"><h2>Compose an intent</h2><span class="tag">frames, not words</span></div>
+      <div class="intents" id="intents"></div>
+      <div class="row">
+        <div class="ctl"><label>channel clarity · <span class="v mono" id="kV">clear</span></label><input id="k" type="range" min="0" max="100" value="100"></div>
+        <button class="tog" id="auto" data-on="true" aria-pressed="true"><span class="k">self-tuning</span> on</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>The transmission</h2><span class="tag">register → mode by priority</span></div>
+      <p class="psub">Each register rides a mode chosen for its job. The core sits on the most robust (lowest) mode — and when self-tuning is on, a <em>critical</em> core gets the very lowest, hardiest mode plus a handedness flag. Modifiers ride fragile high modes that blur out first. Lost registers fade.</p>
+      <div class="regs" id="regs"></div>
+      <div class="stat">
+        <div class="s"><div class="n" id="sReg">3</div><div class="l">registers sent</div></div>
+        <div class="s"><div class="n" id="sBits">—</div><div class="l">entropy-coded bits</div></div>
+        <div class="s"><div class="n" id="sSurv">3/3</div><div class="l">survived channel</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>What arrives</h2><span class="tag">truncation = coarsening, not corruption</span></div>
+      <div class="recv">
+        <div class="decoded" id="decoded">—</div>
+        <div class="safelamp" id="safe" data-s="ok"><div class="bulb"></div><div class="t" id="safeT"><b>intent intact</b></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>The codebook, tuning itself</h2><span class="tag">frequency → cheaper codes</span></div>
+      <p class="psub">Every time you send an intent, the language notes it. Frequent intents earn shorter codes (entropy coding); the bars show usage, and the code length on the right shrinks for the ones you lean on. Send the same intent a few times and watch its cost drop.</p>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <footer>
+    <b>What's real, and what's the lens.</b> Every mechanism is established: <span class="inl">goal-oriented / semantic communication</span> (send the intent, not the words), <span class="inl">entropy coding</span> (frequent → short), <span class="inl">unequal error protection</span> (critical → robust), <span class="inl">progressive / scalable coding</span> (a truncated message is a coarser valid one), and <span class="inl">rate-adaptive modulation</span> (spend modes to match the channel). None beats Shannon. The synthesis is putting them all on one eigenmode alphabet so the registers are <em>physically</em> ordered by robustness, and designing the grammar so the core carries irreducible meaning — which is what turns "low bandwidth" from dangerous into merely terse. <span class="inl">The language doesn't get quieter under pressure; it gets more essential.</span>
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";const $=id=>document.getElementById(id);
+  // eigenmode engine (reused, verified elsewhere)
+  function jacobi(M){const n=M.length;const A=M.map(r=>r.slice());const V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+    for(let sw=0;sw<100;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-16)break;
+      for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-14)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+        for(let kk=0;kk<n;kk++){const kp=A[kk][p],kq=A[kk][q];A[kk][p]=c*kp-s*kq;A[kk][q]=s*kp+c*kq;}
+        for(let kk=0;kk<n;kk++){const pk=A[p][kk],qk=A[q][kk];A[p][kk]=c*pk-s*qk;A[q][kk]=s*pk+c*qk;}
+        for(let kk=0;kk<n;kk++){const vp=V[kk][p],vq=V[kk][q];V[kk][p]=c*vp-s*vq;V[kk][q]=s*vp+c*vq;}}}
+    const ev=[];for(let i=0;i<n;i++)ev.push({val:A[i][i],vec:V.map(r=>r[i])});ev.sort((a,b)=>a.val-b.val);return ev;}
+  function build(N){const idx={},cells=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){idx[i+","+j]=cells.length;cells.push([i,j]);}
+    const n=cells.length;const L=Array.from({length:n},()=>new Array(n).fill(0));
+    cells.forEach(([i,j],a)=>{let d=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([di,dj])=>{const kk=(i+di)+","+(j+dj);if(idx[kk]!==undefined){d++;L[a][idx[kk]]=-1;}});L[a][a]=d;});
+    return {N,cells,ev:jacobi(L)};}
+  function col(v){const a=Math.min(1,Math.abs(v)),g=Math.pow(a,.65);return v>=0?[8+(243-8)*g|0,14+(177-14)*g|0,14+(62-14)*g|0]:[4+(52-4)*g|0,14+(224-14)*g|0,16+(194-16)*g|0];}
+  function renderVec(cv,N,cells,vals,hand){const ctx=cv.getContext("2d");const D=cv.width;ctx.fillStyle="#020708";ctx.fillRect(0,0,D,D);const cw=D/N;let mx=1e-6;vals.forEach(v=>{if(Math.abs(v)>mx)mx=Math.abs(v);});cells.forEach(([i,j],a)=>{const c=col((hand||1)*vals[a]/mx);ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(j*cw,i*cw,Math.ceil(cw),Math.ceil(cw));});}
+
+  const G=build(5);const nMode=G.ev.length;
+  // mode picks by robustness: low index = robust
+  const M_CRIT=1, M_CORE=2, M_SUBJ=Math.round(nMode*0.45), M_MOD=nMode-3;
+
+  // intent ontology (frames)
+  const INTENTS=[
+    {label:"FAULT",tag:"critical",op:"FAULT",subj:"ballast",mod:"at 3rd fork"},
+    {label:"ALL-STOP",tag:"critical",op:"HOLD",subj:"self",mod:"now"},
+    {label:"MAP",tag:"routine",op:"map",subj:"field",mod:"sector 7"},
+    {label:"REPORT",tag:"routine",op:"report",subj:"channel",mod:"nominal 3.2m"},
+    {label:"PING",tag:"chatter",op:"query",subj:"swarm",mod:"who's near"},
+  ];
+  const usage={};INTENTS.forEach(it=>usage[it.label]=1);
+  const St={sel:INTENTS[0],k:1.0,auto:true};
+
+  // survival thresholds: register survives if clarity >= thr (lower thr = hardier)
+  function thresholds(it){
+    const crit=it.tag==="critical";
+    // core: critical+auto gets the hardiest slot
+    const coreThr=(crit&&St.auto)?0.06:(crit?0.30:(St.auto?0.22:0.30));
+    return {core:coreThr,mantle:0.50,rim:0.80};
+  }
+  function coreMode(it){return (it.tag==="critical"&&St.auto)?M_CRIT:M_CORE;}
+
+  // build intent buttons
+  const ih=$("intents");INTENTS.forEach(it=>{const b=document.createElement("button");b.className="ib"+(it===St.sel?" sel":"");
+    b.innerHTML=`<span class="lb">${it.label}</span><span class="tg ${it.tag}">${it.tag}</span>`;
+    b.addEventListener("click",()=>{St.sel=it;usage[it.label]++;[...ih.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");render();});
+    ih.appendChild(b);});
+
+  function render(){
+    const it=St.sel, thr=thresholds(it), k=St.k;
+    const survCore=k>=thr.core, survMant=k>=thr.mantle, survRim=k>=thr.rim;
+    // registers
+    const regs=[
+      {role:"core · operation",val:it.op,mode:coreMode(it),surv:survCore,rob:"robust",hand:it.tag==="critical"?-1:1},
+      {role:"mantle · subject",val:it.subj,mode:M_SUBJ,surv:survMant,rob:"mid"},
+      {role:"rim · modifier",val:it.mod,mode:M_MOD,surv:survRim,rob:"fragile"},
+    ];
+    const rh=$("regs");rh.innerHTML="";
+    regs.forEach(r=>{const d=document.createElement("div");d.className="reg"+(r.surv?"":" lost");
+      const cv=document.createElement("canvas");cv.width=G.N;cv.height=G.N;cv.style.width="84px";cv.style.height="84px";d.appendChild(cv);renderVec(cv,G.N,G.cells,G.ev[r.mode].vec,r.hand);
+      const role=document.createElement("div");role.className="role";role.textContent=r.role;d.appendChild(role);
+      const val=document.createElement("div");val.className="val";val.textContent=r.val;d.appendChild(val);
+      const rob=document.createElement("div");rob.className="rob";rob.textContent="mode "+r.mode+" · "+r.rob;d.appendChild(rob);
+      rh.appendChild(d);});
+    // decoded
+    let html="";
+    if(!survCore){html=`<span class="lost">⚠ signal below floor — nothing legible arrived</span>`;}
+    else{html=`<span class="core">${it.op}</span>`;
+      html+= survMant?` <span class="ref">${it.subj}</span>`:` <span class="lost">[subject lost]</span>`;
+      html+= survRim?` <span class="ref">${it.mod}</span>`:` <span class="lost">[detail lost]</span>`;}
+    $("decoded").innerHTML=html;
+    // safety lamp
+    const critical=it.tag==="critical";const safe=(!critical)||survCore;
+    $("safe").dataset.s=safe?"ok":"bad";
+    $("safeT").innerHTML = critical ? (survCore?"<b>critical intent intact</b>":"<b>CRITICAL INTENT LOST</b>") : (survCore?"<b>intent intact</b>":"<b>message dropped</b>");
+    // stats
+    const nSent=3, nSurv=(survCore?1:0)+(survMant?1:0)+(survRim?1:0);
+    $("sReg").textContent=nSent;$("sSurv").textContent=nSurv+"/"+nSent;
+    const tot=Object.values(usage).reduce((a,b)=>a+b,0);const p=usage[it.label]/tot;const bits=Math.max(2,Math.ceil(-Math.log2(p))+nSurv*2);
+    $("sBits").textContent=bits;
+    // codebook bars
+    const bh=$("bars");bh.innerHTML="";const mx=Math.max(...Object.values(usage));
+    INTENTS.forEach(x=>{const tot2=Object.values(usage).reduce((a,b)=>a+b,0);const px=usage[x.label]/tot2;const codeLen=Math.max(2,Math.ceil(-Math.log2(px)));
+      const row=document.createElement("div");row.className="bar";
+      row.innerHTML=`<span class="nm">${x.label}</span><span class="track"><span class="fill" style="width:${100*usage[x.label]/mx}%"></span></span><span class="cl">${codeLen} bits</span>`;
+      bh.appendChild(row);});
+  }
+
+  $("k").addEventListener("input",e=>{St.k=+e.target.value/100;$("kV").textContent=St.k>0.8?"clear":St.k>0.5?"hazy":St.k>0.25?"murky":"near-blind";render();});
+  $("auto").addEventListener("click",()=>{St.auto=!St.auto;$("auto").dataset.on=St.auto;$("auto").setAttribute("aria-pressed",St.auto);$("auto").lastChild.textContent=St.auto?" on":" off";render();});
+
+  render();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

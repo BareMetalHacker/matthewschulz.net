@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test A · J6 crossover kill-test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#070b16;          /* deep instrument background */
+    --panel:#0f1626;        /* panel slate */
+    --panel2:#131d31;       /* raised slate */
+    --hair:#26324f;         /* hairline / grid */
+    --hair-faint:#1a2238;
+    --fg:#e9edf7;           /* primary text */
+    --mut:#7e8cad;          /* muted */
+    --mut2:#566187;         /* fainter */
+    --topo:#36d6c3;         /* topological code — teal */
+    --vote:#f4b43c;         /* voting / consensus — amber */
+    --swarm:#ef74b0;        /* swarm — rose */
+    --violet:#9a86f5;       /* common-mode zone / xi */
+    --pass:#37d399;         /* verdict supported */
+    --fail:#fb6f6f;         /* verdict not-supported */
+    --shadow:0 1px 0 rgba(255,255,255,.03), 0 18px 40px -24px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -8%, rgba(154,134,245,.10), transparent 60%),
+      radial-gradient(900px 600px at 8% 4%, rgba(54,214,195,.06), transparent 55%),
+      var(--ink);
+    color:var(--fg);
+    font-family:"Space Grotesk",system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(16px,3vw,40px);
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  mono,.mono,.num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+
+  /* ---- header ---- */
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--violet);margin:0 0 14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--violet);opacity:.7}
+  h1{
+    font-size:clamp(30px,5.4vw,52px);font-weight:700;line-height:1.02;margin:0 0 14px;
+    letter-spacing:-.018em;
+  }
+  h1 .b{color:var(--topo)} h1 .c{color:var(--vote)} h1 .d{color:var(--swarm)}
+  .lede{max-width:64ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0 0 6px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .kill{
+    margin:16px 0 0;padding:11px 14px;border-left:2px solid var(--violet);
+    background:linear-gradient(90deg,rgba(154,134,245,.08),transparent);
+    font-size:13.5px;color:#c9d0e6;max-width:72ch;border-radius:0 6px 6px 0;
+  }
+  .kill b{color:var(--violet);font-weight:600}
+
+  /* ---- layout ---- */
+  .deck{display:grid;gap:18px;margin-top:28px}
+  .panel{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--hair);border-radius:14px;padding:18px 18px 20px;
+    box-shadow:var(--shadow);
+  }
+  .panel > .ptitle{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px;flex-wrap:wrap;
+  }
+  .ptitle h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2)}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 14px;max-width:80ch}
+
+  @media(min-width:880px){
+    .row{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+  }
+
+  /* ---- controls ---- */
+  .console{display:grid;gap:16px}
+  .xirow{display:grid;gap:9px}
+  .xilabels{display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .xilabels .lo{color:var(--topo)} .xilabels .hi{color:var(--violet)}
+  .track{position:relative;height:40px}
+  .fieldstrip{position:absolute;inset:0;border-radius:8px;overflow:hidden;border:1px solid var(--hair)}
+  .fieldstrip canvas{display:block;width:100%;height:100%}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+    background:linear-gradient(90deg,var(--topo),var(--violet));outline:none;margin:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--ink);box-shadow:0 0 0 1px var(--hair),0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(154,134,245,.5)}
+
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .ctl label{display:block;font-size:11.5px;color:var(--mut);margin:0 0 5px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+  .ctl .val{color:var(--fg)}
+  .seg{display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+  .seg button{
+    flex:1;background:transparent;border:0;color:var(--mut);padding:7px 4px;font-family:"JetBrains Mono",monospace;
+    font-size:11.5px;cursor:pointer;letter-spacing:.04em;transition:background .15s,color .15s;
+  }
+  .seg button[aria-pressed=true]{background:rgba(154,134,245,.16);color:var(--fg)}
+  .seg button:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+
+  .runbtn{
+    width:100%;margin-top:2px;background:var(--topo);color:#04201d;border:0;border-radius:9px;
+    padding:12px;font-family:"Space Grotesk";font-weight:600;font-size:14px;cursor:pointer;
+    letter-spacing:.01em;transition:filter .15s,transform .05s;
+  }
+  .runbtn:hover{filter:brightness(1.07)} .runbtn:active{transform:translateY(1px)}
+  .runbtn:disabled{filter:grayscale(.6) brightness(.7);cursor:progress}
+  .runbtn:focus-visible{outline:3px solid rgba(54,214,195,.4);outline-offset:2px}
+
+  /* ---- lattice ---- */
+  .latwrap{display:grid;gap:8px}
+  .latcanvas{width:100%;aspect-ratio:1/1;border-radius:10px;border:1px solid var(--hair);background:#060a13;display:block}
+  .latcap{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+  /* ---- plots ---- */
+  .plot{width:100%;aspect-ratio:16/11;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut);margin-top:8px}
+  .legend .ln{width:18px;height:3px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:middle}
+
+  /* ---- verdict ---- */
+  .verdict{display:grid;gap:16px}
+  @media(min-width:720px){.verdict{grid-template-columns:1.4fr 1fr;align-items:center}}
+  .lamp{
+    border-radius:12px;padding:18px 20px;border:1px solid var(--hair);
+    background:var(--panel);display:flex;align-items:center;gap:18px;
+  }
+  .bulb{width:54px;height:54px;border-radius:50%;flex:none;position:relative;background:#0a1120;border:1px solid var(--hair);display:grid;place-items:center}
+  .bulb::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--mut2);transition:background .3s,box-shadow .3s}
+  .lamp[data-state=pass] .bulb::after{background:var(--pass);box-shadow:0 0 22px 3px rgba(55,211,153,.55)}
+  .lamp[data-state=fail] .bulb::after{background:var(--fail);box-shadow:0 0 22px 3px rgba(251,111,111,.5)}
+  .lamp[data-state=partial] .bulb::after{background:var(--vote);box-shadow:0 0 22px 3px rgba(244,180,60,.5)}
+  .lamp[data-state=idle] .bulb::after{background:var(--mut2)}
+  .vmeta .state{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0 0 3px}
+  .vmeta .detail{font-size:12.5px;color:var(--mut);margin:0}
+  .readouts{display:grid;gap:9px}
+  .ro{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--hair-faint);padding-bottom:7px;font-size:12.5px}
+  .ro .k{color:var(--mut);font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.03em}
+  .ro .v{font-family:"JetBrains Mono",monospace;font-weight:500}
+  .ro .v.big{font-size:15px}
+
+  footer{margin-top:26px;color:var(--mut2);font-size:12px;max-width:80ch;line-height:1.65}
+  footer b{color:var(--mut)}
+  .inline-note{color:var(--violet);font-weight:600}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Falsification kill-test · Test A / J6</p>
+  <h1>One wall,<br>three <span class="b">costumes</span></h1>
+  <p class="lede">A <strong>topological code</strong>, a <span class="c">Byzantine consensus</span> of voters, and a <span class="d">phased swarm</span> all lean on the same trick: average over many parts so independent faults cancel. This rig turns up the noise <em>correlation length</em> ξ — from scattered to common-mode — and measures where each one breaks.</p>
+  <p class="kill"><b>Two claims under test.</b> The grand one: all three defenses break at the <b>same normalized ξ</b> (a single "one wall"). The sharp one: the topological code can break <b>first</b>, because its protected bit <em>is</em> a long correlated string — the exact shape common-mode noise forges cheaply. The lamp tests the sharp claim directly (it goes dark under isotropic noise, lit under operator-aligned noise). The grand claim, you'll see, does not survive — and that is the point of running it.</p>
+
+  <div class="deck">
+
+    <!-- CONSOLE + LATTICE -->
+    <div class="panel">
+      <div class="ptitle"><h2>The noise field</h2><span class="tag">shared input · one ξ for all three</span></div>
+      <p class="psub">Errors are generated at a fixed mean density, then correlated over a length ξ. Density is held constant as you turn ξ, so you are isolating <em>correlation</em>, not stress. The lattice at right is one live draw at the current setting; a flipped cluster that spans left→right (a <span style="color:var(--topo)">logical string</span>) is the topological code's failure.</p>
+      <div class="row">
+        <div class="console">
+          <div class="xirow">
+            <div class="xilabels"><span class="lo">◂ independent (local)</span><span>ξ = <span class="num" id="xiVal">—</span></span><span class="hi">common-mode ▸</span></div>
+            <div class="track"><div class="fieldstrip"><canvas id="strip"></canvas></div></div>
+            <input id="xi" type="range" min="0" max="100" value="14" aria-label="noise correlation length">
+          </div>
+          <div class="grid2">
+            <div class="ctl"><label>lattice size d = <span class="val num" id="dVal">28</span></label><input id="d" type="range" min="16" max="40" step="2" value="28" aria-label="lattice size"></div>
+            <div class="ctl"><label>mean density ρ = <span class="val num" id="rhoVal">0.30</span></label><input id="rho" type="range" min="10" max="55" step="1" value="30" aria-label="mean error density"></div>
+          </div>
+          <div class="grid2">
+            <div class="ctl">
+              <label>correlation shape</label>
+              <div class="seg" id="shape" role="group" aria-label="correlation shape">
+                <button data-v="iso" aria-pressed="false">isotropic</button>
+                <button data-v="streak" aria-pressed="true">streaked</button>
+              </div>
+            </div>
+            <div class="ctl">
+              <label>trials / point</label>
+              <div class="seg" id="prec" role="group" aria-label="trials per point">
+                <button data-v="220" aria-pressed="true">fast</button>
+                <button data-v="700" aria-pressed="false">precise</button>
+              </div>
+            </div>
+          </div>
+          <button class="runbtn" id="run">Run the sweep</button>
+        </div>
+        <div class="latwrap">
+          <canvas id="lat" class="latcanvas" aria-label="live error lattice"></canvas>
+          <div class="latcap">
+            <span class="chip"><span class="dot" style="background:var(--topo)"></span>spanning cluster (logical error)</span>
+            <span class="chip"><span class="dot" style="background:#5b6c93"></span>local errors</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 1 -->
+    <div class="panel">
+      <div class="ptitle"><h2>Inside the code — topological vs. voting</h2><span class="tag">QEC · logical error vs ξ</span></div>
+      <p class="psub">Same lattice, two decoders. <span style="color:var(--vote)">Voting</span> fails when most bits flip (a count). <span style="color:var(--topo)">Topological</span> fails when errors form a string clear across the lattice (a connection). Watch the gap: topological dominates under local noise — and watch the left edge of its curve under correlation.</p>
+      <canvas id="plot1" class="plot" aria-label="logical error versus correlation length"></canvas>
+      <div class="legend">
+        <span><span class="ln" style="background:var(--topo)"></span>topological (spanning)</span>
+        <span><span class="ln" style="background:var(--vote)"></span>voting (majority)</span>
+      </div>
+    </div>
+
+    <!-- PANEL 2 -->
+    <div class="panel">
+      <div class="ptitle"><h2>Three costumes, one axis</h2><span class="tag">normalized ξ / system size</span></div>
+      <p class="psub">The averaging defense in each domain — <span style="color:var(--vote)">voting</span>, <span style="color:var(--vote)">consensus</span>, <span style="color:var(--swarm)">swarm beam</span> — plotted against ξ normalized by its own size. The "one wall" claim wants these to cross the half-failure line together; the audit says they don't (a majority defense below 0.5 density has no sharp wall, so its position drifts with the operating point, and the swarm is non-monotonic). The dashed <span style="color:var(--topo)">teal marker</span> is where the topological code broke — well to the left, the real result.</p>
+      <canvas id="plot2" class="plot" aria-label="three domains on a normalized axis"></canvas>
+      <div class="legend">
+        <span><span class="ln" style="background:var(--vote)"></span>voting / consensus (averaging)</span>
+        <span><span class="ln" style="background:var(--swarm)"></span>swarm beam pointing</span>
+        <span><span class="ln" style="background:var(--topo);height:0;border-top:2px dashed var(--topo)"></span>topological break</span>
+      </div>
+    </div>
+
+    <!-- VERDICT -->
+    <div class="panel">
+      <div class="ptitle"><h2>Verdict instrument</h2><span class="tag">committed before the data</span></div>
+      <div class="verdict">
+        <div class="lamp" id="lamp" data-state="idle">
+          <div class="bulb"></div>
+          <div class="vmeta">
+            <p class="state" id="vState">Awaiting sweep</p>
+            <p class="detail" id="vDetail">Run the sweep to test two things: whether the topological code breaks first (the inversion), and whether all three defenses share one wall.</p>
+          </div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><span class="k">inversion margin · topo − vote</span><span class="v big" id="roInv">—</span></div>
+          <div class="ro"><span class="k">topological break · ξ/d</span><span class="v" id="roTopo">—</span></div>
+          <div class="ro"><span class="k">voting wall · ξ/size</span><span class="v" id="roVote">—</span></div>
+          <div class="ro"><span class="k">consensus wall · ξ/size</span><span class="v" id="roCons">—</span></div>
+          <div class="ro"><span class="k">swarm · ξ/size</span><span class="v" id="roSwarm">—</span></div>
+          <div class="ro"><span class="k">count-defense spread</span><span class="v" id="roSpread">—</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <b>What this is, and what the audit found.</b> A 2D/1D toy: a percolation spanning-check stands in for a homologically nontrivial logical chain; consensus and swarm are minimal models. Stress-tested across noise models, lattice sizes, boundaries, and seeds, three things hold and three are caveats. <b>Robust:</b> (1) the spanning proxy scales like a code — logical error is suppressed as the lattice grows below threshold, grows above; (2) the inversion (the topological observable breaks while majority-vote survives, at sub-majority density) appears under a genuine <em>Poisson-cluster</em> injection process, not just the Gaussian generator, and is correctly absent under independent Bernoulli noise; (3) the result is insensitive to boundary conditions. <b>Caveats, stated plainly:</b> (a) there is no real syndrome decoder — the proxy's threshold is the percolation value (~0.59), not a surface code's (~0.11), so it <span class="inline-note">overstates logical-error rates</span>; even a trivial local majority-denoise erases thin streaks, so the inversion's <em>magnitude</em> is decoder-dependent and this is a mechanism demonstration, not a measured rate; (b) the inversion is <span class="inline-note">conditional on operator-aligned (anisotropic) correlation</span> — under isotropic correlation the topological and voting curves merely converge (margin ≈ 0.05); the strong effect needs noise shaped like the logical string, and its size scales with the streak aspect ratio (a chosen parameter); (c) the cross-domain <span class="inline-note">"one wall" does not survive</span> — a majority defense below 0.5 density has no sharp wall, so the voting/consensus wall positions are operating-point-dependent and don't coincide; the swarm is separately non-monotonic (beam-pointing is global-phase-invariant). A ~0.05 seed wobble from finite threshold-calibration was found and reduced (14 → 48 fields). The honest one-liner: <b>the direction is robust where the correlation is shaped like the code's logical operator; the magnitude is not a measurement, and the universal shared wall is not real.</b>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  // ---------- state ----------
+  const S = { d:28, rho:0.30, shape:"streak", trials:220, xiNorm:0.14 };
+
+  // ---------- math utils ----------
+  function gauss(){ // Box-Muller
+    let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  // separable circular box blur on a d×d field, radii rx (horiz), ry (vert)
+  function smooth(field,d,rx,ry){
+    const tmp=new Float32Array(d*d), out=new Float32Array(d*d);
+    // horizontal
+    if(rx<1){ tmp.set(field); }
+    else{
+      const w=2*rx+1;
+      for(let y=0;y<d;y++){
+        let acc=0;
+        for(let k=-rx;k<=rx;k++) acc+=field[y*d+((k%d)+d)%d];
+        for(let x=0;x<d;x++){
+          tmp[y*d+x]=acc/w;
+          const out_i=((x-rx)%d+d)%d, in_i=((x+rx+1)%d+d)%d;
+          acc+=field[y*d+in_i]-field[y*d+out_i];
+        }
+      }
+    }
+    // vertical
+    if(ry<1){ out.set(tmp); }
+    else{
+      const w=2*ry+1;
+      for(let x=0;x<d;x++){
+        let acc=0;
+        for(let k=-ry;k<=ry;k++) acc+=tmp[(((k%d)+d)%d)*d+x];
+        for(let y=0;y<d;y++){
+          out[y*d+x]=acc/w;
+          const out_i=((y-ry)%d+d)%d, in_i=((y+ry+1)%d+d)%d;
+          acc+=tmp[in_i*d+x]-tmp[out_i*d+x];
+        }
+      }
+    }
+    return out;
+  }
+  function rawField(d){ const f=new Float32Array(d*d); for(let i=0;i<d*d;i++) f[i]=gauss(); return f; }
+  function radii(d,xiNorm){
+    const base=xiNorm*d*0.5;            // 0 .. d/2
+    if(S.shape==="streak") return {rx:Math.round(base*1.6), ry:Math.max(0,Math.round(base*0.35))};
+    return {rx:Math.round(base), ry:Math.round(base)};
+  }
+  function quantile(sorted,q){ const i=(sorted.length-1)*q, lo=Math.floor(i), hi=Math.ceil(i); return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo); }
+  // calibrate threshold so mean density ≈ rho at this xi
+  function calibrateRho(d,xiNorm,rho){
+    const {rx,ry}=radii(d,xiNorm); const sample=[];
+    const n=48;  // audit: 14 left a ~0.06 seed-systematic that did not average out; 48 halves it
+    for(let t=0;t<n;t++){ const s=smooth(rawField(d),d,rx,ry); for(let i=0;i<s.length;i+=2) sample.push(s[i]); }
+    sample.sort((a,b)=>a-b);
+    return {tau:quantile(sample,1-rho), rx, ry};
+  }
+  function calibrate(d,xiNorm){ return calibrateRho(d,xiNorm,S.rho); }
+  function makeErr(d,rx,ry,tau){
+    const s=smooth(rawField(d),d,rx,ry); const e=new Uint8Array(d*d);
+    for(let i=0;i<e.length;i++) e[i]=s[i]>tau?1:0;
+    return e;
+  }
+  function votingErr(e,d){ let c=0; for(let i=0;i<e.length;i++) c+=e[i]; return c>(d*d)/2?1:0; }
+  // horizontal spanning: flood from left column, reach right column (4-connectivity, open H boundary)
+  function spanErr(e,d){
+    const seen=new Uint8Array(d*d), stack=[];
+    for(let y=0;y<d;y++){ if(e[y*d]){ seen[y*d]=1; stack.push(y*d); } }
+    while(stack.length){
+      const i=stack.pop(), x=i%d, y=(i-x)/d;
+      if(x===d-1) return 1;
+      const nb=[];
+      if(x+1<d) nb.push(i+1);
+      if(x-1>=0) nb.push(i-1);
+      nb.push(((y+1)%d)*d+x); nb.push(((y-1+d)%d)*d+x); // vertical wraps
+      for(const j of nb){ if(!seen[j]&&e[j]){ seen[j]=1; stack.push(j); } }
+    }
+    return 0;
+  }
+  // one sample field for the lattice display, with spanning cluster marked
+  function sampleLattice(d,xiNorm){
+    const {rx,ry,tau}=calibrate(d,xiNorm); const e=makeErr(d,rx,ry,tau);
+    // mark spanning component
+    const span=new Uint8Array(d*d), seen=new Uint8Array(d*d), stack=[];
+    for(let y=0;y<d;y++){ if(e[y*d]){ seen[y*d]=1; stack.push(y*d); } }
+    let reached=false;
+    while(stack.length){ const i=stack.pop(), x=i%d, y=(i-x)/d; if(x===d-1) reached=true;
+      const nb=[]; if(x+1<d)nb.push(i+1); if(x-1>=0)nb.push(i-1); nb.push(((y+1)%d)*d+x); nb.push(((y-1+d)%d)*d+x);
+      for(const j of nb){ if(!seen[j]&&e[j]){ seen[j]=1; stack.push(j);} } }
+    if(reached){ for(let i=0;i<e.length;i++) span[i]=seen[i]&e[i]; }
+    return {e,span,d};
+  }
+
+  // ---------- 1D models: consensus & swarm ----------
+  function field1D(N,rNorm){
+    const r=Math.round(rNorm*N*0.5); const raw=new Float32Array(N); for(let i=0;i<N;i++) raw[i]=gauss();
+    if(r<1) return raw;
+    const out=new Float32Array(N), w=2*r+1; let acc=0;
+    for(let k=-r;k<=r;k++) acc+=raw[((k%N)+N)%N];
+    for(let i=0;i<N;i++){ out[i]=acc/w; acc+=raw[((i+r+1)%N+N)%N]-raw[((i-r)%N+N)%N]; }
+    return out;
+  }
+  function cal1D(N,rNorm,rho){ const s=[]; for(let t=0;t<40;t++){ const f=field1D(N,rNorm); for(let i=0;i<N;i++) s.push(f[i]); } s.sort((a,b)=>a-b); return quantile(s,1-rho); }
+  function consensusErr(N,rNorm,tau){ const f=field1D(N,rNorm); let c=0; for(let i=0;i<N;i++) if(f[i]>tau)c++; return c>N/2?1:0; }
+  // standardized field: fixed per-emitter jitter amplitude, correlation grows with rNorm
+  function field1Dstd(N,rNorm){
+    const f=field1D(N,rNorm); let m=0; for(let i=0;i<N;i++) m+=f[i]; m/=N;
+    let v=0; for(let i=0;i<N;i++) v+=(f[i]-m)*(f[i]-m); v/=N; const s=Math.sqrt(v)||1;
+    const o=new Float32Array(N); for(let i=0;i<N;i++) o[i]=(f[i]-m)/s; return o;
+  }
+  // swarm pointing error = total phase tilt across the aperture (the gradient of the phase-error field).
+  // A uniform offset (full common-mode) carries NO tilt — a beam is blind to global phase — so this is
+  // non-monotonic in correlation: worst at a ramp-scale, harmless at both extremes.
+  function swarmErr(N,rNorm,a,tol){
+    const f=field1Dstd(N,rNorm); const mid=(N-1)/2; let num=0,den=0;
+    for(let i=0;i<N;i++){ const c=i-mid; num+=f[i]*c; den+=c*c; }
+    return Math.abs(a*(num/den)*(N-1))>tol ? 1 : 0;
+  }
+
+  // ---------- sweep ----------
+  const GRID=22;
+  let data=null, running=false;
+  function uAt(k){ return 0.03+(1-0.03)*k/(GRID-1); }
+
+  async function sweep(){
+    if(running) return; running=true;
+    const btn=$("run"); btn.disabled=true; btn.textContent="Acquiring…";
+    const d=S.d, T=S.trials;
+    const res={u:[],topo:[],vote:[],consRef:[],voteRef:[],swarm:[]};
+    const Nc=200, Ns=200, swA=0.6, swTol=0.5, rhoRef=0.47;
+    for(let k=0;k<GRID;k++){
+      const u=uAt(k); res.u.push(u);
+      // QEC at the user's density (Panel 1: shows the inversion)
+      const {rx,ry,tau}=calibrate(d,u);
+      let et=0,ev=0;
+      for(let t=0;t<T;t++){ const e=makeErr(d,rx,ry,tau); et+=spanErr(e,d); ev+=votingErr(e,d); }
+      res.topo.push(et/T); res.vote.push(ev/T);
+      // Panel 2: each averaging defense at its own near-threshold operating point
+      const {rx:rrx,ry:rry,tau:rtau}=calibrateRho(d,u,rhoRef);
+      let evr=0; for(let t=0;t<T;t++) evr+=votingErr(makeErr(d,rrx,rry,rtau),d); res.voteRef.push(evr/T);
+      const tc=cal1D(Nc,u,rhoRef); let ec=0; for(let t=0;t<T;t++) ec+=consensusErr(Nc,u,tc); res.consRef.push(ec/T);
+      let es=0; for(let t=0;t<T;t++) es+=swarmErr(Ns,u,swA,swTol); res.swarm.push(es/T);
+      data=res;
+      drawPlot1(); drawPlot2();
+      if(!reduceMotion) await new Promise(r=>setTimeout(r,8));
+    }
+    verdict();
+    btn.disabled=false; btn.textContent="Run the sweep"; running=false;
+  }
+
+  // crossing point where series hits 0.5 (linear interp); NaN if never
+  function halfCross(u,y){
+    for(let i=1;i<y.length;i++){
+      if((y[i-1]<0.5 && y[i]>=0.5)||(y[i-1]>=0.5 && y[i]<0.5)){
+        const t=(0.5-y[i-1])/(y[i]-y[i-1]); return u[i-1]+t*(u[i]-u[i-1]);
+      }
+    }
+    return NaN;
+  }
+
+  // ---------- drawing ----------
+  function fitCanvas(cv){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const r=cv.getBoundingClientRect();
+    cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+    const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx,w:r.width,h:r.height};
+  }
+  const C={ink:"#070b16",hair:"#26324f",hairF:"#1a2238",mut:"#7e8cad",fg:"#e9edf7",topo:"#36d6c3",vote:"#f4b43c",swarm:"#ef74b0",violet:"#9a86f5"};
+
+  function axes(ctx,w,h,pad,xlab,ylab){
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle=C.hairF; ctx.lineWidth=1; ctx.fillStyle=C.mut;
+    ctx.font='10px "JetBrains Mono", monospace';
+    for(let g=0;g<=4;g++){ const yy=pad.t+(h-pad.t-pad.b)*g/4;
+      ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke();
+      ctx.fillText((1-g/4).toFixed(2), 6, yy+3);
+    }
+    // 0.5 line emphasised
+    const y5=pad.t+(h-pad.t-pad.b)*0.5;
+    ctx.strokeStyle="rgba(154,134,245,.5)"; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y5); ctx.lineTo(w-pad.r,y5); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=C.violet; ctx.fillText("half-fail", w-pad.r-52, y5-5);
+    ctx.fillStyle=C.mut; ctx.textAlign="center";
+    ctx.fillText(xlab, (pad.l+w-pad.r)/2, h-6); ctx.textAlign="left";
+    ctx.save(); ctx.translate(11,(pad.t+h-pad.b)/2); ctx.rotate(-Math.PI/2);
+    ctx.textAlign="center"; ctx.fillText(ylab,0,0); ctx.restore(); ctx.textAlign="left";
+  }
+  function plotXY(ctx,w,h,pad,u,y,color,umin,umax,dash){
+    ctx.strokeStyle=color; ctx.lineWidth=2.2; if(dash)ctx.setLineDash(dash); ctx.beginPath();
+    let started=false;
+    for(let i=0;i<y.length;i++){
+      const xx=pad.l+(w-pad.l-pad.r)*(u[i]-umin)/(umax-umin);
+      const yy=pad.t+(h-pad.t-pad.b)*(1-y[i]);
+      if(!started){ctx.moveTo(xx,yy);started=true;} else ctx.lineTo(xx,yy);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    // dots
+    ctx.fillStyle=color;
+    for(let i=0;i<y.length;i++){
+      const xx=pad.l+(w-pad.l-pad.r)*(u[i]-umin)/(umax-umin);
+      const yy=pad.t+(h-pad.t-pad.b)*(1-y[i]);
+      ctx.beginPath(); ctx.arc(xx,yy,2.1,0,7); ctx.fill();
+    }
+  }
+  function vline(ctx,w,h,pad,u,umin,umax,color){
+    if(isNaN(u))return; const xx=pad.l+(w-pad.l-pad.r)*(u-umin)/(umax-umin);
+    ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(xx,pad.t); ctx.lineTo(xx,h-pad.b); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function drawPlot1(){
+    const {ctx,w,h}=fitCanvas($("plot1")); const pad={l:40,r:18,t:14,b:26};
+    axes(ctx,w,h,pad,"correlation length  ξ / d","logical error rate");
+    if(!data)return;
+    plotXY(ctx,w,h,pad,data.u,data.vote,C.vote,data.u[0],data.u[data.u.length-1]);
+    plotXY(ctx,w,h,pad,data.u,data.topo,C.topo,data.u[0],data.u[data.u.length-1]);
+  }
+  function drawPlot2(){
+    const {ctx,w,h}=fitCanvas($("plot2")); const pad={l:40,r:18,t:14,b:26};
+    axes(ctx,w,h,pad,"normalized correlation  ξ / size","failure rate");
+    if(!data)return;
+    const u0=data.u[0],u1=data.u[data.u.length-1];
+    // count-based averaging defenses (voting ≡ consensus: same math, two domains — they overlap)
+    plotXY(ctx,w,h,pad,data.u,data.voteRef,C.vote,u0,u1);
+    plotXY(ctx,w,h,pad,data.u,data.consRef,"#e0a23a",u0,u1,[6,3]);
+    // swarm — non-monotonic: peaks at a ramp-scale, recovers at full common-mode
+    plotXY(ctx,w,h,pad,data.u,data.swarm,C.swarm,u0,u1);
+    // where the topological code already broke (from Panel 1)
+    vline(ctx,w,h,pad,halfCross(data.u,data.topo),u0,u1,C.topo);
+  }
+  function drawStrip(){
+    const cv=$("strip"); const dpr=Math.min(window.devicePixelRatio||1,2);
+    const r=cv.getBoundingClientRect(); cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+    const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=r.width,H=r.height; const d=28;
+    const {rx,ry,tau}=calibrate(d,S.xiNorm); const e=makeErr(d,rx,ry,tau);
+    ctx.clearRect(0,0,W,H);
+    const cw=W/d, ch=H/d;
+    for(let y=0;y<d;y++)for(let x=0;x<d;x++){
+      if(e[y*d+x]){ ctx.fillStyle="rgba(154,134,245,.55)"; ctx.fillRect(x*cw,y*ch,cw+.6,ch+.6); }
+    }
+  }
+  function drawLattice(){
+    const cv=$("lat"); const {e,span,d}=sampleLattice(S.d,S.xiNorm);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const r=cv.getBoundingClientRect(); cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+    const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=r.width,H=r.height, cw=W/d, ch=H/d;
+    ctx.clearRect(0,0,W,H);
+    for(let y=0;y<d;y++)for(let x=0;x<d;x++){
+      const i=y*d+x; if(!e[i])continue;
+      ctx.fillStyle = span[i] ? C.topo : "#5b6c93";
+      ctx.fillRect(x*cw+.4,y*ch+.4,cw-.8,ch-.8);
+    }
+  }
+
+  // ---------- verdict ----------
+  function argmax(y){ let m=-1,mi=0; for(let i=0;i<y.length;i++) if(y[i]>m){m=y[i];mi=i;} return {m,mi}; }
+  function verdict(){
+    if(!data)return;
+    const u=data.u;
+    const wVoteRef=halfCross(u,data.voteRef), wCons=halfCross(u,data.consRef), wTopo=halfCross(u,data.topo);
+
+    // ROBUST CORE: the inversion. Measured directly from the curves so it holds even
+    // when voting never reaches half-failure. Correctly vanishes under isotropic noise.
+    let invMargin=0, invAt=0;
+    for(let i=0;i<u.length;i++){ const g=data.topo[i]-data.vote[i]; if(g>invMargin){invMargin=g; invAt=u[i];} }
+    const inversion = invMargin>=0.15;
+
+    // The count-defense "coincidence" is operating-point-dependent (a sub-majority
+    // density has no sharp 0.5-wall); report the spread but do NOT treat it as support.
+    const countSpread = (!isNaN(wVoteRef)&&!isNaN(wCons)) ? Math.abs(wVoteRef-wCons) : NaN;
+    const sw=data.swarm, {m:swPk,mi:swMi}=argmax(sw);
+    const swarmNonMono = swPk>=0.35 && sw[sw.length-1] < swPk*0.5 && swMi>1 && swMi<sw.length-2;
+
+    const set=(id,v)=>{ $(id).textContent = isNaN(v)? "not reached" : v.toFixed(3); };
+    set("roVote",wVoteRef); set("roCons",wCons); set("roTopo",wTopo);
+    $("roSwarm").textContent = swarmNonMono ? `non-monotonic · peaks ${u[swMi].toFixed(2)}` : "—";
+    $("roSpread").textContent = isNaN(countSpread)? "—" : countSpread.toFixed(3);
+    $("roInv").textContent = inversion ? `+${invMargin.toFixed(2)} @ ξ/d=${invAt.toFixed(2)}` : `${invMargin.toFixed(2)} (none)`;
+
+    const lamp=$("lamp");
+    if(inversion){
+      lamp.dataset.state="pass";
+      $("vState").textContent="INVERSION CONFIRMED";
+      $("vState").style.color=C.fg;
+      $("vDetail").textContent=`Robust core: the topological observable breaks first, by ${invMargin.toFixed(2)}, under operator-aligned correlation. But the grand "one wall" claim is NOT supported — the count-defense walls are operating-point-dependent and don't coincide (voting ${isNaN(wVoteRef)?"—":wVoteRef.toFixed(2)} vs consensus ${isNaN(wCons)?"—":wCons.toFixed(2)}), and the swarm is non-monotonic. What survives is the conditional inversion mechanism, not a universal shared wall.`;
+    } else {
+      lamp.dataset.state="fail";
+      $("vState").textContent="INVERSION ABSENT";
+      $("vState").style.color="#fb6f6f";
+      $("vDetail").textContent=`Margin ${invMargin.toFixed(2)} (< 0.15). This is expected under isotropic correlation: the topological vulnerability is specific to noise shaped like the logical operator. Switch the shape to streaked to bring it back — that conditionality is itself the finding.`;
+    }
+  }
+
+  // ---------- wiring ----------
+  function setXi(){ S.xiNorm = +$("xi").value/100; $("xiVal").textContent=(S.xiNorm).toFixed(2); drawStrip(); drawLattice(); }
+  $("xi").addEventListener("input",setXi);
+  $("d").addEventListener("input",e=>{ S.d=+e.target.value; $("dVal").textContent=S.d; drawLattice(); });
+  $("rho").addEventListener("input",e=>{ S.rho=+e.target.value/100; $("rhoVal").textContent=S.rho.toFixed(2); drawStrip(); drawLattice(); });
+  function seg(id,fn){ const g=$(id); g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true"); fn(b.dataset.v);
+  })); }
+  seg("shape",v=>{ S.shape=v; drawStrip(); drawLattice(); });
+  seg("prec",v=>{ S.trials=+v; });
+  $("run").addEventListener("click",sweep);
+
+  let rt; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ drawStrip(); drawLattice(); drawPlot1(); drawPlot2(); },150); });
+
+  // init
+  setXi(); drawLattice(); drawPlot1(); drawPlot2();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

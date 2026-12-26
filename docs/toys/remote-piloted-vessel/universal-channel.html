@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Universal Channel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#100f0d;
+    --ink2:#17161320;
+    --panel:#1a1916;
+    --panel2:#211f1b;
+    --line:#33302a;
+    --paper:#ece4d4;
+    --muted:#938a78;
+    --amber:#f0a93b;
+    --amber-d:#c2811f;
+    --phos:#6fe0c4;
+    --phos-d:#3aa089;
+    --red:#e0654f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -8%, #1d1b16 0%, transparent 55%),
+      radial-gradient(900px 600px at 0% 110%, #18241f 0%, transparent 50%),
+      var(--ink);
+    color:var(--paper);
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* film grain */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:999; opacity:.045;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:48px 24px 80px;}
+
+  header{margin-bottom:30px; border-bottom:1px solid var(--line); padding-bottom:26px;}
+  .kicker{font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--phos); margin:0 0 14px;}
+  h1{
+    font-family:"Fraunces", Georgia, serif; font-weight:600; font-optical-sizing:auto;
+    font-size:clamp(38px, 7vw, 76px); line-height:.96; letter-spacing:-.015em; margin:0 0 18px;
+    color:var(--paper);
+  }
+  h1 em{font-style:italic; color:var(--amber);}
+  .thesis{font-size:15px; color:var(--paper); max-width:64ch; margin:0;}
+  .thesis b{color:var(--amber); font-weight:500;}
+  .thesis .p{color:var(--phos);}
+
+  /* scope */
+  .scope-card{
+    margin:34px 0 8px; background:linear-gradient(180deg,#0c0b09,#0a0a08);
+    border:1px solid var(--line); border-radius:10px; padding:0; overflow:hidden;
+    box-shadow:0 30px 60px -30px #000, inset 0 0 60px -20px #000;
+  }
+  .scope-top{display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid #211f1a;}
+  .scope-top .lab{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);}
+  .scope-top .lab b{color:var(--amber);}
+  canvas{display:block; width:100%; height:200px;}
+  .scope-foot{
+    display:flex; flex-wrap:wrap; gap:22px 30px; align-items:center;
+    padding:16px 18px; border-top:1px solid #211f1a; background:#0e0d0b;
+  }
+  .ctl{display:flex; align-items:center; gap:12px; font-size:12px; color:var(--muted);}
+  .ctl label{letter-spacing:.12em; text-transform:uppercase; font-size:10.5px;}
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:150px; height:3px; background:#3a362e; border-radius:3px; outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--amber); cursor:pointer; box-shadow:0 0 10px var(--amber-d);}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:var(--amber);cursor:pointer;}
+  .toggle{cursor:pointer; user-select:none; border:1px solid var(--phos-d); color:var(--phos); padding:6px 12px; border-radius:20px; font-size:11px; letter-spacing:.1em; transition:.18s; background:transparent;}
+  .toggle.off{border-color:#4a463d; color:var(--muted);}
+  .toggle.on{background:rgba(111,224,196,.12); box-shadow:0 0 14px -4px var(--phos-d);}
+  .gauge{margin-left:auto; text-align:right;}
+  .gauge .num{font-family:"Fraunces",serif; font-size:30px; line-height:1; color:var(--phos); transition:color .2s;}
+  .gauge .num.bad{color:var(--red);}
+  .gauge .cap{font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted);}
+
+  /* costume selector */
+  .sel-title{font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--muted); margin:40px 0 14px;}
+  .costumes{display:flex; flex-wrap:wrap; gap:10px;}
+  .costume{
+    cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--paper);
+    padding:11px 16px; border-radius:8px; font-family:"IBM Plex Mono",monospace; font-size:13px;
+    transition:.16s; letter-spacing:.01em;
+  }
+  .costume:hover{border-color:var(--amber-d); transform:translateY(-1px);}
+  .costume.active{background:var(--amber); color:#1a1306; border-color:var(--amber); font-weight:600; box-shadow:0 8px 24px -10px var(--amber-d);}
+  .costume.proposed{border-style:dashed; border-color:var(--phos-d); color:var(--phos);}
+  .costume.proposed.active{background:transparent; color:var(--phos); border-color:var(--phos); border-style:dashed; box-shadow:0 8px 24px -12px var(--phos-d); font-weight:600;}
+  .proposed-badge{display:none; margin:0 0 20px; padding:12px 15px; border:1px dashed var(--phos-d); border-radius:8px; background:rgba(111,224,196,.06); color:var(--phos); font-size:12px; line-height:1.55;}
+  .proposed-badge b{color:var(--paper);}
+
+  /* diagram */
+  .diagram{margin:26px 0 8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:26px 24px 22px;}
+  .flow{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; align-items:stretch;}
+  .node{position:relative; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:14px 12px; min-height:96px;}
+  .node .role{font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--phos); margin-bottom:8px;}
+  .node .val{font-size:13.5px; color:var(--paper); transition:opacity .25s;}
+  .node.noise .role{color:var(--red);}
+  .node.noise{border-color:#4a2c26;}
+  .arrow{display:flex; align-items:center; justify-content:center; color:var(--amber); font-size:18px;}
+  @media(max-width:760px){
+    .flow{grid-template-columns:1fr 1fr; }
+    .arrow{display:none;}
+  }
+  .ride{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:18px;
+  }
+  .ride .cell{background:#0e0d0b; border:1px solid var(--line); border-radius:9px; padding:13px 14px;}
+  .ride .cell .role{font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:7px;}
+  .ride .cell.inv .role{color:var(--phos);}
+  .ride .cell.ecc .role{color:var(--amber);}
+  .ride .cell.wall .role{color:var(--red);}
+  .ride .cell .val{font-size:13px; color:var(--paper);}
+  @media(max-width:760px){ .ride{grid-template-columns:1fr;} }
+  .tagline{margin:18px 2px 0; font-family:"Fraunces",serif; font-style:italic; font-size:18px; color:var(--amber); line-height:1.35;}
+
+  /* walls */
+  .walls{margin-top:46px;}
+  .walls h2{font-family:"Fraunces",serif; font-weight:600; font-size:26px; margin:0 0 6px; color:var(--paper);}
+  .walls .sub{font-size:13px; color:var(--muted); margin:0 0 20px; max-width:60ch;}
+  .wall-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;}
+  .wall{background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--red); border-radius:8px; padding:15px 16px;}
+  .wall .name{font-size:12px; letter-spacing:.1em; color:var(--red); margin-bottom:6px; text-transform:uppercase;}
+  .wall .desc{font-size:12.5px; color:var(--paper); line-height:1.45;}
+
+  footer{margin-top:54px; border-top:1px solid var(--line); padding-top:22px; font-size:12px; color:var(--muted); max-width:70ch;}
+  footer b{color:var(--phos); font-weight:500;}
+  .tag{display:inline-block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink); background:var(--phos); padding:3px 8px; border-radius:4px; margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">An interactive lens · signal · memory · meaning</p>
+    <h1>The Universal<br><em>Channel</em></h1>
+    <p class="thesis">Strip away the costume and every one of these is the same machine: <b>a message trying to survive a noisy channel.</b> The trick is always the same — <span class="p">spend redundancy, share a codebook, ride an invariant.</span> The price is always the same — a short list of <b>walls</b> no message escapes. Pick a costume and watch one structure wear six faces.</p>
+  </header>
+
+  <!-- SCOPE -->
+  <div class="scope-card">
+    <div class="scope-top">
+      <span class="lab">Transmission monitor · <b id="scopeName">symphony hall</b></span>
+      <span class="lab">trace: <b style="color:var(--amber)">received</b> · <b style="color:var(--phos)">codebook-decoded</b></span>
+    </div>
+    <canvas id="scope"></canvas>
+    <div class="scope-foot">
+      <div class="ctl">
+        <label for="noise">Channel noise</label>
+        <input type="range" id="noise" min="0" max="100" value="32">
+      </div>
+      <button class="toggle on" id="cbToggle">Codebook&nbsp;: ON</button>
+      <div class="gauge">
+        <div class="num" id="fidNum">—</div>
+        <div class="cap">recovered fidelity</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COSTUME SELECT -->
+  <p class="sel-title">Choose a costume</p>
+  <div class="costumes" id="costumes"></div>
+
+  <!-- DIAGRAM -->
+  <div class="diagram">
+    <div class="proposed-badge" id="propBadge"></div>
+    <div class="flow">
+      <div class="node"><div class="role">Sender</div><div class="val" id="n_sender"></div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="role">Channel</div><div class="val" id="n_channel"></div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="role">Receiver</div><div class="val" id="n_receiver"></div></div>
+    </div>
+    <div class="flow" style="margin-top:8px;">
+      <div class="node"><div class="role">Codebook (shared)</div><div class="val" id="n_codebook"></div></div>
+      <div class="arrow"></div>
+      <div class="node noise"><div class="role">Noise / drift</div><div class="val" id="n_noise"></div></div>
+      <div class="arrow"></div>
+      <div class="node"><div class="role">Reassembled by</div><div class="val" id="n_recv2"></div></div>
+    </div>
+
+    <div class="ride">
+      <div class="cell inv"><div class="role">The invariant that rides through</div><div class="val" id="n_inv"></div></div>
+      <div class="cell ecc"><div class="role">Error-correction trick</div><div class="val" id="n_ecc"></div></div>
+      <div class="cell wall"><div class="role">The wall it pays</div><div class="val" id="n_wall"></div></div>
+    </div>
+
+    <p class="tagline" id="tagline"></p>
+  </div>
+
+  <!-- WALLS -->
+  <div class="walls">
+    <h2>The toll booth</h2>
+    <p class="sub">Every message above — whether it's a violin, a gene, or a qubit — pays the same small set of tolls. These aren't engineering limits to be out-cleverred. They're conservation laws, each derived from more than one direction.</p>
+    <div class="wall-grid" id="wallGrid"></div>
+  </div>
+
+  <footer>
+    <span class="tag">honest framing</span><br>
+    This is a <b>lens, not a discovery.</b> Every piece here is established science — Shannon, Nyquist, Landauer, Bode, Kitaev, Lachmann, Rubin. What's assembled is the <i>view</i>: that transmission fidelity is one problem wearing many costumes, solved by redundancy and a shared codebook, priced by a handful of walls. The value is synthesis and pedagogy — and the testable predictions the lens spits out.
+  </footer>
+
+</div>
+
+<script>
+const COSTUMES = [
+  {
+    key:"hall", btn:"Symphony Hall", scope:"symphony hall",
+    sender:"The orchestra", channel:"The hall's air & architecture", receiver:"Each listener (a different seat)",
+    codebook:"The score + the tonal idiom", noise:"Reverb, coughs, seat acoustics", recv2:"The trained ear, on the beat",
+    inv:"The melodic line / musical form", ecc:"Harmony, meter, repetition", wall:"Shannon — finite bits of attention/sec",
+    tag:"Every seat is a different channel; the shared beat is the clock that locks them together."
+  },
+  {
+    key:"veda", btn:"Vedic Chant", scope:"oral tradition",
+    sender:"The reciter", channel:"Human memory, across generations", receiver:"The next generation of reciters",
+    codebook:"Sanskrit + the recitation rules", noise:"Mishearing, forgetting, a holder's death", recv2:"A community of cross-checking voices",
+    inv:"The exact phoneme string", ecc:"Eleven-fold redundant recitation (jaṭā, ghana)", wall:"Biology — memory costs metabolism",
+    tag:"An oral error-correcting code that held a text near-perfectly for roughly three thousand years."
+  },
+  {
+    key:"scribe", btn:"Medieval Scribe", scope:"manuscript tradition",
+    sender:"The original author (now lost)", channel:"Hand-copying, century on century", receiver:"The modern editor",
+    codebook:"The language + scribal convention", noise:"Slips, eye-skip, helpful 'corrections'", recv2:"Collation of many surviving copies",
+    inv:"The archetype (reconstructed)", ecc:"Stemmatics — shared errors map descent", wall:"No ground truth — only copies checking copies",
+    tag:"Shared mistakes betray shared ancestry — the very same math a geneticist uses on DNA."
+  },
+  {
+    key:"dna", btn:"DNA / Heredity", scope:"genetic replication",
+    sender:"The parent", channel:"Replication, generation to generation", receiver:"The offspring",
+    codebook:"The genetic code (codon → amino acid)", noise:"Mutation, radiation, copy error", recv2:"Proofreading & repair enzymes",
+    inv:"The gene / the body plan", ecc:"Double strand + mismatch repair", wall:"Thermodynamics — fidelity costs energy",
+    tag:"The second strand is a backup copy; repair enzymes patrol the helix checking the deltas."
+  },
+  {
+    key:"toric", btn:"Topological Quantum Memory", scope:"surface-code qubit",
+    sender:"The state preparation", channel:"Time, inside a noisy quantum device", receiver:"The readout, later",
+    codebook:"The surface-code stabilizers", noise:"Decoherence, local qubit flips", recv2:"Local syndrome checks (the winding)",
+    inv:"A winding / homology class", ecc:"Stabilizer syndromes — checked without reading", wall:"Heisenberg — you can't look without disturbing",
+    tag:"The bit IS a winding. Local noise can't touch a global loop — so you check it without ever reading it."
+  },
+  {
+    key:"voyager", btn:"Deep-Space Probe", scope:"interstellar downlink",
+    sender:"The spacecraft, billions of km out", channel:"The vacuum + the inverse-square fade", receiver:"The Deep Space Network dish",
+    codebook:"Agreed modulation + the code", noise:"Thermal noise, a vanishing signal", recv2:"Concatenated Reed–Solomon decoding",
+    inv:"The data packet", ecc:"Reed–Solomon + convolutional code", wall:"Shannon–Hartley — bits ≤ B·log₂(1+SNR)",
+    tag:"A whisper fainter than the noise around it, rebuilt bit-perfect by a machine-channel code."
+  },
+  {
+    key:"crystal", btn:"Crystal Daughter-Seed", scope:"crystal lineage", proposed:true,
+    sender:"The parent crystal", channel:"Fracture / sonofragmentation → regrowth", receiver:"The daughter-crystal array",
+    codebook:"The lattice + templated growth rules", noise:"Annealing toward the generic lattice; copy slip", recv2:"Shadow-templated regrowth from inherited structure",
+    inv:"The winding / linking number (Lk = Tw + Wr)", ecc:"Chirality sign + figure-eight parity; deep-barrier retention", wall:"Thermo — the lattice's restoring force erases the specific message",
+    tag:"The one costume here that isn't a working system. Structurally a peer of the toric code — but its make-or-break claim, that a winding survives fracture, is still unmeasured."
+  }
+];
+
+const WALLS = [
+  {name:"Shannon–Hartley", desc:"A channel carries at most B·log₂(1+SNR) bits per second. Want more fidelity? Spend more bandwidth or more power."},
+  {name:"Nyquist", desc:"To keep a wave you must sample it at twice its bandwidth. Go below, and the fast wiggles fold down onto the slow ones — irreversibly."},
+  {name:"Landauer", desc:"Erasing one bit dumps at least kT·ln2 of heat. Forgetting is never free; reliability is bought with energy."},
+  {name:"Bode", desc:"Push the tracking error down at one frequency and it bulges up at another. The total is conserved — a waterbed you can press but not flatten."},
+  {name:"Heisenberg / Cramér–Rao", desc:"You cannot pin conjugate quantities both at once, and no estimator beats the Fisher bound. To measure is to disturb."}
+];
+
+// ---- render costume buttons & walls
+const cbox = document.getElementById('costumes');
+COSTUMES.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='costume'+(i===0?' active':''); b.textContent=c.btn; b.dataset.i=i;
+  if(c.proposed) b.classList.add('proposed');
+  b.onclick=()=>select(i); cbox.appendChild(b);
+});
+const wg=document.getElementById('wallGrid');
+WALLS.forEach(w=>{
+  const d=document.createElement('div'); d.className='wall';
+  d.innerHTML=`<div class="name">${w.name}</div><div class="desc">${w.desc}</div>`;
+  wg.appendChild(d);
+});
+
+let active=0;
+function setText(id,v){const el=document.getElementById(id); el.style.opacity=0; setTimeout(()=>{el.textContent=v; el.style.opacity=1;},120);}
+function select(i){
+  active=i; const c=COSTUMES[i];
+  document.querySelectorAll('.costume').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('scopeName').textContent=c.scope;
+  setText('n_sender',c.sender); setText('n_channel',c.channel); setText('n_receiver',c.receiver);
+  setText('n_codebook',c.codebook); setText('n_noise',c.noise); setText('n_recv2',c.recv2);
+  setText('n_inv',c.inv); setText('n_ecc',c.ecc); setText('n_wall',c.wall);
+  const pb=document.getElementById('propBadge');
+  if(c.proposed){ pb.style.display='block'; pb.innerHTML='<b>⚠ Proposed — not a deployed system.</b> The other six costumes are working technologies. This is Paper A\'s crystal memory: structurally a peer of the toric code, but its central claim — that a winding / linking number is inherited across fracture — is still <b>unmeasured</b>. And the lattice fights it: annealing restores the <i>generic</i> crystal, not the <i>parent\'s specific</i> message. Fidelity-to-canonical is the enemy of fidelity-to-parent.'; }
+  else { pb.style.display='none'; }
+  const t=document.getElementById('tagline'); t.style.opacity=0; setTimeout(()=>{t.textContent='“'+c.tag+'”'; t.style.opacity=1;},120);
+}
+select(0);
+
+// ---- scope animation
+const cv=document.getElementById('scope'), ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){ DPR=window.devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize); resize();
+
+const noiseEl=document.getElementById('noise');
+const cbToggle=document.getElementById('cbToggle');
+const fidNum=document.getElementById('fidNum');
+let codebookOn=true;
+cbToggle.onclick=()=>{
+  codebookOn=!codebookOn;
+  cbToggle.textContent='Codebook : '+(codebookOn?'ON':'OFF');
+  cbToggle.classList.toggle('on',codebookOn); cbToggle.classList.toggle('off',!codebookOn);
+};
+
+// pseudo-random but smooth noise per x using value noise
+function vnoise(x,seed){ const s=Math.sin(x*12.9898+seed*78.233)*43758.5453; return (s-Math.floor(s))*2-1; }
+
+let t=0;
+function clean(x){ // the "true" message waveform (a little structure: carrier + overtone)
+  return Math.sin(x*6.2 + t*1.6)*0.62 + Math.sin(x*13.0 + t*1.1)*0.20 + Math.sin(x*2.0 - t*0.7)*0.14;
+}
+function draw(){
+  t+=0.012;
+  const nl=+noiseEl.value/100;
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='#1c1a16'; ctx.lineWidth=1;
+  for(let gx=0;gx<=W;gx+=W/12){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(let gy=0;gy<=H;gy+=H/4){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  const mid=H/2, amp=H*0.34;
+
+  // received (noisy) trace — amber
+  ctx.strokeStyle='#f0a93b'; ctx.lineWidth=1.6; ctx.globalAlpha=.92; ctx.beginPath();
+  for(let px=0;px<=W;px++){
+    const x=px/W*Math.PI*2;
+    const n = (vnoise(px*0.08, t)+vnoise(px*0.31, t*1.7)*0.6) * nl * 1.05;
+    const y = mid - (clean(x)+n)*amp;
+    px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);
+  }
+  ctx.stroke(); ctx.globalAlpha=1;
+
+  // codebook-decoded trace — phosphor. Codebook "snaps" toward the legal (clean) waveform,
+  // recovering better the more structure (codebook) constrains it.
+  if(codebookOn){
+    ctx.strokeStyle='#6fe0c4'; ctx.lineWidth=2.1; ctx.shadowColor='#3aa089'; ctx.shadowBlur=8; ctx.beginPath();
+    // recovery falls off when noise overwhelms the code's correcting power
+    const recover = Math.max(0, 1 - Math.pow(nl,1.7)*1.15);
+    for(let px=0;px<=W;px++){
+      const x=px/W*Math.PI*2;
+      const residual=(vnoise(px*0.08,t))*nl*(1-recover)*0.9;
+      const y=mid-(clean(x)+residual)*amp;
+      px===0?ctx.moveTo(px,y):ctx.lineTo(px,y);
+    }
+    ctx.stroke(); ctx.shadowBlur=0;
+  }
+
+  // fidelity readout
+  const nl2=+noiseEl.value/100;
+  let fid;
+  if(codebookOn){ fid = Math.max(0, 1 - Math.pow(nl2,1.7)*1.15); }
+  else { fid = Math.max(0, 1 - nl2*1.25); }
+  const pct=Math.round(fid*100);
+  fidNum.textContent=pct+'%';
+  fidNum.classList.toggle('bad', pct<55);
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

@@ -2,7 +2,7 @@
 """build_site.py — builds the static site for matthewschulz.net from Zenodo API records.
 Inputs (in DATA dir): zen/name_p*.json (latest versions), versions.json (first-published dates),
 version_to_concept.json, main_pdfs.json, pdfs/<recid>.pdf.  Output: SITE dir."""
-import json, glob, csv, re, os, sys, shutil, html, hashlib, math, random, collections, datetime as dt
+import json, glob, csv, re, os, sys, shutil, html, hashlib, math, random, collections, zipfile, datetime as dt
 from html.parser import HTMLParser
 
 DATA, SITE = sys.argv[1], sys.argv[2]
@@ -283,13 +283,25 @@ for _l in open(_toyfile, encoding="utf-8"):
     assert _c in by_concept and all(a in by_concept for a in _also), f"{_key}: a toy's paper is not listed on the site"
     assert re.fullmatch(r"[A-Za-z0-9_.\-]+\.html", _served), f"{_served}: a toy is served under a name with no spaces or brackets"
     _p = by_concept[_c]
-    _x = next(x for x in _p["files"] if x["key"] == _key)
-    _src = f"{DATA}/toys/{_p['recid']}__{_key}"
-    assert "md5:" + hashlib.md5(open(_src, "rb").read()).hexdigest() == _x["checksum"], f"{_src} differs from Zenodo"
+    _zkey, _, _inner = _key.partition("::")   # "ZIP::path/inside.html": a toy published inside a zip of the paper's record
+    _x = next(x for x in _p["files"] if x["key"] == _zkey)
+    _zip = None
+    if _inner:   # the zip is checked against Zenodo, and the toy must be exactly its member's bytes
+        _zsrc = f"{DATA}/toys/{_p['recid']}__{_zkey}"
+        assert "md5:" + hashlib.md5(open(_zsrc, "rb").read()).hexdigest() == _x["checksum"], f"{_zsrc} differs from Zenodo"
+        assert not _also, f"{_key}: a toy inside a zip is listed under one paper only"
+        with zipfile.ZipFile(_zsrc) as _z: _b = _z.read(_inner)
+        _src = f"{DATA}/toys/{_p['recid']}__zip__{_served}"
+        assert open(_src, "rb").read() == _b, f"{_src} is not the zip member {_inner}"
+        _size, _chk, _zip = len(_b), "md5:" + hashlib.md5(_b).hexdigest(), dict(key=_zkey, inner=_inner, recid=_p["recid"])
+    else:
+        _src = f"{DATA}/toys/{_p['recid']}__{_key}"
+        assert "md5:" + hashlib.md5(open(_src, "rb").read()).hexdigest() == _x["checksum"], f"{_src} differs from Zenodo"
+        _size, _chk = _x["size"], _x["checksum"]
     for _a in _also:
         assert any(y["checksum"] == _x["checksum"] for y in by_concept[_a]["files"]), f"{_a} does not publish the same {_key}"
     _t = re.search(r"<title[^>]*>(.*?)</title>", open(_src, encoding="utf-8", errors="replace").read(), re.S | re.I)
-    TOYS.append(dict(paper=_p, key=_key, name=_served, also=[by_concept[a] for a in _also], size=_x["size"], checksum=_x["checksum"],
+    TOYS.append(dict(paper=_p, key=_key, name=_served, also=[by_concept[a] for a in _also], size=_size, checksum=_chk, zip=_zip,
                      src=_src, title=plain(_t.group(1)) if _t else _served, path=f"toys/{_p['slug']}/{_served}"))
 assert len({t["path"] for t in TOYS}) == len(TOYS), "two toys are served under one name"
 TOYS_OF = collections.defaultdict(list)   # every listed paper whose record publishes the toy
@@ -574,11 +586,12 @@ def toys_page():
     for t in TOYS:   # each toy is copied byte for byte; check_site.py checks it against Zenodo again
         os.makedirs(os.path.dirname(f"{SITE}/{t['path']}"), exist_ok=True)
         shutil.copyfile(t["src"], f"{SITE}/{t['path']}")
-        toy_manifest.append((t["path"], t["size"], t["checksum"]))
+        toy_manifest.append((t["path"], t["size"], t["checksum"]) + ((t["zip"],) if t["zip"] else ()))
     def toy_li(t, here):
         others = [q for q in t["also"] if q is not here]
         note = "".join(f' · also published with <a href="../papers/{q["slug"]}/"{la(q)}>{E(q["title"])}</a>' for q in others)
-        if t["key"] != t["name"]: note += f' · published on Zenodo as “{E(t["key"])}”'
+        if t["zip"]: note += f' · published on Zenodo inside “{E(t["zip"]["key"])}”'
+        elif t["key"] != t["name"]: note += f' · published on Zenodo as “{E(t["key"])}”'
         return f'<li><a href="{t["path"][5:]}"{la(t["paper"])}>{E(t["title"])}</a><span class="d">{size_txt(t["size"])}{note}</span></li>'
     order = []   # one block per paper; a translated edition's toys sit inside its original's block
     for t in TOYS:
@@ -614,7 +627,7 @@ def toys_page():
     desc = f"The {n} interactive toys published with the papers of {AUTHOR_DISPLAY}, to open in the browser exactly as published, each filed under the paper it demonstrates, its family and its keywords."
     body = head(f"Toys you can open — {AUTHOR_DISPLAY}", desc, f"{BASE}/toys/", f"<style>{css}</style>\n", root="../") + f"""<main>
 <h1>Toys you can open</h1>
-<p>{n} interactive toys were published with {m} of the papers. Each one is here exactly as it was published on Zenodo, and every byte of it is checked against Zenodo whenever the site is rebuilt. Open one and it runs in your browser.</p>
+<p>{n} interactive toys were published with {m} of the papers. Each one is here exactly as it was published on Zenodo, and every byte of it is checked against Zenodo whenever the site is rebuilt. Some were published inside a zip of the paper's files; each of those is served exactly as it sits in the zip, and the zip is checked against Zenodo. Open one and it runs in your browser.</p>
 <p>Each toy is filed under the paper it demonstrates, and the papers are grouped in their families, as on <a href="../atlas/">the atlas</a>. Under each paper are up to twelve of the keywords it shares with other papers, the most widely shared first, each with the number of papers that carry it. Choose a keyword to see all of those papers light up on the atlas.</p>
 <p class="meta">The papers and their toys are by {AUTHOR_DISPLAY} · mattschulz97@protonmail.com · https://matthewschulz.net.{big_txt}</p>
 {"".join(out)}

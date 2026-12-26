@@ -27,14 +27,24 @@ problems=[]; ext=set(); pages=glob.glob(f"{SITE}/**/*.html",recursive=True)
 # only pages allowed to run scripts, and only while every byte matches Zenodo; their own text and links are the published ones.
 _tm=os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])) if len(sys.argv)>3 else f"{SITE}/..","toy_manifest.json")
 toyman=json.load(open(_tm)) if os.path.exists(_tm) else []
-TOY={os.path.normpath(f"{SITE}/{path}"):(size,chk) for path,size,chk in toyman}
+TOY={os.path.normpath(f"{SITE}/{e[0]}"):(e[1],e[2],e[3] if len(e)>3 else None) for e in toyman}
+# a toy published inside a zip: the zip is checked here against the Zenodo record itself, and the served file against its member
+import zipfile
+ZEN={(str(h["id"]),x["key"]):x["checksum"] for f in glob.glob(f"{DATA}/zen/name_p*.json") for h in json.load(open(f))["hits"]["hits"] for x in h["files"]}
+zip_toys=0
 toy_ok=0; toy_scripts=0; toy_markers=0; toy_names_missing=[]
 for pg in pages:
     if "/toys/" in pg and not pg.endswith(os.path.normpath(f"{SITE}/toys/index.html")) and os.path.normpath(pg) not in TOY:
         problems.append(f"file under toys/ that is not a listed toy: {pg}")
-for f,(size,chk) in TOY.items():
+for f,(size,chk,zi) in TOY.items():
     if not os.path.exists(f): problems.append(f"toy missing {f}"); continue
-    if "md5:"+hashlib.md5(open(f,"rb").read()).hexdigest()==chk and os.path.getsize(f)==size: toy_ok+=1
+    same="md5:"+hashlib.md5(open(f,"rb").read()).hexdigest()==chk and os.path.getsize(f)==size
+    if same and zi:
+        zp=f"{DATA}/toys/{zi['recid']}__{zi['key']}"
+        same=(os.path.exists(zp) and "md5:"+hashlib.md5(open(zp,"rb").read()).hexdigest()==ZEN.get((str(zi["recid"]),zi["key"]))
+              and zipfile.ZipFile(zp).read(zi["inner"])==open(f,"rb").read())
+        zip_toys+=same
+    if same: toy_ok+=1
     else: problems.append(f"toy differs from Zenodo {f}")
     # a toy that opens another file by name (as the Loop Atlas tree opens its rooms) needs that file beside it
     for nm in set(re.findall(r"[\"'/]([A-Za-z0-9_\-]+\.html)[\"']",open(f,encoding="utf-8",errors="replace").read())):
@@ -115,7 +125,7 @@ rob=open(f"{SITE}/robots.txt").read(); print("robots.txt:",repr(rob))
 sm=open(f"{SITE}/sitemap.xml").read(); print("sitemap urls:",sm.count("<loc>"))
 shelf=P(); shelf.feed(open(f"{SITE}/toys/index.html").read()) if os.path.exists(f"{SITE}/toys/index.html") else None
 on_shelf={resolve(f"{SITE}/toys/index.html",h) for h in shelf.links if not h.startswith("http")} if shelf else set()
-print("toys matching Zenodo md5 and size:",toy_ok,"of",len(TOY),"| on the toy shelf:",len(set(TOY)&on_shelf),"of",len(TOY),"| script tags, all inside toys:",toy_scripts)
+print("toys matching Zenodo md5 and size:",toy_ok,"of",len(TOY),"(of them inside a zip checked against its record:",zip_toys,")","| on the toy shelf:",len(set(TOY)&on_shelf),"of",len(TOY),"| script tags, all inside toys:",toy_scripts)
 print("names a toy opens that are not beside it:",len(toy_names_missing),toy_names_missing[:8],"| marker words inside published toys (not checked):",toy_markers)
 if set(TOY)-on_shelf: problems.append(f"toys not on the shelf: {sorted(set(TOY)-on_shelf)}")
 print("PROBLEMS:",len(problems)); [print("  ",x) for x in problems]

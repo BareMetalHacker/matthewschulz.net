@@ -31,6 +31,8 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
 - The toy shelf (`toys/`) serves the interactive HTML files named in `site_toys.txt`, each from the latest
   version of its paper's Zenodo record and byte for byte as published (`fetch_toys.py` and `check_site.py`
   both check Zenodo's md5). Toys keep their published file names, because some open one another by name.
+  A toy published inside a zip is listed as `ZIP::path/in/zip.html`: the zip is checked against Zenodo's md5
+  and the toy is served as exactly the bytes of that zip member (`check_site.py` checks both again).
   They are the only pages allowed to run scripts; `check_site.py` refuses a script anywhere else, and refuses
   any file under `toys/` that is not a listed toy matching Zenodo. Each toy is listed on its paper's page
   and filed on the shelf under its paper, that paper's family and its shared keywords, which link into the atlas.

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Map &amp; the Matriarch — v2: Repair vs. Drift</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#fbfaf6; --ink:#1d1b16; --muted:#7a756a;
+    --teal:#0f766e; --amber:#b45309; --line:#e0dccf; --red:#a03224; --slate:#5b6b8c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Iowan Old Style',serif;line-height:1.5;padding:22px 16px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:25px;margin:0 0 2px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  canvas{width:100%;height:236px;display:block;border:1px solid var(--line);border-radius:8px;background:#fdfcf9}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin:8px 2px 0}
+  .legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}
+  .readouts{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 4px}
+  .ro{flex:1;min-width:120px}
+  .ro .v{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:700}
+  .ro .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  @media(max-width:560px){.ctrls{grid-template-columns:1fr}}
+  label.row{display:block;font-size:13px}
+  label.row b{font-family:ui-monospace,Menlo,monospace;color:var(--teal)}
+  input[type=range]{width:100%;accent-color:var(--teal);margin-top:4px}
+  .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:4px}
+  .seg button{border:0;background:transparent;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--muted);flex:1}
+  .seg button.on{background:var(--teal);color:#fff}
+  #repair button.on{background:var(--amber)}
+  #repair button[data-v="folk"].on{background:var(--red)}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+  .actions button{font:inherit;font-size:13px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
+    padding:8px 15px;border-radius:7px;cursor:pointer}
+  .actions button.ghost{background:transparent;color:var(--ink)}
+  .actions button.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .verdict{font-size:14px;border-left:3px solid var(--teal);padding:8px 0 8px 13px;margin-top:6px;min-height:50px}
+  .verdict.bad{border-color:var(--red)}
+  .verdict.warn{border-color:var(--amber)}
+  .verdict.slate{border-color:var(--slate)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+  .note b{color:var(--ink)}
+  .tag{font-family:ui-monospace,monospace;font-size:11px;background:#eceadf;border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Map &amp; the Matriarch — <span style="color:var(--red)">v2</span></h1>
+  <p class="sub">Now with <b>prediction&nbsp;3</b>: a "repair" that aims at the <i>drifting present</i> instead of the true original. Watch the text read <i>more</i> right while becoming <i>less</i> true. <span class="tag">pedagogical · established dynamics</span></p>
+
+  <div class="card">
+    <canvas id="cv" width="720" height="236"></canvas>
+    <div class="legend">
+      <span><i style="background:#0f766e"></i>fidelity to the original</span>
+      <span><i style="background:#5b6b8c"></i>fit to the present codebook</span>
+      <span><i style="background:#d9b38c"></i>chance</span>
+    </div>
+    <div class="readouts">
+      <div class="ro"><div class="v" id="fid">100%</div><div class="k">fidelity to original</div></div>
+      <div class="ro"><div class="v" id="fit">100%</div><div class="k">fit to present codebook</div></div>
+      <div class="ro"><div class="v" id="genN">0</div><div class="k">generations</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctrls">
+      <label class="row">drift rate &mu; = <b id="muL">6%</b>
+        <input type="range" id="mu" min="0" max="20" value="6"></label>
+      <label class="row">knowledge-holders K = <b id="kL">7</b>
+        <input type="range" id="k" min="1" max="15" value="7"></label>
+      <div class="row">how losses fall
+        <div class="seg" id="mode">
+          <button data-v="indep" class="on">independent</button>
+          <button data-v="common">common-mode</button>
+        </div>
+      </div>
+      <div class="row">repair pulls toward
+        <div class="seg" id="repair">
+          <button data-v="none" class="on">nothing</button>
+          <button data-v="stone">the stone</button>
+          <button data-v="folk">present codebook</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="run">Run</button>
+      <button id="step" class="ghost">Step</button>
+      <button id="reset" class="ghost">Reset</button>
+      <button id="kill" class="danger">Kill a holder</button>
+    </div>
+    <p class="note"><b>the stone</b> re-anchors to the true original (the C-ref, the tsunami stone, the written archive) — fidelity holds, but watch the slate line fall as the living codebook drifts away and the faithful record starts to read as <i>archaic</i>. <b>present codebook</b> is folk etymology: each generation snaps the unfamiliar to what it now <i>expects</i> (sparrow-grass, Jerusalem artichoke). Fit-to-expectation climbs while fidelity to the original collapses — repair that is actually drift, common-mode, and invisible to the vote. The corrector optimizes codebook-fit, not truth.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var L=28, A=5;
+  var trueMap=[], codebook=[], holders=[], histT=[], histC=[], gen=0, timer=null;
+  var mode='indep', repair='none';
+  var CB_DRIFT=0.03; // the living present drifts slowly
+  var rnd=function(n){return Math.floor(Math.random()*n);};
+  function freshMap(){var m=[];for(var i=0;i<L;i++)m.push(rnd(A));return m;}
+  function copy(a){return a.slice();}
+  function agree(a,b){var n=0;for(var i=0;i<L;i++)if(a[i]===b[i])n++;return n/L;}
+
+  function reset(){
+    stop();
+    trueMap=freshMap();
+    codebook=copy(trueMap);              // present expectation starts == original
+    var K=+document.getElementById('k').value;
+    holders=[];for(var h=0;h<K;h++)holders.push(copy(trueMap));
+    gen=0;histT=[1];histC=[1];
+    draw();update();
+  }
+  function consensus(){
+    var c=[];
+    for(var i=0;i<L;i++){
+      var tally={},best=holders[0][i],bestN=0;
+      for(var h=0;h<holders.length;h++){var s=holders[h][i];tally[s]=(tally[s]||0)+1;if(tally[s]>bestN){bestN=tally[s];best=s;}}
+      c.push(best);
+    }
+    return c;
+  }
+
+  function step(){
+    var mu=(+document.getElementById('mu').value)/100;
+    var K=+document.getElementById('k').value;
+    while(holders.length<K)holders.push(copy(holders[holders.length-1]||trueMap));
+    while(holders.length>K)holders.pop();
+
+    // the present codebook drifts slowly, on its own
+    for(var i=0;i<L;i++) if(Math.random()<CB_DRIFT) codebook[i]=rnd(A);
+
+    // DRIFT of the holders
+    if(mode==='common'){
+      for(var i1=0;i1<L;i1++){ if(Math.random()<mu){var ns=rnd(A);for(var h=0;h<holders.length;h++)holders[h][i1]=ns;} }
+    } else {
+      for(var h2=0;h2<holders.length;h2++)
+        for(var i2=0;i2<L;i2++)
+          if(Math.random()<mu)holders[h2][i2]=rnd(A);
+    }
+
+    // CONSOLIDATE: next generation learns the pooled consensus
+    var c=consensus();
+    // REPAIR
+    if(repair==='stone'){ for(var i3=0;i3<L;i3++) if(Math.random()<0.5) c[i3]=trueMap[i3]; }
+    else if(repair==='folk'){ for(var i4=0;i4<L;i4++) if(Math.random()<0.5) c[i4]=codebook[i4]; }
+    for(var h3=0;h3<holders.length;h3++)holders[h3]=copy(c);
+
+    gen++;
+    histT.push(agree(c,trueMap));
+    histC.push(agree(c,codebook));
+    if(histT.length>240){histT.shift();histC.shift();}
+    draw();update();
+  }
+
+  function killHolder(){
+    if(holders.length===0)return;
+    holders[rnd(holders.length)]=freshMap();
+    var c=consensus();histT.push(agree(c,trueMap));histC.push(agree(c,codebook));
+    if(histT.length>240){histT.shift();histC.shift();}gen++;draw();update();
+  }
+
+  function update(){
+    var c=consensus(), fT=agree(c,trueMap), fC=agree(c,codebook);
+    document.getElementById('fid').textContent=Math.round(fT*100)+'%';
+    document.getElementById('fit').textContent=Math.round(fC*100)+'%';
+    document.getElementById('genN').textContent=gen;
+    var K=+document.getElementById('k').value;
+    var v=document.getElementById('verdict'); v.className='verdict'; var t;
+    if(repair==='folk'){ v.className='verdict bad';
+      t="Folk-etymology repair. The text snaps to what the present expects — fit-to-codebook climbs, it 'reads right' — while fidelity to the original collapses. Repair that is drift, common-mode, invisible to the vote. The corrector optimizes codebook-fit, not truth."; }
+    else if(repair==='stone'){ v.className='verdict slate';
+      t="The stone holds the original. But watch the slate line sink: the living codebook drifts away, so the faithful record now reads as archaic. Fidelity preserved; legibility decaying — the price of being right while the world moves."; }
+    else if(K===1){ v.className='verdict bad';
+      t="One matriarch, no vote. Drift accumulates unchecked; one death erases the map. No second witness to triangulate from."; }
+    else if(mode==='common'){ v.className='verdict bad';
+      t="Common-mode. Every holder drifts the same way, so the majority ratifies the shared error. K helps you not at all — the vote is confidently wrong."; }
+    else { t="Independent + redundant. Each holder forgets different waypoints; majority vote repairs drift faster than it lands. The metaphor pays rent — because the errors are orthogonal.";
+      if(fT<0.85){v.className='verdict warn';t="Independent, but drift is outrunning the vote — raise K or lower μ. Redundancy buys fidelity only above a threshold.";} }
+    v.textContent=t;
+  }
+
+  function plot(x,hist,color,W,H,pad){
+    if(hist.length<2)return;
+    x.beginPath();
+    for(var i=0;i<hist.length;i++){
+      var px=pad+(W-pad-8)*i/(hist.length-1);
+      var py=pad+(H-2*pad)*(1-hist[i]);
+      if(i===0)x.moveTo(px,py);else x.lineTo(px,py);
+    }
+    x.strokeStyle=color;x.lineWidth=2.5;x.stroke();
+  }
+  function draw(){
+    var cv=document.getElementById('cv'),x=cv.getContext('2d');
+    var W=cv.width,H=cv.height,pad=30;
+    x.clearRect(0,0,W,H);
+    x.strokeStyle='#e8e4d8';x.lineWidth=1;x.fillStyle='#9a9486';x.font='11px ui-monospace,monospace';
+    for(var g=0;g<=4;g++){var yy=pad+(H-2*pad)*g/4;x.beginPath();x.moveTo(pad,yy);x.lineTo(W-8,yy);x.stroke();
+      x.fillText((100-g*25)+'%',2,yy+3);}
+    var chance=1/A, cy=pad+(H-2*pad)*(1-chance);
+    x.strokeStyle='#d9b38c';x.setLineDash([4,4]);x.beginPath();x.moveTo(pad,cy);x.lineTo(W-8,cy);x.stroke();x.setLineDash([]);
+    plot(x,histC,'#5b6b8c',W,H,pad);   // fit to present codebook
+    plot(x,histT,(repair==='folk'?'#a03224':'#0f766e'),W,H,pad); // fidelity to original (on top)
+  }
+
+  function run(){ if(timer){stop();return;} document.getElementById('run').textContent='Pause'; timer=setInterval(step,160); }
+  function stop(){ if(timer){clearInterval(timer);timer=null;} document.getElementById('run').textContent='Run'; }
+
+  document.getElementById('mu').addEventListener('input',function(){document.getElementById('muL').textContent=this.value+'%';});
+  document.getElementById('k').addEventListener('input',function(){document.getElementById('kL').textContent=this.value;update();});
+  function seg(id,set){document.querySelectorAll('#'+id+' button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#'+id+' button').forEach(function(z){z.classList.remove('on');});this.classList.add('on');set(this.dataset.v);update();});});}
+  seg('mode',function(v){mode=v;});
+  seg('repair',function(v){repair=v;});
+  document.getElementById('run').addEventListener('click',run);
+  document.getElementById('step').addEventListener('click',function(){stop();step();});
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('kill').addEventListener('click',function(){stop();killHolder();});
+
+  reset();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

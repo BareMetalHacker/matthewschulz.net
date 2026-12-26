@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active listening · provenance anchor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#040a0a;--panel:#0a1414;--panel2:#0e1c1b;--hair:#1f3a37;--hairf:#142826;
+    --fg:#e7f3f0;--mut:#7fa49d;--mut2:#4d6d67;
+    --sonar:#33e0b0;     /* legitimate / sonar green */
+    --spoof:#f5a33c;     /* spoofer amber */
+    --accept:#39d39a;--flag:#fb6f6f;--violet:#8fbfb6;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:radial-gradient(900px 600px at 80% -8%,rgba(51,224,176,.10),transparent 60%),var(--void);
+    color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,40px)}
+  .wrap{max-width:1040px;margin:0 auto}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--sonar);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--sonar);opacity:.7}
+  h1{font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1.04;margin:0 0 14px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--sonar)}
+  .lede{max-width:66ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0 0 6px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .note{margin:16px 0 0;padding:11px 14px;border-left:2px solid var(--sonar);background:linear-gradient(90deg,rgba(51,224,176,.08),transparent);font-size:13.5px;color:#cfe6e0;max-width:74ch;border-radius:0 6px 6px 0}
+  .note b{color:var(--sonar);font-weight:600}
+  .deck{display:grid;gap:18px;margin-top:28px}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:14px;padding:18px;box-shadow:0 18px 40px -26px rgba(0,0,0,.85)}
+  .ptitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+  .ptitle h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2)}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 14px;max-width:82ch}
+  .row{display:grid;gap:18px}
+  @media(min-width:820px){.row{grid-template-columns:1fr 300px}}
+  .spec{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#04100e;border:1px solid var(--hair)}
+  .array{display:flex;gap:4px;justify-content:center;margin:10px 0 2px}
+  .sensor{width:9px;height:9px;border-radius:50%;background:var(--sonar);opacity:.8}
+  .arrcap{text-align:center;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--mut)}
+  .ctl{margin:0 0 12px}
+  .ctl label{display:block;font-size:11.5px;color:var(--mut);margin:0 0 5px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em}
+  .ctl .v{color:var(--fg)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--sonar),var(--violet));outline:none;margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);box-shadow:0 0 0 1px var(--hair);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(51,224,176,.5)}
+  .seg{display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden;margin-top:4px}
+  .seg button{flex:1;background:transparent;border:0;color:var(--mut);padding:8px 4px;font-family:"JetBrains Mono",monospace;font-size:11.5px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:rgba(51,224,176,.16);color:var(--fg)}
+  .seg button:focus-visible{outline:2px solid var(--sonar);outline-offset:-2px}
+  .lamp{display:flex;align-items:center;gap:14px;border:1px solid var(--hair);border-radius:11px;padding:13px;margin-top:6px;background:var(--panel)}
+  .bulb{width:42px;height:42px;border-radius:50%;flex:none;background:#08110f;border:1px solid var(--hair);display:grid;place-items:center}
+  .bulb::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--mut2);transition:background .3s,box-shadow .3s}
+  .lamp[data-s=accept] .bulb::after{background:var(--accept);box-shadow:0 0 18px 2px rgba(57,211,154,.5)}
+  .lamp[data-s=flag] .bulb::after{background:var(--flag);box-shadow:0 0 18px 2px rgba(251,111,111,.5)}
+  .lamp .st{font-size:15px;font-weight:700;margin:0} .lamp .dt{font-size:11.5px;color:var(--mut);margin:2px 0 0;font-family:"JetBrains Mono",monospace}
+  .readout{display:grid;gap:9px;margin-top:12px}
+  .ro{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--hairf);padding-bottom:7px;font-size:12.5px}
+  .ro .k{color:var(--mut);font-family:"JetBrains Mono",monospace;font-size:11px} .ro .val{font-family:"JetBrains Mono",monospace;font-weight:500}
+  .plot{width:100%;aspect-ratio:16/9;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut);margin-top:8px}
+  .legend .ln{width:18px;height:3px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:middle}
+  footer{margin-top:26px;color:var(--mut2);font-size:12px;max-width:82ch;line-height:1.65}
+  footer b{color:var(--mut)} .inl{color:var(--sonar);font-weight:600}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#12181a;border-bottom:2px solid #34e0c2;padding:16px 22px 14px;color:#e8efee;line-height:1.55">
+<div style="font-size:10.5px;letter-spacing:.12em;color:#f3b13e;font-weight:700">MEMORY BY SUBTRACTION &nbsp;&middot;&nbsp; REFERENCE IMPLEMENTATION</div>
+<div style="font-size:19px;font-weight:700;margin:5px 0 2px">Active Listening Anchor</div>
+<div style="font-size:11.5px;color:#34e0c2;letter-spacing:.04em;margin-bottom:9px">SUPPORTING · Section 8.3, registration</div>
+<div style="font-size:13px;max-width:900px">Bearing as a provenance anchor. &sect;8.3 argues a kinematic read needs seven registration parameters and a spectral read needs none; this is what supplying that reference looks like when you cannot avoid it.</div>
+<div style="font-size:11px;color:#7d9694;margin-top:11px;border-top:1px solid #1d2829;padding-top:9px;max-width:900px">
+<b style="color:#a9c2bf">Provenance.</b> Built for the Matriarch&ndash;Daughter Array communications work and reproduced <b>unmodified below this banner</b>,
+because a reference implementation retouched for a paper is no longer a reference. Where the tool's own text refers to undersea or in-body
+applications, that is its origin &mdash; not a claim of this paper. What <i>Memory by Subtraction</i> cites are its numbers.
+</div></div>
+
+<div class="wrap">
+  <p class="eyebrow">Active listening · provenance anchor</p>
+  <h1>Hear the message —<br>and <em>where it came from</em></h1>
+  <p class="lede">A receiver array reads two things from one arriving signal: the <strong>content</strong>, and the <strong>bearing</strong> it came from — the phase slope across the aperture. Bearing is an <strong>authentication anchor</strong>: a message claiming to be your trusted transmitter, but arriving from the wrong direction, gets flagged. This is the passive twin of active probing — instead of injecting a stimulus to verify a response, you <em>listen</em> and let geometry vouch for identity. It's the honest form of your bank flagging a login from a country you've never used.</p>
+  <p class="note"><b>What's real, what's the limit.</b> This is physical-layer authentication — angle-of-arrival, time-of-flight, Doppler, channel signature used as a transmitter's fingerprint. It raises the bar: a spoofer must forge the <em>physics</em>, not just copy the message. But it is not unbreakable — a geometry-aware attacker who can shape the wavefront can fake the bearing, and a spoofer sitting <em>inside</em> the array's resolution cell is invisible. The anchor defeats a lazy (common-mode) forgery, not an adversary who also forges the reference. Same C-ref logic, same fence.</p>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="ptitle"><h2>The listen</h2><span class="tag">beamforming spectrum · one snapshot</span></div>
+      <p class="psub">Trusted transmitter sits at 0° (broadside). The receiver beamforms the arriving signal and reads its bearing. The <span style="color:var(--sonar)">green band</span> is the accept-gate around the expected bearing; a peak outside it trips the flag. Switch the incoming signal between the trusted source and a spoofer sending the identical message from a different direction.</p>
+      <div class="row">
+        <div>
+          <canvas id="spec" class="spec" aria-label="beamforming spectrum"></canvas>
+          <div class="array" id="array"></div>
+          <div class="arrcap">uniform linear array · <span id="mCap">8</span> sensors, λ/2 spacing</div>
+        </div>
+        <div>
+          <div class="ctl"><label>incoming signal</label>
+            <div class="seg" id="who" role="group" aria-label="incoming signal">
+              <button data-v="alice" aria-pressed="true">trusted</button>
+              <button data-v="eve" aria-pressed="false">spoofer</button>
+            </div>
+          </div>
+          <div class="ctl"><label>spoofer bearing Δθ = <span class="v mono" id="deVal">30</span>°</label><input id="de" type="range" min="1" max="80" step="1" value="30"></div>
+          <div class="ctl"><label>array size M = <span class="v mono" id="mVal">8</span></label><input id="m" type="range" min="3" max="24" step="1" value="8"></div>
+          <div class="ctl"><label>noise σ (lower = better SNR) = <span class="v mono" id="sgVal">0.3</span></label><input id="sg" type="range" min="5" max="200" step="5" value="30"></div>
+          <div class="ctl"><label>accept gate ±<span class="v mono" id="gtVal">4</span>°</label><input id="gt" type="range" min="1" max="20" step="1" value="4"></div>
+          <div class="lamp" id="lamp" data-s="accept">
+            <div class="bulb"></div>
+            <div><p class="st" id="lampSt">ACCEPT</p><p class="dt" id="lampDt">bearing 0.0° within gate</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>The wall</h2><span class="tag">detection &amp; false-alarm vs offset</span></div>
+      <p class="psub">Sweep the spoofer's offset and run many trials. <span style="color:var(--spoof)">Detection</span> is the rate of correctly flagging the spoofer; <span style="color:var(--violet)">false alarm</span> is the rate of wrongly flagging the trusted source. A spoofer beyond a few beamwidths is caught every time; one inside the resolution cell is invisible — and shrinking the gate to catch it raises false alarms at low SNR. Bigger array → finer cell → catches closer spoofers.</p>
+      <canvas id="plot" class="plot" aria-label="detection and false alarm versus offset"></canvas>
+      <div class="legend">
+        <span><span class="ln" style="background:var(--spoof)"></span>detection (catch spoofer)</span>
+        <span><span class="ln" style="background:var(--violet)"></span>false alarm (flag trusted)</span>
+      </div>
+      <div class="readout">
+        <div class="ro"><span class="k">resolution beamwidth ≈</span><span class="val" id="roBw">—</span></div>
+        <div class="ro"><span class="k">closest catchable spoofer (≥90%)</span><span class="val" id="roClose">—</span></div>
+        <div class="ro"><span class="k">false-alarm rate (current SNR)</span><span class="val" id="roFa">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Reading it honestly.</b> The bearing read is a beamformer — the phase ramp across the aperture, the same winding/tilt quantity that carries a symbol in the chiral codec and steers the Test-A swarm; here it carries <em>provenance</em> instead. Grounded in physical-layer authentication (angle-of-arrival / TDOA / Doppler / channel-state as a transmitter fingerprint), including underwater-acoustic and multi-robot variants. The walls are real and shown: angular resolution sets the smallest distinguishable offset (~one beamwidth), SNR sets the false-alarm floor, and a geometry-aware adversary can attack the bearing itself — the literature flags AoA authentication as breakable for analog arrays and an open problem under active impersonation. So this is a toy kill-test of one mechanism, not a security guarantee: it shows precisely <span class="inl">when</span> provenance can vouch for identity and <span class="inl">where</span> it can't — exactly the C-ref / common-mode boundary, now in the listening direction.
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const DEG=Math.PI/180;
+  const S={who:"alice",de:30,M:8,sg:0.3,gate:4};
+
+  function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function snapshot(M,thetaDeg,sigma){const u=Math.sin(thetaDeg*DEG);const re=new Float64Array(M),im=new Float64Array(M);
+    for(let m=0;m<M;m++){const ph=Math.PI*m*u;re[m]=Math.cos(ph)+sigma*gauss()/Math.SQRT2;im[m]=Math.sin(ph)+sigma*gauss()/Math.SQRT2;}return{re,im};}
+  function spectrum(x,M){const out=[];let mx=1e-9;
+    for(let t=-90;t<=90;t+=1){const u=Math.sin(t*DEG);let sr=0,si=0;
+      for(let m=0;m<M;m++){const ph=-Math.PI*m*u;sr+=x.re[m]*Math.cos(ph)-x.im[m]*Math.sin(ph);si+=x.re[m]*Math.sin(ph)+x.im[m]*Math.cos(ph);}
+      const P=(sr*sr+si*si)/(M*M);out.push([t,P]);if(P>mx)mx=P;}
+    return {pts:out,mx};}
+  function estAoA(x,M){let best=-1,bP=-1;for(let t=-90;t<=90;t+=0.5){const u=Math.sin(t*DEG);let sr=0,si=0;
+    for(let m=0;m<M;m++){const ph=-Math.PI*m*u;sr+=x.re[m]*Math.cos(ph)-x.im[m]*Math.sin(ph);si+=x.re[m]*Math.sin(ph)+x.im[m]*Math.cos(ph);}
+    const P=sr*sr+si*si;if(P>bP){bP=P;best=t;}}return best;}
+  function flagged(M,theta,sigma,gate){return Math.abs(estAoA(snapshot(M,theta,sigma),M))>gate?1:0;}
+
+  // array viz
+  function drawArray(){const h=$("array");h.innerHTML="";for(let i=0;i<S.M;i++){const d=document.createElement("div");d.className="sensor";h.appendChild(d);} $("mCap").textContent=S.M;}
+
+  // live spectrum
+  function drawSpec(){
+    const theta = S.who==="alice"?0:S.de;
+    const x=snapshot(S.M,theta,S.sg); const {pts,mx}=spectrum(x,S.M); const est=estAoA(x,S.M);
+    const cv=$("spec");const dpr=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=r.width,H=r.height,pad={l:8,r:8,t:10,b:22};
+    ctx.clearRect(0,0,W,H);
+    const X=t=>pad.l+(W-pad.l-pad.r)*(t+90)/180, Y=p=>pad.t+(H-pad.t-pad.b)*(1-p/mx);
+    // accept gate band around 0
+    ctx.fillStyle="rgba(51,224,176,.12)";ctx.fillRect(X(-S.gate),pad.t,X(S.gate)-X(-S.gate),H-pad.t-pad.b);
+    ctx.strokeStyle="rgba(51,224,176,.5)";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(X(0),pad.t);ctx.lineTo(X(0),H-pad.b);ctx.stroke();ctx.setLineDash([]);
+    // axis
+    ctx.strokeStyle="#142826";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+    ctx.fillStyle="#7fa49d";ctx.font='10px "JetBrains Mono",monospace';ctx.textAlign="center";
+    for(const t of [-90,-45,0,45,90])ctx.fillText(t+"°",X(t),H-7);
+    ctx.textAlign="left";
+    // spectrum curve
+    const col=S.who==="alice"?"#33e0b0":"#f5a33c";
+    ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();pts.forEach((p,i)=>{const xx=X(p[0]),yy=Y(p[1]);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();
+    ctx.fillStyle=col+"22";ctx.lineTo(X(90),H-pad.b);ctx.lineTo(X(-90),H-pad.b);ctx.closePath();ctx.fill();
+    // estimated AoA marker
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(est),pad.t);ctx.lineTo(X(est),H-pad.b);ctx.stroke();
+    ctx.fillStyle=col;ctx.font='11px "JetBrains Mono",monospace';ctx.fillText(`read ${est.toFixed(1)}°`,Math.min(W-70,X(est)+5),pad.t+12);
+    // verdict
+    const flag=Math.abs(est)>S.gate;const lamp=$("lamp");
+    lamp.dataset.s=flag?"flag":"accept";
+    $("lampSt").textContent=flag?"SPOOF FLAGGED":"ACCEPT";$("lampSt").style.color=flag?"#fb6f6f":"#39d39a";
+    $("lampDt").textContent=`bearing ${est.toFixed(1)}° ${flag?"outside":"within"} ±${S.gate}° gate`;
+  }
+
+  // wall plot (MC)
+  function drawPlot(){
+    const offs=[];for(let i=1;i<=20;i++)offs.push(i*4); // 4..80 deg
+    const T=160;const det=[],fa=[];let close=null;
+    for(const o of offs){let d=0,f=0;for(let t=0;t<T;t++){d+=flagged(S.M,o,S.sg,S.gate);f+=flagged(S.M,0,S.sg,S.gate);}d/=T;f/=T;det.push(d);fa.push(f);if(close===null&&d>=0.9)close=o;}
+    const cv=$("plot");const dpr=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=r.width,H=r.height,pad={l:38,r:12,t:12,b:26};
+    ctx.clearRect(0,0,W,H);ctx.strokeStyle="#142826";ctx.fillStyle="#7fa49d";ctx.font='10px "JetBrains Mono",monospace';ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){const yy=pad.t+(H-pad.t-pad.b)*g/4;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.fillText((100-25*g)+"%",6,yy+3);}
+    ctx.textAlign="center";ctx.fillText("spoofer offset Δθ (deg)",(pad.l+W-pad.r)/2,H-6);ctx.textAlign="left";
+    const X=o=>pad.l+(W-pad.l-pad.r)*(o-4)/(80-4),Yv=v=>pad.t+(H-pad.t-pad.b)*(1-v);
+    const line=(arr,c)=>{ctx.strokeStyle=c;ctx.lineWidth=2.3;ctx.beginPath();arr.forEach((v,i)=>{const xx=X(offs[i]),yy=Yv(v);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();};
+    line(fa,"#8fbfb6");line(det,"#f5a33c");
+    // current Δθ marker
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(S.de),pad.t);ctx.lineTo(X(S.de),H-pad.b);ctx.stroke();ctx.setLineDash([]);
+    // readouts
+    const bw=Math.round(Math.asin(Math.min(1,2/S.M))/DEG);
+    $("roBw").textContent="±"+bw+"° (≈2/M)";
+    $("roClose").textContent=close?close+"°":">80°";
+    $("roFa").textContent=(fa.reduce((a,b)=>a+b,0)/fa.length).toFixed(3);
+  }
+
+  function refreshAll(){drawArray();drawSpec();drawPlot();}
+  // live re-snapshot animation for the spectrum (shows the noise)
+  let last=0;function tick(ts){if(!reduce&&ts-last>450){drawSpec();last=ts;}requestAnimationFrame(tick);}
+
+  $("de").addEventListener("input",e=>{S.de=+e.target.value;$("deVal").textContent=S.de;drawSpec();drawPlot();});
+  $("m").addEventListener("input",e=>{S.M=+e.target.value;$("mVal").textContent=S.M;refreshAll();});
+  $("sg").addEventListener("input",e=>{S.sg=+e.target.value/100;$("sgVal").textContent=S.sg.toFixed(2);drawSpec();drawPlot();});
+  $("gt").addEventListener("input",e=>{S.gate=+e.target.value;$("gtVal").textContent=S.gate;drawSpec();drawPlot();});
+  document.querySelectorAll('#who button').forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll('#who button').forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");S.who=b.dataset.v;drawSpec();}));
+  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(refreshAll,150);});
+  refreshAll();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

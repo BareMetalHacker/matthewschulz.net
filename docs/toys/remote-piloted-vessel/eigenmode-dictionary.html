@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eigenmode Dictionary · the daughter's grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{--void:#04090b;--panel:#0a1418;--panel2:#0d1c20;--hair:#1d3940;--hairf:#13282d;--fg:#eaf4f2;--mut:#83a9a6;--mut2:#4e6e6c;--teal:#34e0c2;--gold:#f3b13e;--violet:#9fb6ff;--rose:#f08a6b}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:radial-gradient(1100px 700px at 80% -10%,rgba(52,224,194,.10),transparent 60%),radial-gradient(800px 500px at 8% 112%,rgba(159,182,255,.06),transparent 55%),var(--void);color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,42px)}
+  .wrap{max-width:1080px;margin:0 auto}.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--teal);opacity:.7}
+  h1{font-family:"Cormorant Garamond",serif;font-size:clamp(32px,6vw,60px);font-weight:600;line-height:1.02;margin:0 0 8px}h1 em{font-style:italic;color:var(--gold)}
+  .sub{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut2);margin:0 0 18px}
+  .lede{max-width:72ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0}.lede strong{color:var(--fg);font-weight:600}.lede em{color:var(--teal);font-style:normal}
+  .bar{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin:26px 0 8px;padding:16px;border:1px solid var(--hair);border-radius:14px;background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .ctl label{display:block;font-size:11px;color:var(--mut);margin:0 0 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+  .seg{display:flex;border:1px solid var(--hair);border-radius:9px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--mut);padding:8px 13px;font-family:"JetBrains Mono",monospace;font-size:13px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:rgba(52,224,194,.16);color:var(--fg)}.seg button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  .stat{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto;align-items:flex-end}
+  .stat .s .n{font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--gold);line-height:1}.stat .s .l{font-size:10.5px;color:var(--mut);font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+  .stat .s.teal .n{color:var(--teal)}
+  .deck{display:grid;gap:18px;margin-top:14px}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:16px;padding:20px;box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
+  .ptitle{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}.ptitle h2{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0}.ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut2);margin-left:auto}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 16px;max-width:86ch}
+  .dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+  .mode{border:1px solid var(--hairf);border-radius:10px;padding:8px;text-align:center;background:rgba(255,255,255,.012);cursor:pointer;transition:.15s}
+  .mode:hover{border-color:var(--teal);transform:translateY(-2px)}
+  .mode.deg{border-color:rgba(243,177,62,.5);box-shadow:0 0 0 1px rgba(243,177,62,.18)}
+  .mode.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(52,224,194,.4)}
+  .mode canvas{width:76px;height:76px;border-radius:6px;background:#020708;image-rendering:pixelated}
+  .mode .lab{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--mut);margin-top:5px}.mode .lab b{color:var(--gold)}
+  .mode .pair{font-family:"JetBrains Mono",monospace;font-size:8.5px;color:var(--gold);letter-spacing:.08em}
+  .chrow{display:grid;gap:20px}@media(min-width:720px){.chrow{grid-template-columns:240px 1fr}}
+  .chcanv{width:220px;max-width:70vw;aspect-ratio:1;border-radius:14px;background:#020708;box-shadow:0 0 0 1px var(--hair),0 0 50px -12px rgba(52,224,194,.4);image-rendering:pixelated}
+  .chside{display:grid;gap:13px;align-content:start}
+  .rowbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tog{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:9px;padding:9px 14px;font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .tog:hover{border-color:var(--teal)}.tog[data-on=true]{border-color:var(--gold);color:var(--gold)}.tog:focus-visible{outline:2px solid var(--teal);outline-offset:1px}.tog .k{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .chnote{font-size:13px;color:var(--mut)}.chnote b{color:var(--fg)}.chnote .hl{color:var(--teal)}
+  .key{display:grid;gap:9px;font-size:13px;color:var(--mut)}.key .kr{display:flex;gap:12px;align-items:baseline}.key .kr .lbl{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--teal);min-width:150px}.key b{color:var(--fg);font-weight:600}
+  .formula{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--gold);background:#081316;border:1px solid var(--hairf);border-radius:8px;padding:10px 12px;margin:10px 0;display:inline-block}
+  footer{margin-top:26px;color:var(--mut2);font-size:12px;max-width:86ch;line-height:1.7}footer b{color:var(--mut)}footer .inl{color:var(--teal);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Chiral alphabet · resolution &amp; eigenmodes</p>
+  <h1>The <em>Eigenmode</em> Dictionary</h1>
+  <p class="sub">how small a grid can still speak in handedness</p>
+  <p class="lede">A daughter doesn't get a smooth cavity — she gets a tiny grid, maybe 3×3, maybe a square with its corners knocked off. The good news: <strong>that grid writes its own alphabet for free.</strong> The vibrational modes of any grid are the eigenvectors of its Laplacian, and for a square that's <em>exactly the 2D cosine basis</em> — so decoding a received pattern is a discrete cosine transform, the same math that compresses a JPEG. Chirality (a rotating pattern, a handedness bit) needs just <em>one degenerate pair</em> — two modes sharing an eigenvalue. Below, the dictionary populates live as you change the grid; gold-bordered modes are the chiral-capable pairs. Knock the corners off and watch the square's artifacts split into rounder, cleaner spin.</p>
+
+  <div class="bar">
+    <div class="ctl"><label>grid N</label><div class="seg" id="N" role="group" aria-label="grid size"></div></div>
+    <div class="ctl"><label>shape</label><div class="seg" id="shape" role="group" aria-label="shape">
+      <button data-v="square" aria-pressed="true">square</button><button data-v="octagon" aria-pressed="false">octagon</button><button data-v="disk" aria-pressed="false">circle-square</button></div></div>
+    <div class="stat">
+      <div class="s teal"><div class="n" id="sCells">9</div><div class="l">cells / modes</div></div>
+      <div class="s"><div class="n" id="sPairs">3</div><div class="l">chiral pairs</div></div>
+      <div class="s teal"><div class="n" id="sAlpha">12</div><div class="l">alphabet size</div></div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="panel">
+      <div class="ptitle"><h2>The dictionary</h2><span class="tag">every mode the grid auto-populates · tap a gold pair</span></div>
+      <p class="psub">Each tile is an eigenmode rendered on the grid — teal and gold are opposite sign, dark is a node. Eigenvalue λ rises left-to-right: low λ = smooth & robust (survives blur), high λ = fine & fragile (dies first in noise). <span style="color:var(--gold)">Gold-bordered</span> tiles belong to a degenerate pair — combine the two and you get a rotating, handed symbol. Tap one to load it below.</p>
+      <div class="dict" id="dict"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>Make it chiral</h2><span class="tag">a degenerate pair, spun</span></div>
+      <p class="psub">A chiral symbol is <span class="mono" style="color:var(--gold)">cos(ωt)·φ<sub>a</sub> + sin(ωt)·φ<sub>b</sub></span> — two degenerate modes a quarter-turn out of phase, so the pattern rotates. The <em>direction</em> of rotation is the handedness bit: one extra symbol per pair, and a robust one, because reversing a rotation is a global flip the channel can't do by accident.</p>
+      <div class="chrow">
+        <div><canvas id="ch" class="chcanv" width="180" height="180" aria-label="chiral mode"></canvas></div>
+        <div class="chside">
+          <div class="chnote" id="chInfo">Pair selected: <b>—</b></div>
+          <div class="rowbtns">
+            <button class="tog" id="hand" data-on="true" aria-pressed="true"><span class="k">handedness</span> <span id="handGl">⟳ right</span></button>
+            <button class="tog" id="spin" data-on="true" aria-pressed="true"><span class="k">spin</span> on</button>
+          </div>
+          <div class="chnote">As a <span class="hl">phased array</span>: every grid cell is one element, driven at this mode's amplitude and phase. Read the field back by projecting onto the dictionary — that projection <b>is</b> the beamformer. Handedness rides on top as a protected low-rate channel over the fragile amplitude one.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><h2>The three functions that guide it</h2><span class="tag">what to optimize</span></div>
+      <div class="key">
+        <div class="kr"><span class="lbl">1 · which modes exist</span><span>The Laplacian spectrum. For a square: <span class="formula">λ(p,q) = 4 − 2cos(πp/N) − 2cos(πq/N)</span> Eigenvalue = spatial frequency = how fragile. This is the whole dictionary, in closed form.</span></div>
+        <div class="kr"><span class="lbl">2 · which survive</span><span>The channel's low-pass cutoff. Blur and noise kill <b>high-λ</b> modes first, so the usable alphabet is the modes whose λ sits below the channel's effective bandwidth — a concentration (Slepian) argument. Pick smooth, pay in vocabulary.</span></div>
+        <div class="kr"><span class="lbl">3 · which to use</span><span>Constellation design: choose symbols to <b>maximize the minimum distance</b> between them under a mode budget, then <b>water-fill</b> power across the surviving eigenchannels. That's the SVD of the channel — i.e. it's exactly MIMO. Use the degenerate pairs for handedness.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>The honest tie-off.</b> All of this is real and established — the grid Laplacian's spectrum is textbook, the DCT-as-eigenbasis is what JPEG runs on, and eigenmode multiplexing read by a phased array is just MIMO, so it does <span class="inl">not</span> beat Shannon. What's worth building is the <span class="inl">stack</span>: a high-rate, fragile amplitude channel carrying the bulk, with a low-rate, robust <span class="inl">handedness</span> channel riding on top — the same protected-sign trick as the winding memory, now in the antenna. A 3×3 grid genuinely speaks in handedness; resolution and roundness only buy a bigger, cleaner vocabulary. <span class="inl">The daughter's tiny grid is already a transceiver array — it just needed someone to read its dictionary out loud.</span>
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  // ---- Jacobi eigensolver (symmetric) ----
+  function jacobi(M){const n=M.length;const A=M.map(r=>r.slice());const V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+    for(let sw=0;sw<100;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-16)break;
+      for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-14)continue;
+        const th=(A[q][q]-A[p][p])/(2*A[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+        for(let k=0;k<n;k++){const kp=A[k][p],kq=A[k][q];A[k][p]=c*kp-s*kq;A[k][q]=s*kp+c*kq;}
+        for(let k=0;k<n;k++){const pk=A[p][k],qk=A[q][k];A[p][k]=c*pk-s*qk;A[q][k]=s*pk+c*qk;}
+        for(let k=0;k<n;k++){const vp=V[k][p],vq=V[k][q];V[k][p]=c*vp-s*vq;V[k][q]=s*vp+c*vq;}}}
+    const ev=[];for(let i=0;i<n;i++)ev.push({val:A[i][i],vec:V.map(r=>r[i])});ev.sort((a,b)=>a.val-b.val);return ev;}
+  // ---- shape masks ----
+  function maskFn(N,shape){const c=(N-1)/2;
+    if(shape==="disk")return (i,j)=>Math.hypot(i-c,j-c)<=c+0.05;
+    if(shape==="octagon"){const cut=Math.max(1,Math.round((N-1)/3));return (i,j)=>(i+j>=cut)&&(i+j<=2*(N-1)-cut)&&((i-j)>=-(N-1)+cut)&&((i-j)<=(N-1)-cut);}
+    return ()=>true;}
+  function build(N,shape){const mask=maskFn(N,shape);const idx={},cells=[];
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(mask(i,j)){idx[i+","+j]=cells.length;cells.push([i,j]);}
+    const n=cells.length;const L=Array.from({length:n},()=>new Array(n).fill(0));
+    cells.forEach(([i,j],a)=>{let d=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([di,dj])=>{const k=(i+di)+","+(j+dj);if(idx[k]!==undefined){d++;L[a][idx[k]]=-1;}});L[a][a]=d;});
+    const ev=jacobi(L);
+    // degeneracy groups
+    const groups=[];ev.forEach((e,i)=>{const g=groups.find(gr=>Math.abs(gr.val-e.val)<1e-4);g?g.idx.push(i):groups.push({val:e.val,idx:[i]});});
+    let pairs=0;groups.forEach(g=>pairs+=Math.floor(g.idx.length/2));
+    // mark which modes are in a degenerate group, and pair partner
+    const degOf=new Array(ev.length).fill(-1);groups.forEach((g,gi)=>{if(g.idx.length>=2)g.idx.forEach(i=>degOf[i]=gi);});
+    return {N,cells,ev,groups,degOf,n,pairs};}
+  // ---- color ----
+  function col(v){const a=Math.min(1,Math.abs(v)),g=Math.pow(a,.7);
+    return v>=0?[8+(243-8)*g|0,14+(177-14)*g|0,14+(62-14)*g|0]:[4+(52-4)*g|0,14+(224-14)*g|0,16+(194-16)*g|0];}
+  function renderVec(canvas,N,cells,vals){const ctx=canvas.getContext("2d");const D=canvas.width;ctx.clearRect(0,0,D,D);
+    ctx.fillStyle="#020708";ctx.fillRect(0,0,D,D);const cw=D/N;let mx=1e-6;vals.forEach(v=>{if(Math.abs(v)>mx)mx=Math.abs(v);});
+    cells.forEach(([i,j],a)=>{const c=col(vals[a]/mx);ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(j*cw,i*cw,Math.ceil(cw),Math.ceil(cw));});}
+
+  // ---- state ----
+  const St={N:3,shape:"square",data:null,sel:null,hand:1,spin:true};
+  // build N selector
+  [3,4,5,6,7].forEach(n=>{const b=document.createElement("button");b.textContent=n+"×"+n;b.dataset.v=n;b.setAttribute("aria-pressed",n===St.N);
+    b.addEventListener("click",()=>{St.N=n;[...$("N").children].forEach(c=>c.setAttribute("aria-pressed",+c.dataset.v===n));recompute();});$("N").appendChild(b);});
+  document.querySelectorAll('#shape button').forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll('#shape button').forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");St.shape=b.dataset.v;recompute();}));
+
+  function recompute(){const d=build(St.N,St.shape);St.data=d;
+    $("sCells").textContent=d.n;$("sPairs").textContent=d.pairs;$("sAlpha").textContent=d.n+d.pairs;
+    // render dictionary
+    const host=$("dict");host.innerHTML="";
+    d.ev.forEach((e,i)=>{const tile=document.createElement("div");tile.className="mode"+(d.degOf[i]>=0?" deg":"");tile.tabIndex=0;
+      const cv=document.createElement("canvas");cv.width=d.N;cv.height=d.N;cv.style.width="76px";cv.style.height="76px";
+      tile.appendChild(cv);renderVec(cv,d.N,d.cells,e.vec);
+      const lab=document.createElement("div");lab.className="lab";lab.innerHTML=`λ=<b>${e.val.toFixed(2)}</b>`;tile.appendChild(lab);
+      if(d.degOf[i]>=0){const p=document.createElement("div");p.className="pair";p.textContent="◴ chiral pair";tile.appendChild(p);}
+      const pick=()=>{if(d.degOf[i]<0)return; selectPair(d.degOf[i]); [...host.children].forEach(c=>c.classList.remove("sel"));
+        // highlight both members
+        d.groups[d.degOf[i]].idx.forEach(mi=>host.children[mi]&&host.children[mi].classList.add("sel"));};
+      tile.addEventListener("click",pick);tile.addEventListener("keydown",ev=>{if(ev.key==="Enter")pick();});
+      host.appendChild(tile);});
+    // auto-select first chiral pair
+    const firstDeg=d.groups.find(g=>g.idx.length>=2);
+    if(firstDeg){selectPair(d.groups.indexOf(firstDeg));d.groups[d.groups.indexOf(firstDeg)].idx.forEach(mi=>$("dict").children[mi]&&$("dict").children[mi].classList.add("sel"));}
+    else{St.sel=null;$("chInfo").innerHTML="Pair selected: <b>none — this grid has no degenerate pair</b>";}
+  }
+  function selectPair(gi){const g=St.data.groups[gi];if(g.idx.length<2)return;St.sel={a:St.data.ev[g.idx[0]].vec,b:St.data.ev[g.idx[1]].vec,val:g.val};
+    $("chInfo").innerHTML=`Pair selected: <b>λ = ${g.val.toFixed(3)}</b> · two modes, spun a quarter-turn apart`;}
+
+  // ---- chiral animation ----
+  let phase=0;const chC=$("ch");
+  function frame(){if(St.spin)phase+=0.03;
+    if(St.sel){const {a,b}=St.sel;const vals=a.map((av,k)=>Math.cos(phase)*av+St.hand*Math.sin(phase)*b[k]);
+      renderVec(chC,St.data.N,St.data.cells,vals);}
+    requestAnimationFrame(frame);}
+  $("hand").addEventListener("click",()=>{St.hand*=-1;const on=St.hand>0;$("hand").dataset.on=on;$("hand").setAttribute("aria-pressed",on);$("handGl").textContent=on?"⟳ right":"⟲ left";});
+  $("spin").addEventListener("click",()=>{St.spin=!St.spin;$("spin").dataset.on=St.spin;$("spin").setAttribute("aria-pressed",St.spin);$("spin").lastChild.textContent=St.spin?" on":" off";});
+
+  recompute();requestAnimationFrame(frame);
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>
