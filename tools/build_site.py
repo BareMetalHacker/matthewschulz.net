@@ -300,7 +300,7 @@ def threads_html(p):
     if not on: return ""
     items = "".join(f'<li><a href="../../atlas/#th-{th["id"]}">{html.escape(th["name"])}</a><span class="d">its names appear {n} times in this paper&#8217;s text</span></li>' for th, n in on)
     return (f'<h2 id="threads">Threads from the field guide</h2><p>Lessons that <a href="../{FG_SLUG}/"><em>Loop Walking</em></a>, the field guide to this work, '
-            f'names, found in this paper&#8217;s own text rather than its keywords: the paper is placed on a thread because its text uses the thread&#8217;s names often.</p><ul class="list">{items}</ul>')
+            f'names, found in this paper&#8217;s own text rather than its keywords: the paper is placed on a thread because its text uses the thread&#8217;s names often.</p><ul class="list">{items}</ul>\n')
 TWINS_OF = collections.defaultdict(list)
 for _g, _e in TWIN_OF.items(): TWINS_OF[_e].append(_g)
 def _orig(c): return TWIN_OF.get(c, c)
@@ -463,8 +463,7 @@ for p in papers:
 <h2>Abstract</h2>
 <div class="abstract"{la(p)}>{p['abstract']}</div>
 {keywords_html(p)}
-{threads_html(p)}
-{toys_html(p)}
+{threads_html(p)}{toys_html(p)}
 <h2>How to cite</h2>
 <p class="cite">Schulz, M. ({year}). {f'<span{la(p)}>' + html.escape(p['title']) + '</span>' if la(p) else html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
 {rel_html}
