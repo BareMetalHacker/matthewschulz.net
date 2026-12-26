@@ -2,6 +2,7 @@
 # found in each paper's own text rather than in its keywords.
 # One thread per line, tab-separated: an id; its name; where the guide names it; how many times a paper's text
 # must use the thread's names to be placed on it; the names as a reader would say them; then the same names as
-# patterns, case ignored.
+# patterns, case ignored. A pattern marked + is a name the paper must use at least once, so that a word the thread
+# shares with another sense (binning, in memory papers, is filing a thing in a category) cannot place a paper alone.
 # The names are the ones the guide itself gives the thread, so the list can be checked against the guide.
-chaos-and-binning	Chaos and binning	Loop Walking, version 7, the vocabulary entry “Chaos and binning” (the fourth of its families of lessons, 63 arrivals)	5	chaos or chaotic, binning, a bin edge, boundary or width, Arnold tongues, level repulsion, resolution walk	\bchao(?:s|tic)\b	\bbinning\b	\bbin (?:edge|boundary|width)s?\b	\barnold tongues?\b	\blevel repulsion\b	\bresolution walk\b
+chaos-and-binning	Chaos and binning	Loop Walking, version 7, the vocabulary entry “Chaos and binning” (the fourth of its families of lessons, 63 arrivals)	5	chaos or chaotic, binning, a bin edge, boundary or width, Arnold tongues, level repulsion, resolution walk; at least one of chaos, Arnold tongues, level repulsion or resolution walk	+\bchao(?:s|tic)\b	\bbinning\b	\bbin (?:edge|boundary|width)s?\b	+\barnold tongues?\b	+\blevel repulsion\b	+\bresolution walk\b

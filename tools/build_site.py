@@ -279,7 +279,8 @@ for _l in open(_thfile, encoding="utf-8"):
     if not _l.strip() or _l.startswith("#"): continue
     _id, _name, _src, _min, _plain, *_pats = _l.rstrip("\n").split("\t")
     assert re.fullmatch(r"[a-z0-9\-]+", _id) and _pats, f"{_id}: a thread needs a plain id and at least one name"
-    THREADS.append(dict(id=_id, name=_name, source=_src, at_least=int(_min), names=_plain, pats=[re.compile(x, re.I) for x in _pats]))
+    THREADS.append(dict(id=_id, name=_name, source=_src, at_least=int(_min), names=_plain, pats=[re.compile(x.lstrip("+"), re.I) for x in _pats],
+                        must=[re.compile(x[1:], re.I) for x in _pats if x.startswith("+")]))
 _texts = {}
 def _text_of(c):   # the text of the paper's own PDF; a translated edition is read through its original, as it is for keywords
     c = TWIN_OF.get(c, c)
@@ -292,7 +293,8 @@ THREAD_N = {}   # (thread id, paper's concept DOI) -> how many times the paper's
 for _th in THREADS:
     for _p in papers:
         _n = sum(len(x.findall(_text_of(_p["concept"]))) for x in _th["pats"])
-        if _n >= _th["at_least"]: THREAD_N[(_th["id"], _p["concept"])] = _n
+        if _n >= _th["at_least"] and (not _th["must"] or any(x.search(_text_of(_p["concept"])) for x in _th["must"])):
+            THREAD_N[(_th["id"], _p["concept"])] = _n
     print(f"threads: {_th['name']}: {sum(1 for k in THREAD_N if k[0] == _th['id'])} papers use its names {_th['at_least']} or more times")
 FG_SLUG = "loop-walking-field-guide"
 def threads_html(p):
