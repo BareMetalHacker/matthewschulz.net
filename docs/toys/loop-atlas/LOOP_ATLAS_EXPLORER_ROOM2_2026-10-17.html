@@ -1,0 +1,1277 @@
+<title>The Diver's Clock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 2, the diver, in room 1's family look: a style bar on top (Dive, Look, Learn, Check), one shared stage (the side
+   view with the close-up in its right corner), each style's panel below. Bear's design (17 October): the clock, the clock broken into a line, moves laid on
+   the line, launch, the splash; the close-up holds the body upright and facing you while the world turns round it. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --chip-off: #f6f6f3; --focus: #2a78d6;
+  --c-shape: #2a78d6; --c-count: #eb6834; --c-back: #d0453a; --c-ghost: #a3a199; --c-board: #8a6a3e; --c-arc: #b8b6ad;
+  --c-water: #8fc3d6; --c-water-deep: #3f7f99; --c-sky-top: #9ec7e8; --c-sky-low: #e8f1f6; --c-tower: #b9b3a6; --c-tower-dark: #8d877b; --c-sun: #fff4c9;
+  --c-diver: #c98a5e; --c-suit: #c22f4a; --c-hair: #7b2cbf; --c-hair-edge: #3c0f63; --c-cue: #7a5cc8; --c-hold: #a3a199; --c-tuck: #eb6834; --c-open: #2a78d6; --c-spray: #4f93ae; --c-ring: #ffffff;
+  --pass: #1baf7a; --fail: #d0453a;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --chip-off: #161615; --focus: #6da7ec;
+    --c-shape: #6da7ec; --c-count: #e88a5c; --c-back: #f07a6e; --c-ghost: #5d5b55; --c-board: #a98a5c; --c-arc: #4d4b46;
+    --c-water: #1f4a5c; --c-water-deep: #0f2c38; --c-sky-top: #16263a; --c-sky-low: #2e4256; --c-tower: #57534b; --c-tower-dark: #3b3832; --c-sun: #e9dfb8;
+    --c-diver: #e3ab83; --c-suit: #ff5c73; --c-hair: #c18cff; --c-hair-edge: #2b0b4a; --c-cue: #a68ce8; --c-hold: #6f6d66; --c-tuck: #e88a5c; --c-open: #6da7ec; --c-spray: #d6e6ee; --c-ring: #9fc3d3;
+    --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --chip-off: #161615; --focus: #6da7ec;
+  --c-shape: #6da7ec; --c-count: #e88a5c; --c-back: #f07a6e; --c-ghost: #5d5b55; --c-board: #a98a5c; --c-arc: #4d4b46;
+  --c-water: #1f4a5c; --c-water-deep: #0f2c38; --c-sky-top: #16263a; --c-sky-low: #2e4256; --c-tower: #57534b; --c-tower-dark: #3b3832; --c-sun: #e9dfb8;
+  --c-diver: #e3ab83; --c-suit: #ff5c73; --c-hair: #c18cff; --c-hair-edge: #2b0b4a; --c-cue: #a68ce8; --c-hold: #6f6d66; --c-tuck: #e88a5c; --c-open: #6da7ec; --c-spray: #d6e6ee; --c-ring: #9fc3d3;
+  --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.big { font-size: 15px; padding: 7px 16px; font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: none; }
+input[type="range"] { accent-color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.kv { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; }
+.kv b { color: var(--ink); font-weight: 500; }
+#judges { width: 100%; display: block; margin-top: 8px; }
+.panel { font-family: var(--f-num); font-size: 13px; color: var(--ink); margin-top: 4px; }
+.panel b { font-size: 16px; }
+.stagewrap { position: relative; }
+.closeup { position: absolute; top: 8px; right: 8px; width: min(34%, 340px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.closeup .cap { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px; font-size: 11px; color: var(--ink-2); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.closeup .seg button { padding: 1px 7px; font-size: 11px; }
+@media (max-width: 640px) { .closeup { position: static; width: 100%; margin-top: 10px; } }
+.outcome { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; min-height: 26px; }
+.outcome .big { font-size: 18px; font-weight: 600; }
+.outcome .big.good { color: var(--pass); } .outcome .big.bad { color: var(--fail); } .outcome .big.meh { color: var(--c-count); }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.palette button { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.palette button i, .chips button i, .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chips button { border: 1px solid var(--line); background: var(--chip-off); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--chip); font-weight: 600; }
+.editor { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.editor .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.editor .what { font-weight: 600; } .editor .motion { color: var(--ink-2); max-width: 70ch; }
+.knob { display: grid; grid-template-columns: minmax(0, 1fr) 5.6rem; gap: 2px 8px; align-items: center; max-width: 520px; }
+.knob label { font-size: 13px; color: var(--ink-2); grid-column: 1 / -1; }
+.knob input[type="range"] { width: 100%; }
+.knob output { font-family: var(--f-num); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.knob.off { opacity: 0.45; }
+.steps-n { font-family: var(--f-num); color: var(--muted); font-weight: 500; margin-right: 6px; }
+h3.k { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { margin-right: 6px; vertical-align: -1px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; }
+.facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+.warn { color: var(--fail); font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="dive" aria-pressed="true">Dive</button>
+    <button type="button" role="tab" data-style="look" aria-pressed="false">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 2 · the diver · told in chapter 12</div>
+    <h1>The diver's clock</h1>
+    <p>From the 10 m platform a diver has about one and a half seconds in the air, whatever she does: gravity sets the clock. Inside that clock she lays out her moves, one after another: tuck, hold, kick out. Get the timing right and she slips into the water with barely a splash. Get it wrong and the water lets her know. Build a dive on the clock, launch it, and watch from the side or from the diver's own place, where she holds still and the whole world turns round her.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Every body number is ASSUMED: the long jumper's six-part body of room 1 (arms 7 kg and 0.65 m, trunk 39 kg and 0.85 m, legs of a 7.5 kg thigh and a 4.5 kg shank). No air, no spring from the board: the centre falls 10 m from rest.</span></div>
+  </header>
+
+  <section class="card" aria-label="The dive">
+    <div class="head"><h2 id="stageTitle">Your dive</h2><span class="readout" id="stageRead"></span></div>
+    <div class="stagewrap">
+      <canvas id="stage" aria-label="Side view: the platform on the left, the diver's fall to the water, and the splash"></canvas>
+      <div class="closeup" id="closeBox">
+        <canvas id="close" aria-label="Close-up: the diver's body held upright and facing you, while the platform, sky and water turn round her"></canvas>
+        <div class="cap"><span id="closeCap">the diver's place: she holds still, the world turns</span>
+          <div class="seg" id="viewSeg"><button type="button" data-view="0" aria-pressed="false">front</button><button type="button" data-view="35" aria-pressed="true">¾</button><button type="button" data-view="90" aria-pressed="false">side</button></div></div>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:10px">
+      <div class="group"><button type="button" class="btn primary big" id="launchBtn">Launch</button>
+        <input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Moment of the dive" style="width:200px;max-width:44vw">
+        <span class="readout" id="tRead">0.00 s</span></div>
+      <div class="group"><span class="label">Playback</span><div class="seg" id="paceSeg"><button type="button" data-pace="0.25" aria-pressed="false">¼ speed</button><button type="button" data-pace="0.5" aria-pressed="true">½ speed</button><button type="button" data-pace="1" aria-pressed="false">real time</button></div></div>
+    </div>
+    <div class="outcome" id="outcome" aria-live="polite"></div>
+    <div id="judgesBox">
+      <canvas id="judges" aria-label="Three judges by the pool, each holding up an award from 0 to 10 once she is in the water"></canvas>
+      <p class="panel" id="panelRead" aria-live="polite"></p>
+      <div class="kv" id="boardKv"></div>
+      <details class="note"><summary>How the three judges score</summary>The judges award 0 to 10 in half points on the diving rules' scale: 10 excellent, 8½ to 9½ very good, 7 to 8 good, 5 to 6½ satisfactory, 2½ to 4½ deficient, ½ to 2 unsatisfactory, 0 completely failed (FINA's Diving Technical Rules of 2022, rule D 8.1.1; the rule numbers below are theirs). The rules list four things a judge weighs: the starting position and approach, the take-off, the flight and the entry (D 8.1.3); this diver falls from rest, so there is no approach, and each of the three judges grades one of the other three, turning this room's own marks into the scale, so you can see which part of the dive lost the points. <b>The take-off judge</b> asks for a balanced take-off (D 8.4.4): the spin she leaves the board with, against the spin her line of moves needs to go in exactly head first, which the page finds by flying the same line again at other spins. Within 1 per cent, 10 to 8½; to 3 per cent, 8 to 7; to 6, the few per cent of a nervous take-off, 6½ to 5; to 10, 4½ to 2½; beyond, 2 to ½. Where no spin the board gives (70 to 130 per cent) brings the line in head first, the take-off is judged against the dive of record's spin. <b>The flight judge</b> grades the shape she flies into the water, the body straight and the arms stretched beyond the head (D 8.5.5, D 8.6.1, D 8.6.3), the lower of two marks: her hips and knees, within 0.3 radians of straight 10 to 7, to 1.2 radians 6½ to 2½, still folded 2 to ½; her arms, within 30° of overhead 10 to 7, lower 4½ to 2½. <b>The entry judge</b> grades how far off head first she goes in (the rules ask for a vertical entry, D 8.6.1): within 5° a rip, 10 to 8½; to 15° a little splash, 8 to 5; to 35° a big splash, 4½ to 2½; a belly flop or a back slap, 0, this room's rule (the rules leave the mark to the judge, D 8.6.2). The referee's rules bind all three: feet first in a head-first dive, or a whole somersault more or less than announced, is a failed dive, 0 from every judge (D 6.5.8.1, D 6.4.12); arms below the head hold every award to 4½ (D 6.5.8); a position other than announced, to 2 (D 8.1.4). The three awards are added, as at a three-judge meet, and multiplied by the dive's degree of difficulty from the World Aquatics platform table at 10 m (in force from 9 November 2024): 103, forward 1½ somersaults, 1.5 in the tuck, 1.6 in the pike, 1.9 straight. The dive she announces is 103 in the position of her first fold.</details>
+    </div>
+    <p class="note">Side view, not to scale across: the platform is on the left and the water below. The dashed curve is the path of her centre of mass; a sideways drift of 1.2 m/s is added so she clears the platform in the picture. In the close-up, drag to walk round her.</p>
+  </section>
+
+  <section id="style-dive" class="lessons" style="display:grid;gap:14px">
+    <div class="card">
+      <div class="head"><h2>1 · Your dive's clock</h2><span class="readout" id="clockRead"></span></div>
+      <canvas id="clock" tabindex="0" aria-label="The dive's time window as a clock, or broken into a line with the moves laid along it"></canvas>
+      <div class="bar" style="margin-top:6px"><button type="button" class="btn" id="unrollBtn">Break the clock into a line</button><span class="note" id="clockHint" style="margin:0"></span></div>
+      <div class="chips" id="chips" aria-label="Your moves, in order"></div>
+      <div class="editor" id="editor"></div>
+      <div class="legend"><span><i style="background:var(--c-tuck)"></i>folding in</span><span><i style="background:var(--c-open)"></i>opening out</span><span><i style="background:var(--c-hold)"></i>holding</span><span><i style="background:var(--c-cue)"></i>holding until you see the water</span></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="head"><h2>2 · Add a move</h2></div>
+        <div class="palette" id="palette"></div>
+        <p class="note">A move goes in after the one you have picked on the line. Each takes a time and does one or more motions; the line shows both. What is left of the clock after your last move, she holds the shape she is in down to the water.</p>
+        <div class="bar" style="margin-top:10px"><span class="label">Try</span><div class="seg" id="presetSeg"></div></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>3 · The board and the water</h2></div>
+        <div class="knob"><label for="kSpin">Spin from the board, against the dive of record (−58.9 kg·m²/s): a nervous take-off is off by a few per cent</label><input type="range" id="kSpin" min="70" max="130" step="1" value="100"><output for="kSpin" id="oSpin">100%</output></div>
+        <div class="kv" id="whatKv" style="margin-top:10px"></div>
+        <p class="note">The knobs in a builder's order: the moves and their order (what she could rehearse on a mat), then the spin from the board, then the timing of each move against it, which only the air can teach.</p>
+      </div>
+    </div>
+    <div class="card"><p class="read">A clock that cannot be wound any longer is a circle you can only cut into pieces. Lay the pieces in a row and you can see what you are spending: a little for folding up, most of it for holding, a little for opening out, and whatever is left the water takes. Come out of a fold the way you went in and the fold gives back everything it took; come out another way, the arms swinging on round instead of back, and the body keeps a turn it never paid for. Even the same fold, reached with the arms down the front instead of down the back, lands a few degrees apart, not because of the road's shape but because of how long each part of the body spent near the middle. Beside it, a road on a hill keeps a passing lane for riders of every weight, and it narrows in a steady way: four times the weight, half the width.<cite>A no-physics read from the Loop Atlas, written from this room's own check of its moves and from the passing lane of chapter 10.</cite></p></div>
+  </section>
+
+  <section id="style-look" class="card" hidden>
+    <div class="head"><h2>By the count or by the cue</h2><span class="readout" id="lookRead"></span></div>
+    <div class="knob"><label for="kErr">The board's spin error: too little to the left, too much to the right</label><input type="range" id="kErr" min="-10" max="10" step="1" value="10"><output for="kErr" id="oErr">+10%</output></div>
+    <div class="bar" style="margin-top:8px"><span class="label">Close-up shows</span><div class="seg" id="lookCloseSeg"><button type="button" data-who="1" aria-pressed="true">the cue's diver</button><button type="button" data-who="0" aria-pressed="false">the count's diver</button></div></div>
+    <p class="say" id="lookSay" style="margin-top:10px"></p>
+    <div class="legend"><span><i style="background:var(--ink)"></i>kicks out at 1.00 s by the count</span><span><i style="background:var(--c-cue)"></i>kicks out when she sees the water</span></div>
+    <p class="read" style="margin-top:12px">A diver who counts is like a reader who reads every word in the same wrong accent: if the accent is off, every word is off. A diver who watches for her moment cuts the mistake by more than half, because everything before the moment takes care of itself; she simply arrives there sooner or later. What is left is the slow part after the moment, the long straight body turning on for exactly as long as she arrived early or late. So the cure for the last of the mistake is not to count better but to look again, near the water.<cite>A no-physics read from the Loop Atlas, written from DIVE_CUE's run, the count against the cue.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Four lessons: guess, then launch</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets up a dive and asks for your guess before it launches. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">The page's engine is the Loop Atlas's own toy code, written again in JavaScript. Before you trust a splash, it reruns DIVE_CUE's numbers and room 2's routine of moves and prints each beside the value from the run of record, at the record's 3,000 steps a flight. Each tolerance was written down before the code first ran.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>check</th><th>value of record</th><th>this page</th><th>gap</th><th>tolerance</th><th>run of record</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note">Read by script from the runs' own files; every prediction is in the companion volume, The Loop Atlas: the record, and a miss is printed there with its reason, in its Part 3, under the number given here.</p>
+    </div>
+  </section>
+</div>
+
+<script id="engine-src" type="text/plain">
+/* LOOP_ATLAS_EXPLORER_ENGINE -- TOY MODEL. Loop Atlas, session F, 17 October 2026 (its first exchange, card 194, the explorer's step 1).
+   The physics core shared by the Loop Atlas Explorer's first room: the jumper and the diver. Every body number is ASSUMED, as in the book's Limb I.
+   Written line for line from LOOP_ATLAS_HITCH_LEGS.py (parts, Lcoef, fly, leg, stride_q, still: the six-part body of arms, trunk and two legs of
+   thigh and shank, with no air and no outside twist, so the body's turning momentum about its centre of mass never changes; the trunk's rate is that
+   momentum, less what the moving limbs carry, over the body's inertia; fourth-order stepping, 6,000 steps a flight), from LOOP_ATLAS_DIVER.py (the
+   three-part body's parts and Lcoef) and from LOOP_ATLAS_DIVER_B.py (loop_turn_c, the cat's way on a bent body). Rates by central differences at
+   1e-6, as in the parents. The order of each sum follows the parents' numpy order, so the numbers agree to rounding.
+   Registered in the data ledger (row 'EXPLORER-ENGINE') before this file existed. Checked by LOOP_ATLAS_EXPLORER_ENGINE_CHECK.js under node.
+   The diver's routine (row 'EXPLORER-DIVE', exchange 37) is checked by LOOP_ATLAS_EXPLORER_DIVE_CHECK.js; room 2's routine of moves (row 'EXPLORER-ROOM2',
+   exchange 38), written on that routine's own steps, by LOOP_ATLAS_EXPLORER_ROUTINE_CHECK.js. Holonomy the Cat's body (row 'CAT-ENGINE', exchange 40),
+   written line for line from LOOP_ATLAS_CAT_3D.py and read as LOOP_ATLAS_CAT_3D_2.py reads it, by LOOP_ATLAS_EXPLORER_CAT_CHECK.js.
+   Room 3's routine of moves and landing (row 'CAT-ROOM', exchange 43), on that body, by LOOP_ATLAS_EXPLORER_CAT_ROOM_CHECK.js.
+   No page and no data are embedded here; the page will load this file's text whole. */
+(function (root) {
+  "use strict";
+  const PI = Math.PI, TWO = 2 * Math.PI, RAD2DEG = 180.0 / Math.PI;
+  const deg = (x) => x * RAD2DEG;
+  // Python's float modulo for a positive divisor: fmod, then moved into [0, y)
+  const pmod = (x, y) => { let r = x % y; if (r !== 0 && r < 0) r += y; return r; };
+
+  // ------------------------------------------------------------------ the jumper: HITCH_LEGS's six-part body
+  function makeJumper(opt) {
+    const o = Object.assign({ mA: 7.0, lA: 0.65, mT: 39.0, lT: 0.85, lH: 0.45, lS: 0.50, mH: 7.5, mS: 4.5, hip: 0.70, knee: 1.57, T: 0.9, nstep: 6000 }, opt || {});
+    const L6 = [o.lA, o.lT, o.lH, o.lS, o.lH, o.lS];
+    const ms = [o.mA, o.mT, o.mH, o.mS, o.mH, o.mS];
+    let msum = 0.0; for (let i = 0; i < 6; i++) msum += ms[i];
+    const I6 = new Float64Array(6); for (let i = 0; i < 6; i++) I6[i] = ms[i] * (L6[i] * L6[i]) / 12;
+    // parts(q): centres (x, y) about the centre of mass and the six angles; q = (phi, s, h1, k1, h2, k2)
+    function parts(q, Cx, Cy, ang) {
+      const phi = q[0], s = q[1];
+      const cT = Math.cos(phi), sT = Math.sin(phi);
+      const topx = cT * o.lT / 2, topy = sT * o.lT / 2, botx = (-cT) * o.lT / 2, boty = (-sT) * o.lT / 2;
+      const aA = phi + s; Cx[0] = topx + Math.cos(aA) * o.lA / 2; Cy[0] = topy + Math.sin(aA) * o.lA / 2; ang[0] = aA;
+      Cx[1] = 0.0; Cy[1] = 0.0; ang[1] = phi;
+      for (let j = 0; j < 2; j++) {
+        const h = q[2 + 2 * j], k = q[3 + 2 * j];
+        const aH = phi + PI + h, uHx = Math.cos(aH), uHy = Math.sin(aH), aS = aH + k, uSx = Math.cos(aS), uSy = Math.sin(aS);
+        Cx[2 + 2 * j] = botx + uHx * o.lH / 2; Cy[2 + 2 * j] = boty + uHy * o.lH / 2;
+        Cx[3 + 2 * j] = (botx + uHx * o.lH) + uSx * o.lS / 2; Cy[3 + 2 * j] = (boty + uHy * o.lH) + uSy * o.lS / 2;
+        ang[2 + 2 * j] = aH; ang[3 + 2 * j] = aS;
+      }
+      let comx = ms[0] * Cx[0], comy = ms[0] * Cy[0];
+      for (let i = 1; i < 6; i++) { comx += ms[i] * Cx[i]; comy += ms[i] * Cy[i]; }
+      comx /= msum; comy /= msum;
+      for (let i = 0; i < 6; i++) { Cx[i] -= comx; Cy[i] -= comy; }
+    }
+    const C0x = new Float64Array(6), C0y = new Float64Array(6), A0 = new Float64Array(6);
+    const Cpx = new Float64Array(6), Cpy = new Float64Array(6), Ap = new Float64Array(6);
+    const Cmx = new Float64Array(6), Cmy = new Float64Array(6), Am = new Float64Array(6);
+    const qp = new Float64Array(6), qm = new Float64Array(6);
+    // Lcoef(q): the turning momentum about the centre of mass per unit rate of each of the six coordinates
+    function Lcoef(q, out) {
+      const e = 1e-6, e2 = 2 * e; parts(q, C0x, C0y, A0);
+      for (let k = 0; k < 6; k++) {
+        for (let i = 0; i < 6; i++) { qp[i] = q[i]; qm[i] = q[i]; }
+        qp[k] = q[k] + e; qm[k] = q[k] - e; parts(qp, Cpx, Cpy, Ap); parts(qm, Cmx, Cmy, Am);
+        let s1 = 0.0, s2 = 0.0;
+        for (let i = 0; i < 6; i++) {
+          const vx = (Cpx[i] - Cmx[i]) / e2, vy = (Cpy[i] - Cmy[i]) / e2, w = (Ap[i] - Am[i]) / e2;
+          s1 += ms[i] * (C0x[i] * vy - C0y[i] * vx); s2 += I6[i] * w;
+        }
+        out[k] = s1 + s2;
+      }
+      return out;
+    }
+    const qa = new Float64Array(6), qb = new Float64Array(5), qc = new Float64Array(5), qd = new Float64Array(5), ac = new Float64Array(6);
+    // fly: phi' = (L - sum of a_j q_j')/a_phi with the five joint angles q(t) given (their rates by central differences); returns [phi, momentum at the end]
+    function fly(L, qfun, Tf, n) {
+      n = n || o.nstep; const dt = Tf / n, e = 1e-6;
+      function rate(t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd);
+        qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        Lcoef(qa, ac); let s = 0.0;
+        for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      }
+      let phi = 0.0, t = 0.0;
+      for (let i = 0; i < n; i++) {
+        const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3);
+        phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt;
+      }
+      const r = rate(Tf, phi); let s = 0.0;
+      for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+      return [phi, ac[0] * r + s];
+    }
+    // flyPath: fly's own loop, line for line, keeping the trunk's angle at `frames` evenly spaced moments (frames must divide n); for drawing only
+    function flyPath(L, qfun, Tf, n, frames) {
+      n = n || o.nstep; frames = frames || 240; if (n % frames !== 0) throw new Error("frames must divide the steps");
+      const dt = Tf / n, e = 1e-6, every = n / frames, ts = [0.0], ps = [0.0];
+      function rate(t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd);
+        qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        Lcoef(qa, ac); let s = 0.0;
+        for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      }
+      let phi = 0.0, t = 0.0;
+      for (let i = 0; i < n; i++) {
+        const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3);
+        phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt;
+        if ((i + 1) % every === 0) { ts.push(t); ps.push(phi); }
+      }
+      return { t: ts, phi: ps };
+    }
+    // the running stride: each hip swings `hip` either side of straight down, the knee folds on the way forward, up to `knee` at mid-recovery
+    function leg(theta, hip, knee) { const th = pmod(theta, TWO); return [hip * Math.cos(th), (th > PI ? (-knee) * (Math.sin(th) ** 2) : 0.0)]; }
+    const sPi = () => PI;
+    function strideQ(f, sOfT, hip, knee) {
+      sOfT = sOfT || sPi; hip = (hip === undefined) ? o.hip : hip; knee = (knee === undefined) ? o.knee : knee;
+      return function (t, out) { const a = leg(TWO * f * t, hip, knee), b = leg(TWO * f * t + PI, hip, knee); out[0] = sOfT(t); out[1] = a[0]; out[2] = a[1]; out[3] = b[0]; out[4] = b[1]; };
+    }
+    function still(sOfT) { sOfT = sOfT || sPi; return function (t, out) { out[0] = sOfT(t); out[1] = 0.0; out[2] = 0.0; out[3] = 0.0; out[4] = 0.0; }; }
+    // arms circling na whole circles in a flight of Tf seconds (ARMS_LEGS's arms())
+    function arms(na, Tf) { const r = na / Tf; return (t) => PI - TWO * r * t; }
+    function rigidInertia() { const q = new Float64Array([0.0, PI, 0, 0, 0, 0]); return Lcoef(q, new Float64Array(6))[0]; }
+    return { o, parts, Lcoef, fly, flyPath, leg, strideQ, still, arms, rigidInertia };
+  }
+
+  // ------------------------------------------------------------------ the diver: DIVER's three-part body and DIVER_B's loop on a bent body
+  const DV = { mA: 7.0, lA: 0.65, mT: 39.0, lT: 0.85, mL: 24.0, lL: 0.95 };
+  function diverParts(phi, s, h, Cx, Cy, ang) {
+    const cT = Math.cos(phi), sT = Math.sin(phi);
+    const topx = cT * DV.lT / 2, topy = sT * DV.lT / 2, botx = (-cT) * DV.lT / 2, boty = (-sT) * DV.lT / 2;
+    const aA = phi + s, aL = phi + PI + h;
+    Cx[0] = topx + Math.cos(aA) * DV.lA / 2; Cy[0] = topy + Math.sin(aA) * DV.lA / 2; Cx[1] = 0.0; Cy[1] = 0.0;
+    Cx[2] = botx + Math.cos(aL) * DV.lL / 2; Cy[2] = boty + Math.sin(aL) * DV.lL / 2;
+    const ms = [DV.mA, DV.mT, DV.mL]; let comx = ms[0] * Cx[0], comy = ms[0] * Cy[0];
+    for (let i = 1; i < 3; i++) { comx += ms[i] * Cx[i]; comy += ms[i] * Cy[i]; }
+    const msum = ms[0] + ms[1] + ms[2]; comx /= msum; comy /= msum;
+    for (let i = 0; i < 3; i++) { Cx[i] -= comx; Cy[i] -= comy; }
+    ang[0] = aA; ang[1] = phi; ang[2] = aL;
+  }
+  function diverLcoef(phi, s, h) {
+    const e = 1e-6, ms = [DV.mA, DV.mT, DV.mL], ls = [DV.lA, DV.lT, DV.lL], out = [0, 0, 0];
+    const Cx = new Float64Array(3), Cy = new Float64Array(3), A = new Float64Array(3), Px = new Float64Array(3), Py = new Float64Array(3), Pa = new Float64Array(3), Mx = new Float64Array(3), My = new Float64Array(3), Ma = new Float64Array(3);
+    for (let k = 0; k < 3; k++) {
+      const d = [0, 0, 0]; d[k] = e;
+      diverParts(phi + d[0], s + d[1], h + d[2], Px, Py, Pa); diverParts(phi - d[0], s - d[1], h - d[2], Mx, My, Ma); diverParts(phi, s, h, Cx, Cy, A);
+      let s1 = 0.0, s2 = 0.0;
+      for (let i = 0; i < 3; i++) {
+        const vx = (Px[i] - Mx[i]) / (2 * e), vy = (Py[i] - My[i]) / (2 * e), w = (Pa[i] - Ma[i]) / (2 * e), I = ms[i] * (ls[i] * ls[i]) / 12;
+        s1 += ms[i] * (Cx[i] * vy - Cy[i] * vx); s2 += I * w;
+      }
+      out[k] = s1 + s2;
+    }
+    return out;
+  }
+  // DIVER_B's loop_turn_c: shoulder s and hip h run a loop of amplitude A about the centre (s0, h0); nothing carried; the body's turn per loop (radians)
+  function loopTurn(A, T, s0, h0, n) {
+    n = n || 1000; let phi = 0.0; const dt = T / n;
+    const shape = (t) => { const x = TWO * t / T; return [s0 + A * Math.cos(x), h0 + A * Math.sin(x)]; };
+    const dphi = (t) => {
+      const sh = shape(t), e = 1e-7, p2 = shape(t + e), p1 = shape(t - e), a = diverLcoef(0.0, sh[0], sh[1]);
+      return -(a[1] * (p2[0] - p1[0]) / (2 * e) + a[2] * (p2[1] - p1[1]) / (2 * e)) / a[0];
+    };
+    let t = 0.0;
+    for (let i = 0; i < n; i++) { const k1 = dphi(t), k2 = dphi(t + dt / 2), k3 = dphi(t + dt / 2), k4 = dphi(t + dt); phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt; }
+    return phi;
+  }
+  // ------------------------------------------------------------------ the diver's routine on the jumper's body: LOOP_ATLAS_DIVE_CUE.py, line for line
+  // A forward one-and-a-half somersault in the tuck from 10 m: layout (arms overhead) at take-off, the tuck from TIN, the kick-out at a trigger,
+  // each change a half-cosine of TAU along the straight line between the two shapes. Every body number ASSUMED.
+  function makeDive(J, opt) {
+    const o = Object.assign({ TF: Math.sqrt(20 / 9.81), MARK: -3 * Math.PI, TAU: 0.15, TIN: 0.05, LAY: [0.0, 0.0, 0.0], TUCK: [Math.PI + 0.8, 2.2, -2.2], n: 3000 }, opt || {});
+    const T1 = o.TIN + o.TAU;
+    const hc = (x) => (x <= 0 ? 0.0 : (x >= 1 ? 1.0 : 0.5 * (1 - Math.cos(Math.PI * x))));
+    function shapeQ(u, out) { const s = o.LAY[0] + u * (o.TUCK[0] - o.LAY[0]), h = o.LAY[1] + u * (o.TUCK[1] - o.LAY[1]), k = o.LAY[2] + u * (o.TUCK[2] - o.LAY[2]); out[0] = s; out[1] = h; out[2] = k; out[3] = h; out[4] = k; }
+    const qClock = (tc) => (t, out) => shapeQ(hc((t - o.TIN) / o.TAU) - hc((t - tc) / o.TAU), out);
+    const qTuck = (t, out) => shapeQ(hc((t - o.TIN) / o.TAU), out);
+    const qKick = (te) => (t, out) => shapeQ(1.0 - hc((t - te) / o.TAU), out);
+    function makeRate(L, qfun) {
+      const e = 1e-6, qa = new Float64Array(6), qb = new Float64Array(5), qc = new Float64Array(5), qd = new Float64Array(5), ac = new Float64Array(6);
+      return function (t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd); qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        J.Lcoef(qa, ac); let s = 0.0; for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      };
+    }
+    function rk4(rate, t, phi, dt) { const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3); return phi + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); }
+    function flyClock(L, tc, n) { n = n || o.n; const rate = makeRate(L, qClock(tc)), dt = o.TF / n; let phi = 0.0, t = 0.0; for (let i = 0; i < n; i++) { phi = rk4(rate, t, phi, dt); t += dt; } return phi; }
+    function angleAt(L, tc, n) { n = n || o.n; const m = Math.max(1, Math.round(tc / (o.TF / n))), rate = makeRate(L, qTuck), dt = tc / m; let phi = 0.0, t = 0.0; for (let i = 0; i < m; i++) { phi = rk4(rate, t, phi, dt); t += dt; } return phi; }
+    function flyEvent(L, theta, n, path) {
+      n = n || o.n; const rate = makeRate(L, qTuck), dt = o.TF / n; let phi = 0.0, t = 0.0, te = null; const P = path ? { t: [0.0], phi: [0.0] } : null;
+      for (;;) {
+        const p1 = rk4(rate, t, phi, dt);
+        if (t + dt >= T1 && p1 <= theta && theta < phi) {
+          let lo = 0.0, hi = dt; for (let j = 0; j < 60; j++) { const mid = (lo + hi) / 2; if (rk4(rate, t, phi, mid) <= theta) hi = mid; else lo = mid; }
+          te = t + (lo + hi) / 2; phi = rk4(rate, t, phi, (lo + hi) / 2); if (P) { P.t.push(te); P.phi.push(phi); } break;
+        }
+        phi = p1; t += dt; if (P) { P.t.push(t); P.phi.push(phi); }
+        if (t > o.TF) throw new Error("the event never fired");
+      }
+      const rate2 = makeRate(L, qKick(te)), m = Math.ceil((o.TF - te) / dt), dt2 = (o.TF - te) / m; t = te;
+      for (let i = 0; i < m; i++) { phi = rk4(rate2, t, phi, dt2); t += dt2; if (P) { P.t.push(t); P.phi.push(phi); } }
+      return { phi, te, path: P };
+    }
+    // a clock flight that keeps its angles (fly's loop, for drawing)
+    function flyClockPath(L, tc, n) { n = n || o.n; const rate = makeRate(L, qClock(tc)), dt = o.TF / n; let phi = 0.0, t = 0.0; const P = { t: [0.0], phi: [0.0] }; for (let i = 0; i < n; i++) { phi = rk4(rate, t, phi, dt); t += dt; P.t.push(t); P.phi.push(phi); } return { phi, path: P }; }
+    function nominal(tc, n) { const ph1 = flyClock(1.0, tc, n), ph0 = flyClock(0.0, tc, n), K = ph1 - ph0, L0 = (o.MARK - ph0) / K; return { L0, K, shapeTurn: ph0, theta: angleAt(L0, tc, n) }; }
+
+    // ---- room 2 (session F, exchange 38): a routine of moves laid one after another on gravity's clock, registered as EXPLORER-ROOM2 ----
+    // A plan is { start: [s, h, k], moves: [...] } with each move { kind: "move", dur, to: [s, h, k] } (the shape reached along a half-cosine on the
+    // straight line between the two shapes, as DIVE_CUE's changes are), { kind: "hold", dur }, or { kind: "cue", theta } (held until the trunk first
+    // passes theta). schedule() lays the moves from take-off; a cue's end is te, or open (Infinity) while it has not fired.
+    function schedule(plan, te) {
+      const segs = []; let t = 0.0, cur = plan.start.slice();
+      for (const m of plan.moves) {
+        if (m.kind === "cue") { const t1 = (te === undefined || te === null) ? Infinity : te; segs.push({ kind: "cue", t0: t, t1, dur: t1 - t, from: cur.slice(), to: cur.slice(), theta: m.theta }); t = t1; if (t === Infinity) break; continue; }
+        const to = m.kind === "move" ? m.to.slice() : cur.slice();
+        segs.push({ kind: m.kind, t0: t, t1: t + m.dur, dur: m.dur, from: cur.slice(), to }); t = t + m.dur; cur = to;
+      }
+      return { segs, end: cur, length: t };
+    }
+    // the five joint angles of a scheduled routine at a moment; after the last move its shape is held to the water
+    function routineQ(sch) {
+      const S = sch.segs, N = S.length, end = sch.end;
+      return function (t, out) {
+        let q = end;
+        for (let i = 0; i < N; i++) {
+          const g = S[i];
+          if (t < g.t1) {
+            if (t < g.t0) q = g.from;
+            else if (g.kind === "move") { const u = hc((t - g.t0) / g.dur), s = g.from[0] + u * (g.to[0] - g.from[0]), h = g.from[1] + u * (g.to[1] - g.from[1]), k = g.from[2] + u * (g.to[2] - g.from[2]); out[0] = s; out[1] = h; out[2] = k; out[3] = h; out[4] = k; return; }
+            else q = g.to;
+            break;
+          }
+        }
+        out[0] = q[0]; out[1] = q[1]; out[2] = q[2]; out[3] = q[1]; out[4] = q[2];
+      };
+    }
+    // the flight: flyClock's loop, step for step, when there is no cue; with a cue, flyEvent's: the moment found by 60 bisections inside the step, then
+    // the moves after the cue laid from that moment and flown in equal steps to the water. keep: the angle at every step, for drawing.
+    function flyRoutine(L, plan, n, keep) {
+      n = n || o.n; const dt = o.TF / n; let sch = schedule(plan, null), rate = makeRate(L, routineQ(sch)), phi = 0.0, t = 0.0, te = null;
+      const cue = sch.segs.find((g) => g.kind === "cue") || null, P = keep ? { t: [0.0], phi: [0.0] } : null;
+      const passed = (a, b, th) => (L <= 0 ? (b <= th && th < a) : (b >= th && th > a));
+      for (let i = 0; i < n; i++) {
+        const p1 = rk4(rate, t, phi, dt);
+        if (cue && t + dt >= cue.t0 && passed(phi, p1, cue.theta)) {
+          let lo = 0.0, hi = dt; for (let j = 0; j < 60; j++) { const mid = (lo + hi) / 2; if (passed(phi, rk4(rate, t, phi, mid), cue.theta)) hi = mid; else lo = mid; }
+          te = t + (lo + hi) / 2; phi = rk4(rate, t, phi, (lo + hi) / 2); if (P) { P.t.push(te); P.phi.push(phi); }
+          sch = schedule(plan, te); rate = makeRate(L, routineQ(sch));
+          const m = Math.ceil((o.TF - te) / dt), dt2 = (o.TF - te) / m; t = te;
+          for (let k = 0; k < m; k++) { phi = rk4(rate, t, phi, dt2); t += dt2; if (P) { P.t.push(t); P.phi.push(phi); } }
+          return { phi, te, path: P, sch };
+        }
+        phi = p1; t += dt; if (P) { P.t.push(t); P.phi.push(phi); }
+      }
+      return { phi, te, path: P, sch };
+    }
+    // the moves a player lays on the line, by name, made into a plan. The arms' angle s is measured against the trunk from overhead (0), hanging at pi;
+    // a swing back raises s (down the back from overhead), a swing forward lowers it (down the front). 'home' is the overhead angle the arms last left.
+    const SHAPES = { tuck: [PI + 0.8, 2.2, -2.2], pike: [PI + 2.0, 2.4, 0.0] };
+    function resolve(list, theta) {
+      let s = o.LAY[0], h = o.LAY[1], k = o.LAY[2], home = s, dirLast = 0; const moves = [];
+      const swing = (target, dir) => s + dir * pmod(dir * (target - s), TWO);
+      for (const m of list) {
+        const kd = m.kind;
+        if (kd === "hold") { moves.push({ kind: "hold", dur: m.dur }); continue; }
+        if (kd === "cue") { moves.push({ kind: "cue", theta }); continue; }
+        if (kd === "tuckBack" || kd === "tuckFront" || kd === "pikeBack" || kd === "pikeFront") {
+          const sh = kd.startsWith("tuck") ? SHAPES.tuck : SHAPES.pike, dir = kd.endsWith("Back") ? 1 : -1;
+          s = swing(sh[0], dir); h = sh[1]; k = sh[2]; dirLast = dir;
+        } else if (kd === "kick" || kd === "armsUp") { s = home; if (kd === "kick") { h = 0.0; k = 0.0; } }
+        else if (kd === "kickCircle") { if (dirLast !== 0) s = s + dirLast * pmod(dirLast * (home - s), TWO); h = 0.0; k = 0.0; home = s; }
+        else if (kd === "legsOut") { h = 0.0; k = 0.0; }
+        else throw new Error("unknown move: " + kd);
+        moves.push({ kind: "move", dur: m.dur, to: [s, h, k] });
+      }
+      return { start: o.LAY.slice(), moves };
+    }
+    return { o, T1, hc, shapeQ, qClock, qTuck, qKick, makeRate, rk4, flyClock, angleAt, flyEvent, flyClockPath, nominal, schedule, routineQ, flyRoutine, SHAPES, resolve };
+  }
+  // ---- Holonomy the Cat (session F, exchange 40, card 206, row 'CAT-ENGINE'): LOOP_ATLAS_CAT_3D's two-cylinder cat, line for line ----
+  // Two identical solid cylinders (mass 1, length 1, radius r) joined at the waist; the back half's orientation relative to the front is a pure
+  // bend, a turn by (PI - bend) about the line n = (cos psi, sin psi, 0), so there is no twist at the waist. The turning momentum about the
+  // common centre is held at zero; the front half's angular velocity (its own frame) solves M w = -S I S^T sig - 2 m d x d'. One addition, said
+  // aloud in the row: the bend may change as well as swing, sig = psi'(z - S z) - bend' n; with the bend held this is CAT_3D's sig exactly.
+  function makeCat(opt) {
+    opt = opt || {};
+    const MASS = 1.0, LEN = 1.0, A_ = LEN / 2, r = opt.r === undefined ? 0.3 : opt.r;
+    // version g (session F, exchange 45, row 'ROOM3-TWISTFREE'): twist 'toy' (the default: CAT_3D's convention, everything before unchanged) or 'free'
+    // (a spine with no twist: the back half is the front's frame carried across the bend without turning, rot(n, -bend) rot(x, pi); CAT_TWIST, card 211)
+    const FREE = opt.twist === "free";
+    const Z = [0.0, 0.0, 1.0], X = [1.0, 0.0, 0.0];
+    const Ia = MASS * r * r / 2, Ic = MASS * (r * r / 4 + LEN * LEN / 12), I = [[Ic, 0, 0], [0, Ic, 0], [0, 0, Ia]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = (a) => Math.sqrt(dot(a, a));
+    const mv = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1] + A[0][2] * v[2], A[1][0] * v[0] + A[1][1] * v[1] + A[1][2] * v[2], A[2][0] * v[0] + A[2][1] * v[1] + A[2][2] * v[2]];
+    const mm = (A, B) => { const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]; return C; };
+    const tr = (A) => [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]];
+    function rot(n, a) {
+      const l = norm(n); n = [n[0] / l, n[1] / l, n[2] / l];
+      const K = [[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]], KK = mm(K, K), s = Math.sin(a), c1 = 1 - Math.cos(a), R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i][j] = ((i === j ? 1 : 0) + s * K[i][j]) + c1 * KK[i][j];
+      return R;
+    }
+    const RXPI = rot([1.0, 0.0, 0.0], PI);
+    const S_of = FREE ? (psi, bend) => mm(rot([Math.cos(psi), Math.sin(psi), 0.0], -bend), RXPI) : (psi, bend) => rot([Math.cos(psi), Math.sin(psi), 0.0], PI - bend);
+    function solve3(M, b) {   // elimination with partial pivoting (numpy's solve is LU with partial pivoting)
+      const A = [M[0].slice(), M[1].slice(), M[2].slice()], x = b.slice();
+      for (let k = 0; k < 3; k++) {
+        let p = k; for (let i = k + 1; i < 3; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+        if (p !== k) { const t = A[k]; A[k] = A[p]; A[p] = t; const u = x[k]; x[k] = x[p]; x[p] = u; }
+        for (let i = k + 1; i < 3; i++) { const f = A[i][k] / A[k][k]; for (let j = k; j < 3; j++) A[i][j] -= f * A[k][j]; x[i] -= f * x[k]; }
+      }
+      const y = [0, 0, 0]; for (let i = 2; i >= 0; i--) { let s = x[i]; for (let j = i + 1; j < 3; j++) s -= A[i][j] * y[j]; y[i] = s / A[i][i]; }
+      return y;
+    }
+    // the shape at a moment: g = [psi, psi', bend, bend']
+    function omegaB(g) {
+      const psi = g[0], pd = g[1], bend = g[2], bd = g[3], S = S_of(psi, bend), Sz = mv(S, Z), n = [Math.cos(psi), Math.sin(psi), 0.0];
+      const sg = FREE ? 1 : -1, sig = [pd * (Z[0] + sg * Sz[0]) - bd * n[0], pd * (Z[1] + sg * Sz[1]) - bd * n[1], pd * (Z[2] + sg * Sz[2]) - bd * n[2]];
+      const d = [(A_ * Z[0] - A_ * Sz[0]) / 2, (A_ * Z[1] - A_ * Sz[1]) / 2, (A_ * Z[2] - A_ * Sz[2]) / 2], cs = cross(sig, Sz), dd = [-(A_ / 2) * cs[0], -(A_ / 2) * cs[1], -(A_ / 2) * cs[2]];
+      const I2 = mm(mm(S, I), tr(S)), d2 = dot(d, d), M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M[i][j] = (I[i][j] + I2[i][j]) + 2 * MASS * ((i === j ? d2 : 0) - d[i] * d[j]);
+      const a = mv(I2, sig), e = cross(d, dd), rhs = [-a[0] - 2 * MASS * e[0], -a[1] - 2 * MASS * e[1], -a[2] - 2 * MASS * e[2]];
+      return { w: solve3(M, rhs), S, sig, d, dd, I2 };
+    }
+    function qmul(a, b) {
+      const [w1, x1, y1, z1] = a, [w2, x2, y2, z2] = b;
+      return [w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2];
+    }
+    function qmat(q) {
+      const [w, x, y, z] = q;
+      return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
+    }
+    // fly a path of shapes, path(t) -> [psi, psi', bend, bend'], from t0 to t1 in n RK4 steps (CAT_3D's step, renormalised each step)
+    function fly(path, t0, t1, n, keep, q0) {
+      const h = (t1 - t0) / n; let q = q0 ? q0.slice() : [1.0, 0.0, 0.0, 0.0]; const qs = keep ? [q.slice()] : null;
+      const f = (t, q) => { const w = omegaB(path(t)).w, p = qmul(q, [0.0, w[0], w[1], w[2]]); return [0.5 * p[0], 0.5 * p[1], 0.5 * p[2], 0.5 * p[3]]; };
+      const ax = (q, s, k) => [q[0] + s * k[0], q[1] + s * k[1], q[2] + s * k[2], q[3] + s * k[3]];
+      for (let k = 0; k < n; k++) {
+        const t = t0 + k * h, k1 = f(t, q), k2 = f(t + h / 2, ax(q, h / 2, k1)), k3 = f(t + h / 2, ax(q, h / 2, k2)), k4 = f(t + h, ax(q, h, k3)), c = h / 6;
+        q = [q[0] + c * (((k1[0] + 2 * k2[0]) + 2 * k3[0]) + k4[0]), q[1] + c * (((k1[1] + 2 * k2[1]) + 2 * k3[1]) + k4[1]), q[2] + c * (((k1[2] + 2 * k2[2]) + 2 * k3[2]) + k4[2]), q[3] + c * (((k1[3] + 2 * k2[3]) + 2 * k3[3]) + k4[3])];
+        const l = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); q = [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+        if (keep) qs.push(q);
+      }
+      return keep ? { q, qs, h } : { q };
+    }
+    // CAT_3D's circuit: psi = sense 2 PI t / T over one period T, the bend held
+    const circuitPath = (bend, T, sense) => (t) => [sense * 2 * PI * t / T, sense * 2 * PI / T, bend, 0.0];
+    function rotvec(R) {
+      const c = Math.max(-1.0, Math.min(1.0, (R[0][0] + R[1][1] + R[2][2] - 1) / 2)), th = Math.acos(c);
+      if (th < 1e-12) return [0, 0, 0];
+      if (PI - th < 1e-6) { const B = [(R[0][0] + 1) / 2, (R[1][1] + 1) / 2, (R[2][2] + 1) / 2], i = B.indexOf(Math.max(...B)); const v = [(R[0][i] + R[i][0]) / 2, (R[1][i] + R[i][1]) / 2, (R[2][i] + R[i][2]) / 2]; v[i] = B[i]; const l = norm(v); return [th * v[0] / l, th * v[1] / l, th * v[2] / l]; }
+      const s = 2 * Math.sin(th); return [th * (R[2][1] - R[1][2]) / s, th * (R[0][2] - R[2][0]) / s, th * (R[1][0] - R[0][1]) / s];
+    }
+    // CAT_3D's reading: the final pose's turn, signed about the line bisecting the halves at the start; its axis off the end-to-end line
+    function netTurn(q, bend) {
+      const v = rotvec(qmat(q)), th = norm(v), ax = th > 0 ? [v[0] / th, v[1] / th, v[2] / th] : v, S0z = mv(S_of(0.0, bend), Z);
+      const lz = [Z[0] - S0z[0], Z[1] - S0z[1], Z[2] - S0z[2]], bz = [Z[0] + S0z[0], Z[1] + S0z[1], Z[2] + S0z[2]], ln = norm(lz), bn = norm(bz);
+      const lng = lz.map((x) => x / ln), bis = bz.map((x) => x / bn), sgn = dot(ax, bis) >= 0 ? 1 : -1;
+      return { turn: deg(th) * sgn, offLong: deg(Math.acos(Math.min(1.0, Math.abs(dot(ax, lng))))), offBis: deg(Math.acos(Math.min(1.0, Math.abs(dot(ax, bis))))) };
+    }
+    // the body's whole turn read from the quaternion itself (for turns too small for the pose's trace to resolve)
+    const quatAngle = (q) => deg(2 * Math.atan2(Math.sqrt(q[1] * q[1] + q[2] * q[2] + q[3] * q[3]), Math.abs(q[0])));
+    // CAT_3D_2's reading: each half's leg mark (its own x) turned about the half's own axis, in space; the V's end-to-end line's movement
+    function legTurns(q, g0, g1) {
+      const R1 = qmat(q), S0 = S_of(g0[0], g0[2]), S1 = S_of(g1[0], g1[2]), E3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      function legturn(Ra, Rb, Sa, Sb) {
+        const ax = mv(mm(Rb, Sb), Z), m0 = mv(mm(Ra, Sa), X), m1 = mv(mm(Rb, Sb), X);
+        let p0 = m0.map((x, i) => x - dot(m0, ax) * ax[i]), p1 = m1.map((x, i) => x - dot(m1, ax) * ax[i]); const n0 = norm(p0), n1 = norm(p1); p0 = p0.map((x) => x / n0); p1 = p1.map((x) => x / n1);
+        return deg(Math.atan2(dot(cross(p0, p1), ax), dot(p0, p1)));
+      }
+      const front = legturn(E3, R1, E3, E3), back = legturn(E3, R1, S0, S1);
+      const z0 = mv(S0, Z), z1 = mv(S1, Z); let l0 = [Z[0] - z0[0], Z[1] - z0[1], Z[2] - z0[2]]; let l1 = mv(R1, [Z[0] - z1[0], Z[1] - z1[1], Z[2] - z1[2]]);
+      const a0 = norm(l0), a1 = norm(l1); l0 = l0.map((x) => x / a0); l1 = l1.map((x) => x / a1);
+      return { front, back, move: deg(Math.acos(Math.max(-1.0, Math.min(1.0, dot(l0, l1))))) };
+    }
+    // the turning momentum in space, re-read from an angular velocity in space (CAT_3D's check)
+    function momentumWorld(q, wWorld, g) {
+      const R = qmat(q), wb = mv(tr(R), wWorld), o = omegaB(g), ws = [wb[0] + o.sig[0], wb[1] + o.sig[1], wb[2] + o.sig[2]];
+      const a = mv(I, wb), b = mv(o.I2, ws), c = cross(o.d, (() => { const u = cross(wb, o.d); return [u[0] + o.dd[0], u[1] + o.dd[1], u[2] + o.dd[2]]; })());
+      return mv(R, [a[0] + b[0] + 2 * MASS * c[0], a[1] + b[1] + 2 * MASS * c[1], a[2] + b[2] + 2 * MASS * c[2]]);
+    }
+    // a room's moves: bend (from straight to a bend), swing (the bend's direction carried round), straighten; each a half-cosine blend
+    function movesPath(list) {
+      let t = 0, psi = 0, bend = 0; const seg = [];
+      for (const m of list) {
+        const dur = m.dur, p0 = psi, b0 = bend, p1 = m.kind === "swing" ? psi + m.by : psi, b1 = m.kind === "bend" ? m.to : m.kind === "straighten" ? 0.0 : bend;
+        seg.push({ t0: t, t1: t + dur, p0, p1, b0, b1 }); t += dur; psi = p1; bend = b1;
+      }
+      const T = t;
+      const path = (tt) => {
+        let s = seg[seg.length - 1]; for (const g of seg) if (tt < g.t1) { s = g; break; }
+        const u = Math.min(1, Math.max(0, (tt - s.t0) / (s.t1 - s.t0))), w = (1 - Math.cos(PI * u)) / 2, wd = PI * Math.sin(PI * u) / (2 * (s.t1 - s.t0));
+        return [s.p0 + (s.p1 - s.p0) * w, (s.p1 - s.p0) * wd, s.b0 + (s.b1 - s.b0) * w, (s.b1 - s.b0) * wd];
+      };
+      return { path, T, seg, end: [psi, 0, bend, 0] };
+    }
+    // ---- room 3 (session F, exchange 43, row 'CAT-ROOM'): a routine of moves flown until the fall's clock runs out, and the landing read ----
+    // the cat starts on its back: its legs (each half's own x) point up, world +x; down is world -x. Angles by atan2, so a zero reads as a zero.
+    const angle = (u, v) => deg(Math.atan2(norm(cross(u, v)), dot(u, v)));
+    function landing(q, g) {
+      const R = qmat(q), RS = mm(R, S_of(g[0], g[2])), down = [-1, 0, 0];
+      const fl = mv(R, X), bl = mv(RS, X), zf = mv(R, Z), zb = mv(RS, Z), l = [zf[0] - zb[0], zf[1] - zb[1], zf[2] - zb[2]], ln = norm(l);
+      return { frontFromDown: angle(fl, down), backFromDown: angle(bl, down), frontFromUp: angle(fl, X), tilt: deg(Math.asin(Math.max(-1, Math.min(1, l[0] / ln)))), turn: quatAngle(q) };
+    }
+    // each move is flown as its own stretch of steps, so that no step straddles a move's edge, where the blend's rate turns a corner and the
+    // fourth-order step would lose its order (the room's check, R1 in its first blind run, said aloud in the row); steps shared by duration
+    function routine(list, tFall, n, keep) {
+      const mp = movesPath(list), tEnd = Math.min(mp.T, tFall), m = n || 3000;
+      let q = [1.0, 0.0, 0.0, 0.0]; const qs = keep ? [q.slice()] : null, ts = keep ? [0.0] : null;
+      for (const s of mp.seg) {
+        if (s.t0 >= tEnd) break;
+        const t1 = Math.min(s.t1, tEnd), k = Math.max(1, Math.round(m * (t1 - s.t0) / Math.max(tEnd, 1e-12))), o = fly(mp.path, s.t0, t1, k, keep, q); q = o.q;
+        if (keep) for (let i = 1; i < o.qs.length; i++) { qs.push(o.qs[i]); ts.push(s.t0 + i * o.h); }
+      }
+      const g = tEnd < mp.T ? mp.path(tEnd) : mp.end;
+      return Object.assign({ T: mp.T, tEnd, done: mp.T <= tFall, g, seg: mp.seg, path: mp.path, q, qs, ts }, landing(q, g));
+    }
+    // the waist's twist at a shape: the back half's legs against the front's carried across the bend by the smallest turn from the front's
+    // tangent z to the back's -Sz (radians, -pi to pi; a caller follows it along a flight without wrapping)
+    function twistAt(g) {
+      const S = S_of(g[0], g[2]), Sz = mv(S, Z), SX = mv(S, X), tb = [-Sz[0], -Sz[1], -Sz[2]], ax = cross(Z, tb), s = norm(ax), c = dot(Z, tb);
+      const T = s > 1e-14 ? mv(rot(ax, Math.atan2(s, c)), X) : X.slice();
+      return Math.atan2(dot(cross(T, SX), tb), dot(T, SX));
+    }
+    return { r, twist: FREE ? "free" : "toy", MASS, LEN, Z, X, rot, S_of, omegaB, qmul, qmat, fly, circuitPath, rotvec, netTurn, quatAngle, legTurns, momentumWorld, movesPath, landing, routine, angle, twistAt };
+  }
+
+  // gravity's clock: the fall from rest, no upward spring (DIVER's part C)
+  const fallTime = (height, g) => Math.sqrt(2 * height / (g || 9.81));
+  const entrySpeed = (height, g) => Math.sqrt(2 * (g || 9.81) * height);
+
+  const API = { version: "LOOP_ATLAS_EXPLORER_ENGINE 2026-10-18g (makeCat given a twist-free switch and a twist reading; the default and everything before unchanged)", PI, TWO, deg, pmod, makeJumper, makeDive, makeCat, diverParts, diverLcoef, loopTurn, fallTime, entrySpeed };
+  if (typeof module !== "undefined" && module.exports) module.exports = API; else root.LoopAtlasEngine = API;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script id="acceptance" type="application/json">{"engine_md5": "09088fd00e0c77d511736a451d61f254", "rows": [{"id": "E12", "name": "the nominal spin (kg m^2/s)", "record": [-58.90533095553714], "tol": 1e-08, "run": "DIVE_CUE 20261017_082454"}, {"id": "E13", "name": "the cue's angle at 1.00 s (degrees)", "record": [-489.02103373956425], "tol": 1e-06, "run": "DIVE_CUE 20261017_082454"}, {"id": "E14", "name": "by the count: entry errors at -10 and +10 per cent spin (degrees)", "record": [54.00000117672778, -54.00000125818951], "tol": 1e-06, "run": "DIVE_CUE 20261017_082454"}, {"id": "E15", "name": "by the cue: entry errors at -10, -5, -2, +2, +5, +10 per cent (degrees)", "record": [22.694269023879542, 11.347055111366899, 4.538777685022751, -4.538996371470034, -11.347268010901985, -22.694418204975705], "tol": 1e-06, "run": "DIVE_CUE 20261017_082454"}, {"id": "E16", "name": "the cue's moment at +10 per cent (s)", "record": [0.9180780865315908], "tol": 1e-09, "run": "DIVE_CUE 20261017_082454"}, {"id": "E17", "name": "the cue's miss over the count's at +10 per cent", "record": [0.42026699400370704], "tol": 1e-07, "run": "DIVE_CUE 20261017_082454"}, {"id": "R1", "name": "room 2's line of record, by the count: entry against head first (degrees)", "record": [0.0], "tol": 1e-06, "run": "the mark the nominal spin is set to"}, {"id": "R2", "name": "room 2's line by the cue at +10 per cent: entry error (degrees)", "record": [-22.694418204975705], "tol": 1e-06, "run": "DIVE_CUE 20261017_082454"}, {"id": "R3", "name": "room 2's line of record with no spin: its turn (degrees)", "record": [1.1752284360991099e-05], "tol": 1e-08, "run": "DIVE_CUE 20261017_082454"}], "facts": [{"v": "HELD", "text": "Bear's guess: at every spin error, kicking out when she sees the water lands nearer head first than kicking out by the count. At +10 per cent spin the count misses by 54.000 degrees, the cue by 22.694.", "where": "DIVE_CUE 20261017_082454"}, {"v": "MISSED", "text": "The rival: at some spin error the count lands nearer.", "where": "DIVE_CUE 20261017_082454; the record's miss 297"}, {"v": "HELD", "text": "The cue's miss over the count's is a ratio of the body's inertias, the same at every spin error: 0.420257 to 0.420277 flown, 0.420265 predicted before the run.", "where": "DIVE_CUE 20261017_082454"}, {"v": "HELD", "text": "That ratio lies between 0.25 and 0.5 for a kick-out at 1.00 s: 0.420.", "where": "DIVE_CUE 20261017_082454"}, {"v": "HELD", "text": "This page's engine repeats DIVE_CUE's run: the six numbers E12 to E17 within 2.27e-09 degrees.", "where": "EXPLORER_DIVE_CHECK 20261017_155902"}, {"v": "HELD", "text": "Room 2's routine of moves repeats the engine's dive by the count and by the cue: within 2.8e-09 degrees.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}, {"v": "HELD", "text": "Arms swung forward into the tuck instead of back enter within 10 degrees of the dive of record: 5.24 short.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}, {"v": "MISSED", "text": "The rival: more than 30 degrees off.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432; the record's miss 301"}, {"v": "HELD", "text": "The arm circle (in swung back, out swung on round) with no spin at all turns her forward 8 to 30 degrees: 21.39, where in and out the same way turns her by 1e-05.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}, {"v": "HELD", "text": "At the spin of record the arm circle goes in 8 to 35 degrees over: 18.77.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}, {"v": "HELD", "text": "By the count, the kick-out moments that go in within 5 degrees span 28.785 ms, from the inertias: 28.785 ms flown.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}, {"v": "HELD", "text": "One dive of this room's engine takes under 100 ms in node: a median of 31.55 ms.", "where": "EXPLORER_ROUTINE_CHECK 20261017_164432"}], "rip_ms": 28.784943253685856}</script>
+<script>
+(function () {
+  "use strict";
+  const SRC = document.getElementById("engine-src").textContent;
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const mod = { exports: {} }; (new Function("module", SRC))(mod); const E = mod.exports;
+  const PI = Math.PI, TWO = 2 * PI, deg = E.deg, N = 3000;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
+  const $ = (id) => document.getElementById(id);
+  const J = E.makeJumper({}), D = E.makeDive(J), TF = D.o.TF, MARK = D.o.MARK, GR = 9.81, H0 = 10.0, VX = 1.2;
+  const NOM = D.nominal(1.0), L0 = NOM.L0, THETA = NOM.theta;
+  const fmtDeg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "°";
+
+  // ---------------- the moves ----------------
+  const MOVES = {
+    hold: { name: "Hold", short: "hold", motion: "keep the shape she is in", dur: 0.30, col: "--c-hold" },
+    tuckBack: { name: "Tuck, arms back", short: "tuck", motion: "knees to the chest; the arms swing down the back and round to the shins (the toy of record's road)", dur: 0.15, col: "--c-tuck" },
+    tuckFront: { name: "Tuck, arms forward", short: "tuck", motion: "knees to the chest; the arms swing down the front to the shins", dur: 0.15, col: "--c-tuck" },
+    pikeFront: { name: "Pike", short: "pike", motion: "fold at the hips with the legs straight; the arms swing down the front", dur: 0.20, col: "--c-tuck" },
+    cue: { name: "Hold until you see the water", short: "until the water", motion: "keep the shape until the trunk has turned as far as the good dive had at 1.00 s: the moment she sees the water", dur: null, col: "--c-cue" },
+    kick: { name: "Kick out", short: "kick out", motion: "straighten the hips and knees; the arms go back up the way they came, to overhead", dur: 0.15, col: "--c-open" },
+    kickCircle: { name: "Kick out, arms on round", short: "kick, circle", motion: "straighten; the arms keep swinging the same way round to overhead, so over the dive they make one whole circle", dur: 0.15, col: "--c-open" },
+    armsUp: { name: "Arms up", short: "arms up", motion: "the arms alone go back up the way they came; the legs stay folded", dur: 0.15, col: "--c-open" },
+    legsOut: { name: "Legs out", short: "legs out", motion: "the legs alone straighten; the arms stay where they are", dur: 0.15, col: "--c-open" } };
+  const PALETTE = ["tuckBack", "tuckFront", "pikeFront", "hold", "cue", "kick", "kickCircle", "armsUp", "legsOut"];
+  const mv = (kind, dur) => ({ kind, dur: dur === undefined ? MOVES[kind].dur : dur });
+  const REC = () => [mv("hold", 0.05), mv("tuckBack", 0.15), mv("hold", 0.80), mv("kick", 0.15)];
+  const PRESETS = [
+    { id: "rec", name: "The dive of record", line: REC, spin: 100, say: "A forward one-and-a-half somersault in the tuck: straight off the board, tuck at 0.05 s, kick out by the count at 1.00 s, straight to the water." },
+    { id: "cue", name: "By the cue", line: () => [mv("hold", 0.05), mv("tuckBack", 0.15), mv("cue"), mv("kick", 0.15)], spin: 100, say: "The same dive, but she kicks out when she sees the water instead of counting." },
+    { id: "front", name: "Arms forward", line: () => [mv("hold", 0.05), mv("tuckFront", 0.15), mv("hold", 0.80), mv("kick", 0.15)], spin: 100, say: "The same timing, but the arms swing down the front into the tuck and back up the front." },
+    { id: "circle", name: "The arm circle", line: () => [mv("hold", 0.05), mv("tuckBack", 0.15), mv("hold", 0.80), mv("kickCircle", 0.15)], spin: 100, say: "In with the arms swung back, out with them swung on round: the way out differs from the way in." },
+    { id: "armsfirst", name: "Arms first, then legs", line: () => [mv("hold", 0.05), mv("tuckBack", 0.15), mv("hold", 0.80), mv("armsUp", 0.15), mv("legsOut", 0.15)], spin: 100, say: "She opens in two steps: the arms up first, then the legs out." },
+    { id: "late", name: "Kick out late", line: () => [mv("hold", 0.05), mv("tuckBack", 0.15), mv("hold", 0.85), mv("kick", 0.15)], spin: 100, say: "The dive of record with the kick-out 0.05 s late." },
+    { id: "ball", name: "Never kick out", line: () => [mv("hold", 0.05), mv("tuckBack", 0.15)], spin: 100, say: "She tucks and stays tucked to the water." },
+    { id: "straight", name: "No tuck at all", line: () => [mv("hold", 0.30)], spin: 100, say: "She leaves the board with the dive's spin and never folds." }];
+
+  // ---------------- state ----------------
+  const S = { line: REC(), sel: 2, spin: 100, view: 35, pace: 0.5, mode: "clock", lam: 0, preset: "rec", style: "dive", lookErr: 10, lookWho: 1 };
+  let PREV = null;    // a quiet flight of the line as it stands, for laying the cue's segment and for scrubbing; the outcome waits for launch
+  let FL = [];        // the launched flights: [{ f, col, label, dx }]
+  let T = 0, playing = false, landed = false, landAt = 0;
+
+  // ---------------- flights ----------------
+  function flyLine(line, spinPct) {
+    const t0 = performance.now(), plan = D.resolve(line, THETA), L = L0 * spinPct / 100, r = D.flyRoutine(L, plan, N, true), q = D.routineQ(r.sch);
+    // the shape part: the same moves with nothing carried (a cue that fired becomes a hold of its own length; one that never fired holds to the water)
+    const p2 = { start: plan.start, moves: [] };
+    for (const g of r.sch.segs) { if (g.kind === "cue") { p2.moves.push({ kind: "hold", dur: (r.te === null ? TF + 1 : r.te) - g.t0 }); if (r.te === null) break; } else p2.moves.push(g.kind === "move" ? { kind: "move", dur: g.dur, to: g.to } : { kind: "hold", dur: g.dur }); }
+    const shape = D.flyRoutine(0.0, p2, N, false).phi, qe = new Float64Array(5); q(TF, qe);
+    return { L, spinPct, plan, r, q, phi: r.phi, te: r.te, sch: r.sch, shapeDeg: deg(shape), totDeg: deg(r.phi), judge: judge(r.phi, qe), ms: performance.now() - t0, line: line.map((m) => ({ ...m })) };
+  }
+  const wrap180 = (x) => ((x + 180) % 360 + 360) % 360 - 180;
+  function judge(phi, qe) {
+    const e = deg(phi) - deg(MARK), ew = wrap180(e), a = Math.abs(ew), turns = Math.round((e - ew) / 360);
+    const hip = Math.abs(qe[1]), knee = Math.abs(qe[2]), arm = Math.abs(wrap180(deg(qe[0])));
+    let cls, splash, tone, hurt = false;
+    if (hip > 1.2) { cls = "In a ball"; splash = 0.95; tone = "bad"; hurt = true; }
+    else if (a >= 145) { cls = "Feet first"; splash = 0.55; tone = "bad"; }
+    else if (a > 35) { cls = ew > 0 ? "Belly flop" : "Back slap"; splash = 0.85 + 0.15 * Math.min(1, (a - 35) / 55); tone = "bad"; hurt = a >= 60 && a <= 120; }
+    else if (a > 15) { cls = ew > 0 ? "Short: a big splash" : "Over: a big splash"; splash = 0.5 + 0.3 * (a - 15) / 20; tone = "meh"; }
+    else if (hip > 0.3 || knee > 0.3) { cls = "Head first, but bent"; splash = 0.45; tone = "meh"; }
+    else if (arm > 30) { cls = "Head first, arms down"; splash = 0.35; tone = "meh"; hurt = true; }
+    else if (a > 5) { cls = "Clean: a little splash"; splash = 0.12 + 0.13 * (a - 5) / 10; tone = "good"; }
+    else { cls = "Rip entry"; splash = 0.03; tone = "good"; }
+    return { e, ew, a, turns, hip, knee, arm, cls, splash, tone, hurt };
+  }
+  function sayJudge(j) {
+    const off = j.a < 0.05 ? "right on head first" : `${j.a.toFixed(1)}° ${j.ew > 0 ? "short of" : "past"} head first`;
+    const extra = j.turns > 0 ? ` (and ${j.turns === 1 ? "a whole somersault" : j.turns + " whole somersaults"} short)` : j.turns < 0 ? ` (after ${-j.turns === 1 ? "an extra whole somersault" : -j.turns + " extra somersaults"})` : "";
+    const why = { "In a ball": "She hit the water still folded up. From 10 m she meets it at about 50 km/h: a huge splash and a hard hit. That is how divers get hurt.",
+      "Feet first": "The wrong end went in first.", "Belly flop": j.a < 60 ? "She went in on her front at a slant: a slap and a big splash." : "Flat on her front at about 50 km/h. That stings badly.", "Back slap": j.a < 60 ? "She went in on her back at a slant: a slap and a big splash." : "Flat on her back at about 50 km/h. That stings badly.",
+      "Short: a big splash": "She had not turned far enough, so she went in at a slant.", "Over: a big splash": "She turned too far and went in at a slant.",
+      "Head first, but bent": "Head first, but her hips were still folding when she went in.", "Head first, arms down": "Head first, but her arms were not over her head: her head hit the water first.",
+      "Clean: a little splash": "Nearly straight down: a little splash.", "Rip entry": "Straight down, arms overhead: barely a ripple. The judges love it." }[j.cls];
+    return { off: off + extra, why };
+  }
+
+  // ---------------- path lookups ----------------
+  function phiAt(f, t) {
+    const P = f.r.path, ts = P.t, n = ts.length; if (t <= 0) return 0; if (t >= ts[n - 1]) return P.phi[n - 1];
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; }
+    const u = (t - ts[lo]) / (ts[hi] - ts[lo]); return P.phi[lo] + u * (P.phi[hi] - P.phi[lo]);
+  }
+  const qb = new Float64Array(5);
+  function shapeAt(f, t) { f.q(Math.max(0, Math.min(TF, t)), qb); return [qb[0], qb[1], qb[2]]; }
+  function segAt(sch, t) { for (const g of sch.segs) if (t >= g.t0 && t < g.t1) return g; return null; }
+
+  // ---------------- canvases ----------------
+  function sizeCanvas(c, w, h) {
+    const dpr = window.devicePixelRatio || 1; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px";
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return g;
+  }
+  const stage = $("stage"), close = $("close"), clockCv = $("clock");
+  let SG = null;   // the stage's geometry, set when it is drawn
+
+  // ---------------- the side view ----------------
+  const Cx = new Float64Array(6), Cy = new Float64Array(6), An = new Float64Array(6);
+  function drawBodySide(g, q6, X, Y, s, color, width, alpha) {
+    const o = J.o; J.parts(q6, Cx, Cy, An); const L = [o.lA, o.lT, o.lH, o.lS, o.lH, o.lS];
+    const P = (x, y) => [X - y * s, Y - x * s];  // toy x is up the screen, toy y is to the left
+    const seg = (i) => { const ux = Math.cos(An[i]), uy = Math.sin(An[i]); return [P(Cx[i] - ux * L[i] / 2, Cy[i] - uy * L[i] / 2), P(Cx[i] + ux * L[i] / 2, Cy[i] + uy * L[i] / 2)]; };
+    g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = color;
+    const draw = (i, wm) => { const [a, b] = seg(i); g.lineWidth = width * wm; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+    g.globalAlpha = alpha * 0.55; draw(4, 1); draw(5, 1); g.globalAlpha = alpha;
+    draw(1, 1.35); draw(2, 1); draw(3, 1); draw(0, 0.9);
+    const ux = Math.cos(An[1]), uy = Math.sin(An[1]), hp = P(Cx[1] + ux * (o.lT / 2 + 0.13), Cy[1] + uy * (o.lT / 2 + 0.13));
+    g.beginPath(); g.arc(hp[0], hp[1], 0.11 * s, 0, TWO); g.lineWidth = width; g.stroke(); g.restore();
+  }
+  const comAt = (t) => [VX * t, H0 - 0.5 * GR * t * t];
+  function drawStage() {
+    const w = Math.max(280, stage.getBoundingClientRect().width), narrow = w < 640, h = Math.round(Math.max(300, Math.min(540, w * (narrow ? 0.95 : 0.56))));
+    const g = sizeCanvas(stage, w, h), pad = 14;
+    const xL = -5.6, xR = narrow ? 4.2 : 9.5, yT = 11.6, yB = -1.4;
+    const s = Math.min((w - 2 * pad) / (xR - xL), (h - 2 * pad) / (yT - yB)), extra = Math.max(0, w - 2 * pad - (xR - xL) * s), ox = pad + (-xL) * s + extra * (narrow ? 0.5 : 0.12), oy = pad + yT * s;
+    SG = { s, ox, oy, w, h };
+    const X = (x) => ox + x * s, Y = (y) => oy - y * s;
+    // water
+    const gw = g.createLinearGradient(0, Y(0), 0, Y(yB)); gw.addColorStop(0, css("--c-water")); gw.addColorStop(1, css("--c-water-deep"));
+    g.fillStyle = gw; g.fillRect(0, Y(0), w, h - Y(0));
+    // platform tower
+    g.fillStyle = css("--c-tower"); g.fillRect(X(-5.0), Y(8.65), 1.4 * s, 8.65 * s); g.fillStyle = css("--c-tower-dark"); g.fillRect(X(-5.0), Y(9.0), 5.0 * s, Math.max(3, 0.35 * s));
+    g.font = "11px " + css("--f-num"); g.fillStyle = css("--muted"); g.fillText("platform", X(-4.9), Y(9.0) - 6);
+    g.strokeStyle = css("--axis"); g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    // the centre's path
+    g.setLineDash([4, 5]); g.strokeStyle = css("--c-arc"); g.lineWidth = 1.2; g.beginPath();
+    for (let k = 0; k <= 60; k++) { const c = comAt(TF * k / 60); k ? g.lineTo(X(c[0]), Y(c[1])) : g.moveTo(X(c[0]), Y(c[1])); } g.stroke(); g.setLineDash([]);
+    const list = FL.length ? FL : (PREV ? [{ f: PREV, col: css("--ink"), label: "", dx: 0, ghost: true }] : []);
+    // snapshots along the launched flights
+    for (const it of FL) if (landed || T > 0) for (let k = 1; k <= 6; k++) { const tk = TF * k / 7; if (tk > T) break; const c = comAt(tk); drawBodySide(g, [phiAt(it.f, tk), ...expand(shapeAt(it.f, tk))], X(c[0] + it.dx), Y(c[1]), s, it.col, Math.max(1.6, 0.05 * s), 0.22); }
+    for (const it of list) {
+      const t = it.ghost ? 0 : Math.min(T, TF), c = comAt(t), ph = it.ghost ? 0 : phiAt(it.f, t);
+      if (!(landed && T > TF + 0.25)) drawBodySide(g, [ph, ...expand(shapeAt(it.f, t))], X(c[0] + it.dx), Y(c[1]), s, it.col, Math.max(2.4, 0.1 * s), it.ghost ? 0.85 : 1);
+      if (it.label && t < TF) { g.fillStyle = it.col; g.font = "12px " + css("--f-ui"); g.fillText(it.label, X(c[0] + it.dx) + 0.9 * s, Y(c[1]) - 0.4 * s); }
+    }
+    // the splash
+    if (landed) for (const it of FL) drawSplash(g, X(VX * TF + it.dx), Y(0), s, it.f.judge.splash, T - TF, it.col);
+    // the small clock, while she flies
+    if (FL.length && T > 0) drawMiniClock(g, pad + 40, pad + 40, 32, FL[0].f, Math.min(T, TF));
+    $("tRead").textContent = `${Math.min(T, TF).toFixed(2)} s of ${TF.toFixed(2)} s`;
+  }
+  const expand = (q3) => [q3[0], q3[1], q3[2], q3[1], q3[2]];
+  function drawSplash(g, x, y, s, S0, tau, col) {
+    if (tau < 0) return; const life = 1.8; if (tau > life + 0.6) return;
+    const n = Math.round(8 + 120 * S0), up = 1.2 + 7.5 * S0, wide = 0.25 + 2.2 * S0;
+    g.save(); g.fillStyle = css("--c-spray");
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2.399963) % 1, b = ((i * 0.618034) % 1), vx = (a - 0.5) * 2 * wide * (0.6 + b), vy = up * (0.4 + 0.6 * b), tt = Math.min(tau, life);
+      const px = x + vx * tt * s, py = y - (vy * tt - 0.5 * GR * tt * tt) * s; if (py > y + 2) continue;
+      g.globalAlpha = Math.max(0, 1 - tau / (life + 0.6)); g.beginPath(); g.arc(px, py, Math.max(1.2, (0.04 + 0.05 * S0) * s * (0.5 + b)), 0, TWO); g.fill();
+    }
+    g.globalAlpha = Math.max(0, 1 - tau / 2.2); g.strokeStyle = css("--c-ring"); g.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { const r = (0.3 + 1.4 * S0 + 0.9 * k) * Math.min(1, tau * 1.5) * s; g.beginPath(); g.ellipse(x, y, r, Math.max(1, r * 0.18), 0, 0, TWO); g.stroke(); }
+    g.restore();
+  }
+  function drawMiniClock(g, cx, cy, R, f, t) {
+    g.save(); g.fillStyle = css("--surface"); g.globalAlpha = 0.92; g.beginPath(); g.arc(cx, cy, R + 6, 0, TWO); g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 6; g.lineCap = "butt";
+    f.sch.segs.forEach((sg, i) => { const a0 = sg.t0 / TF, a1 = Math.min(1, (sg.t1 === Infinity ? TF : sg.t1) / TF); if (a0 >= 1) return; const k = f.line[i] ? f.line[i].kind : "hold"; g.strokeStyle = css(MOVES[k].col); g.beginPath(); g.arc(cx, cy, R, -PI / 2 + TWO * a0, -PI / 2 + TWO * a1); g.stroke(); });
+    const end = Math.min(1, f.sch.length / TF); if (end < 1) { g.strokeStyle = css("--c-hold"); g.globalAlpha = 0.4; g.beginPath(); g.arc(cx, cy, R, -PI / 2 + TWO * end, -PI / 2 + TWO); g.stroke(); g.globalAlpha = 1; }
+    const a = -PI / 2 + TWO * t / TF; g.strokeStyle = css("--ink"); g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R - 2), cy + Math.sin(a) * (R - 2)); g.stroke();
+    g.fillStyle = css("--ink"); g.font = "10px " + css("--f-num"); g.textAlign = "center"; g.fillText(t.toFixed(2) + " s", cx, cy + R + 18); g.restore();
+  }
+
+  // ---------------- the close-up: the body held still, the world turned round it ----------------
+  const BG = document.createElement("canvas"); let BGimg = null;
+  const rgb = (v) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css(v); const m = c.fillStyle.match(/^#([0-9a-f]{6})$/i); if (m) { const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; } const r = c.fillStyle.match(/\d+/g); return r ? r.slice(0, 3).map(Number) : [128, 128, 128]; };
+  let PAL = null; const palette = () => { PAL = { skyT: rgb("--c-sky-top"), skyL: rgb("--c-sky-low"), wat: rgb("--c-water"), watD: rgb("--c-water-deep"), tow: rgb("--c-tower"), towD: rgb("--c-tower-dark"), sun: rgb("--c-sun") }; };
+  const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  function cam(view) {
+    const psi = view * PI / 180, Dc = 3.9, ty = -0.15;
+    const C = [Dc * Math.sin(psi), ty, Dc * Math.cos(psi)], F = [-Math.sin(psi), 0, -Math.cos(psi)], R = [Math.cos(psi), 0, -Math.sin(psi)], U = [0, 1, 0];
+    return { C, F, R, U, ty };
+  }
+  function drawClose(f, t, launched) {
+    const w = Math.max(220, close.getBoundingClientRect().width), h = Math.round(w * 1.08), g = sizeCanvas(close, w, h);
+    if (!PAL) palette();
+    const cm = cam(S.view), foc = h / (2 * Math.tan(20 * PI / 180)), cx = w / 2, cy = h / 2;
+    const phi = launched && f ? phiAt(f, t) : 0, hc = launched ? Math.max(0.02, H0 - 0.5 * GR * Math.min(t, TF) ** 2) : H0, drift = launched ? VX * Math.min(t, TF) : 0;
+    // the world's axes in the body's frame: up, forward (out over the water) and sideways
+    const Wu = [0, Math.cos(phi), Math.sin(phi)], Wf = [0, -Math.sin(phi), Math.cos(phi)];
+    const sun = (() => { const v = [0.62, 0.55, -0.56], n = Math.hypot(...v); return v.map((x) => x / n); })();
+    // the background, ray by ray from the diver's place, at a third of the pixels
+    const bw = Math.max(60, Math.round(w / 3)), bh = Math.max(60, Math.round(h / 3)); BG.width = bw; BG.height = bh; const bg = BG.getContext("2d"), im = bg.createImageData(bw, bh), dat = im.data;
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+      const sx = (i + 0.5) / bw * w - cx, sy = (j + 0.5) / bh * h - cy;
+      let dx = cm.F[0] + cm.R[0] * sx / foc, dy = cm.F[1] - sy / foc, dz = cm.F[2] + cm.R[2] * sx / foc; const nn = Math.hypot(dx, dy, dz); dx /= nn; dy /= nn; dz /= nn;
+      const up = dy * Wu[1] + dz * Wu[2], fw = dy * Wf[1] + dz * Wf[2], sd = dx;
+      let col;
+      // the platform: a board 5 m long and 2 m wide whose top is 9 m up, its front edge where she left, on a column at its back
+      const b1 = rayBox(fw, up, sd, [-5.0 - drift, -drift], [8.65 - hc, 9.0 - hc], [-1.0, 1.0]), b2 = rayBox(fw, up, sd, [-5.0 - drift, -3.6 - drift], [-hc, 8.65 - hc], [-0.8, 0.8]);
+      const box = b1 && b2 ? (b1.t < b2.t ? b1 : b2) : (b1 || b2);
+      if (box) col = box.face === 1 ? mix(PAL.tow, [255, 255, 255], 0.25) : box.face === 2 ? PAL.towD : PAL.tow;
+      else if (up < -1e-4) {
+        const tau = hc / -up, px = fw * tau + drift, pz = sd * tau, fog = Math.min(1, tau / 60);
+        col = mix(PAL.wat, PAL.watD, 0.35 + 0.4 * (1 - fog)); col = mix(col, PAL.skyL, 0.55 * fog);
+        const lane = Math.abs(((pz / 2.5) % 1 + 1) % 1 - 0.5); if (lane > 0.47 && tau < 40) col = mix(col, [255, 255, 255], 0.35 * (1 - fog));
+        const rr = Math.hypot(px - VX * TF, pz); if (Math.abs(rr - 0.8) < 0.08 + 0.01 * tau && tau < 30) col = mix(col, [255, 255, 255], 0.5);
+      } else {
+        col = mix(PAL.skyL, PAL.skyT, Math.pow(Math.max(0, up), 0.6));
+        const sd2 = dx * sun[0] + (dy * Wu[1] + dz * Wu[2]) * sun[1] + (dy * Wf[1] + dz * Wf[2]) * sun[2];
+        if (sd2 > 0.9985) col = PAL.sun; else if (sd2 > 0.99) col = mix(col, PAL.sun, (sd2 - 0.99) / 0.0085);
+      }
+      const k = 4 * (j * bw + i); dat[k] = col[0]; dat[k + 1] = col[1]; dat[k + 2] = col[2]; dat[k + 3] = 255;
+    }
+    bg.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(BG, 0, 0, w, h);
+    if (!launched) { g.fillStyle = css("--surface"); g.globalAlpha = 0.35; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    // the body, in its own frame: trunk along y, the front toward +z, the somersault axis along x
+    const sh = f ? shapeAt(f, t) : [0, 0, 0];
+    drawFigure(g, sh, cm, foc, cx, cy);
+    g.font = "11px " + css("--f-num"); g.textAlign = "left"; g.fillStyle = css("--surface"); g.globalAlpha = 0.8; g.fillRect(0, h - 22, w, 22); g.globalAlpha = 1; g.fillStyle = css("--ink");
+    g.fillText(launched ? `${Math.min(t, TF).toFixed(2)} s · turned ${fmtDeg(deg(phi))} · ${(hc).toFixed(1)} m above the water` : "launch to see the world turn", 8, h - 7);
+  }
+  function rayBox(fw, up, sd, bf, bu, bs) {
+    let t0 = 0, t1 = 1e9, face = -1;
+    const slab = (d, lo, hi, id) => { if (Math.abs(d) < 1e-12) return lo <= 0 && 0 <= hi; let a = lo / d, b = hi / d; if (a > b) { const x = a; a = b; b = x; } if (a > t0) { t0 = a; face = id; } if (b < t1) t1 = b; return t0 <= t1; };
+    if (!slab(fw, bf[0], bf[1], 0) || !slab(up, bu[0], bu[1], 1) || !slab(sd, bs[0], bs[1], 2)) return null;
+    return t0 > 0 ? { t: t0, face } : null;
+  }
+  function drawFigure(g, sh, cm, foc, cx, cy) {
+    const [s, hp, kn] = sh, o = J.o;
+    const dir = (a) => [0, Math.cos(a), -Math.sin(a)];
+    const add = (p, d, l) => [p[0] + d[0] * l, p[1] + d[1] * l, p[2] + d[2] * l];
+    const proj = (p) => { const v = [p[0] - cm.C[0], p[1] - cm.C[1], p[2] - cm.C[2]], z = v[0] * cm.F[0] + v[1] * cm.F[1] + v[2] * cm.F[2]; return [cx + foc * (v[0] * cm.R[0] + v[2] * cm.R[2]) / z, cy - foc * v[1] / z, z]; };
+    const top = o.lT / 2, parts = [];
+    for (const sx of [-1, 1]) {
+      const shp = [0.19 * sx, top, 0], hand = add(shp, dir(s), o.lA), hipP = [0.10 * sx, -top, 0], knee = add(hipP, dir(PI + hp), o.lH), foot = add(knee, dir(PI + hp + kn), o.lS);
+      parts.push({ a: shp, b: hand, r: 0.050, kind: "arm" }, { a: hipP, b: knee, r: 0.075, kind: "thigh" }, { a: knee, b: foot, r: 0.058, kind: "shank" }, { a: hand, b: hand, r: 0.05, kind: "hand" }, { a: foot, b: add(foot, dir(PI + hp + kn), 0.10), r: 0.035, kind: "foot" });
+    }
+    parts.push({ a: [0, -top + 0.05, 0], b: [0, top - 0.04, 0], r: 0.16, kind: "trunk" }, { a: [0, top + 0.02, 0], b: [0, top + 0.08, 0], r: 0.05, kind: "neck" }, { a: [0, top + 0.17, 0], b: [0, top + 0.17, 0], r: 0.11, kind: "head" }, { a: [0, top + 0.22, -0.09], b: [0, top + 0.10, -0.24], r: 0.036, kind: "hair" }, { a: [0, top + 0.10, -0.24], b: [0, top - 0.06, -0.30], r: 0.027, kind: "hair" }, { a: [0, top + 0.21, -0.085], b: [0, top + 0.21, -0.085], r: 0.042, kind: "hair" });
+    const P = parts.map((p) => { const A = proj(p.a), B = proj(p.b); return { ...p, A, B, z: (A[2] + B[2]) / 2 }; }).sort((x, y) => y.z - x.z);
+    const base = css("--c-diver"), suit = css("--c-suit"), hair = css("--c-hair"), hairEdge = css("--c-hair-edge");
+    g.lineCap = "round";
+    for (const p of P) {
+      const lw = 2 * p.r * foc / p.z, shade = Math.max(0, Math.min(1, (4.6 - p.z) / 1.6));
+      g.globalAlpha = 1; g.strokeStyle = base; g.fillStyle = base;
+      if (p.kind === "hair") { g.strokeStyle = hairEdge; g.lineWidth = lw * 1.25; g.beginPath(); g.moveTo(p.A[0], p.A[1]); g.lineTo(p.B[0] + 0.01, p.B[1]); g.stroke(); g.strokeStyle = hair; g.lineWidth = lw; g.beginPath(); g.moveTo(p.A[0], p.A[1]); g.lineTo(p.B[0] + 0.01, p.B[1]); g.stroke(); continue; }
+      if (p.kind === "head") { const gr = g.createRadialGradient(p.A[0] - lw * 0.15, p.A[1] - lw * 0.15, lw * 0.05, p.A[0], p.A[1], lw / 2); gr.addColorStop(0, shadeCol(base, 0.35)); gr.addColorStop(1, base); g.fillStyle = gr; g.beginPath(); g.arc(p.A[0], p.A[1], lw / 2, 0, TWO); g.fill(); continue; }
+      g.lineWidth = lw; g.beginPath(); g.moveTo(p.A[0], p.A[1]); g.lineTo(p.B[0] + 0.01, p.B[1]); g.stroke();
+      if (p.kind === "trunk") { const m = [(p.A[0] * 0.12 + p.B[0] * 0.88), (p.A[1] * 0.12 + p.B[1] * 0.88)]; g.strokeStyle = suit; g.fillStyle = suit; g.lineCap = "butt"; g.lineWidth = lw * 1.02; g.beginPath(); g.moveTo(p.A[0], p.A[1]); g.lineTo(m[0], m[1]); g.stroke(); g.beginPath(); g.arc(p.A[0], p.A[1], lw * 0.51, 0, TWO); g.fill(); g.lineCap = "round"; }
+      g.strokeStyle = shadeCol(p.kind === "trunk" ? suit : base, 0.12 + 0.2 * shade); g.globalAlpha = 0.85; g.lineWidth = lw * 0.28; g.beginPath(); g.moveTo(p.A[0] - lw * 0.14, p.A[1] - lw * 0.06); g.lineTo(p.B[0] - lw * 0.14 + 0.01, p.B[1] - lw * 0.06); g.stroke(); g.globalAlpha = 1;
+    }
+  }
+  function shadeCol(c, u) { const m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return c; const n = parseInt(m[1], 16), r = n >> 16 & 255, gg = n >> 8 & 255, b = n & 255, dark = (r + gg + b) / 3 > 200; const k = (x) => Math.round(dark ? x - (x) * u * 0.6 : x + (255 - x) * u); return `rgb(${k(r)},${k(gg)},${k(b)})`; }
+
+  // ---------------- the clock and the line ----------------
+  function lineGeom() {
+    const w = Math.max(280, clockCv.getBoundingClientRect().width), m = 14, R = Math.min(96, (w - 2 * m - 34) / (TWO + 1)), x0 = m + R + 34, yl = 40, rest = 1 - S.lam;
+    const low = rest >= 0.5 ? yl + 2 * R : yl + R * (1 - Math.cos(TWO * rest));
+    return { w, h: Math.round(Math.max(yl + 52, low + 34)), m, R, x0, yl, len: TWO * R };
+  }
+  let LG = null;
+  const sameLine = (a, b) => a && b && a.length === b.length && a.every((m, i) => m.kind === b[i].kind && (m.kind === "cue" || m.dur === b[i].dur));
+  function schedOf() { return PREV && sameLine(PREV.line, S.line) ? PREV.sch : D.schedule(D.resolve(S.line, THETA), null); }
+  function segsForLine() {
+    const sch = schedOf(), out = []; let i = 0;
+    for (const g of sch.segs) { out.push({ i, g, t0: g.t0, t1: g.t1 === Infinity ? TF : g.t1, kind: S.line[i] ? S.line[i].kind : g.kind }); i++; }
+    return { segs: out, end: sch.length === Infinity ? TF : sch.length };
+  }
+  function drawClock() {
+    const G0 = lineGeom(); LG = G0; const g = sizeCanvas(clockCv, G0.w, G0.h), { R, x0, yl, len } = G0, lam = S.lam;
+    const { segs, end } = segsForLine();
+    const pt = (u) => {   // where the moment u (a share of the dive's time) sits: on the laid line, or still on the rolling circle
+      const l = lam * len, cxr = x0 + l, cyr = yl + R;
+      if (u <= lam) return [x0 + u * len, yl, 0];
+      const a = TWO * (u - lam); return [cxr + R * Math.sin(a), cyr - R * Math.cos(a), a];
+    };
+    const path = (u0, u1) => { const n = Math.max(2, Math.ceil((u1 - u0) * 120)); g.beginPath(); for (let k = 0; k <= n; k++) { const p = pt(u0 + (u1 - u0) * k / n); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } };
+    // the face
+    g.strokeStyle = css("--grid"); g.lineWidth = 14; g.lineCap = "butt"; path(0, 1); g.stroke();
+    // the moves
+    for (const sg of segs) {
+      const u0 = sg.t0 / TF, u1 = Math.min(1, sg.t1 / TF); if (u0 >= 1) continue;
+      g.strokeStyle = css(MOVES[sg.kind] ? MOVES[sg.kind].col : "--c-hold"); g.lineWidth = sg.i === S.sel ? 16 : 12; path(u0, u1); g.stroke();
+      if (sg.kind === "cue" && PREV && PREV.te === null) { g.strokeStyle = css("--c-cue"); g.globalAlpha = 0.5; path(u0, 1); g.stroke(); g.globalAlpha = 1; }
+    }
+    if (end < TF) { g.strokeStyle = css("--c-hold"); g.globalAlpha = 0.35; g.lineWidth = 12; path(end / TF, 1); g.stroke(); g.globalAlpha = 1; }
+    // boundaries and ticks
+    g.strokeStyle = css("--surface"); g.lineWidth = 2;
+    for (const sg of segs) { if (sg.t0 <= 0 || sg.t0 >= TF) continue; const p = pt(sg.t0 / TF); const nrm = lam > 0 && lam >= sg.t0 / TF ? [0, 1] : [Math.sin(p[2]), -Math.cos(p[2])]; g.beginPath(); g.moveTo(p[0] - nrm[0] * 8, p[1] - nrm[1] * 8); g.lineTo(p[0] + nrm[0] * 8, p[1] + nrm[1] * 8); g.stroke(); }
+    g.fillStyle = css("--muted"); g.font = "10.5px " + css("--f-num"); g.textAlign = "center";
+    for (let k = 0; k <= 14; k++) {
+      const u = k * 0.1 / TF; const p = pt(u), nrm = lam > 0 && lam >= u ? [0, 1] : [Math.sin(p[2]), -Math.cos(p[2])];
+      g.strokeStyle = css("--axis"); g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + nrm[0] * 9, p[1] + nrm[1] * 9); g.lineTo(p[0] + nrm[0] * (k % 5 ? 12 : 15), p[1] + nrm[1] * (k % 5 ? 12 : 15)); g.stroke();
+      if (k % 5 === 0) g.fillText((k * 0.1).toFixed(1) + " s", p[0] + nrm[0] * 25, p[1] + nrm[1] * 25 + 3);
+    }
+    // the water, at the end of the clock
+    const pe = pt(1); g.fillStyle = css("--c-water-deep"); g.beginPath(); g.arc(pe[0], pe[1], 4, 0, TWO); g.fill();
+    g.fillStyle = css("--ink-2"); g.font = "11px " + css("--f-ui"); g.textAlign = lam > 0.98 ? "left" : "center";
+    if (lam > 0.98) g.fillText("splash", pe[0] + 8, pe[1] + 4);
+    if (lam < 0.02) { g.textAlign = "center"; g.font = "600 15px " + css("--f-ui"); g.fillStyle = css("--ink"); g.fillText(TF.toFixed(2) + " s", x0, yl + R + 2); g.font = "11px " + css("--f-ui"); g.fillStyle = css("--muted"); g.fillText("gravity's clock", x0, yl + R + 18); g.fillText("from 10 m", x0, yl + R + 31); }
+    // labels on the laid line
+    if (lam > 0.98) {
+      g.font = "11px " + css("--f-ui"); g.textAlign = "center";
+      for (const sg of segs) { const a = pt(Math.min(1, sg.t0 / TF)), b = pt(Math.min(1, sg.t1 / TF)), wpx = b[0] - a[0], nm = MOVES[sg.kind] ? MOVES[sg.kind].short : sg.kind; if (wpx < 26) continue; g.fillStyle = sg.i === S.sel ? css("--ink") : css("--ink-2"); g.fillText(fitText(g, nm, wpx - 4), (a[0] + b[0]) / 2, yl - 14); }
+      if (end < TF - 0.02) { const a = pt(end / TF), b = pt(1), fin = schedOf().end, str = Math.abs(fin[1]) < 1e-9 && Math.abs(fin[2]) < 1e-9; if (b[0] - a[0] > 40) { g.fillStyle = css("--muted"); g.fillText(fitText(g, str ? "straight to the water" : "held to the water", b[0] - a[0] - 4), (a[0] + b[0]) / 2, yl - 14); } }
+      g.textAlign = "left"; g.fillStyle = css("--muted"); g.fillText("take-off", 4, yl + 4);
+    }
+    // the moment
+    const tNow = FL.length ? Math.min(T, TF) : T;
+    if (tNow > 0 || FL.length) { const p = pt(Math.min(1, tNow / TF)); g.strokeStyle = css("--ink"); g.lineWidth = 2; if (lam > 0.98) { g.beginPath(); g.moveTo(p[0], yl - 10); g.lineTo(p[0], yl + 12); g.stroke(); } else { const cxr = x0 + lam * len, cyr = yl + R; g.beginPath(); g.moveTo(cxr, cyr); g.lineTo(p[0], p[1]); g.stroke(); } }
+    $("clockRead").textContent = clockWords();
+  }
+  function fitText(g, s, wpx) { if (g.measureText(s).width <= wpx) return s; let t = s; while (t.length > 2 && g.measureText(t + "…").width > wpx) t = t.slice(0, -1); return t + "…"; }
+  function clockWords() {
+    const sum = S.line.reduce((a, m) => a + (m.kind === "cue" ? 0 : m.dur), 0), cue = S.line.some((m) => m.kind === "cue");
+    const len = PREV ? PREV.sch.length : sum;
+    if (cue && PREV && PREV.te === null) return "she never sees the water: the cue never comes";
+    if (len > TF + 1e-9) return `your moves run ${(len - TF).toFixed(2)} s past the water`;
+    return `moves fill ${Math.min(len, TF).toFixed(2)} s of ${TF.toFixed(2)} s`;
+  }
+  // unrolling, and rolling back
+  let rollRaf = null;
+  function roll(toLine) {
+    if (rollRaf) cancelAnimationFrame(rollRaf); const from = S.lam, to = toLine ? 1 : 0, dur = reduce ? 1 : 1300; let st = 0;
+    const step = (ts) => { if (!st) st = ts; const u = Math.min(1, (ts - st) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.lam = from + (to - from) * e; drawClock(); if (u < 1) rollRaf = requestAnimationFrame(step); else { rollRaf = null; S.mode = toLine ? "line" : "clock"; uiClockBtn(); } };
+    rollRaf = requestAnimationFrame(step);
+  }
+  function uiClockBtn() { $("unrollBtn").textContent = S.lam > 0.5 ? "Roll it back into a clock" : "Break the clock into a line"; $("clockHint").textContent = S.lam > 0.5 ? "Pick a move on the line or in the list below; drag the joint between two moves to change the first one's time." : "One turn of the clock is the whole dive, from the board to the water."; }
+  $("unrollBtn").addEventListener("click", () => roll(S.lam < 0.5));
+  // the line, by pointer: pick a move, drag a joint, or scrub
+  let drag = null;
+  function lineHit(ev) {
+    if (!LG || S.lam < 0.98) return null; const r = clockCv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; if (y < LG.yl - 26 || y > LG.yl + 26) return null;
+    const t = (x - LG.x0) / LG.len * TF, { segs } = segsForLine();
+    for (const sg of segs) { const xb = LG.x0 + sg.t1 / TF * LG.len; if (sg.kind !== "cue" && Math.abs(x - xb) < 7 && sg.t1 < TF + 0.3) return { type: "joint", i: sg.i, x, t }; }
+    for (const sg of segs) if (t >= sg.t0 && t < sg.t1) return { type: "seg", i: sg.i, t };
+    return { type: "scrub", t: Math.max(0, Math.min(TF, t)) };
+  }
+  clockCv.addEventListener("pointerdown", (ev) => {
+    const hit = lineHit(ev); if (!hit) return; clockCv.setPointerCapture(ev.pointerId);
+    if (hit.type === "joint") { drag = { i: hit.i, x0: hit.x, d0: S.line[hit.i].dur }; S.sel = hit.i; uiList(); }
+    else if (hit.type === "seg") { S.sel = hit.i; uiList(); drawClock(); }
+    else { stopPlay(); T = hit.t; drawAll(); }
+  });
+  clockCv.addEventListener("pointermove", (ev) => {
+    if (!drag) { const h = lineHit(ev); clockCv.style.cursor = h && h.type === "joint" ? "ew-resize" : h ? "pointer" : "default"; return; }
+    const r = clockCv.getBoundingClientRect(), x = ev.clientX - r.left, d = Math.max(0.05, Math.min(1.2, Math.round((drag.d0 + (x - drag.x0) / LG.len * TF) * 100) / 100));
+    if (d !== S.line[drag.i].dur) { S.line[drag.i].dur = d; edited(true); }
+  });
+  clockCv.addEventListener("pointerup", () => { if (drag) { drag = null; edited(); } });
+  clockCv.addEventListener("keydown", (ev) => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { S.sel = Math.max(0, Math.min(S.line.length - 1, S.sel + (ev.key === "ArrowRight" ? 1 : -1))); uiList(); drawClock(); ev.preventDefault(); } });
+
+  // ---------------- the list, the editor and the palette ----------------
+  function uiList() {
+    const box = $("chips"); box.innerHTML = "";
+    const segs = schedOf().segs;
+    S.line.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", String(i === S.sel)); const sg = segs[i];
+      const dur = m.kind === "cue" ? (sg && sg.t1 !== Infinity ? (sg.t1 - sg.t0).toFixed(2) + " s" : "until") : m.dur.toFixed(2) + " s";
+      b.innerHTML = `<i style="background:var(${MOVES[m.kind].col})"></i>${i + 1}. ${MOVES[m.kind].name} <span class="label">${dur}</span>`; b.addEventListener("click", () => { S.sel = i; uiList(); drawClock(); }); box.appendChild(b); });
+    const ed = $("editor"), m = S.line[S.sel];
+    if (!m) { ed.innerHTML = `<div class="note">No move picked. Add one from the list of moves.</div>`; return; }
+    const M = MOVES[m.kind];
+    ed.innerHTML = `<div class="row"><span class="what">${S.sel + 1}. ${M.name}</span><span class="motion">${M.motion}</span></div>
+      <div class="row">${m.kind === "cue" ? `<span class="label">Its time is not set by you: it ends when the water comes into view${PREV && PREV.te !== null ? `, at ${PREV.te.toFixed(3)} s in the last try` : ""}.</span>` : `<div class="knob" style="min-width:240px;flex:1"><label for="kDur">How long it takes (s)</label><input type="range" id="kDur" min="0.05" max="1.20" step="0.01" value="${m.dur}"><output id="oDur">${m.dur.toFixed(2)} s</output></div>`}
+      <div class="group"><button type="button" class="btn" id="mvL" ${S.sel === 0 ? "disabled" : ""}>◀ earlier</button><button type="button" class="btn" id="mvR" ${S.sel === S.line.length - 1 ? "disabled" : ""}>later ▶</button><button type="button" class="btn" id="mvX">remove</button></div></div>`;
+    if ($("kDur")) $("kDur").addEventListener("input", (e) => { m.dur = +e.target.value; $("oDur").textContent = m.dur.toFixed(2) + " s"; edited(true); });
+    if ($("kDur")) $("kDur").addEventListener("change", () => edited());
+    $("mvL").addEventListener("click", () => { const i = S.sel; [S.line[i - 1], S.line[i]] = [S.line[i], S.line[i - 1]]; S.sel = i - 1; edited(); });
+    $("mvR").addEventListener("click", () => { const i = S.sel; [S.line[i + 1], S.line[i]] = [S.line[i], S.line[i + 1]]; S.sel = i + 1; edited(); });
+    $("mvX").addEventListener("click", () => { S.line.splice(S.sel, 1); S.sel = Math.min(S.sel, S.line.length - 1); edited(); });
+  }
+  function uiPalette() {
+    const p = $("palette"); p.innerHTML = "";
+    PALETTE.forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i style="background:var(${MOVES[k].col})"></i>${MOVES[k].name}`; b.title = MOVES[k].motion;
+      b.addEventListener("click", () => { if (S.line.length >= 12) return; const at = S.sel >= 0 ? S.sel + 1 : S.line.length; S.line.splice(at, 0, mv(k)); S.sel = at; if (S.lam < 0.5 && !reduce) roll(true); edited(); }); p.appendChild(b); });
+    const ps = $("presetSeg"); ps.innerHTML = "";
+    PRESETS.forEach((pr) => { const b = document.createElement("button"); b.type = "button"; b.textContent = pr.name; b.dataset.p = pr.id; b.setAttribute("aria-pressed", String(pr.id === S.preset)); b.addEventListener("click", () => setPreset(pr.id, true)); ps.appendChild(b); });
+  }
+  function setPreset(id, go) { const pr = PRESETS.find((x) => x.id === id); S.line = pr.line(); S.spin = pr.spin; S.preset = id; S.sel = Math.min(2, S.line.length - 1); $("kSpin").value = S.spin; edited(); $("presetSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === id))); if (go) launch(); }
+  let edT = null;
+  function edited(quick) {
+    stopPlay(); FL = []; landed = false; T = 0; clearPanel(); $("outcome").innerHTML = '<span class="label">Lay out your moves, then launch.</span>';
+    clearTimeout(edT); edT = setTimeout(() => { PREV = flyLine(S.line, S.spin); uiList(); drawAll(); }, quick ? 120 : 0);
+    uiList(); drawClock(); $("oSpin").textContent = S.spin + "%";
+    if (!quick) $("presetSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  }
+  $("kSpin").addEventListener("input", (e) => { S.spin = +e.target.value; $("oSpin").textContent = S.spin + "%"; edited(true); });
+
+  // ---------------- launch and playback ----------------
+  let raf = null, last = 0;
+  function launch() {
+    stopPlay();
+    if (S.style === "look") { const d = S.lookErr / 100, a = flyLine(REC(), 100 * (1 + d)), b = flyLine(PRESETS[1].line(), 100 * (1 + d)); FL = [{ f: a, col: css("--ink"), label: "by the count", dx: 0 }, { f: b, col: css("--c-cue"), label: "by the cue", dx: 1.4 }]; lookWords(); }
+    else { const f = flyLine(S.line, S.spin); PREV = f; FL = [{ f, col: css("--ink"), label: "", dx: 0 }]; neededSpin(S.line); }   // the take-off judge's spin, found at the launch and not at the splash
+    landed = false; T = 0; clearPanel(); $("outcome").innerHTML = S.style === "look" ? "" : '<span class="label">In the air…</span>'; uiList();
+    $("stageRead").textContent = `${FL[0].f.ms.toFixed(0)} ms a flight at ${N.toLocaleString()} steps`;
+    if (reduce) { T = TF + 2.5; landed = true; showOutcome(); drawAll(); return; }
+    startPlay();
+  }
+  function startPlay() { if (raf) return; last = 0; playing = true; $("launchBtn").textContent = "Pause"; raf = requestAnimationFrame(tick); }
+  function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = null; playing = false; $("launchBtn").textContent = FL.length && T > 0 && T < TF ? "Go on" : "Launch"; }
+  function tick(ts) {
+    if (!last) last = ts; const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
+    T += dt * (T < TF ? S.pace : 1);
+    if (T >= TF && !landed) { landed = true; showOutcome(); }
+    $("tSlider").value = Math.round(Math.min(T, TF) / TF * 1000); drawAll();
+    if (T > TF + 2.5) { stopPlay(); $("launchBtn").textContent = "Launch again"; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  $("launchBtn").addEventListener("click", () => { if (playing) { stopPlay(); return; } if (FL.length && T > 0 && T < TF) { startPlay(); return; } launch(); });
+  $("tSlider").addEventListener("input", (e) => { stopPlay(); T = +e.target.value / 1000 * TF; if (T >= TF && FL.length) { landed = true; showOutcome(); } else landed = false; drawAll(); });
+  $("paceSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.pace = +b.dataset.pace; $("paceSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  $("viewSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.view = +b.dataset.view; $("viewSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawCloseNow(); });
+  let orb = null;
+  close.addEventListener("pointerdown", (ev) => { orb = { x: ev.clientX, v: S.view }; close.setPointerCapture(ev.pointerId); });
+  close.addEventListener("pointermove", (ev) => { if (!orb) return; S.view = Math.max(-180, Math.min(180, orb.v + (ev.clientX - orb.x) * 0.6)); $("viewSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false")); drawCloseNow(); });
+  close.addEventListener("pointerup", () => { orb = null; });
+  let launches = 0, rips = 0;
+
+  // ---------------- three judges (6 November 2026, session K: Bear asked for each room to be a race or a challenge) ----------------
+  // Each judge reads one thing the flight measures at the water and turns this room's own entry marks (5, 15, 35 and 145 degrees; 0.3 and 1.2 radians
+  // at the hip and knee; 30 degrees at the arms, the marks judge() already uses) into the rules' scale, in half points. The referee's rules bind all three.
+  const DD103 = { A: 1.9, B: 1.6, C: 1.5 }, POSN = { A: "straight", B: "pike", C: "tuck" };   // World Aquatics, platform 10 m, dive 103 (Appendix 11, in force 9 November 2024)
+  const lerp = (x, x0, x1, y0, y1) => y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), half = (x) => Math.max(0, Math.min(10, Math.round(x * 2) / 2));
+  function positionOf(line) { const k = line.filter((m) => /^(tuck|pike)/.test(m.kind)).map((m) => (m.kind.startsWith("pike") ? "B" : "C")); return { pos: k.length ? k[0] : "A", mixed: new Set(k).size > 1 }; }
+  // Each judge grades one part of the dive, as the rules list them (D 8.1.3: the take-off, the flight, the entry), at Bear's word of 6 November.
+  // The take-off judge: the spin she left the board with against the spin her line needs to go in exactly head first, found by flying the line
+  // again at other spins (a secant search; for a line without the cue the turn is a straight line in the spin, so it lands in two flights).
+  const NEED = {};
+  function neededSpin(line) {
+    const key = JSON.stringify(line.map((m) => [m.kind, m.dur])); if (key in NEED) return NEED[key];
+    const err = (sp) => deg(flyLine(line, sp).phi) - deg(MARK);
+    let s0 = 90, s1 = 110, e0 = err(s0), e1 = err(s1), got = null;
+    for (let k = 0; k < 6; k++) { if (Math.abs(e1 - e0) < 1e-9) break; const s2 = s1 - e1 * (s1 - s0) / (e1 - e0); if (!isFinite(s2) || s2 < 30 || s2 > 250) break; s0 = s1; e0 = e1; s1 = s2; e1 = err(s1); if (Math.abs(e1) < 0.02) { got = s1; break; } }
+    return (NEED[key] = got);
+  }
+  function panel(f, line) {
+    const j = f.judge, P = positionOf(line), bend = deg(Math.max(j.hip, j.knee)), b3 = deg(0.3), b12 = deg(1.2), dd = DD103[P.pos];
+    const failed = j.turns !== 0 || j.a >= 145;   // a different dive (D 6.4.12), or feet first in a head-first dive (D 6.5.8.1)
+    // the take-off: within 1 per cent of the spin the line needs, 10 to 8.5; to 3, 8 to 7; to 6, a nervous take-off, 6.5 to 5; to 10, 4.5 to 2.5; beyond, 2 to 0.5
+    const need = neededSpin(line), onBoard = need !== null && need >= 70 && need <= 130, ref = onBoard ? need : 100, dev = 100 * Math.abs(f.spinPct - ref) / ref;
+    const to = dev <= 1 ? lerp(dev, 0, 1, 10, 8.5) : dev <= 3 ? lerp(dev, 1, 3, 8, 7) : dev <= 6 ? lerp(dev, 3, 6, 6.5, 5) : dev <= 10 ? lerp(dev, 6, 10, 4.5, 2.5) : lerp(dev, 10, 30, 2, 0.5);
+    // the flight: the shape she flies into the water, the lower of her body's line and her arms
+    const ln = bend <= b3 ? lerp(bend, 0, b3, 10, 7) : bend <= b12 ? lerp(bend, b3, b12, 6.5, 2.5) : lerp(bend, b12, 180, 2, 0.5);
+    const ar = j.arm <= 30 ? lerp(j.arm, 0, 30, 10, 7) : lerp(j.arm, 30, 180, 4.5, 2.5), fl = Math.min(ln, ar);
+    // the entry: how far off head first; a belly flop or a back slap is a zero from this judge (Bear's word of 6 November)
+    const flop = j.a > 35 && j.a < 145, en = j.a <= 5 ? lerp(j.a, 0, 5, 10, 8.5) : j.a <= 15 ? lerp(j.a, 5, 15, 8, 5) : j.a <= 35 ? lerp(j.a, 15, 35, 4.5, 2.5) : 0;
+    let cap = 10; const why = [];
+    if (!failed && j.arm > 30) { cap = 4.5; why.push("arms below the head: every award held to 4½"); }
+    if (!failed && P.mixed) { cap = Math.min(cap, 2); why.push("a position other than announced: every award held to 2"); }
+    if (!failed && flop) why.push(`${j.ew > 0 ? "a belly flop" : "a back slap"}: 0 from the entry judge`);
+    if (!failed && !onBoard) why.push("no spin this board gives brings this line in head first, so the take-off is judged against the dive of record's");
+    const A = failed ? [0, 0, 0] : [to, fl, en].map((x) => Math.min(cap, half(x))), sum = A[0] + A[1] + A[2];
+    if (failed) why.push(j.a >= 145 ? "feet first in a head-first dive: a failed dive" : `a whole somersault ${j.turns > 0 ? "short" : "too many"}, a different dive: failed`);
+    return { A, sum, dd, score: sum * dd, pos: P.pos, num: "103" + P.pos, failed, why, need, dev };
+  }
+  const REC_PANEL = panel(flyLine(REC(), 100), REC());
+  let PANEL = null, panelAt = 0, best = null;
+  const fmtA = (x) => (x % 1 ? Math.floor(x) + "½" : String(x)).replace(/^0½$/, "½");
+  function bandOf(x) { return x === 10 ? "excellent" : x >= 8.5 ? "very good" : x >= 7 ? "good" : x >= 5 ? "satisfactory" : x >= 2.5 ? "deficient" : x > 0 ? "unsatisfactory" : "failed"; }
+  function drawJudges() {
+    const c = $("judges"), w = Math.max(280, c.getBoundingClientRect().width), h = 132, g = sizeCanvas(c, w, h), now = performance.now();
+    const seat = (i) => w / 2 + (i - 1) * Math.min(150, w / 3.2), tableY = 92, names = ["take-off", "flight", "entry"];
+    g.fillStyle = css("--c-board"); g.globalAlpha = 0.55; g.fillRect(seat(0) - 60, tableY, seat(2) - seat(0) + 120, 8); g.globalAlpha = 1;
+    for (let i = 0; i < 3; i++) {
+      const x = seat(i), up = PANEL ? (reduce ? 1 : Math.min(1, Math.max(0, (now - panelAt - 250 * i) / 450))) : 0, a = PANEL ? PANEL.A[i] : null;
+      g.fillStyle = css("--ink-2"); g.beginPath(); g.arc(x, 52, 9, 0, TWO); g.fill();                       // head
+      g.beginPath(); g.moveTo(x - 13, tableY); g.lineTo(x - 9, 63); g.lineTo(x + 9, 63); g.lineTo(x + 13, tableY); g.closePath(); g.fill();   // body
+      const cy = 74 - 52 * up, cx = x + 18; g.strokeStyle = css("--ink-2"); g.lineWidth = 3; g.beginPath(); g.moveTo(x + 7, 68); g.lineTo(cx, cy + 14); g.stroke();   // the arm that holds the card
+      g.fillStyle = css("--surface"); g.strokeStyle = css("--axis"); g.lineWidth = 1.5; g.fillRect(cx - 17, cy - 8, 34, 26); g.strokeRect(cx - 17, cy - 8, 34, 26);
+      g.font = "600 15px " + css("--f-num"); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = a === null ? css("--muted") : a >= 7 ? css("--pass") : a >= 5 ? css("--c-count") : css("--fail"); g.fillText(a === null || up < 0.5 ? "…" : fmtA(a), cx, cy + 5);
+      g.font = "11px " + css("--f-num"); g.fillStyle = css("--muted"); const band = a !== null && up >= 1 ? bandOf(a) : "";
+      if (w >= 520) g.fillText(names[i] + (band ? ": " + band : ""), x, tableY + 22); else { g.fillText(names[i], x, tableY + 18); if (band) g.fillText(band, x, tableY + 32); }
+    }
+  }
+  function showPanel(f, line) {
+    const P = panel(f, line); PANEL = P; panelAt = performance.now();
+    const better = !best || P.score > best.score; if (better) best = P;
+    $("panelRead").innerHTML = `${P.num}, forward 1½ somersaults ${P.pos === "A" ? "straight" : "in the " + POSN[P.pos]} · difficulty ${P.dd.toFixed(1)} · (${P.A.map(fmtA).join(" + ")}) × ${P.dd.toFixed(1)} = <b>${P.score.toFixed(2)}</b>` + (P.need !== null && !P.failed ? ` · this line needs ${P.need.toFixed(1)} per cent spin; she had ${f.spinPct}` : "") + (P.why.length ? ` · ${P.why.join("; ")}` : "");
+    $("boardKv").innerHTML = [["to beat: the dive of record", `${REC_PANEL.score.toFixed(2)} (${REC_PANEL.num}: ${REC_PANEL.A.map(fmtA).join(", ")})`], ["your best this visit", `${best.score.toFixed(2)} (${best.num})` + (best.score > REC_PANEL.score ? " · beaten!" : best.score === REC_PANEL.score ? " · level" : "")],
+      ["the challenge", "a pike, difficulty 1.6, gone in as cleanly scores more; the moves, their timing and the spin are yours"]].map(([k, x]) => `<span>${k}</span><b>${x}</b>`).join("");
+  }
+  function clearPanel() { PANEL = null; $("panelRead").textContent = "The judges wait for the splash."; }
+  function showOutcome() {
+    const o = $("outcome");
+    if (S.style === "look") { o.innerHTML = ""; lookWords(); return; }
+    const f = FL[0].f, j = f.judge, w = sayJudge(j); launches++; if (j.cls === "Rip entry") rips++;
+    o.innerHTML = `<span class="big ${j.tone}">${j.cls}${j.hurt ? " · ouch" : ""}</span><span>${w.off}. ${w.why}</span>`;
+    showPanel(f, FL[0].f.line);
+    whatKv();
+  }
+  function whatKv() {
+    const f = FL.length && S.style !== "look" ? FL[0].f : null, kv = [];
+    kv.push(["dive's time", `${TF.toFixed(3)} s (gravity's clock)`], ["spin from the board", `${(L0 * S.spin / 100).toFixed(1)} kg·m²/s (${S.spin}%)`]);
+    if (f && landed) {
+      kv.push(["she turned", `${fmtDeg(f.totDeg)} (the dive needs ${fmtDeg(deg(MARK))})`], ["the moves alone", `${fmtDeg(f.shapeDeg)}, what they turn with no spin at all`], ["the spin carried", `${fmtDeg(f.totDeg - f.shapeDeg)}`]);
+      if (f.te !== null) kv.push(["she saw the water at", `${f.te.toFixed(3)} s`]);
+      kv.push(["entry", sayJudge(f.judge).off], ["tries this visit", `${launches}, rips ${rips}`]);
+    } else kv.push(["entry", "launch to find out"]);
+    $("whatKv").innerHTML = kv.map(([k, x]) => `<span>${k}</span><b>${x}</b>`).join("");
+  }
+  function drawCloseNow() {
+    if (S.style === "look" && FL.length) { const it = FL[S.lookWho] || FL[0]; drawClose(it.f, Math.min(T, TF), true); return; }
+    if (FL.length) drawClose(FL[0].f, Math.min(T, TF), true); else drawClose(PREV, T, false);
+  }
+  function drawAll() { drawStage(); drawCloseNow(); if (S.style === "dive") drawClock(); $("judgesBox").hidden = S.style === "look"; if (S.style !== "look") drawJudges(); }
+
+  // ---------------- Look: by the count or by the cue ----------------
+  let lookT = null;
+  $("kErr").addEventListener("input", (e) => { S.lookErr = +e.target.value; $("oErr").textContent = (S.lookErr > 0 ? "+" : "") + S.lookErr + "%"; clearTimeout(lookT); lookT = setTimeout(() => launch(), 150); });
+  $("lookCloseSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.lookWho = +b.dataset.who; $("lookCloseSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawCloseNow(); });
+  function lookWords() {
+    if (FL.length < 2) return; const a = FL[0].f.judge, b = FL[1].f.judge, d = S.lookErr;
+    const tell = (j) => j.a < 0.05 ? "right on head first" : `${j.a.toFixed(1)}° ${j.ew > 0 ? "short" : "over"}`;
+    $("lookSay").innerHTML = d === 0 ? "With the spin just right, both kick out at the same moment and both go in head first." :
+      `With ${Math.abs(d)} per cent too ${d > 0 ? "much" : "little"} spin, the diver who counts goes in <b>${tell(a)}</b> (${a.cls.toLowerCase()}); the one who waits for the water goes in <b>${tell(b)}</b> (${b.cls.toLowerCase()}): ${(b.a / a.a).toFixed(3)} of the count's miss. The cue fired at ${FL[1].f.te.toFixed(3)} s instead of 1.000 s.`;
+    const pa = panel(FL[0].f, REC()), pb = panel(FL[1].f, PRESETS[1].line());
+    $("lookSay").innerHTML += ` The three judges: by the count (${pa.A.map(fmtA).join(" + ")}) × ${pa.dd.toFixed(1)} = <b>${pa.score.toFixed(2)}</b>; by the cue (${pb.A.map(fmtA).join(" + ")}) × ${pb.dd.toFixed(1)} = <b>${pb.score.toFixed(2)}</b>.`;
+    $("lookRead").textContent = `count ${tell(a)} · cue ${tell(b)}`;
+  }
+
+  // ---------------- Learn ----------------
+  const LESSONS = [
+    { title: "1. Gravity's clock", steps: [
+      { ask: "From the 10 m platform, does a diver who spins faster get more time in the air?", set: () => { S.line = REC(); S.spin = 120; }, choices: ["Yes, a little", "No: the same time"], right: () => 1,
+        show: () => `The same ${TF.toFixed(2)} s, whatever she does. The time is set by the height alone: the square root of twice the height over gravity's pull. That is why the clock is a circle of one fixed size. Her spin only changes how far she turns in it: at 120 per cent spin she ${sayJudge(FL[0].f.judge).off}.` }] },
+    { title: "2. The way in and the way out", steps: [
+      { ask: "Take away all the spin from the board. She tucks with her arms swung back, then kicks out the same way. Does she turn?", set: () => { S.line = REC(); S.spin = 0; }, choices: ["No", "Yes, a lot"], right: () => 0,
+        show: () => `She turns ${FL[0].f.totDeg.toExponential(1)}°: nothing you could see. The way out retraces the way in, so whatever the folding turned her, the unfolding turns back.` },
+      { ask: "Still no spin. Now she kicks out with her arms swung on round, up the front, so over the dive they make one whole circle. Does she turn now?", set: () => { S.line = PRESETS[3].line(); S.spin = 0; }, choices: ["No", "Yes, forward", "Yes, backward"], right: () => (FL[0].f.totDeg < 0 ? 1 : 2),
+        show: () => `She turns ${fmtDeg(FL[0].f.totDeg)}, ${FL[0].f.totDeg < 0 ? "forward" : "backward"}, with no spin at all: the arms went round once one way, and the body turned the other. The way out differs from the way in. Two mathematicians in Sydney, William Tong and Holger Dullin, showed this for divers in 2019 and called it the geometric phase.` }] },
+    { title: "3. Count or cue", steps: [
+      { ask: "The board gives her 10 per cent too much spin. Which lands nearer head first: kicking out at 1.00 s by the count, or kicking out when she sees the water?", set: () => { S.line = REC(); S.spin = 110; }, twin: true, choices: ["By the count", "By the cue", "The same"], right: () => 1,
+        show: () => `By the cue: ${FL[1].f.judge.a.toFixed(1)}° against ${FL[0].f.judge.a.toFixed(1)}° by the count, ${(FL[1].f.judge.a / FL[0].f.judge.a).toFixed(3)} of its miss. The cue removes the error the tuck would carry; what is left is the slow, stretched part after the kick-out.` }] },
+    { title: "4. How sharp the count must be", steps: [
+      { ask: "By the count, how exactly must she time the kick-out to go in within 5° of head first (a rip)?", set: () => { S.line = PRESETS[5].line(); S.spin = 100; }, choices: ["Within half a second", "Within a tenth of a second", "Within about a thirtieth of a second"], right: () => 2,
+        show: () => `Within ${ACC.rip_ms.toFixed(1)} ms in all, ${(ACC.rip_ms / 2).toFixed(1)} ms either side of 1.00 s: about a thirtieth of a second. Here she kicks out 50 ms late and ${sayJudge(FL[0].f.judge).off}. Each moment late swaps a moment of the slow, stretched dive for a moment of the fast tuck.` }] }];
+  let hits = 0, misses = 0; const guessed = {};
+  function lessonsUI() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => {
+      const d = document.createElement("div"); d.style.marginBottom = "14px"; d.innerHTML = `<h3>${L.title}</h3>`;
+      L.steps.forEach((st, si) => {
+        const key = li + "." + si, w = document.createElement("div"); w.style.marginTop = "8px";
+        w.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p>${st.ask}</p>`;
+        const ch = document.createElement("div"); ch.className = "choices"; const ans = document.createElement("div"); ans.className = "answer"; ans.hidden = true;
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => {
+            if (guessed[key] !== undefined) return; guessed[key] = ci; b.setAttribute("aria-pressed", "true");
+            stopPlay(); st.set();
+            if (st.twin) { const a = flyLine(REC(), S.spin), bb = flyLine(PRESETS[1].line(), S.spin); FL = [{ f: a, col: css("--ink"), label: "by the count", dx: 0 }, { f: bb, col: css("--c-cue"), label: "by the cue", dx: 1.4 }]; }
+            else { const f = flyLine(S.line, S.spin); FL = [{ f, col: css("--ink"), label: "", dx: 0 }]; }
+            PREV = FL[0].f; landed = false; T = 0; if (reduce) { T = TF + 2.5; landed = true; drawAll(); } else startPlay();
+            const ok = ci === st.right(); ok ? hits++ : misses++;
+            ans.hidden = false; ans.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Your guess held." : "Your guess missed."}</span> ${st.show()}`;
+            $("score").textContent = `your guesses: ${hits} held, ${misses} missed`; });
+          ch.appendChild(b); });
+        w.appendChild(ch); w.appendChild(ans); d.appendChild(w);
+      });
+      box.appendChild(d);
+    });
+  }
+
+  // ---------------- Check ----------------
+  let checked = false;
+  const fmtV = (v) => (Math.abs(v) >= 1e-3 || v === 0 ? v.toFixed(Math.abs(v) >= 10 ? 6 : 9) : v.toExponential(3));
+  function checkRows() { $("checkBody").innerHTML = ACC.rows.map((r, i) => `<tr id="cr${i}"><td>${r.id} ${r.name}</td><td class="num">${r.record.map(fmtV).join("<br>")}</td><td class="num">·</td><td class="num">·</td><td class="num">${r.tol}</td><td>${r.run}</td><td><span class="pill wait">not run</span></td></tr>`).join(""); }
+  function computeAll(n) {
+    const J = E.makeJumper({}), D = E.makeDive(J), nom = D.nominal(1.0, n), L0 = nom.L0, th = nom.theta, Md = E.deg(D.o.MARK), DS = [-0.1, -0.05, -0.02, 0.02, 0.05, 0.1];
+    const ec = (d) => E.deg(D.flyClock(L0 * (1 + d), 1.0, n)) - Md, ev = DS.map((d) => D.flyEvent(L0 * (1 + d), th, n)), ee = ev.map((r) => E.deg(r.phi) - Md);
+    const REC = [{ kind: "hold", dur: 0.05 }, { kind: "tuckBack", dur: 0.15 }, { kind: "hold", dur: 0.80 }, { kind: "kick", dur: 0.15 }], CUE = [{ kind: "hold", dur: 0.05 }, { kind: "tuckBack", dur: 0.15 }, { kind: "cue" }, { kind: "kick", dur: 0.15 }];
+    const c10 = ec(0.1);
+    return { E12: [L0], E13: [E.deg(th)], E14: [ec(-0.1), c10], E15: ee, E16: [ev[5].te], E17: [ee[5] / c10],
+      R1: [E.deg(D.flyRoutine(L0, D.resolve(REC, th), n).phi) - Md], R2: [E.deg(D.flyRoutine(L0 * 1.1, D.resolve(CUE, th), n).phi) - Md], R3: [E.deg(D.flyRoutine(0.0, D.resolve(REC, th), n).phi)] };
+  }
+  let worker = null;
+  try { const wsrc = SRC + "\n" + computeAll.toString() + "\nconst E = self.LoopAtlasEngine;\nself.onmessage = (e) => { try { self.postMessage({ r: computeAll(e.data.n) }); } catch (err) { self.postMessage({ err: String(err) }); } };"; worker = new Worker(URL.createObjectURL(new Blob([wsrc], { type: "text/javascript" }))); } catch (e) { worker = null; }
+  function getAll(n) {
+    if (worker) return new Promise((res, rej) => { worker.onmessage = (e) => e.data.err ? rej(new Error(e.data.err)) : res(e.data.r); worker.onerror = () => { worker = null; res(computeAll(n)); }; worker.postMessage({ n }); });
+    return new Promise((res) => setTimeout(() => res(computeAll(n)), 0));
+  }
+  async function runCheck() {
+    checked = true; const t0 = performance.now(); $("checkTick").textContent = "running…"; $("checkFace").textContent = ""; checkRows();
+    let R; try { R = await getAll(N); } catch (err) { $("checkTick").textContent = "the self-check stopped: " + err.message; return; }
+    let np = 0, nf = 0;
+    ACC.rows.forEach((r, i) => { const v = R[r.id], gaps = v.map((x, j) => x - r.record[j]), ok = gaps.every((g) => Math.abs(g) <= r.tol); ok ? np++ : nf++;
+      const tr = $("cr" + i); tr.children[2].innerHTML = v.map(fmtV).join("<br>"); tr.children[3].innerHTML = gaps.map((g) => g.toExponential(2)).join("<br>"); tr.children[6].innerHTML = ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>'; });
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    $("checkTick").textContent = `${np} of ${ACC.rows.length} pass at ${N.toLocaleString()} steps a flight, in ${sec} s`;
+    const face = $("checkFace"); face.className = "facecheck " + (nf ? "bad" : "ok"); face.textContent = nf ? `${nf} check${nf > 1 ? "s" : ""} failed: do not trust this page's splashes` : "every check passed";
+    $("selfState").textContent = nf ? `self-check: ${nf} failed` : `self-check: all ${np} passed`; $("selfState").style.color = nf ? css("--fail") : css("--pass");
+    document.body.dataset.selftest = nf ? "fail" : "pass";
+  }
+  $("checkBtn").addEventListener("click", runCheck);
+  function factsUI() { $("facts").innerHTML = ACC.facts.map((f) => `<div class="fact"><span class="pill ${f.v === "HELD" ? "held" : "missed"}">${f.v}</span><span>${f.text} <span class="label">${f.where}</span></span></div>`).join(""); }
+
+  // ---------------- styles ----------------
+  function setStyle(s) {
+    const was = S.style; S.style = s; $("styleSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === s)));
+    ["dive", "look", "learn", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; });
+    try { localStorage.setItem("loopAtlasRoom2Style", s); } catch (e) {}
+    $("stageTitle").textContent = s === "look" ? "By the count and by the cue" : s === "learn" ? "The lesson's dive" : "Your dive";
+    stopPlay();
+    if (s === "look") { launch(); }
+    else if (was === "look") { FL = []; landed = false; T = 0; PREV = flyLine(S.line, S.spin); $("outcome").innerHTML = '<span class="label">Lay out your moves, then launch.</span>'; }
+    if (s === "dive") { uiList(); drawClock(); whatKv(); }
+    drawAll(); if (s === "check" && !checked) runCheck();
+  }
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setStyle(b.dataset.style); });
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { drawAll(); drawClock(); }, 80); });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { PAL = null; drawAll(); drawClock(); });
+
+  // ---------------- start ----------------
+  window.__room2 = { judge: (spec, spin) => { const line = spec.map(([k, d]) => mv(k, d)), f = flyLine(line, spin); return { ...panel(f, line), a: f.judge.a, cls: f.judge.cls }; }, record: () => REC_PANEL };
+  checkRows(); factsUI(); lessonsUI(); uiPalette(); clearPanel();
+  PREV = flyLine(S.line, S.spin); uiList(); uiClockBtn(); whatKv(); $("outcome").innerHTML = '<span class="label">Lay out your moves, then launch. The dive of record is laid out to start.</span>';
+  let start = "dive"; try { start = localStorage.getItem("loopAtlasRoom2Style") || "dive"; } catch (e) {}
+  if (/^#(dive|look|learn|check)$/.test(location.hash)) start = location.hash.slice(1);
+  setStyle(start);
+  if (start === "dive" && !reduce) setTimeout(() => { if (S.lam === 0 && S.mode === "clock") roll(true); }, 1600);
+  setTimeout(() => { if (!checked) runCheck(); }, 700);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

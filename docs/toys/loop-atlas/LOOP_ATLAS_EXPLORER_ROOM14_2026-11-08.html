@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Column and the Hiker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 14, in the family look of rooms 1 to 13: one working column, a style bar on top, the picture shared by every style, each style's panel below. A data room: nothing is run again here; every number is the runs' own, carried in whole, and the lines the runs printed are printed again in the browser by the room's check's own code, carried in by text. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --s4: #8a5cc2; --pass: #1baf7a; --fail: #d0453a;
+  --c-cal: #7c7a74; --c-fix: #e0782e; --c-learn: #2a78d6; --c-rec: #b9b7ae;
+  --c-q: #b9a0de; --c-m: #8a5cc2; --c-l: #4e2585;
+  --c-catch: #1baf7a; --c-waste: #e0782e;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+    --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec; --c-rec: #55534d;
+    --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+    --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+  --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec; --c-rec: #55534d;
+  --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+  --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+header blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--axis); color: var(--ink-2); font-style: italic; max-width: 72ch; }
+header blockquote cite { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.toy span { max-width: 96ch; }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.view[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 14 · the column and the hiker · told in chapters 11 and 15</div>
+    <h1>The column and the hiker</h1>
+    <blockquote>"You always want to look up and see how far is left to walk, because you are tired. Climbing a steep slope, you look up, the pack shifts, your centre of gravity shifts, and you tumble down the mountain."<cite>Bear, 6 October</cite></blockquote>
+    <p>An infantryman climbs with a pack, and a column of thirty walks by night a metre apart. The hiker is the balance board's tapping rider on a slope, holding a steady downhill pull with his taps; each time he looks up to see the path, his pack sets his balance back. The column is a line of walkers, each easing toward the man ahead's speed a moment late. This room lays out what the runs found: how often to look up, how to follow the man ahead in the dark, how fast the cat's eyes on his pack must be read, and how a halt travels down the line.</p>
+    <div class="toy"><b>TOY MODEL</b><span>A pull is the slope's steady push, in the board's own units; a look interval is how often the hiker looks up, in fall times. A walker stops when his speed reaches zero; the floor is half a metre, the closest any walker may come to the man ahead. Every number on this page is a run's own, carried in from LIMIT_AUDIT's json and from the tables EAR_COST, EAR_COST_2, NIGHT_SPACING, QUICK_READ and HALT_ORDER printed, the last three as LIMIT_AUDIT corrected them; nothing is run again here.</span></div>
+  </header>
+
+  <section class="card" aria-label="The picture">
+    <div class="head"><h2 id="picTitle"></h2><span class="readout" id="picRun"></span></div>
+    <div class="bar" style="margin-bottom:10px"><div class="group"><span class="label">Scene</span><div class="seg" id="viewSeg">
+      <button type="button" data-v="hiker">the hiker and his pack</button><button type="button" data-v="night">the column at night</button><button type="button" data-v="eyes">the cat's eyes read late</button><button type="button" data-v="halt">the halt</button></div></div></div>
+
+    <div class="view" id="view-hiker">
+      <div class="bar" style="margin-bottom:8px">
+        <div class="group"><span class="label">His pack, of his weight</span><div class="seg" id="packSeg"></div></div>
+        <div class="group"><span class="label">He looks up every</span><div class="seg" id="lookSeg"></div></div>
+      </div>
+      <canvas id="hikerCv" aria-label="The steepest downhill pull this hiker held, at each look interval, on one ruler from none to 0.13, with the pull held with no pack dashed across each; past two fall times the path is lost"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label" id="hikerAsk"></span><div class="seg" id="hikerGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn" id="hikerShow">Show me</button><span class="readout" id="hikerRead" aria-live="polite"></span></div>
+      <canvas id="lawCv" style="margin-top:12px" aria-label="EAR_COST_2's twenty settings: the pull lost against the looks' average pull, the pack's backward shift times the share of time spent looking, with the line of paying exactly the average and the line through the points"></canvas>
+    </div>
+
+    <div class="view" id="view-night" hidden>
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">How each walker keeps his place</span><div class="seg" id="waySeg">
+        <button type="button" data-w="SIGHT|0.1">watches the man ahead, gently, 0.1 s to react</button><button type="button" data-w="TOUCH|0.1">a hand on his pack, firmly, 0.1 s to react</button><button type="button" data-w="TOUCH|0.3">a hand on his pack, firmly, 0.3 s to react</button></div></div></div>
+      <canvas id="nightRoad" aria-label="The head and thirty walkers on a road at night, a metre apart, moved by the column's own equations as the film runs; a walker who stops turns red, and one pressed to half a metre from the man ahead turns orange"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label">Before you walk: will any walker stop?</span><div class="seg" id="nightGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn primary" id="nightShow">Walk</button>
+        <div class="group"><span class="label">Film speed</span><div class="seg" id="nightPace"><button type="button" data-p="10">slow</button><button type="button" data-p="30">steady</button><button type="button" data-p="90">fast</button></div></div>
+        <span class="readout" id="nightRead" aria-live="polite"></span></div>
+      <p class="note" id="nightTally" aria-live="polite"></p>
+      <canvas id="nightCv" aria-label="This column at a fixed metre: walkers that stop, of 30; the closest any walker came to the man ahead, on a ruler from the half-metre floor to the metre kept; and the tail's speed range; the repaired run solid, the first run's numbers drawn thin above"></canvas>
+      <canvas id="speedCv" style="margin-top:12px" aria-label="Each fifth walker's speed range down the line, the repaired run solid and the first run dashed"></canvas>
+    </div>
+
+    <div class="view" id="view-eyes" hidden>
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">The cat's eyes are read</span><div class="seg" id="tSeg"></div></div></div>
+      <canvas id="eyesCv" aria-label="Walkers that stop at each look-time, with a small reading error, the repaired run solid and the first run outlined, and the closest gap at each"></canvas>
+    </div>
+
+    <div class="view" id="view-halt" hidden>
+      <div class="bar" style="margin-bottom:8px">
+        <div class="group"><span class="label">Spacing</span><div class="seg" id="spSeg"><button type="button" data-s="fixed 1 m">a fixed metre</button><button type="button" data-s="time gap 1.5 s">a time gap of 1.5 s</button></div></div>
+        <div class="group"><span class="label">The halt is</span><div class="seg" id="ordSeg"><button type="button" data-o="passed man to man">passed man to man</button><button type="button" data-o="ordered at once">ordered at once</button></div></div>
+      </div>
+      <canvas id="haltRoad" aria-label="The head and thirty walkers on a road, moved by the column's own equations as the film runs; the head stops for ten seconds, and a walker standing still turns red, one pressed to half a metre from the man ahead orange"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label">Before you walk: will the thirtieth man stand longer than the head's ten seconds?</span><div class="seg" id="haltGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn primary" id="haltShow">Walk</button>
+        <div class="group"><span class="label">Film speed</span><div class="seg" id="haltPace"><button type="button" data-p="3">slow</button><button type="button" data-p="8">steady</button><button type="button" data-p="20">fast</button></div></div>
+        <span class="readout" id="haltRead" aria-live="polite"></span></div>
+      <p class="note" id="haltTally" aria-live="polite"></p>
+      <canvas id="haltCv" aria-label="How long each walker read stands, after the head stops for ten seconds, on one ruler from none to fifty seconds, and in how many pieces"></canvas>
+      <div class="bar" style="margin:4px 0 0"><div class="group"><span class="label">A rival</span><button type="button" class="btn" id="keepBtn">Keep this halt as B</button><button type="button" class="btn" id="dropBtn" hidden>Drop B</button><span class="readout" id="rivalRead"></span></div></div>
+      <p class="verdict" id="raceSay" aria-live="polite"></p>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="note" id="picNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the runs this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: set it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets the picture for you and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The book's knob register: the four rows this room reads, as they stand</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>Machine</th><th>Knob</th><th>Set it</th><th>What it trades</th><th>Told in</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note" id="rowNote"></p>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every number in the pictures is the runs' own, carried in this page from their files. Before you trust them, the page prints again, from LIMIT_AUDIT's json, the 101 untimed lines that run printed, every line its repaired limit changed with the line it replaced, by the room's check's own code, and holds each to the line of record, character for character.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>the run's lines printed again</th><th>count</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The book's claims on the column and the hiker, as the room's check read them</h2></div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>the text said</th><th>where</th><th>read as</th><th>the data</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+      <p class="note" id="mapNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"limit_audit":{"a0":{"MORTAR_SPACING":true,"NIGHT_SPACING":true,"CATS_EYES":true,"QUICK_READ":true,"HALT_ORDER":true},"tools":{"MORTAR_SPACING":{"largest":0.508,"where":[8,"2.50","1.23"],"changed":[[5,"   FIXED   0.3: 15 stop; 5 in 10 m; closest 2.20; tail range 2.500","   FIXED   0.3:  9 stop; 4 in 10 m; closest 2.63; tail range 2.500"],[6,"      speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.42, 15: 2.37, 20: 2.50, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.53, 20: 2.05, 25: 2.50, 30: 2.50"],[7,"   FIXED   0.6: 21 stop; 5 in 10 m; closest 1.77; tail range 2.500","   FIXED   0.6: 15 stop; 5 in 10 m; closest 1.90; tail range 2.500"],[8,"      speed range by walker (every fifth): 0: 0.80, 5: 1.01, 10: 2.50, 15: 2.50, 20: 2.50, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.95, 20: 2.50, 25: 2.50, 30: 2.50"],[15,"(a) (fixed 5 m: some walker stops, and some 10 m of road holds 5 or more): HELD","(a) (fixed 5 m: some walker stops, and some 10 m of road holds 5 or more): MISSED"],[20,"   (a): HELD","   (a): MISSED"]],"verdicts_record":["HELD","HELD","HELD","HELD","HELD","HELD"],"verdicts_fixed":["HELD","MISSED","HELD","HELD","MISSED","HELD"],"secs":49.33676075935364},"NIGHT_SPACING":{"largest":1.0,"where":[9,"6","0"],"changed":[[5,"   SIGHT k 0.25 c 0.5 delay 0.1: 14 stop; closest 0.500; floor yes; tail range 2.500","   SIGHT k 0.25 c 0.5 delay 0.1:  4 stop; closest 0.500; floor yes; tail range 2.500"],[6,"      speed range by walker (every fifth): 0: 0.80, 5: 1.03, 10: 1.45, 15: 2.39, 20: 2.50, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.52, 20: 1.95, 25: 2.27, 30: 2.50"],[7,"   TOUCH k 0.25 c 3.0 delay 0.1:  0 stop; closest 0.825; floor no; tail range 1.355","   TOUCH k 0.25 c 3.0 delay 0.1:  0 stop; closest 0.825; floor no; tail range 1.338"],[8,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.35","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.03, 20: 1.13, 25: 1.23, 30: 1.34"],[9,"   TOUCH k 0.25 c 3.0 delay 0.3:  6 stop; closest 0.500; floor yes; tail range 2.500","   TOUCH k 0.25 c 3.0 delay 0.3:  0 stop; closest 0.823; floor no; tail range 1.357"],[10,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.96, 15: 1.07, 20: 1.67, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.36"]],"verdicts_record":["HELD","HELD","HELD","HELD","HELD","HELD"],"verdicts_fixed":["HELD","HELD","HELD","HELD","HELD","HELD"],"secs":37.582907915115356},"CATS_EYES":{"largest":1.0,"where":[7,"8","0"],"changed":[[3,"   T 0.00, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.355","   T 0.00, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.338"],[4,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.35","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.03, 20: 1.13, 25: 1.23, 30: 1.34"],[5,"   T 0.00, error 0.01:  0 stop; closest 0.810; floor no; tail range 1.397","   T 0.00, error 0.01:  0 stop; closest 0.810; floor no; tail range 1.393"],[6,"      speed range by walker (every fifth): 0: 0.80, 5: 0.91, 10: 1.00, 15: 1.07, 20: 1.17, 25: 1.30, 30: 1.40","      speed range by walker (every fifth): 0: 0.80, 5: 0.91, 10: 1.00, 15: 1.07, 20: 1.16, 25: 1.27, 30: 1.39"],[7,"   T 0.30, error 0.00:  8 stop; closest 0.653; floor no; tail range 2.500","   T 0.30, error 0.00:  0 stop; closest 0.827; floor no; tail range 1.345"],[8,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.05, 20: 1.20, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.35"],[11,"   T 0.05, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.358","   T 0.05, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.339"],[12,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.36","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34"],[14,"      speed range by walker (every fifth): 0: 0.80, 5: 0.92, 10: 1.01, 15: 1.09, 20: 1.19, 25: 1.31, 30: 1.43","      speed range by walker (every fifth): 0: 0.80, 5: 0.92, 10: 1.01, 15: 1.08, 20: 1.18, 25: 1.29, 30: 1.43"],[15,"   T 0.10, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.362","   T 0.10, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.340"],[16,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 1.36","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34"],[17,"   T 0.10, error 0.01:  1 stop; closest 0.599; floor no; tail range 2.304","   T 0.10, error 0.01:  0 stop; closest 0.781; floor no; tail range 1.674"],[18,"      speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.03, 15: 1.13, 20: 1.28, 25: 1.47, 30: 2.30","      speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.02, 15: 1.13, 20: 1.28, 25: 1.46, 30: 1.67"],[19,"   T 0.15, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.379","   T 0.15, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.342"],[20,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 1.38","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34"],[21,"   T 0.15, error 0.01: 10 stop; closest 0.500; floor yes; tail range 2.500","   T 0.15, error 0.01:  4 stop; closest 0.500; floor yes; tail range 2.500"],[22,"      speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.11, 15: 1.41, 20: 2.31, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.11, 15: 1.41, 20: 1.92, 25: 2.30, 30: 2.50"],[23,"   T 0.60, error 0.00: 19 stop; closest 0.500; floor yes; tail range 2.500","   T 0.60, error 0.00:  3 stop; closest 0.510; floor no; tail range 2.500"],[24,"      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.96, 15: 2.50, 20: 2.50, 25: 2.50, 30: 2.50","      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 2.50"],[28,"M0 (T 0, no error, repeats NIGHT_SPACING's touch: none stops, closest 0.825, tail 1.355): HELD","M0 (T 0, no error, repeats NIGHT_SPACING's touch: none stops, closest 0.825, tail 1.355): MISSED"],[30,"(b) (T 0.3 s: some walker stops, with the error and without it): HELD","(b) (T 0.3 s: some walker stops, with the error and without it): MISSED"],[33,"   M0: HELD","   M0: MISSED"],[35,"   (b): HELD","   (b): MISSED"]],"verdicts_record":["HELD","HELD","HELD","HELD","HELD","HELD"],"verdicts_fixed":["MISSED","HELD","MISSED","MISSED","HELD","MISSED"],"secs":230.25435328483582},"QUICK_READ":{"largest":1.0,"where":[9,"1","0"],"changed":[[9,"   0.10:  1 stop; closest 0.599; floor no; tail range 2.304","   0.10:  0 stop; closest 0.781; floor no; tail range 1.674"],[10,"   0.11:  4 stop; closest 0.503; floor no; tail range 2.390","   0.11:  0 stop; closest 0.752; floor no; tail range 1.859"],[11,"   0.12:  7 stop; closest 0.500; floor yes; tail range 2.500","   0.12:  0 stop; closest 0.705; floor no; tail range 2.092"],[12,"   0.13:  8 stop; closest 0.500; floor yes; tail range 2.500","   0.13:  0 stop; closest 0.637; floor no; tail range 2.269"],[13,"   0.14:  9 stop; closest 0.500; floor yes; tail range 2.500","   0.14:  1 stop; closest 0.524; floor no; tail range 2.500"],[14,"   0.15: 10 stop; closest 0.500; floor yes; tail range 2.500","   0.15:  4 stop; closest 0.500; floor yes; tail range 2.500"],[16,"walker 15 at 0.12 s: 48,001 readings; its three strongest wobbles faster than 0.5 rad/s: 2.683 rad/s (a swing of 2.34 s), size 150.2; 2.618 rad/s (a swing of 2.40 s), size 89.8; 2.723 rad/s (a swing of 2.31 s), size 88.0","walker 15 at 0.12 s: 48,001 readings; its three strongest wobbles faster than 0.5 rad/s: 2.683 rad/s (a swing of 2.34 s), size 156.8; 2.238 rad/s (a swing of 2.81 s), size 89.2; 2.827 rad/s (a swing of 2.22 s), size 85.5"],[18,"M0 (CATS_EYES's numbers at 0.05, 0.10 and 0.15 s repeated): HELD","M0 (CATS_EYES's numbers at 0.05, 0.10 and 0.15 s repeated): MISSED"],[19,"(a) (no stop at 0.05 to 0.07 s; some stop at every look-time from 0.11 to 0.15 s): HELD","(a) (no stop at 0.05 to 0.07 s; some stop at every look-time from 0.11 to 0.15 s): MISSED"],[23,"   M0: HELD","   M0: MISSED"],[24,"   (a): HELD","   (a): MISSED"]],"verdicts_record":["HELD","HELD","HELD","HELD","HELD","HELD"],"verdicts_fixed":["MISSED","MISSED","HELD","MISSED","MISSED","HELD"],"secs":206.87021160125732},"HALT_ORDER":{"largest":2.0,"where":[3,"1","3"],"changed":[[3,"   fixed 1 m, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 9.92 (1); 13.55 (1); 18.30 (1); 22.83 (1); 36.71 (4); 42.33 (4); 47.37 (4); closest gap 0.500 m","   fixed 1 m, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 9.92 (1); 13.55 (1); 18.23 (1); 27.47 (3); 38.60 (5); 41.64 (4); 46.16 (4); closest gap 0.500 m"],[5,"   time gap 1.5 s, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 6.19 (1); 2.24 (1); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); closest gap 0.900 m","   time gap 1.5 s, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 6.19 (1); 2.25 (1); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); closest gap 0.900 m"]],"verdicts_record":["HELD","HELD","HELD","HELD","HELD","HELD"],"verdicts_fixed":["HELD","HELD","HELD","HELD","HELD","HELD"],"secs":13.74611759185791}},"verdicts":{"A0":true,"A1":true,"A1r":false,"A2":true,"A3":false,"A3r":true}},"night":[{"way":"SIGHT","k":"0.25","c":"0.5","delay":"0.1","stop":4,"closest":0.5,"floor":true,"tail":2.5,"speed":[[0,0.8],[5,0.99],[10,1.23],[15,1.52],[20,1.95],[25,2.27],[30,2.5]]},{"way":"TOUCH","k":"0.25","c":"3.0","delay":"0.1","stop":0,"closest":0.825,"floor":false,"tail":1.338,"speed":[[0,0.8],[5,0.87],[10,0.95],[15,1.03],[20,1.13],[25,1.23],[30,1.34]]},{"way":"TOUCH","k":"0.25","c":"3.0","delay":"0.3","stop":0,"closest":0.823,"floor":false,"tail":1.357,"speed":[[0,0.8],[5,0.87],[10,0.95],[15,1.04],[20,1.14],[25,1.24],[30,1.36]]}],"night_record":[{"way":"SIGHT","k":"0.25","c":"0.5","delay":"0.1","stop":14,"closest":0.5,"floor":true,"tail":2.5,"speed":[[0,0.8],[5,1.03],[10,1.45],[15,2.39],[20,2.5],[25,2.5],[30,2.5]]},{"way":"TOUCH","k":"0.25","c":"3.0","delay":"0.1","stop":0,"closest":0.825,"floor":false,"tail":1.355,"speed":[[0,0.8],[5,0.87],[10,0.95],[15,1.04],[20,1.14],[25,1.24],[30,1.35]]},{"way":"TOUCH","k":"0.25","c":"3.0","delay":"0.3","stop":6,"closest":0.5,"floor":true,"tail":2.5,"speed":[[0,0.8],[5,0.87],[10,0.96],[15,1.07],[20,1.67],[25,2.5],[30,2.5]]}],"quick":{"rows":[{"T":"0.05","stop":0,"closest":0.808,"floor":false,"tail":1.43},{"T":"0.06","stop":0,"closest":0.807,"floor":false,"tail":1.451},{"T":"0.07","stop":0,"closest":0.807,"floor":false,"tail":1.48},{"T":"0.08","stop":0,"closest":0.806,"floor":false,"tail":1.519},{"T":"0.09","stop":0,"closest":0.798,"floor":false,"tail":1.579},{"T":"0.10","stop":0,"closest":0.781,"floor":false,"tail":1.674},{"T":"0.11","stop":0,"closest":0.752,"floor":false,"tail":1.859},{"T":"0.12","stop":0,"closest":0.705,"floor":false,"tail":2.092},{"T":"0.13","stop":0,"closest":0.637,"floor":false,"tail":2.269},{"T":"0.14","stop":1,"closest":0.524,"floor":false,"tail":2.5},{"T":"0.15","stop":4,"closest":0.5,"floor":true,"tail":2.5}],"wob":{"n":48001,"w":[{"om":2.683,"swing":2.34,"size":156.8},{"om":2.238,"swing":2.81,"size":89.2},{"om":2.827,"swing":2.22,"size":85.5}]}},"quick_record":{"rows":[{"T":"0.05","stop":0,"closest":0.808,"floor":false,"tail":1.43},{"T":"0.06","stop":0,"closest":0.807,"floor":false,"tail":1.451},{"T":"0.07","stop":0,"closest":0.807,"floor":false,"tail":1.48},{"T":"0.08","stop":0,"closest":0.806,"floor":false,"tail":1.519},{"T":"0.09","stop":0,"closest":0.798,"floor":false,"tail":1.579},{"T":"0.10","stop":1,"closest":0.599,"floor":false,"tail":2.304},{"T":"0.11","stop":4,"closest":0.503,"floor":false,"tail":2.39},{"T":"0.12","stop":7,"closest":0.5,"floor":true,"tail":2.5},{"T":"0.13","stop":8,"closest":0.5,"floor":true,"tail":2.5},{"T":"0.14","stop":9,"closest":0.5,"floor":true,"tail":2.5},{"T":"0.15","stop":10,"closest":0.5,"floor":true,"tail":2.5}],"wob":{"n":48001,"w":[{"om":2.683,"swing":2.34,"size":150.2},{"om":2.618,"swing":2.4,"size":89.8},{"om":2.723,"swing":2.31,"size":88}]}},"halt":{"fixed 1 m|passed man to man":{"held":[[10,1],[9.92,1],[13.55,1],[18.23,1],[27.47,3],[38.6,5],[41.64,4],[46.16,4]],"closest":0.5},"fixed 1 m|ordered at once":{"held":[[10,1],[10,1],[10,1],[10,1],[10,1],[10,1],[10,1],[10,1]],"closest":1},"time gap 1.5 s|passed man to man":{"held":[[10,1],[6.19,1],[2.25,1],[0,0],[0,0],[0,0],[0,0],[0,0]],"closest":0.9},"time gap 1.5 s|ordered at once":{"held":[[10,1],[2.16,2],[0.3,1],[0.3,1],[0.3,1],[0.3,1],[0.3,1],[0.3,1]],"closest":1.013}},"ear_cost":{"steep":{"0.0":[0.125,0.125,0.125,0.125,0.125,0.02,null,null],"0.1":[0.12,0.12,0.125,0.125,0.12,0.02,null,null],"0.2":[0.11,0.115,0.12,0.12,0.12,0.02,null,null],"0.3":[0.095,0.11,0.115,0.12,0.115,0.02,null,null],"0.4":[0.09,0.1,0.11,0.115,0.115,0.02,null,null]},"best":{"0.0":[2,0.125],"0.1":[1.5,0.125],"0.2":[2,0.12],"0.3":[1.5,0.12],"0.4":[2,0.115]},"lost":[[0.5,0],[0.75,0],[1,0],[1.5,0],[2,0.06],[2.5,0.31],[3,0.62],[4,0.94]]},"ear_cost_2":{"set":[{"pack":"0.0","span":"0.25","every":"1.00","steep":0.1275,"held":[1,1,1,1,1,1,1,1,0.97,1,1,0.94,0.94,0.94,0.88,0.84,0.81,0.75,0.72,0.62,0.44]},{"pack":"0.1","span":"0.25","every":"0.50","steep":0.12,"held":[1,1,1,1,1,1,1,1,0.94,1,0.84,0.91,0.72,0.72,0.72,0.69,0.53,0.47,0.38,0.34,0.12]},{"pack":"0.1","span":"0.25","every":"0.75","steep":0.1225,"held":[1,1,1,1,1,1,1,1,1,1,0.91,0.94,1,0.84,0.75,0.66,0.75,0.5,0.44,0.44,0.19]},{"pack":"0.1","span":"0.25","every":"1.00","steep":0.1225,"held":[1,1,1,1,1,1,1,1,1,1,0.94,1,0.94,0.88,0.78,0.69,0.72,0.75,0.47,0.44,0.19]},{"pack":"0.1","span":"0.25","every":"1.50","steep":0.1275,"held":[1,1,1,1,1,0.97,1,1,1,1,0.94,0.94,1,0.84,0.72,0.75,0.62,0.66,0.56,0.53,0.25]},{"pack":"0.1","span":"0.25","every":"2.00","steep":0.1275,"held":[1,1,1,1,1,1,1,1,1,1,0.97,0.94,0.97,0.84,0.81,0.88,0.72,0.56,0.59,0.56,0.28]},{"pack":"0.2","span":"0.25","every":"0.50","steep":0.11,"held":[1,1,1,0.94,0.97,1,0.97,0.94,0.84,0.72,0.66,0.69,0.56,0.47,0.41,0.22,0.22,0.16,0.12,0.03,0.03]},{"pack":"0.2","span":"0.25","every":"0.75","steep":0.1175,"held":[1,1,1,1,1,1,1,1,0.91,0.88,0.97,0.75,0.75,0.75,0.56,0.56,0.41,0.25,0.25,0.12,0.09]},{"pack":"0.2","span":"0.25","every":"1.00","steep":0.12,"held":[1,1,0.97,0.97,1,1,0.97,1,0.97,1,1,0.88,0.78,0.69,0.66,0.53,0.84,0.41,0.25,0.28,0.16]},{"pack":"0.2","span":"0.25","every":"1.50","steep":0.12,"held":[1,1,1,1,1,0.97,1,1,0.97,1,0.94,0.91,0.88,0.84,0.88,0.69,0.5,0.41,0.5,0.31,0.16]},{"pack":"0.2","span":"0.25","every":"2.00","steep":0.1225,"held":[1,1,1,1,1,1,1,0.97,1,1,0.97,0.94,0.84,0.94,0.81,0.91,0.56,0.56,0.34,0.41,0.19]},{"pack":"0.3","span":"0.25","every":"0.50","steep":0.1025,"held":[0.94,0.97,0.97,0.88,0.97,0.75,0.88,0.75,0.62,0.53,0.47,0.22,0.22,0.03,0.03,0.09,0,0,0,0,0]},{"pack":"0.3","span":"0.25","every":"0.75","steep":0.11,"held":[1,1,1,1,1,1,0.97,0.91,0.78,0.72,0.81,0.59,0.56,0.47,0.44,0.22,0.19,0.06,0.03,0.03,0.06]},{"pack":"0.3","span":"0.25","every":"1.00","steep":0.1125,"held":[1,1,1,1,0.97,1,0.94,0.97,0.88,0.84,0.88,0.62,0.78,0.75,0.31,0.44,0.38,0.09,0.16,0.06,0]},{"pack":"0.3","span":"0.25","every":"1.50","steep":0.12,"held":[1,1,1,1,1,1,0.97,0.94,0.97,0.94,0.97,0.81,0.81,0.81,0.62,0.66,0.53,0.38,0.16,0.16,0.09]},{"pack":"0.3","span":"0.25","every":"2.00","steep":0.12,"held":[1,1,1,0.97,1,1,0.97,1,1,0.94,0.94,0.91,0.94,0.78,0.72,0.66,0.59,0.34,0.28,0.22,0.12]},{"pack":"0.4","span":"0.25","every":"0.50","steep":0.095,"held":[0.94,0.94,0.91,0.75,0.66,0.56,0.62,0.34,0.28,0.22,0.12,0.03,0.03,0,0,0,0,0,0,0,0]},{"pack":"0.4","span":"0.25","every":"0.75","steep":0.1025,"held":[0.97,1,0.97,0.91,0.91,0.94,0.69,0.88,0.66,0.72,0.38,0.5,0.41,0.19,0.19,0.19,0.09,0,0.03,0,0]},{"pack":"0.4","span":"0.25","every":"1.00","steep":0.1025,"held":[1,1,1,0.97,1,0.97,1,0.78,0.75,0.72,0.47,0.66,0.53,0.5,0.34,0.22,0.22,0.06,0.03,0.03,0.03]},{"pack":"0.4","span":"0.25","every":"1.50","steep":0.115,"held":[1,1,1,1,0.97,1,1,0.97,0.84,0.94,0.84,0.72,0.69,0.53,0.56,0.38,0.28,0.22,0.22,0.28,0.03]},{"pack":"0.4","span":"0.25","every":"2.00","steep":0.1175,"held":[1,1,1,1,1,1,1,0.94,0.97,0.97,0.94,0.88,0.88,0.66,0.72,0.56,0.34,0.19,0.47,0.38,0.09]},{"pack":"0.4","span":"0.50","every":"2.00","steep":0.105,"held":[1,0.97,0.97,0.94,0.97,0.94,0.84,0.81,0.75,0.78,0.53,0.47,0.31,0.25,0.22,0.28,0.16,0.12,0,0.03,0]},{"pack":"0.4","span":"1.00","every":"4.00","steep":0.0975,"held":[0.88,0.91,0.94,0.84,0.72,0.72,0.5,0.56,0.28,0.56,0.19,0.22,0.22,0.25,0.12,0.09,0.06,0.09,0,0.03,0]}],"loss":[{"pack":"0.1","every":"0.50","avg":0.0085,"loss":0.0075},{"pack":"0.1","every":"0.75","avg":0.00567,"loss":0.005},{"pack":"0.1","every":"1.00","avg":0.00425,"loss":0.005},{"pack":"0.1","every":"1.50","avg":0.00283,"loss":0},{"pack":"0.1","every":"2.00","avg":0.00213,"loss":0},{"pack":"0.2","every":"0.50","avg":0.017,"loss":0.0175},{"pack":"0.2","every":"0.75","avg":0.01133,"loss":0.01},{"pack":"0.2","every":"1.00","avg":0.0085,"loss":0.0075},{"pack":"0.2","every":"1.50","avg":0.00567,"loss":0.0075},{"pack":"0.2","every":"2.00","avg":0.00425,"loss":0.005},{"pack":"0.3","every":"0.50","avg":0.0255,"loss":0.025},{"pack":"0.3","every":"0.75","avg":0.017,"loss":0.0175},{"pack":"0.3","every":"1.00","avg":0.01275,"loss":0.015},{"pack":"0.3","every":"1.50","avg":0.0085,"loss":0.0075},{"pack":"0.3","every":"2.00","avg":0.00638,"loss":0.0075},{"pack":"0.4","every":"0.50","avg":0.034,"loss":0.0325},{"pack":"0.4","every":"0.75","avg":0.02267,"loss":0.025},{"pack":"0.4","every":"1.00","avg":0.017,"loss":0.025},{"pack":"0.4","every":"1.50","avg":0.01133,"loss":0.0125},{"pack":"0.4","every":"2.00","avg":0.0085,"loss":0.01}],"slope":{"0.1":0.84,"0.2":0.997,"0.3":1.019,"0.4":1.076},"all":1.0405,"nopack":0.1275,"q4":[0.025,0.0225,0.03]},"mortar":[{"setting":"0.3","stop":9,"in10":4,"closest":2.63,"tail":2.5},{"setting":"0.6","stop":15,"in10":5,"closest":1.9,"tail":2.5}],"cats":[{"T":"0.00","err":"0.00","stop":0,"closest":0.825,"floor":false,"tail":1.338},{"T":"0.00","err":"0.01","stop":0,"closest":0.81,"floor":false,"tail":1.393},{"T":"0.30","err":"0.00","stop":0,"closest":0.827,"floor":false,"tail":1.345},{"T":"0.05","err":"0.00","stop":0,"closest":0.826,"floor":false,"tail":1.339},{"T":"0.10","err":"0.00","stop":0,"closest":0.826,"floor":false,"tail":1.34},{"T":"0.10","err":"0.01","stop":0,"closest":0.781,"floor":false,"tail":1.674},{"T":"0.15","err":"0.00","stop":0,"closest":0.826,"floor":false,"tail":1.342},{"T":"0.15","err":"0.01","stop":4,"closest":0.5,"floor":true,"tail":2.5},{"T":"0.60","err":"0.00","stop":3,"closest":0.51,"floor":false,"tail":2.5}]}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_COLUMN_CHECK 20261108_194717", "json_md5": "1312182de2cb548e34331cc1135da5eb"}, "records": {"MORTAR_SPACING_head": ["   MORTAR_SPACING: 6 lines change; the largest move 50.80 per cent (line 8: 2.50 to 1.23); verdicts CHANGE"], "MORTAR_SPACING_pairs": ["      record FIXED   0.3: 15 stop; 5 in 10 m; closest 2.20; tail range 2.500", "      fixed  FIXED   0.3:  9 stop; 4 in 10 m; closest 2.63; tail range 2.500", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.42, 15: 2.37, 20: 2.50, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.53, 20: 2.05, 25: 2.50, 30: 2.50", "      record FIXED   0.6: 21 stop; 5 in 10 m; closest 1.77; tail range 2.500", "      fixed  FIXED   0.6: 15 stop; 5 in 10 m; closest 1.90; tail range 2.500", "      record speed range by walker (every fifth): 0: 0.80, 5: 1.01, 10: 2.50, 15: 2.50, 20: 2.50, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.95, 20: 2.50, 25: 2.50, 30: 2.50", "      record (a) (fixed 5 m: some walker stops, and some 10 m of road holds 5 or more): HELD", "      fixed  (a) (fixed 5 m: some walker stops, and some 10 m of road holds 5 or more): MISSED", "      record (a): HELD", "      fixed  (a): MISSED"], "NIGHT_SPACING_head": ["   NIGHT_SPACING: 6 lines change; the largest move 100.00 per cent (line 9: 6 to 0); verdicts unchanged"], "NIGHT_SPACING_pairs": ["      record SIGHT k 0.25 c 0.5 delay 0.1: 14 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  SIGHT k 0.25 c 0.5 delay 0.1:  4 stop; closest 0.500; floor yes; tail range 2.500", "      record speed range by walker (every fifth): 0: 0.80, 5: 1.03, 10: 1.45, 15: 2.39, 20: 2.50, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.52, 20: 1.95, 25: 2.27, 30: 2.50", "      record TOUCH k 0.25 c 3.0 delay 0.1:  0 stop; closest 0.825; floor no; tail range 1.355", "      fixed  TOUCH k 0.25 c 3.0 delay 0.1:  0 stop; closest 0.825; floor no; tail range 1.338", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.35", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.03, 20: 1.13, 25: 1.23, 30: 1.34", "      record TOUCH k 0.25 c 3.0 delay 0.3:  6 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  TOUCH k 0.25 c 3.0 delay 0.3:  0 stop; closest 0.823; floor no; tail range 1.357", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.96, 15: 1.07, 20: 1.67, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.36"], "CATS_EYES_head": ["   CATS_EYES: 23 lines change; the largest move 100.00 per cent (line 7: 8 to 0); verdicts CHANGE"], "CATS_EYES_pairs": ["      record T 0.00, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.355", "      fixed  T 0.00, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.338", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.35", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.03, 20: 1.13, 25: 1.23, 30: 1.34", "      record T 0.00, error 0.01:  0 stop; closest 0.810; floor no; tail range 1.397", "      fixed  T 0.00, error 0.01:  0 stop; closest 0.810; floor no; tail range 1.393", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.91, 10: 1.00, 15: 1.07, 20: 1.17, 25: 1.30, 30: 1.40", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.91, 10: 1.00, 15: 1.07, 20: 1.16, 25: 1.27, 30: 1.39", "      record T 0.30, error 0.00:  8 stop; closest 0.653; floor no; tail range 2.500", "      fixed  T 0.30, error 0.00:  0 stop; closest 0.827; floor no; tail range 1.345", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.05, 20: 1.20, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.35", "      record T 0.05, error 0.00:  0 stop; closest 0.825; floor no; tail range 1.358", "      fixed  T 0.05, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.339", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.36", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.92, 10: 1.01, 15: 1.09, 20: 1.19, 25: 1.31, 30: 1.43", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.92, 10: 1.01, 15: 1.08, 20: 1.18, 25: 1.29, 30: 1.43", "      record T 0.10, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.362", "      fixed  T 0.10, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.340", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 1.36", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34", "      record T 0.10, error 0.01:  1 stop; closest 0.599; floor no; tail range 2.304", "      fixed  T 0.10, error 0.01:  0 stop; closest 0.781; floor no; tail range 1.674", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.03, 15: 1.13, 20: 1.28, 25: 1.47, 30: 2.30", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.02, 15: 1.13, 20: 1.28, 25: 1.46, 30: 1.67", "      record T 0.15, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.379", "      fixed  T 0.15, error 0.00:  0 stop; closest 0.826; floor no; tail range 1.342", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 1.38", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.13, 25: 1.23, 30: 1.34", "      record T 0.15, error 0.01: 10 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  T 0.15, error 0.01:  4 stop; closest 0.500; floor yes; tail range 2.500", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.11, 15: 1.41, 20: 2.31, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.93, 10: 1.11, 15: 1.41, 20: 1.92, 25: 2.30, 30: 2.50", "      record T 0.60, error 0.00: 19 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  T 0.60, error 0.00:  3 stop; closest 0.510; floor no; tail range 2.500", "      record speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.96, 15: 2.50, 20: 2.50, 25: 2.50, 30: 2.50", "      fixed  speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.25, 30: 2.50", "      record M0 (T 0, no error, repeats NIGHT_SPACING's touch: none stops, closest 0.825, tail 1.355): HELD", "      fixed  M0 (T 0, no error, repeats NIGHT_SPACING's touch: none stops, closest 0.825, tail 1.355): MISSED", "      record (b) (T 0.3 s: some walker stops, with the error and without it): HELD", "      fixed  (b) (T 0.3 s: some walker stops, with the error and without it): MISSED", "      record M0: HELD", "      fixed  M0: MISSED", "      record (b): HELD", "      fixed  (b): MISSED"], "QUICK_READ_head": ["   QUICK_READ: 11 lines change; the largest move 100.00 per cent (line 9: 1 to 0); verdicts CHANGE"], "QUICK_READ_pairs": ["      record 0.10:  1 stop; closest 0.599; floor no; tail range 2.304", "      fixed  0.10:  0 stop; closest 0.781; floor no; tail range 1.674", "      record 0.11:  4 stop; closest 0.503; floor no; tail range 2.390", "      fixed  0.11:  0 stop; closest 0.752; floor no; tail range 1.859", "      record 0.12:  7 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  0.12:  0 stop; closest 0.705; floor no; tail range 2.092", "      record 0.13:  8 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  0.13:  0 stop; closest 0.637; floor no; tail range 2.269", "      record 0.14:  9 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  0.14:  1 stop; closest 0.524; floor no; tail range 2.500", "      record 0.15: 10 stop; closest 0.500; floor yes; tail range 2.500", "      fixed  0.15:  4 stop; closest 0.500; floor yes; tail range 2.500", "      record walker 15 at 0.12 s: 48,001 readings; its three strongest wobbles faster than 0.5 rad/s: 2.683 rad/s (a swing of 2.34 s), size 150.2; 2.618 rad/s (a swing of 2.40 s), size 89.8; 2.723 rad/s (a swing of 2.31 s), size 88.0", "      fixed  walker 15 at 0.12 s: 48,001 readings; its three strongest wobbles faster than 0.5 rad/s: 2.683 rad/s (a swing of 2.34 s), size 156.8; 2.238 rad/s (a swing of 2.81 s), size 89.2; 2.827 rad/s (a swing of 2.22 s), size 85.5", "      record M0 (CATS_EYES's numbers at 0.05, 0.10 and 0.15 s repeated): HELD", "      fixed  M0 (CATS_EYES's numbers at 0.05, 0.10 and 0.15 s repeated): MISSED", "      record (a) (no stop at 0.05 to 0.07 s; some stop at every look-time from 0.11 to 0.15 s): HELD", "      fixed  (a) (no stop at 0.05 to 0.07 s; some stop at every look-time from 0.11 to 0.15 s): MISSED", "      record M0: HELD", "      fixed  M0: MISSED", "      record (a): HELD", "      fixed  (a): MISSED"], "HALT_ORDER_head": ["   HALT_ORDER: 2 lines change; the largest move 200.00 per cent (line 3: 1 to 3); verdicts unchanged"], "HALT_ORDER_pairs": ["      record fixed 1 m, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 9.92 (1); 13.55 (1); 18.30 (1); 22.83 (1); 36.71 (4); 42.33 (4); 47.37 (4); closest gap 0.500 m", "      fixed  fixed 1 m, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 9.92 (1); 13.55 (1); 18.23 (1); 27.47 (3); 38.60 (5); 41.64 (4); 46.16 (4); closest gap 0.500 m", "      record time gap 1.5 s, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 6.19 (1); 2.24 (1); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); closest gap 0.900 m", "      fixed  time gap 1.5 s, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 6.19 (1); 2.25 (1); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); closest gap 0.900 m"]}, "claims": [{"where": "hiker row", "text": "never less often than every two fall times", "rule": "in EAR_COST, every pack's steepest pull held 0.020 or none at every look interval longer than two fall times", "agrees": true, "data": "0.0: 0.020, none, none; 0.1: 0.020, none, none; 0.2: 0.020, none, none; 0.3: 0.020, none, none; 0.4: 0.020, none, none", "twin": false, "found": true}, {"where": "the hiker's paragraph", "text": "Look less often than every two fall times and the path is lost", "rule": "in EAR_COST, every pack's steepest pull held 0.020 or none at every look interval longer than two fall times", "agrees": true, "data": "0.0: 0.020, none, none; 0.1: 0.020, none, none; 0.2: 0.020, none, none; 0.3: 0.020, none, none; 0.4: 0.020, none, none", "twin": false, "found": true}, {"where": "hiker row", "text": "the pull lost is the pack's backward shift times the share of time spent looking", "rule": "EAR_COST_2's slope through zero over its twenty settings within 0.9 to 1.1", "agrees": true, "data": "+1.0405", "twin": false, "found": true}, {"where": "the hiker's paragraph", "text": "the steepest pull lost equals the pack's backward shift times the share of the time spent looking", "rule": "EAR_COST_2's slope through zero over its twenty settings within 0.9 to 1.1", "agrees": true, "data": "+1.0405", "twin": true, "found": true}, {"where": "ch11 hiker", "text": "the steepest pull lost equals the pack's backward shift times the share of the time spent looking", "rule": "EAR_COST_2's slope through zero over its twenty settings within 0.9 to 1.1", "agrees": true, "data": "+1.0405", "twin": true, "found": true}, {"where": "the hiker's paragraph", "text": "The heaviest pack tried, four tenths of the body's weight, held a pull of 0.090 looking every half fall time and 0.115 looking every two, against 0.125 with no pack", "rule": "EAR_COST's table: pack 0.4 at 0.5 and at 2 fall times, and no pack at every interval to 2, at three places", "agrees": true, "data": "pack 0.4: 0.090 and 0.115; no pack: 0.125, 0.125, 0.125, 0.125, 0.125", "twin": false, "found": true}, {"where": "the hiker's paragraph", "text": "so whatever he carries, the hiker's best rhythm is to look up as rarely as the path allows", "rule": "every pack's steepest pull at two fall times at least its steepest at every shorter interval on EAR_COST_2's grid, and within one pull step (0.005) of it on EAR_COST's", "agrees": true, "data": "EAR_COST_2 at 2: 0.1275, 0.1225, 0.1200, 0.1175; EAR_COST's best: 0.0 at 2.0, 0.1 at 1.5, 0.2 at 2.0, 0.3 at 1.5, 0.4 at 2.0", "twin": false, "found": true}, {"where": "the hiker's paragraph", "text": "a slope of 1.04 through twenty settings, 0.84 to 1.08 pack by pack", "rule": "EAR_COST_2's slope over all twenty settings and its least and most pack by pack, at the places printed", "agrees": true, "data": "+1.0405; +0.840, +0.997, +1.019, +1.076", "twin": false, "found": true}, {"where": "ch11 hiker", "text": "a slope of 1.04 through twenty settings", "rule": "EAR_COST_2's slope over all twenty settings, at two places", "agrees": true, "data": "+1.0405", "twin": true, "found": true}, {"where": "night row", "text": "nobody stops and nobody comes closer than 0.825 m; three tenths of a second late, still nobody", "rule": "NIGHT_SPACING corrected: the firm grip at 0.1 s, none stopping and closest 0.825 at three places; at 0.3 s, none stopping", "agrees": true, "data": "firm grip at 0.1 s: 0 stop, closest 0.825; at 0.3 s: 0 stop, closest 0.823", "twin": false, "found": true}, {"where": "ch15 night row", "text": "by touch nobody stops and nobody comes closer than 0.825 m", "rule": "NIGHT_SPACING corrected, the firm grip at 0.1 s", "agrees": true, "data": "firm grip at 0.1 s: 0 stop, closest 0.825; at 0.3 s: 0 stop, closest 0.823", "twin": true, "found": true}, {"where": "the night paragraph", "text": "fares at a metre much as the fixed 5 metres did by day", "rule": "by sight at a metre against MORTAR_SPACING's fixed 5 metres at 0.3, both corrected: the walkers that stop within a factor of 1.5 of each other, and each pressed to the half-metre floor or neither", "agrees": false, "data": "by sight 4 stop, closest 0.500, floor yes; by day 9 stop, closest 2.63; before the repair 14 against 15", "twin": false, "found": true}, {"where": "the night paragraph", "text": "4 of 30 stop at some point, the tail's speed runs the whole range from standing to 2.5 metres a second, and somewhere a walker is pressed right up to half a metre", "rule": "NIGHT_SPACING corrected, by sight, at the places printed", "agrees": true, "data": "4 stop; tail range 2.500; closest 0.500", "twin": false, "found": true}, {"where": "ch11 night", "text": "a walker who follows by sight, easing gently, lets 4 of 30 stop", "rule": "NIGHT_SPACING corrected, by sight", "agrees": true, "data": "4 stop", "twin": true, "found": true}, {"where": "the night paragraph", "text": "nobody stops, nobody comes closer than 0.825 metres, and the tail's speed swings over 1.34 metres a second against the leader's 0.8", "rule": "NIGHT_SPACING corrected, the firm grip at 0.1 s, at the places printed", "agrees": true, "data": "0 stop; closest 0.825; tail 1.338; leader 0.80", "twin": false, "found": true}, {"where": "ch11 night", "text": "nobody closer than 0.825 metres", "rule": "NIGHT_SPACING corrected, the firm grip at 0.1 s", "agrees": true, "data": "0.825", "twin": true, "found": true}, {"where": "the night paragraph", "text": "nobody stops either, and nobody comes closer than 0.82 metres", "rule": "NIGHT_SPACING corrected, the firm grip at 0.3 s, at two places", "agrees": true, "data": "0 stop; closest 0.823", "twin": false, "found": true}, {"where": "the night paragraph", "text": "the first run had 6 stop and the column pressed to half a metre", "rule": "NIGHT_SPACING as recorded, the firm grip at 0.3 s", "agrees": true, "data": "6 stop; closest 0.500", "twin": false, "found": true}, {"where": "cat's eyes row", "text": "within about thirteen hundredths of a second", "rule": "QUICK_READ corrected: no walker stops at any look-time to 0.13 s, 1 at 0.14 and 4 at 0.15", "agrees": true, "data": "0.05: 0, 0.06: 0, 0.07: 0, 0.08: 0, 0.09: 0, 0.10: 0, 0.11: 0, 0.12: 0, 0.13: 0, 0.14: 1, 0.15: 4", "twin": false, "found": true}, {"where": "cat's eyes row", "text": "at fourteen hundredths, 1 walker stops; at fifteen, 4", "rule": "QUICK_READ corrected: no walker stops at any look-time to 0.13 s, 1 at 0.14 and 4 at 0.15", "agrees": true, "data": "0.05: 0, 0.06: 0, 0.07: 0, 0.08: 0, 0.09: 0, 0.10: 0, 0.11: 0, 0.12: 0, 0.13: 0, 0.14: 1, 0.15: 4", "twin": false, "found": true}, {"where": "the two eyes' paragraph", "text": "holds at every look-time up to thirteen hundredths of a second; at fourteen hundredths, 1 walker stops, and at fifteen, 4", "rule": "QUICK_READ corrected: no walker stops at any look-time to 0.13 s, 1 at 0.14 and 4 at 0.15", "agrees": true, "data": "0.05: 0, 0.06: 0, 0.07: 0, 0.08: 0, 0.09: 0, 0.10: 0, 0.11: 0, 0.12: 0, 0.13: 0, 0.14: 1, 0.15: 4", "twin": false, "found": true}, {"where": "ch15 night row", "text": "reading the cat's eyes with a small reading error, nobody stops up to 0.13 s (closest 0.637 m), one at 0.14 s, four at 0.15 s", "rule": "as the row, and the closest gap at 0.13 s at three places", "agrees": true, "data": "0.05: 0, 0.06: 0, 0.07: 0, 0.08: 0, 0.09: 0, 0.10: 0, 0.11: 0, 0.12: 0, 0.13: 0, 0.14: 1, 0.15: 4; closest at 0.13: 0.637", "twin": false, "found": true}, {"where": "the two eyes' paragraph", "text": "The wobble that grows swings once in about 2.34 seconds, as before", "rule": "walker 15's strongest wobble at 0.12 s, corrected and recorded, a swing of 2.34 s at the places printed", "agrees": true, "data": "2.683 rad/s, 2.34 s; recorded 2.34 s", "twin": false, "found": true}, {"where": "the two eyes' paragraph", "text": "the first run's edge, nine hundredths", "rule": "QUICK_READ as recorded: none stops to 0.09 s, some at 0.10", "agrees": true, "data": "0.05: 0, 0.06: 0, 0.07: 0, 0.08: 0, 0.09: 0, 0.10: 1, 0.11: 4, 0.12: 7, 0.13: 8, 0.14: 9, 0.15: 10", "twin": false, "found": true}, {"where": "ch15 night row", "text": "read exactly, even 0.3 s late stops nobody", "rule": "CATS_EYES corrected, at 0.3 s with no reading error, none stopping", "agrees": true, "data": "0 stop; closest 0.827", "twin": false, "found": true}, {"where": "halt row", "text": "a ten-second halt at the head stands the thirtieth man for 46.2 seconds", "rule": "HALT_ORDER corrected, fixed 1 m passed man to man: the head 10 s and the 30th man at the places printed", "agrees": true, "data": "the head 10.00; the 30th 46.16 (4)", "twin": false, "found": true}, {"where": "ch15 halt row", "text": "passed man to man at a fixed 1 m spacing, a 10 s halt stands the 30th man for 46.2 s", "rule": "HALT_ORDER corrected, fixed 1 m passed man to man: the head 10 s and the 30th man at the places printed", "agrees": true, "data": "the head 10.00; the 30th 46.16 (4)", "twin": true, "found": true}, {"where": "ch15 paragraph after", "text": "a 10 s halt passed back man to man stands the thirtieth man for 46.2 s", "rule": "HALT_ORDER corrected, fixed 1 m passed man to man: the head 10 s and the 30th man at the places printed", "agrees": true, "data": "the head 10.00; the 30th 46.16 (4)", "twin": true, "found": true}, {"where": "the halt paragraph", "text": "The fifth man stands for 13.6 seconds, the fifteenth for 27.5, in 3 pieces, and the thirtieth for 46.2 seconds, broken into 4 separate halts, and somewhere a man is pressed up to half a metre", "rule": "HALT_ORDER corrected, fixed 1 m passed man to man, at the places printed", "agrees": true, "data": "0: 10.00 (1); 1: 9.92 (1); 5: 13.55 (1); 10: 18.23 (1); 15: 27.47 (3); 20: 38.60 (5); 25: 41.64 (4); 30: 46.16 (4); closest 0.500", "twin": false, "found": true}, {"where": "the halt paragraph", "text": "the whole column stands for exactly ten seconds and moves off again as one, and no gap closes at all", "rule": "fixed 1 m ordered at once: every walker read halts 10.00 s, once, and the closest gap 1.000 m", "agrees": true, "data": "10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1); closest 1.000", "twin": false, "found": true}, {"where": "ch15 paragraph after", "text": "stands every man exactly 10 s and the gaps never close", "rule": "fixed 1 m ordered at once: every walker read halts 10.00 s, once, and the closest gap 1.000 m", "agrees": true, "data": "10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1), 10.00 (1); closest 1.000", "twin": false, "found": true}, {"where": "the halt paragraph", "text": "the first man behind the head stands for 6.2 seconds, the fifth for 2.25, and from the tenth man on nobody stops", "rule": "the time gap passed man to man, corrected, at the places printed", "agrees": true, "data": "0: 10.00 (1); 1: 6.19 (1); 5: 2.25 (1); 10: 0.00 (0); 15: 0.00 (0); 20: 0.00 (0); 25: 0.00 (0); 30: 0.00 (0)", "twin": false, "found": true}, {"where": "the halt paragraph", "text": "Each man stops for three tenths of a second", "rule": "the time gap ordered at once: every walker read behind the head halts 0.30 s, once", "agrees": false, "data": "1: 2.16 (2); 5: 0.30 (1); 10: 0.30 (1); 15: 0.30 (1); 20: 0.30 (1); 25: 0.30 (1); 30: 0.30 (1)", "twin": false, "found": true}], "facts": [{"label": "M0", "text": "(BALANCE_BOARD's OWN 1 m, 0.1 s row repeated with the hook adding nothing)", "v": "HELD", "run": "EAR_COST 20261013_183245", "planted": true}, {"label": "(a)", "text": "(the steepest pull held falls as the pack grows, at every look interval)", "v": "MISSED", "run": "EAR_COST 20261013_183245", "planted": false}, {"label": "(b)", "text": "(each pack has a best look interval inside the grid, and looking every half fall time costs at least 0.01)", "v": "MISSED", "run": "EAR_COST 20261013_183245", "planted": false}, {"label": "M0", "text": "(BALANCE_BOARD's OWN 1 m, 0.1 s row repeated)", "v": "HELD", "run": "EAR_COST_2 20261013_183913", "planted": true}, {"label": "(a)", "text": "(the loss is the looks' average pull, slope 0.75 to 1.25; here +1.0405)", "v": "HELD", "run": "EAR_COST_2 20261013_183913", "planted": false}, {"label": "(b)", "text": "(a whole-fall-time look every 4 costs at least 1.5 times a quarter look every 1)", "v": "MISSED", "run": "EAR_COST_2 20261013_183913", "planted": false}, {"label": "M0", "text": "(MORTAR_SPACING's growth repeated)", "v": "HELD", "run": "NIGHT_SPACING 20261013_231417", "planted": true}, {"label": "(a)", "text": "(by sight at 1 m, some walker stops)", "v": "HELD", "run": "NIGHT_SPACING 20261013_231417", "planted": false}, {"label": "(b)", "text": "(by touch at 1 m, no walker stops, none pressed to the floor, the tail's range within 1.6 m/s)", "v": "HELD", "run": "NIGHT_SPACING 20261013_231417", "planted": false}, {"label": "M0", "text": "(CATS_EYES's numbers at 0.05, 0.10 and 0.15 s repeated)", "v": "HELD", "run": "QUICK_READ 20261014_065420", "planted": true}, {"label": "(a)", "text": "(no stop at 0.05 to 0.07 s; some stop at every look-time from 0.11 to 0.15 s)", "v": "HELD", "run": "QUICK_READ 20261014_065420", "planted": false}, {"label": "(b)", "text": "(at 0.12 s, walker 15's strongest wobble within 15 per cent of 2.93 rad/s)", "v": "HELD", "run": "QUICK_READ 20261014_065420", "planted": false}, {"label": "M0", "text": "(WORD_BACK's growth repeated)", "v": "HELD", "run": "HALT_ORDER 20261015_052122", "planted": true}, {"label": "(j1)", "text": "(passed man to man: the 30th halted more than 13 s, at least 3 s longer than the head)", "v": "HELD", "run": "HALT_ORDER 20261015_052122", "planted": false}, {"label": "(j2)", "text": "(ordered at once: every walker halted 10 s within 0.1 s, no gap below 0.9 m)", "v": "HELD", "run": "HALT_ORDER 20261015_052122", "planted": false}, {"label": "A0", "text": "(each copy as it stands repeats its run of record)", "v": "HELD", "run": "LIMIT_AUDIT 20261017_190938", "planted": true}, {"label": "(A1)", "text": "(some number moves by more than 1 per cent)", "v": "HELD", "run": "LIMIT_AUDIT 20261017_190938", "planted": false}, {"label": "(A1-r)", "text": "(none moves by more than 0.1 per cent)", "v": "MISSED", "run": "LIMIT_AUDIT 20261017_190938", "planted": false}, {"label": "(A2)", "text": "(HALT_ORDER moves most; the most: HALT_ORDER)", "v": "HELD", "run": "LIMIT_AUDIT 20261017_190938", "planted": false}, {"label": "(A3)", "text": "(no verdict changes)", "v": "MISSED", "run": "LIMIT_AUDIT 20261017_190938", "planted": false}, {"label": "(A3-r)", "text": "(at least one changes)", "v": "HELD", "run": "LIMIT_AUDIT 20261017_190938", "planted": false}, {"label": "K1", "text": "(the room's data equals the runs' data)", "v": "HELD", "run": "EXPLORER_COLUMN_CHECK 20261108_194717", "planted": true}, {"label": "K2", "text": "(LIMIT_AUDIT's 101 untimed lines printed again from the room's data)", "v": "HELD", "run": "EXPLORER_COLUMN_CHECK 20261108_194717", "planted": true}, {"label": "K3", "text": "(every claim of the four rows and the paragraphs agrees with the data; judged, not a lean)", "v": "MISSED", "run": "EXPLORER_COLUMN_CHECK 20261108_194717", "planted": false}, {"label": "M1", "text": "(the walk prints the room's 10 corrected lines at their printed digits; 10 of 10 the same)", "v": "HELD", "run": "COLUMN_WALK 20261108_234842", "planted": true}, {"label": "(W1)", "text": "(all 10 lines agree at this tool's first run of record)", "v": "HELD", "run": "COLUMN_WALK 20261108_234842", "planted": false}, {"label": "(W1-r)", "text": "(at least one line differs at its printed digits)", "v": "MISSED", "run": "COLUMN_WALK 20261108_234842", "planted": false}, {"label": "(W2)", "text": "(passed man to man at a fixed metre, the thirtieth man's first halt more than 15 s after the head's)", "v": "MISSED", "run": "COLUMN_WALK 20261108_234842", "planted": false}, {"label": "(W2-r)", "text": "(within 15 s)", "v": "HELD", "run": "COLUMN_WALK 20261108_234842", "planted": false}], "read": "A man climbing with a pack pays for every glance up the hill: each look tips his load back, and the price is simply how often he looks, so long as each look is quick. He cannot stop looking altogether, or he wanders off the path, so he looks as seldom as the path allows and no more seldom. At night thirty men walk a metre apart. If each eases gently toward the man ahead, a few come to a stop and someone ends up against the next man's pack; if each matches the man ahead firmly, the way a hand on his shoulder would, nobody stops, even a little late. Glowing marks on the pack ahead work only if they are read at once; read late, a small mistake in the reading is all a growing wobble needs. And a halt passed down the line grows as it goes, until the last man stands more than four times as long as the man at the head, and in pieces, while a halt that everyone hears at once stops every man for exactly as long as the first.", "rows": [["Hiker with a pack", "how often to look up", "as rarely as the path allows, and never less often than every two fall times", "the pull lost is the pack's backward shift times the share of time spent looking", "Limb H, 'The price of the ear itself' (EAR_COST 20261013_183245, EAR_COST_2 20261013_183913)"], ["Column at night, a metre apart", "how to follow", "match the man ahead's speed firmly, and at once", "nobody stops and nobody comes closer than 0.825 m; three tenths of a second late, still nobody", "Limb H, the column (NIGHT_SPACING 20261013_231417, corrected in LIMIT_AUDIT 20261017_190938)"], ["Column at night", "how fast the cat's eyes are read", "within about thirteen hundredths of a second", "at fourteen hundredths, 1 walker stops; at fifteen, 4", "the same (QUICK_READ 20261014_065420, corrected in LIMIT_AUDIT 20261017_190938)"], ["Column", "a halt", "ordered at once and heard by every man", "passed back man to man, a ten-second halt at the head stands the thirtieth man for 46.2 seconds", "the same (HALT_ORDER 20261015_052122, corrected in LIMIT_AUDIT 20261017_190938)"]], "missNote": "The two claims that do not agree, both in the book's paragraphs and neither in the reader's edition: the halt's 'Each man stops for three tenths of a second', where with a time gap and the halt ordered at once the first man behind the head stands 2.16 s in two pieces; and the night walker by sight 'much as the fixed 5 metres did by day', a comparison true of the first runs, 14 stopping against 15, and left standing when the repaired limit made it 4 against 9. Both corrected the same day with their dates.", "walk": {"run": "COLUMN_WALK 20261108_234842", "json_md5": "ba02e7b1533917c7313e63ef32c5a0ff", "table": ["   SIGHT k 0.25 c 0.5 delay 0.1:  4 stop; closest 0.500; floor yes; tail range 2.500", "      speed range by walker (every fifth): 0: 0.80, 5: 0.99, 10: 1.23, 15: 1.52, 20: 1.95, 25: 2.27, 30: 2.50", "   TOUCH k 0.25 c 3.0 delay 0.1:  0 stop; closest 0.825; floor no; tail range 1.338", "      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.03, 20: 1.13, 25: 1.23, 30: 1.34", "   TOUCH k 0.25 c 3.0 delay 0.3:  0 stop; closest 0.823; floor no; tail range 1.357", "      speed range by walker (every fifth): 0: 0.80, 5: 0.87, 10: 0.95, 15: 1.04, 20: 1.14, 25: 1.24, 30: 1.36", "   fixed 1 m, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 9.92 (1); 13.55 (1); 18.23 (1); 27.47 (3); 38.60 (5); 41.64 (4); 46.16 (4); closest gap 0.500 m", "   fixed 1 m, ordered at once: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 10.00 (1); 10.00 (1); 10.00 (1); 10.00 (1); 10.00 (1); 10.00 (1); 10.00 (1); closest gap 1.000 m", "   time gap 1.5 s, passed man to man: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 6.19 (1); 2.25 (1); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); 0.00 (0); closest gap 0.900 m", "   time gap 1.5 s, ordered at once: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: 10.00 (1); 2.16 (2); 0.30 (1); 0.30 (1); 0.30 (1); 0.30 (1); 0.30 (1); 0.30 (1); closest gap 1.013 m"]}, "la_md5": "46f7bae250ff10b588d46e99ef2a7e76", "md5s": ["EAR_COST 80e0143f38cac695f466549b7b45faec", "EAR_COST_2 ad7ddf99eccbb8d8c5fb5c6b03c9e176", "NIGHT_SPACING c9dcbbecc3b9c605d21f9031d7530a3c", "QUICK_READ 5205549902b9e5ba1bd683111f28aad9", "HALT_ORDER b7af2bd297a43b9109547500d8a8f2a3"]}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888888";
+  const $ = (id) => document.getElementById(id);
+  // ---------------- carried in by text: the Python-format helpers the check reads from the heat room's check ----------------
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function fe(x, d) {   // Python's {:.de}: d places after the point, an exponent of at least two digits, an exact tie to the even digit
+  const a = Math.abs(x); let s = a.toExponential(d); const full = a.toExponential(100).split("e"), digits = full[0].replace(".", ""), tail = digits.slice(d + 1);
+  if (/^50*$/.test(tail) && +digits[d] % 2 === 0) s = digits[0] + (d > 0 ? "." + digits.slice(1, d + 1) : "") + "e" + full[1];
+  const [m, e] = s.split("e"), en = +e; return (x < 0 || Object.is(x, -0) ? "-" : "") + m + "e" + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(2, "0"); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [>][+][width][.prec](f|d|s|e)
+  const m = /^>?(\+)?(\d+)?(?:\.(\d+))?([fdse])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  if (ty === "d") { if (!Number.isInteger(x)) throw new Error("d of " + x); return String(x).padStart(w); }
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = ty === "e" ? fe(x, pr) : fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+const pyr = (x) => (typeof x === "boolean" ? (x ? "True" : "False") : x === null ? "None" : Number.isInteger(x) ? x.toFixed(1) : String(x));   // Python's str() of a float, a bool or None
+const pylist = (a) => "[" + a.map(pyr).join(", ") + "]";
+  // ---------------- carried in by text: the room's check's own Python-format helper ----------------
+  // Python's repr of a float (json.dump writes floats so)
+function pyfloat(x) {
+  if (x === Infinity) return "inf"; if (x === -Infinity) return "-inf"; if (Number.isNaN(x)) return "nan";
+  if (x === 0) return Object.is(x, -0) ? "-0.0" : "0.0";
+  const [m, ex] = Math.abs(x).toExponential().split("e"), n = +ex, dg = m.replace(".", ""); let s;
+  if (n >= -4 && n < 16) s = n >= 0 ? (dg.length > n + 1 ? dg.slice(0, n + 1) + "." + dg.slice(n + 1) : dg.padEnd(n + 1, "0") + ".0") : "0." + "0".repeat(-n - 1) + dg;
+  else s = dg[0] + (dg.length > 1 ? "." + dg.slice(1) : "") + "e" + (n < 0 ? "-" : "+") + String(Math.abs(n)).padStart(2, "0");
+  return (x < 0 ? "-" : "") + s;
+}
+  // ---------------- carried in by text: the room's check's code for LIMIT_AUDIT's 101 untimed lines ----------------
+  function genLines(LA) {   // EXPLORER_COLUMN_CHECK's own K2 code and plan, taken by text; here it prints, and does not read the run file
+const MINE = {}, K2PLAN = [];
+// P(f"\n   {t} ({r['secs']:.0f} s): {len(changed)} lines change; the largest move {100*mx:.2f} per cent" + (f" (line {where[0]}: {where[1]} to {where[2]})" if where else "") + f"; verdicts {'CHANGE' if vchg[t] else 'unchanged'}")
+// for i, y, x in changed: P(f"      record {y.strip()}\n      fixed  {x.strip()}")
+for (const [t, T] of Object.entries(LA.tools)) {
+  const w = T.where, chg = JSON.stringify(T.verdicts_record) !== JSON.stringify(T.verdicts_fixed);
+  MINE[`${t}_head`] = [`   ${t}: ${T.changed.length} lines change; the largest move ${pf(100 * T.largest, ".2f")} per cent` + (w ? ` (line ${w[0]}: ${w[1]} to ${w[2]})` : "") + `; verdicts ${chg ? "CHANGE" : "unchanged"}`];
+  MINE[`${t}_pairs`] = T.changed.flatMap(([, y, x]) => [`      record ${y.trim()}`, `      fixed  ${x.trim()}`]);
+  K2PLAN.push([`${t}_head`, 1], [`${t}_pairs`, 2 * T.changed.length]); }
+  return { MINE, K2PLAN };
+}
+  // ---------------- carried in by text: the column's walk, LOOP_ATLAS_COLUMN_WALK.js's own function ----------------
+  // ---- the column's walk (taken into room 14's page by text) ----
+function columnWalk(o) {
+  // o: { k, c, delay, hgap, d0, T, readFrom (null for none), word (null, or 0 for an order heard at once), lead ("night" or "halt"), every (steps a frame, 0 for none) }
+  const V0 = 1.4, DT = 1e-3, n = 30, K = o.k, CC = o.c, ns = Math.round(o.T / DT), lag = Math.round(o.delay / DT), H = lag + 1;
+  const lead = o.lead === "night" ? (t) => V0 + 0.4 * Math.sin(2 * Math.PI * t / 60.0) : (t) => (20.0 <= t && t < 30.0 ? 0.0 : V0);
+  let x = new Float64Array(n + 1), v = new Float64Array(n + 1);
+  for (let i = 0; i <= n; i++) { x[i] = -i * (o.d0 + o.hgap * V0); v[i] = V0; }
+  const hx = [], hv = []; for (let j = 0; j < H; j++) { hx.push(Float64Array.from(x)); hv.push(Float64Array.from(v)); }
+  const off = new Float64Array(n + 1); for (let i = 0; i <= n; i++) off[i] = 0.5 * i;
+  const a = new Float64Array(n), vmax = new Float64Array(n + 1).fill(-Infinity), vmin = new Float64Array(n + 1).fill(Infinity);
+  const held = new Float64Array(n + 1), halts = new Int32Array(n + 1), was = new Uint8Array(n + 1), first = new Float64Array(n + 1).fill(NaN);
+  let gapmin = Infinity, closest = Infinity;
+  const frames = [], fs_ = new Uint8Array(n + 1), fh = new Uint8Array(n + 1), fp = new Uint8Array(n + 1);
+  let xn = new Float64Array(n + 1), vn = new Float64Array(n + 1); const hit = new Uint8Array(n + 1), xh = new Float64Array(n + 1);   // reused each step, the same arithmetic
+  for (let k = 0; k < ns; k++) {
+    const t = k * DT, j = k % H, xo = lag > 0 ? hx[j] : x, vo = lag > 0 ? hv[j] : v;
+    for (let i = 1; i <= n; i++) a[i - 1] = K * (xo[i - 1] - xo[i] - o.d0 - o.hgap * vo[i]) + CC * (vo[i - 1] - vo[i]);
+    if (o.word !== null) { const w = (lead(t - o.word + DT) - lead(t - o.word)) / DT; for (let i = 0; i < n; i++) a[i] = a[i] + w; }
+    hx[j].set(x); hv[j].set(v);
+    const v0n = lead(t + DT);
+    for (let i = 0; i <= n; i++) xn[i] = x[i] + DT * v[i];
+    vn.set(v); for (let i = 1; i <= n; i++) vn[i] = vn[i] + DT * a[i - 1];
+    vn[0] = v0n; { const tx = x; x = xn; xn = tx; const tv = v; v = vn; vn = tv; }
+    for (let i = 1; i <= n; i++) v[i] = Math.min(Math.max(v[i], 0.0), 2.5);
+    let zm = Infinity, any = false;
+    for (let i = 0; i <= n; i++) { const z = x[i] + off[i]; zm = i === 0 ? z : Math.min(zm, z); if (zm < z) { hit[i] = 1; any = true; xh[i] = zm - off[i]; } else { hit[i] = 0; xh[i] = x[i]; } }
+    if (any) { x.set(xh); for (let i = 1; i <= n; i++) if (hit[i]) v[i] = v[i] <= v[i - 1] ? v[i] : v[i - 1]; }
+    let gstep = Infinity; for (let i = 1; i <= n; i++) { const g = x[i - 1] - x[i]; if (g < gstep) gstep = g; if (g <= 0.5 + 1e-9) fp[i] = 1; }
+    for (let i = 0; i <= n; i++) { const hz = v[i] < 0.05; if (hz) { held[i] = held[i] + DT; fh[i] = 1; if (Number.isNaN(first[i])) first[i] = t + DT; } if (hz && !was[i]) halts[i]++; was[i] = hz ? 1 : 0; if (v[i] <= 1e-12) fs_[i] = 1; }
+    closest = Math.min(closest, gstep);
+    if (o.readFrom !== null && t + DT >= o.readFrom) { for (let i = 0; i <= n; i++) { if (v[i] > vmax[i]) vmax[i] = v[i]; if (v[i] < vmin[i]) vmin[i] = v[i]; } gapmin = Math.min(gapmin, gstep); }
+    if (o.every && (k + 1) % o.every === 0) { frames.push({ t: (k + 1) * DT, x: Float32Array.from(x), v: Float32Array.from(v), stopped: Uint8Array.from(fs_), halted: Uint8Array.from(fh), pressed: Uint8Array.from(fp), counting: o.readFrom !== null && t + DT >= o.readFrom });
+      fs_.fill(0); fh.fill(0); fp.fill(0); }
+  }
+  return { vmax, vmin, gapmin, held, halts, closest, first, frames, n };
+}
+
+  const E = ROOM.ear_cost, E2 = ROOM.ear_cost_2, N = ROOM.night, NR = ROOM.night_record, Q = ROOM.quick, QR = ROOM.quick_record, H = ROOM.halt;
+  const LOOKS = [0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0], PACKS = ["0.0", "0.1", "0.2", "0.3", "0.4"], WALK = [0, 1, 5, 10, 15, 20, 25, 30];
+  const PCOL = { "0.1": "--c-learn", "0.2": "--c-catch", "0.3": "--c-fix", "0.4": "--s4" };
+  const nightRow = (rows, key) => { const [way, delay] = key.split("|"); return rows.find((r) => r.way === way && r.delay === delay); };
+  const WAYNAME = { "SIGHT|0.1": "each watching the man ahead and easing gently toward his speed, 0.1 s to react", "TOUCH|0.1": "each with a hand on the man ahead's pack, matching his speed firmly, 0.1 s to react", "TOUCH|0.3": "each with a hand on the man ahead's pack, firmly, 0.3 s to react" };
+  const S = { view: "hiker", pack: "0.4", look: 4, way: "SIGHT|0.1", T: "0.13", sp: "fixed 1 m", ord: "passed man to man" };
+  const G = { hiker: { guess: null, shown: false, told: false }, night: { guess: null, shown: false, told: false }, halt: { guess: null, shown: false, told: false } }, SC = { tries: 0, right: 0 };
+  let rival = null; const LAY = {};
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const b = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, b.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function text(g, s, x, y, col, align, base) { g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = base || "alphabetic"; g.fillText(s, x, y); }
+  function wrapText(g, str, x, y, maxw, lh, col) { let line = ""; for (const word of str.split(" ")) { const t = line ? line + " " + word : word; if (line && g.measureText(t).width > maxw) { text(g, line, x, y, col, "left", "alphabetic"); y += lh; line = word; } else line = t; } if (line) { text(g, line, x, y, col, "left", "alphabetic"); y += lh; } return y; }
+  const lk = (v) => pyfloat(v);
+
+  // ---------------- the hiker ----------------
+  // One column a look interval, the steepest pull held a bar on one ruler from none to 0.13 (the knob is the look interval; the bar is what it buys),
+  // the pull held with no pack dashed across each column; past two fall times the path is lost, shaded. Covered until a guess or Show me.
+  const hc = $("hikerCv"), lc = $("lawCv");
+  function drawHiker() {
+    const narrow0 = hc.getBoundingClientRect().width < 600, H0 = narrow0 ? 250 : 230, { g, w, h } = sizeCanvas(hc, 0, H0, H0), narrow = w < 600, m = { l: 44, r: 10, t: 30, b: 40 }, YM = 0.13;
+    const cw = (w - m.l - m.r) / 8, X = (i) => m.l + cw * i, Y = (v) => h - m.b - (h - m.t - m.b) * v / YM, covered = !(G.hiker.shown || G.hiker.guess);
+    g.font = "12px " + css("--f-ui"); text(g, narrow ? "steepest pull held, by look interval" : `steepest pull held with a pack of ${S.pack} of his weight, by how often he looks up (EAR_COST)`, m.l, 14, css("--muted"), "left", "alphabetic");
+    g.fillStyle = css("--grid"); g.globalAlpha = 0.6; g.fillRect(X(5), m.t, cw * 3, h - m.t - m.b); g.globalAlpha = 1;
+    g.font = "11px " + css("--f-ui"); text(g, narrow ? "path lost" : "the path is lost", X(5) + 4, Y(0.08), css("--ink-2"), "left", "alphabetic");
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.05, 0.10].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, fx(v, 2), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    const cols = [], v0 = E.steep["0.0"];
+    LOOKS.forEach((L, i) => { const v = E.steep[S.pack][i], x0 = X(i) + cw * 0.2, bw = cw * 0.6, on = i === S.look;
+      g.font = (on ? "600 " : "") + "11px " + css("--f-num"); text(g, narrow ? lk(L) : lk(L), X(i) + cw / 2, h - m.b + 14, css(on ? "--ink" : "--muted"), "center", "middle");
+      if (covered) { g.strokeStyle = css("--ink-2"); g.setLineDash([3, 3]); g.strokeRect(x0, Y(0.12), bw, Y(0) - Y(0.12)); g.setLineDash([]); text(g, "?", X(i) + cw / 2, Y(0.06), css("--ink-2"), "center", "middle"); cols.push({ look: L, covered: true }); return; }
+      if (v !== null) { g.fillStyle = css(S.pack === "0.0" ? "--c-cal" : PCOL[S.pack]); g.fillRect(x0, Y(v), bw, Y(0) - Y(v)); g.font = (narrow ? "9px " : "11px ") + css("--f-num"); const vs = narrow ? fx(v, 3).replace(/^0/, "") : fx(v, 3);
+        if (Y(0) - Y(v) >= 18) text(g, vs, X(i) + cw / 2, Y(v) + 12, css("--surface"), "center", "alphabetic"); else text(g, vs, X(i) + cw / 2, Y(v) - 6, css("--ink"), "center", "alphabetic"); }
+      else { g.font = "11px " + css("--f-num"); text(g, "none", X(i) + cw / 2, Y(0) - 8, css("--muted"), "center", "alphabetic"); }
+      if (v0[i] !== null) { g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X(i) + 2, Y(v0[i])); g.lineTo(X(i) + cw - 2, Y(v0[i])); g.stroke(); g.setLineDash([]); }
+      if (on) { g.strokeStyle = css("--ink"); g.lineWidth = 2; g.strokeRect(X(i) + 1, m.t - 4, cw - 2, h - m.t - m.b + 4); }
+      cols.push({ look: L, v, x0, bw, top: v === null ? null : Y(v), y0: Y(0), ref: v0[i], yref: v0[i] === null ? null : Y(v0[i]), on }); });
+    g.font = "11px " + css("--f-ui"); text(g, "look interval, fall times →", w - m.r, h - 4, css("--muted"), "right", "alphabetic");
+    LAY.hiker = { cols, m, w, h, YM, covered, pack: S.pack };
+  }
+  function drawLaw() {
+    const narrow0 = lc.getBoundingClientRect().width < 600, { g, w, h } = sizeCanvas(lc, 0.42, narrow0 ? 280 : 260, 360), narrow = w < 600, m = { l: 52, r: 12, t: 30, b: 38 }, XM = 0.036, YM = 0.036;
+    const X = (v) => m.l + (w - m.l - m.r) * v / XM, Y = (v) => h - m.b - (h - m.t - m.b) * v / YM;
+    g.font = "12px " + css("--f-ui"); text(g, narrow ? "pull lost against the looks' average" : "the pull lost against the looks' average pull, the pack's shift times the share of time looking (EAR_COST_2)", m.l, 14, css("--muted"), "left", "alphabetic");
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.01, 0.02, 0.03].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, fx(v, 2), m.l - 6, Y(v), css("--muted"), "right", "middle"); g.beginPath(); g.moveTo(X(v), m.t); g.lineTo(X(v), h - m.b); g.stroke(); text(g, fx(v, 2), X(v), h - m.b + 14, css("--muted"), "center", "middle"); });
+    g.strokeStyle = css("--ink-2"); g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0.034), Y(0.034)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0.034), Y(0.034 * E2.all)); g.stroke();
+    g.font = "11px " + css("--f-ui"); text(g, narrow ? `slope ${pf(E2.all, ".2f")}` : `through the points, slope ${pf(E2.all, ".4f")}; dashed, paying exactly the average`, m.l + 6, m.t + 4, css("--ink"), "left", "alphabetic");
+    const pts = [];
+    for (const q of E2.loss.filter((x) => x.pack !== S.pack).concat(E2.loss.filter((x) => x.pack === S.pack))) { const on = q.pack === S.pack,   // the chosen pack's last, on top: some settings of different packs fall on one point
+      x = X(q.avg), y = Y(q.loss); g.fillStyle = css(PCOL[q.pack]); g.globalAlpha = on || S.pack === "0.0" ? 1 : 0.4; g.beginPath(); g.arc(x, y, on ? 5 : 4, 0, 2 * Math.PI); g.fill(); g.globalAlpha = 1; pts.push({ pack: q.pack, every: q.every, avg: q.avg, loss: q.loss, px: x, py: y, on }); }
+    text(g, "average pull of the looks →", w - m.r, h - 4, css("--muted"), "right", "alphabetic");
+    LAY.law = { pts, m, w, h, XM, YM };
+  }
+
+  // ---------------- the column at night ----------------
+  // Three measures of the chosen way, each on its own ruler: walkers that stop, of 30; the closest gap, from the half-metre floor to the metre kept; the tail's
+  // speed range. The repaired run's bar solid, the first run's thin above it. Below, each fifth walker's speed range down the line. Covered until a guess.
+  const nc = $("nightCv"), sc = $("speedCv");
+  function drawNight() {
+    const narrow0 = nc.getBoundingClientRect().width < 600, H0 = narrow0 ? 250 : 190, { g, w, h } = sizeCanvas(nc, 0, H0, H0), narrow = w < 600, x0 = 12, x1 = w - 12, lab = narrow ? 0 : 215;
+    const r = nightRow(N, S.way), rr = nightRow(NR, S.way), covered = !G.night.shown, bx0 = x0 + lab, bx1 = x1 - 70;
+    const rows = [["walkers that stop, of 30", "stop", 0, 30, (v) => String(v)], ["closest gap to the man ahead, m", "closest", 0.5, 1.0, (v) => fx(v, 3)], ["tail's speed range, m/s", "tail", 0, 2.6, (v) => fx(v, 3)]];
+    const out = [], rh = (h - 20) / 3;
+    rows.forEach(([name, key, lo, hi, fmt], i) => { const y = 16 + i * rh + (narrow ? 26 : 16), X = (v) => bx0 + (bx1 - bx0) * (v - lo) / (hi - lo);
+      g.font = "12px " + css("--f-ui"); if (narrow) text(g, name, x0, y - 12, css("--ink-2"), "left", "alphabetic"); else text(g, name, x0, y + 6, css("--ink-2"), "left", "middle");
+      g.fillStyle = css("--grid"); g.fillRect(bx0, y, bx1 - bx0, 12);
+      g.font = "10px " + css("--f-num"); text(g, fmt(lo), bx0, y + 26, css("--muted"), "left", "alphabetic"); text(g, fmt(hi), bx1, y + 26, css("--muted"), "right", "alphabetic");
+      if (covered) { g.strokeStyle = css("--ink-2"); g.setLineDash([3, 3]); g.strokeRect(bx0, y, bx1 - bx0, 12); g.setLineDash([]); text(g, "?", (bx0 + bx1) / 2, y + 7, css("--ink-2"), "center", "middle"); out.push({ key, covered: true }); return; }
+      const v = r[key], vr = rr[key]; g.fillStyle = css("--c-learn"); g.fillRect(bx0, y, X(v) - bx0, 12);
+      g.fillStyle = css("--c-rec"); g.fillRect(bx0, y - 6, X(vr) - bx0, 3);
+      g.font = "12px " + css("--f-num"); text(g, fmt(v) + (key === "closest" && r.floor ? ", pressed to the floor" : ""), X(v) + 6, y + 7, css("--ink"), "left", "middle");
+      g.font = "10px " + css("--f-num"); if (vr !== v) text(g, `first run ${fmt(vr)}`, x1, y - 9, css("--muted"), "right", "alphabetic");
+      out.push({ key, v, vr, x0: bx0, x: X(v), xr: X(vr), y, lo, hi, X0: bx0, X1: bx1 }); });
+    LAY.night = { rows: out, covered, way: S.way };
+  }
+  function drawSpeed() {
+    const narrow0 = sc.getBoundingClientRect().width < 600, { g, w, h } = sizeCanvas(sc, 0.36, narrow0 ? 230 : 210, 300), m = { l: 44, r: 12, t: 28, b: 34 }, YM = 2.6, covered = !G.night.shown;
+    const X = (i) => m.l + (w - m.l - m.r) * i / 30, Y = (v) => h - m.b - (h - m.t - m.b) * v / YM, r = nightRow(N, S.way), rr = nightRow(NR, S.way);
+    g.font = "12px " + css("--f-ui"); text(g, "each fifth walker's speed range down the line, m/s", m.l, 14, css("--muted"), "left", "alphabetic");
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.8, 1.6, 2.4].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, fx(v, 1), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    [0, 5, 10, 15, 20, 25, 30].forEach((i) => text(g, String(i), X(i), h - m.b + 14, css("--muted"), "center", "middle"));
+    text(g, "walker, the head at 0 →", w - m.r, h - 4, css("--muted"), "right", "alphabetic");
+    const pts = [], rpts = [];
+    if (covered) { g.font = "13px " + css("--f-ui"); text(g, narrow0 ? "walk the column first" : "walk the column to see each walker's speed range", (m.l + w - m.r) / 2, (m.t + h - m.b) / 2, css("--ink-2"), "center", "middle"); LAY.speed = { pts, rpts, covered, m, w, h, YM }; return; }
+    g.strokeStyle = css("--c-rec"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); rr.speed.forEach(([i, v], k) => { k ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); rpts.push({ i, v, px: X(i), py: Y(v) }); }); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = css("--c-learn"); g.lineWidth = 2; g.beginPath(); r.speed.forEach(([i, v], k) => { k ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); }); g.stroke();
+    r.speed.forEach(([i, v]) => { g.fillStyle = css("--c-learn"); g.beginPath(); g.arc(X(i), Y(v), 3.5, 0, 2 * Math.PI); g.fill(); pts.push({ i, v, px: X(i), py: Y(v) }); });
+    LAY.speed = { pts, rpts, covered, m, w, h, YM };
+  }
+
+  // ---------------- the cat's eyes read late ----------------
+  // One column a look-time, the walkers that stop a bar on one ruler from none to 10 (the knob is the look-time; the bar is what it costs), the first run's
+  // count outlined behind it; the closest gap below each, as a dot on a ruler from the floor to 0.85 m.
+  const ec = $("eyesCv");
+  function drawEyes() {
+    const narrow0 = ec.getBoundingClientRect().width < 600, H0 = narrow0 ? 380 : 360, { g, w, h } = sizeCanvas(ec, 0, H0, H0), narrow = w < 600, m = { l: 44, r: 10, t: 30 }, SM = 10, cw = (w - m.l - m.r) / Q.rows.length;
+    const top = m.t, base = top + 150, gy0 = base + 70, gy1 = h - 24, X = (i) => m.l + cw * i, Y = (v) => base - (base - top) * v / SM, GY = (v) => gy1 - (gy1 - gy0) * (v - 0.5) / 0.35;
+    g.font = "12px " + css("--f-ui"); text(g, narrow ? "walkers that stop, by look-time (s)" : "walkers that stop, by look-time, with a reading error of 0.01 m/s (QUICK_READ, repaired; the first run outlined)", m.l, 14, css("--muted"), "left", "alphabetic");
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 5, 10].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, String(v), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    [0.5, 0.65, 0.8].forEach((v) => { g.beginPath(); g.moveTo(m.l, GY(v)); g.lineTo(w - m.r, GY(v)); g.stroke(); text(g, fx(v, 2), m.l - 6, GY(v), css("--muted"), "right", "middle"); });
+    g.font = "11px " + css("--f-ui"); text(g, "closest gap, m (the floor at 0.50)", m.l, gy0 - 10, css("--muted"), "left", "alphabetic");
+    const bars = [], edge = Q.rows.filter((r) => r.stop === 0).map((r) => +r.T).reduce((a, b) => Math.max(a, b), 0);
+    Q.rows.forEach((r, i) => { const rr = QR.rows[i], on = r.T === S.T, x = X(i) + cw * 0.2, bw = cw * 0.6;
+      g.font = (on ? "600 " : "") + "10px " + css("--f-num"); text(g, narrow ? r.T.slice(2) : r.T, X(i) + cw / 2, base + 14, css(on ? "--ink" : "--muted"), "center", "middle");
+      g.strokeStyle = css("--c-rec"); g.lineWidth = 1.5; if (rr.stop > 0) g.strokeRect(x - 1, Y(rr.stop), bw + 2, Y(0) - Y(rr.stop));
+      if (r.stop > 0) { g.fillStyle = css("--c-fix"); g.fillRect(x, Y(r.stop), bw, Y(0) - Y(r.stop)); }
+      g.font = "11px " + css("--f-num"); text(g, String(r.stop), X(i) + cw / 2, Y(r.stop) - 5, css("--ink"), "center", "alphabetic");
+      g.fillStyle = css(r.floor ? "--fail" : "--c-learn"); g.beginPath(); g.arc(X(i) + cw / 2, GY(r.closest), on ? 5 : 4, 0, 2 * Math.PI); g.fill();
+      if (on) { g.strokeStyle = css("--ink"); g.lineWidth = 2; g.strokeRect(X(i) + 1, top - 4, cw - 2, gy1 - top + 8); }
+      bars.push({ T: r.T, v: r.stop, rec: rr.stop, x, bw, top: Y(r.stop), y0: Y(0), recTop: Y(rr.stop), closest: r.closest, dot: [X(i) + cw / 2, GY(r.closest)], floor: r.floor, on }); });
+    const ei = Q.rows.findIndex((r) => +r.T === edge), ex = X(ei + 1); g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(ex, top); g.lineTo(ex, base + 22); g.stroke(); g.setLineDash([]);
+    g.font = "11px " + css("--f-ui"); text(g, narrow ? "the edge" : `the edge: nobody stops to ${pf(edge, ".2f")} s`, ex + 5, base + 36, css("--ink"), "left", "alphabetic");
+    LAY.eyes = { bars, m, SM, top, base, gy0, gy1, edge, ex };
+  }
+
+  // ---------------- the halt ----------------
+  // One row a walker read, how long he stands a bar on one ruler from none to 50 s (the knob is the spacing and how the halt is given; the bars are what it
+  // costs), the head's ten seconds dashed across, and the number of pieces written beside. Covered until a guess. A kept halt drawn thin beneath as B.
+  const tc = $("haltCv");
+  function drawHalt() {
+    const narrow0 = tc.getBoundingClientRect().width < 600, rh = narrow0 ? 30 : 24, H0 = 30 + 8 * rh + 30, { g, w, h } = sizeCanvas(tc, 0, H0, H0), narrow = w < 600, x0 = 12, x1 = w - 12, lab = narrow ? 70 : 110;
+    const R = H[`${S.sp}|${S.ord}`], B = rival ? H[`${rival.sp}|${rival.ord}`] : null, covered = !G.halt.shown, bx0 = x0 + lab, bx1 = x1 - (narrow ? 112 : 130), SM = 50, X = (v) => bx0 + (bx1 - bx0) * v / SM;
+    g.font = "12px " + css("--f-ui"); text(g, narrow ? "how long each walker stands, s" : "how long each walker read stands after the head stops for 10 s, and in how many pieces", x0, 14, css("--muted"), "left", "alphabetic");
+    const gy0 = 22, gy1 = 22 + 8 * rh; g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 10, 20, 30, 40, 50].forEach((v) => { g.beginPath(); g.moveTo(X(v), gy0); g.lineTo(X(v), gy1); g.stroke(); text(g, String(v), X(v), gy1 + 14, css("--muted"), "center", "middle"); });
+    const rows = [];
+    WALK.forEach((wk, i) => { const y = gy0 + i * rh + rh / 2, [s, n] = R.held[i];
+      g.font = "12px " + css("--f-ui"); text(g, wk === 0 ? "the head" : `walker ${wk}`, x0, y, css("--ink-2"), "left", "middle");
+      if (covered && wk !== 0) { g.strokeStyle = css("--ink-2"); g.setLineDash([3, 3]); g.lineWidth = 1; g.strokeRect(bx0, y - 6, bx1 - bx0, 12); g.setLineDash([]); text(g, "?", (bx0 + bx1) / 2, y + 1, css("--ink-2"), "center", "middle"); rows.push({ walker: wk, covered: true }); return; }
+      g.fillStyle = css(wk === 0 ? "--c-cal" : "--c-fix"); g.fillRect(bx0, y - 6, X(s) - bx0, 12);
+      g.font = "11px " + css("--f-num"); text(g, `${fx(s, 2)} s` + (n > 1 ? `, ${n} pieces` : n === 0 ? ", never stops" : ""), Math.min(X(s) + 6, bx1 + 4), y + 1, css("--ink"), "left", "middle");
+      if (B) { g.fillStyle = css("--s4"); g.fillRect(bx0, y + 7, X(B.held[i][0]) - bx0, 3); }
+      rows.push({ walker: wk, s, n, x0: bx0, x: X(s), y, bx: B ? X(B.held[i][0]) : null }); });
+    g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(X(10), gy0); g.lineTo(X(10), gy1); g.stroke(); g.setLineDash([]);
+    g.font = "11px " + css("--f-num"); text(g, `closest gap ${fx(R.closest, 3)} m`, x1, gy1 + 28, css("--muted"), "right", "alphabetic");
+    LAY.halt = { rows, X0: bx0, X1: bx1, SM, covered, key: `${S.sp}|${S.ord}`, ten: X(10), gy0, gy1 };
+  }
+
+  // ---------------- words ----------------
+  function words() {
+    const vtitle = { hiker: "The hiker and his pack", night: "The column at night, a metre apart", eyes: "The cat's eyes, read late", halt: "The halt, passed back or ordered at once" };
+    $("picTitle").textContent = vtitle[S.view];
+    $("picRun").textContent = { hiker: "EAR_COST 20261013_183245 · EAR_COST_2 20261013_183913", night: "NIGHT_SPACING 20261013_231417 · LIMIT_AUDIT 20261017_190938", eyes: "QUICK_READ 20261014_065420 · LIMIT_AUDIT 20261017_190938", halt: "HALT_ORDER 20261015_052122 · LIMIT_AUDIT 20261017_190938" }[S.view];
+    let v = "", note = "", leg = "";
+    if (S.view === "hiker") {
+      const cov = !(G.hiker.shown || G.hiker.guess), val = E.steep[S.pack][S.look];
+      v = cov ? `A pack of ${S.pack} of his weight, looking up every ${lk(LOOKS[S.look])} fall times: guess, or press Show me.` : `A pack of ${S.pack} of his weight, looking up every ${lk(LOOKS[S.look])} fall times: ${val === null ? "fewer than half held even on the flat; the path is lost" : `the steepest pull held is ${fx(val, 3)}, against ${fx(E.steep["0.0"][S.look], 3)} with no pack`}. Over twenty settings the pull lost is the pack's shift times the share of time looking, a slope of ${pf(E2.all, ".2f")}.`;
+      note = "Top: the steepest pull the hiker held at each look interval, EAR_COST's table on one ruler; the dashed tick in each column is the same with no pack. Looking up often costs pull, because each look sets his balance back; past two fall times between looks he wanders off the path, whatever he carries. Below: EAR_COST_2's twenty settings, each a pack and a look interval, the pull lost against the looks' average pull; a point on the dashed line would pay exactly the average.";
+      leg = `<span><i style="background:var(--c-learn)"></i>pack 0.1</span><span><i style="background:var(--c-catch)"></i>pack 0.2</span><span><i style="background:var(--c-fix)"></i>pack 0.3</span><span><i style="background:var(--s4)"></i>pack 0.4</span><span><i style="background:transparent;border:2px dashed var(--ink)"></i>no pack</span>`;
+    } else if (S.view === "night") {
+      const r = nightRow(N, S.way), rr = nightRow(NR, S.way), cov = !G.night.shown;
+      v = cov ? `Thirty walkers, ${WAYNAME[S.way]}: guess if you like, then press Walk and watch.` : `${WAYNAME[S.way][0].toUpperCase() + WAYNAME[S.way].slice(1)}: ${r.stop === 0 ? "nobody stops" : `${r.stop} of 30 stop`}, the closest gap ${fx(r.closest, 3)} m${r.floor ? ", pressed to the floor" : ""}, the tail's speed range ${fx(r.tail, 3)} m/s.` + (rr.stop !== r.stop || rr.closest !== r.closest ? ` The first run, with the faulty limit, said ${rr.stop} stop and ${fx(rr.closest, 3)} m.` : "");
+      const m3 = ROOM.mortar.find((q) => q.setting === "0.3");
+      note = `Thirty walkers a metre apart, each easing toward the man ahead's speed a moment late, the leader's pace swinging. Matching his speed firmly, the way a hand on him feels it at once, keeps the column steady even 0.3 s late; following gently by sight does not. By day at a fixed 5 metres, ${m3.stop} of 30 stop and nobody comes closer than ${fx(m3.closest, 2)} m. The first runs' numbers came from a limit that braked any walker closing on the man ahead; LIMIT_AUDIT repaired it and ran every column again, and those are the solid bars.`;
+      leg = `<span><i style="background:var(--c-learn)"></i>repaired run</span><span><i style="background:var(--c-rec)"></i>first run</span>`;
+    } else if (S.view === "eyes") {
+      const r = Q.rows.find((q) => q.T === S.T), rr = QR.rows.find((q) => q.T === S.T);
+      v = `Read ${S.T} s late, with a small reading error: ${r.stop === 0 ? "nobody stops" : `${r.stop} of 30 stop`}, the closest gap ${fx(r.closest, 3)} m${r.floor ? ", pressed to the floor" : ""}. The first run said ${rr.stop}.`;
+      const c3 = ROOM.cats.find((c) => c.T === "0.30" && c.err === "0.00");
+      note = `Two glowing marks on the pack ahead tell the man behind how far away it is and how fast he is closing: sight turned into a speed sensor. Read promptly, the column holds; read late, a quick wobble swings every ${pf(Q.wob.w[0].swing, ".2f")} s or so and grows from man to man, if a small reading error gives it something to grow from. Read exactly, even 0.3 s late stops ${c3.stop === 0 ? "nobody" : c3.stop} (CATS_EYES, repaired). The dashed line is the edge.`;
+      leg = `<span><i style="background:var(--c-fix)"></i>walkers that stop</span><span><i style="background:transparent;border:2px solid var(--c-rec)"></i>first run</span><span><i style="background:var(--c-learn);border-radius:50%"></i>closest gap</span><span><i style="background:var(--fail);border-radius:50%"></i>pressed to the floor</span>`;
+    } else {
+      const R = H[`${S.sp}|${S.ord}`], cov = !G.halt.shown, s30 = R.held[7];
+      v = cov ? `A ${S.sp === "fixed 1 m" ? "fixed metre" : "time gap of 1.5 s"}, the halt ${S.ord}: guess if you like, then press Walk and watch.` : `A ${S.sp === "fixed 1 m" ? "fixed metre" : "time gap of 1.5 s"}, the halt ${S.ord}: the thirtieth man stands ${fx(s30[0], 2)} s${s30[1] > 1 ? ` in ${s30[1]} pieces` : ""}; the first man behind the head ${fx(R.held[1][0], 2)} s${R.held[1][1] > 1 ? ` in ${R.held[1][1]} pieces` : ""}.`;
+      note = "The head stops dead for ten seconds. Passed back man to man, each a fifth of a second late, the halt grows as it travels down a tight column and breaks into pieces; ordered at once and heard by every man, the whole column stands ten seconds and moves off as one. A loose column keeping a time gap swallows a passed-back halt within ten men, and ordered at once hardly anyone stands still, because at a standstill a time gap asks for no room.";
+      leg = `<span><i style="background:var(--c-cal)"></i>the head</span><span><i style="background:var(--c-fix)"></i>a walker read</span><span><i style="background:transparent;border:2px dashed var(--ink)"></i>the head's ten seconds</span>` + (rival ? `<span><i style="background:var(--s4)"></i>B</span>` : "");
+    }
+    $("verdict").textContent = v; $("picNote").textContent = note; $("legend").innerHTML = leg;
+    const fp = H["fixed 1 m|passed man to man"], t1 = nightRow(N, "TOUCH|0.1"), sg = nightRow(N, "SIGHT|0.1"), edge = Q.rows.filter((r) => r.stop === 0).map((r) => +r.T).reduce((a, b) => Math.max(a, b), 0);
+    $("lookSay").textContent = `The hiker pays for looking up: with a pack of four tenths of his weight he holds a pull of ${fx(E.steep["0.4"][0], 3)} looking every half fall time and ${fx(E.steep["0.4"][4], 3)} looking every two, against ${fx(E.steep["0.0"][4], 3)} with no pack, and past two fall times he loses the path. The price is the look's average: the pull lost is the pack's shift times the share of time spent looking, a slope of ${pf(E2.all, ".2f")} through twenty settings. At night, a metre apart, matching the man ahead's speed firmly keeps the column whole, nobody closer than ${fx(t1.closest, 3)} m; following gently by sight, ${sg.stop} of 30 stop. The cat's eyes must be read within ${pf(edge, ".2f")} s. And a ten-second halt passed back man to man stands the thirtieth man for ${fx(fp.held[7][0], 1)} s, where ordered at once it stands every man exactly ten.`;
+  }
+  // ---------------- the walk on the road ----------------
+  // The column walked by the tool's own function, frames every tenth of a second; the film runs them at the chosen speed, and the results below are shown
+  // when it ends. The camera keeps the head at the right; one ruler for the whole walk, fitted to the longest the column grows in it.
+  const WK = { night: null, halt: null }, PACE = { night: 30, halt: 8 }, V0W = 1.4;
+  const walkKey = (k) => (k === "night" ? S.way : `${S.sp}|${S.ord}`);
+  function walkOpts(k) {
+    if (k === "night") { const [way, dl] = S.way.split("|"); return { k: 0.25, c: way === "SIGHT" ? 0.5 : 3.0, delay: +dl, hgap: 0.0, d0: 1.0, T: 600.0, readFrom: 120.0, word: null, lead: "night", every: 100 }; }
+    return { k: 0.25, c: 0.5, delay: 0.2, hgap: S.sp === "fixed 1 m" ? 0.0 : 1.5, d0: 1.0, T: 120.0, readFrom: null, word: S.ord === "ordered at once" ? 0.0 : null, lead: "halt", every: 100 };
+  }
+  function stopWalk(k) { const w = WK[k]; if (w && w.raf) { cancelAnimationFrame(w.raf); w.raf = 0; } if (w) w.playing = false; }
+  function walkGet(k) {
+    const key = walkKey(k); if (WK[k] && WK[k].key === key) return WK[k];
+    stopWalk(k); const o = walkOpts(k), r = columnWalk(o); let span = 30 * (o.d0 + o.hgap * V0W);
+    r.frames.forEach((f) => { span = Math.max(span, f.x[0] - f.x[30]); });
+    WK[k] = { key, o, r, i: -1, playing: false, raf: 0, last: 0, acc: 0, span }; return WK[k];
+  }
+  function walkEnd(k) { const w = walkGet(k); stopWalk(k); w.i = w.r.frames.length - 1; G[k].shown = true; }
+  function walkClick(k) {
+    const w = walkGet(k); if (w.playing) { stopWalk(k); render(); return; }
+    if (w.i >= w.r.frames.length - 1) w.i = -1; w.playing = true; w.last = performance.now(); w.acc = 0;
+    const tick = (now) => { if (!w.playing) return; const dt = Math.min(0.1, (now - w.last) / 1000); w.last = now; w.acc += dt * PACE[k] / 0.1;
+      const step = Math.floor(w.acc); if (step > 0) { w.acc -= step; w.i = Math.min(w.r.frames.length - 1, w.i + step); }
+      if (w.i >= w.r.frames.length - 1) { w.playing = false; w.raf = 0; G[k].shown = true; render(); return; }
+      drawRoad(k); tallySay(k); w.raf = requestAnimationFrame(tick); };
+    render(); w.raf = requestAnimationFrame(tick);
+  }
+  function walkButtons() {
+    ["night", "halt"].forEach((k) => { const w = WK[k] && WK[k].key === walkKey(k) ? WK[k] : null, end = w && w.i >= w.r.frames.length - 1;
+      $(k + "Show").textContent = w && w.playing ? "Pause" : end ? "Walk again" : w && w.i >= 0 ? "Go on" : "Walk";
+      $(k + "Pace").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.p === PACE[k]))); });
+  }
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  function frameAt(k) {   // the frame on show, or the start before any walk
+    const w = WK[k] && WK[k].key === walkKey(k) ? WK[k] : null;
+    if (w && w.i >= 0) return { w, f: w.r.frames[w.i] };
+    const o = walkOpts(k), x = [], v = []; for (let i = 0; i <= 30; i++) { x.push(-i * (o.d0 + o.hgap * V0W)); v.push(V0W); }
+    const z = new Uint8Array(31); return { w, f: { t: 0, x, v, stopped: z, halted: z, pressed: z, counting: false }, span: 30 * (o.d0 + o.hgap * V0W) };
+  }
+  function drawRoad(k) {
+    const cv = $(k + "Road"), narrow0 = cv.getBoundingClientRect().width < 600, H0 = narrow0 ? 124 : 116, { g, w, h } = sizeCanvas(cv, 0, H0, H0);
+    const { w: W, f, span: sp0 } = frameAt(k), span = W ? W.span : sp0, right = w - 22, left = 14, s = (right - left) / (span * 1.04), roadY = h - 44;
+    const X = (xi) => right - (f.x[0] - xi) * s, seen = W && W.i >= 0 ? walkSeen(W).seen : null;
+    g.fillStyle = css("--grid"); g.fillRect(0, roadY - 2, w, 16);
+    g.strokeStyle = css("--surface"); g.lineWidth = 2; g.setLineDash([8, 10]); g.lineDashOffset = (f.x[0] * s) % 18; g.beginPath(); g.moveTo(0, roadY + 6); g.lineTo(w, roadY + 6); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+    const stopK = k === "night" ? "stopped" : "halted", pts = [];
+    for (let i = 30; i >= 0; i--) {
+      const x = X(f.x[i]), st = i === 0 ? (f[stopK][0] ? "stopped" : "head") : f[stopK][i] ? "stopped" : f.pressed[i] ? "pressed" : "walking";
+      const colr = css(st === "head" ? "--c-cal" : st === "stopped" ? "--fail" : st === "pressed" ? "--c-waste" : "--ink-2");
+      if (i > 0 && f.pressed[i]) { g.fillStyle = css("--c-waste"); g.fillRect(x, roadY - 1, Math.max(1, X(f.x[i - 1]) - x), 3); }
+      g.strokeStyle = colr; g.fillStyle = colr; g.lineWidth = 2; const top = roadY - 24;
+      g.beginPath(); g.arc(x, top, 3.6, 0, 2 * Math.PI); g.fill();
+      g.beginPath(); g.moveTo(x, top + 4); g.lineTo(x, roadY - 8); g.moveTo(x, roadY - 8); g.lineTo(x - 3, roadY); g.moveTo(x, roadY - 8); g.lineTo(x + 3, roadY); g.stroke();
+      if (k === "night" && seen && seen[i]) { g.fillStyle = css("--fail"); g.beginPath(); g.arc(x, roadY + 19, 2.6, 0, 2 * Math.PI); g.fill(); }
+      pts.push({ i, x, y: top, state: st, marked: !!(k === "night" && seen && seen[i]) });
+    }
+    g.font = "11px " + css("--f-num");
+    [[0, "head"], [10, "10"], [20, "20"], [30, "30"]].forEach(([i, lab]) => text(g, lab, X(f.x[i]), roadY + 36, css("--muted"), "center", "alphabetic"));
+    g.font = "12px " + css("--f-ui");
+    const tlabel = k === "night" ? `${mmss(f.t)} of 10:00 · counted from 2:00, once the column has settled · the head walks ${fx(f.v[0], 2)} m/s` : `${mmss(f.t)} of 2:00 · the head stands from 0:20 to 0:30 · the head walks ${fx(f.v[0], 2)} m/s`;
+    text(g, narrow0 ? `${mmss(f.t)} of ${k === "night" ? "10:00" : "2:00"} · head ${fx(f.v[0], 2)} m/s` : tlabel, left, 16, css("--ink-2"), "left", "alphabetic");
+    LAY[k + "Road"] = { i: W ? W.i : -1, t: f.t, s, right, x0: f.x[0], pts, span, h, roadY };
+  }
+  function walkSeen(W) {   // who has stopped, and whether anyone has been pressed to the floor, in the counted frames so far (kept as the film runs)
+    if (!W.seen || W.seenI > W.i) { W.seen = new Uint8Array(31); W.pressedSeen = false; W.seenI = -1; }
+    for (let j = W.seenI + 1; j <= W.i; j++) { const fr = W.r.frames[j]; if (!fr.counting) continue; for (let i = 1; i <= 30; i++) { if (fr.stopped[i]) W.seen[i] = 1; if (fr.pressed[i]) W.pressedSeen = true; } }
+    W.seenI = W.i; return { seen: W.seen, pressed: W.pressedSeen };
+  }
+  function tallySay(k) {
+    const { w: W, f } = frameAt(k);
+    if (!W || W.i < 0) { $(k + "Tally").textContent = k === "night" ? "Press Walk: thirty walkers follow the head through ten minutes of his swinging pace. Red is a walker who has stopped dead; orange, one pressed to half a metre from the man ahead." : "Press Walk: at twenty seconds the head stops dead for ten. Watch how far down the line the stop travels, and how long each man stands. Red is a man standing still; orange, one pressed to half a metre from the man ahead."; return; }
+    const fr = W.r.frames, end = W.i >= fr.length - 1;
+    if (k === "night") {
+      const ws = walkSeen(W), seen = new Set(), pressed = ws.pressed; for (let i = 1; i <= 30; i++) if (ws.seen[i]) seen.add(i);
+      if (end) { let stops = 0; for (let i = 1; i <= 30; i++) if (W.r.vmin[i] <= 1e-12) stops++; const fl = W.r.gapmin <= 0.5 + 1e-9;
+        $(k + "Tally").textContent = `The walk's end: ${stops === 0 ? "nobody stopped" : `${stops} of 30 stopped`} from two minutes on, the closest any walker came to the man ahead ${pf(W.r.gapmin, ".3f")} m${fl ? ", pressed to the half-metre floor" : ""}, and the last man's speed ran from ${fx(W.r.vmin[30], 2)} to ${fx(W.r.vmax[30], 2)} m/s. The results below are the run's.`; return; }
+      $(k + "Tally").textContent = !f.counting ? "Settling: the count starts at two minutes." : `So far: ${seen.size === 0 ? "nobody has stopped" : `${seen.size} of 30 have stopped (walker${seen.size > 1 ? "s" : ""} ${[...seen].sort((a, b) => a - b).join(", ")}, each marked with a red dot)`}${pressed ? "; someone has been pressed to half a metre" : ""}.`;
+    } else {
+      if (end) { const r = W.r, last = r.halts[30]; $(k + "Tally").textContent = `The walk's end: the head stood ${fx(r.held[0], 2)} s, the thirtieth man ${fx(r.held[30], 2)} s${last > 1 ? `, in ${last} pieces` : last === 0 ? ", never stopping" : ""}; the closest gap ${pf(r.closest, ".3f")} m. The results below are the run's.`; return; }
+      let now = 0; for (let i = 1; i <= 30; i++) if (fr[W.i].halted[i]) now++;
+      $(k + "Tally").textContent = `Standing now: ${fr[W.i].halted[0] ? "the head and " : ""}${now === 0 ? "no walker" : `${now} walker${now > 1 ? "s" : ""}`}.`;
+    }
+  }
+  // ---------------- guesses and the race ----------------
+  function hikerAsk() { $("hikerAsk").textContent = `Before you look: with a pack of ${S.pack} of his weight, does he hold a steeper pull looking every two fall times than every half?`; }
+  function hikerTell() { if (!G.hiker.guess) return; const a = E.steep[S.pack][4], b = E.steep[S.pack][0], truth = a > b ? "yes" : "no", right = truth === G.hiker.guess;
+    if (!G.hiker.told) { G.hiker.told = true; SC.tries++; if (right) SC.right++; } $("hikerRead").textContent = (right ? "Right: " : "Not this time: ") + `${fx(a, 3)} every two, ${fx(b, 3)} every half. ${SC.right} of ${SC.tries} right so far.`; }
+  function nightTell() { if (!G.night.guess) return; if (!G.night.shown) { $("nightRead").textContent = "Guess taken. Press Walk and watch the column."; return; } const r = nightRow(N, S.way), truth = r.stop > 0 ? "yes" : "no", right = truth === G.night.guess;
+    if (!G.night.told) { G.night.told = true; SC.tries++; if (right) SC.right++; } $("nightRead").textContent = (right ? "Right: " : "Not this time: ") + `${r.stop === 0 ? "nobody stops" : `${r.stop} of 30 stop`}. ${SC.right} of ${SC.tries} right so far.`; }
+  function haltTell() { if (!G.halt.guess) return; if (!G.halt.shown) { $("haltRead").textContent = "Guess taken. Press Walk and watch the halt travel back."; return; } const R = H[`${S.sp}|${S.ord}`], truth = R.held[7][0] > 10 + 1e-9 ? "yes" : "no", right = truth === G.halt.guess;
+    if (!G.halt.told) { G.halt.told = true; SC.tries++; if (right) SC.right++; } $("haltRead").textContent = (right ? "Right: " : "Not this time: ") + `the thirtieth man stands ${fx(R.held[7][0], 2)} s. ${SC.right} of ${SC.tries} right so far.`; }
+  const HNAME = (sp, ord) => `${sp === "fixed 1 m" ? "a fixed metre" : "a time gap of 1.5 s"}, ${ord}`;
+  function raceSay() {
+    if (!rival || S.view !== "halt") { $("raceSay").textContent = ""; return; }
+    if (!G.halt.shown) { $("raceSay").textContent = "B is kept. Walk this halt to the end to see whose last man stands less."; return; }
+    const A = H[`${S.sp}|${S.ord}`], B = H[`${rival.sp}|${rival.ord}`], a = A.held[7][0], b = B.held[7][0], sa = A.held.slice(1).reduce((x, q) => x + q[0], 0), sb = B.held.slice(1).reduce((x, q) => x + q[0], 0);
+    const who = Math.abs(a - b) < 0.005 ? "A tie at the thirtieth man" : a < b ? "A's last man stands less" : "B's last man stands less";
+    $("raceSay").textContent = `${who}: the thirtieth man stands ${fx(a, 2)} s with A, ${fx(b, 2)} s with B; the seven walkers read behind the head stand ${fx(sa, 2)} s together with A, ${fx(sb, 2)} s with B.`;
+  }
+  function segButtons(id, items, key) { const box = $(id); box.innerHTML = ""; items.forEach(([val, label]) => { const b = document.createElement("button"); b.type = "button"; b.dataset[key] = val; b.textContent = label; box.appendChild(b); }); }
+  function setPressed() {
+    const pr = (id, f) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(f(b))));
+    pr("viewSeg", (b) => b.dataset.v === S.view); pr("packSeg", (b) => b.dataset.p === S.pack); pr("lookSeg", (b) => +b.dataset.l === S.look); pr("waySeg", (b) => b.dataset.w === S.way);
+    pr("tSeg", (b) => b.dataset.t === S.T); pr("spSeg", (b) => b.dataset.s === S.sp); pr("ordSeg", (b) => b.dataset.o === S.ord);
+    pr("hikerGuess", (b) => b.dataset.g === G.hiker.guess); pr("nightGuess", (b) => b.dataset.g === G.night.guess); pr("haltGuess", (b) => b.dataset.g === G.halt.guess);
+    $("hikerGuess").querySelectorAll("button").forEach((b) => { b.disabled = !!G.hiker.guess; }); $("nightGuess").querySelectorAll("button").forEach((b) => { b.disabled = !!G.night.guess; }); $("haltGuess").querySelectorAll("button").forEach((b) => { b.disabled = !!G.halt.guess; });
+    ["hiker", "night", "eyes", "halt"].forEach((k) => { $("view-" + k).hidden = k !== S.view; });
+  }
+  function render() { setPressed(); hikerAsk(); words(); if (S.view === "hiker") { drawHiker(); drawLaw(); } else if (S.view === "night") { drawRoad("night"); tallySay("night"); drawNight(); drawSpeed(); nightTell(); } else if (S.view === "eyes") drawEyes(); else { drawRoad("halt"); tallySay("halt"); drawHalt(); haltTell(); } raceSay(); walkButtons(); }
+  const reset = (k) => { G[k] = { guess: null, shown: false, told: false }; $(k + "Read").textContent = ""; if (k !== "hiker") { stopWalk(k); WK[k] = null; } };
+  segButtons("packSeg", PACKS.map((p) => [p, p === "0.0" ? "none" : p]), "p"); segButtons("lookSeg", LOOKS.map((L, i) => [String(i), lk(L)]), "l"); segButtons("tSeg", Q.rows.map((r) => [r.T, `${r.T} s`]), "t");
+  const seg = (id, f) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; f(b); render(); });
+  seg("viewSeg", (b) => { S.view = b.dataset.v; });
+  seg("packSeg", (b) => { if (S.pack !== b.dataset.p) reset("hiker"); S.pack = b.dataset.p; }); seg("lookSeg", (b) => { S.look = +b.dataset.l; });
+  seg("waySeg", (b) => { if (S.way !== b.dataset.w) reset("night"); S.way = b.dataset.w; }); seg("tSeg", (b) => { S.T = b.dataset.t; });
+  seg("spSeg", (b) => { if (S.sp !== b.dataset.s) reset("halt"); S.sp = b.dataset.s; }); seg("ordSeg", (b) => { if (S.ord !== b.dataset.o) reset("halt"); S.ord = b.dataset.o; });
+  seg("hikerGuess", (b) => { if (G.hiker.guess) return; G.hiker.guess = b.dataset.g; hikerTell(); });
+  seg("nightGuess", (b) => { if (G.night.guess) return; G.night.guess = b.dataset.g; nightTell(); });
+  seg("haltGuess", (b) => { if (G.halt.guess) return; G.halt.guess = b.dataset.g; haltTell(); });
+  $("hikerShow").addEventListener("click", () => { G.hiker.shown = true; render(); });
+  ["night", "halt"].forEach((k) => { $(k + "Show").addEventListener("click", () => walkClick(k));
+    $(k + "Pace").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; PACE[k] = +b.dataset.p; walkButtons(); }); });
+  $("keepBtn").addEventListener("click", () => { rival = { sp: S.sp, ord: S.ord }; $("dropBtn").hidden = false; $("rivalRead").textContent = `B: ${HNAME(rival.sp, rival.ord)}`; render(); });
+  $("dropBtn").addEventListener("click", () => { rival = null; $("dropBtn").hidden = true; $("rivalRead").textContent = ""; render(); });
+  window.addEventListener("resize", () => render());
+  window.__room14 = { set: (o) => { const b = { pack: S.pack, way: S.way, sp: S.sp, ord: S.ord }; Object.assign(S, o); if (S.pack !== b.pack) reset("hiker"); if (S.way !== b.way) reset("night"); if (S.sp !== b.sp || S.ord !== b.ord) reset("halt"); render(); },
+    show: (k) => { if (k === "hiker") G.hiker.shown = true; else walkEnd(k); render(); }, layout: (k) => LAY[k], walkTo: (k, i) => { const w = walkGet(k); stopWalk(k); w.i = i; render(); return LAY[k + "Road"]; }, keep: () => $("keepBtn").click(), drop: () => $("dropBtn").click(), race: () => $("raceSay").textContent };
+
+  // ---------------- Learn ----------------
+  const go = (o, show) => () => { window.__room14.set(o); if (show) window.__room14.show(show); };
+  const LESSONS = [
+    { title: "1. The hiker pays for looking up", steps: [
+      { ask: "The heaviest pack tried, four tenths of his weight: does he hold a steeper pull looking up every two fall times, or every half?", go: go({ view: "hiker", pack: "0.4", look: 4 }, "hiker"), choices: ["every half", "every two"],
+        right: () => (E.steep["0.4"][4] > E.steep["0.4"][0] ? 1 : 0), show: () => `Every two: ${fx(E.steep["0.4"][4], 3)} against ${fx(E.steep["0.4"][0], 3)}, and ${fx(E.steep["0.0"][4], 3)} with no pack. Each look sets his balance back, so fewer looks cost less.` },
+      { ask: "Then why not look even less often, every three or four fall times?", go: go({ view: "hiker", pack: "0.0", look: 6 }, "hiker"), choices: ["he holds a steeper pull still", "he loses the path"],
+        right: () => (PACKS.every((p) => [6, 7].every((j) => E.steep[p][j] === null)) ? 1 : 0), show: () => `He loses the path: at three and four fall times fewer than half the hikers hold even on the flat, pack or no pack, and at two and a half the steepest pull held falls to ${fx(E.steep["0.0"][5], 3)}. Look as rarely as the path allows, and no rarer.` },
+      { ask: "Over twenty settings of pack and look, is the pull lost about the pack's shift times the share of time spent looking, the look's average?", go: go({ view: "hiker", pack: "0.4" }), choices: ["yes, a slope near 1", "no, much more", "no, much less"],
+        right: () => (E2.all > 0.9 && E2.all < 1.1 ? 0 : E2.all >= 1.1 ? 1 : 2), show: () => `Yes: a slope of ${pf(E2.all, ".4f")} through the twenty points, ${pf(Math.min(...Object.values(E2.slope)), ".3f")} to ${pf(Math.max(...Object.values(E2.slope)), ".3f")} pack by pack. While a look is quick, a balancing body pays it at its average.` } ] },
+    { title: "2. Following the man ahead in the dark", steps: [
+      { ask: "A metre apart, each walker follows by sight, easing gently toward the man ahead's speed, a tenth of a second late. Does anyone stop?", go: go({ view: "night", way: "SIGHT|0.1" }, "night"), choices: ["yes", "no"],
+        right: () => (nightRow(N, "SIGHT|0.1").stop > 0 ? 0 : 1), show: () => { const r = nightRow(N, "SIGHT|0.1"); return `Yes: ${r.stop} of 30 stop, and somewhere a man is pressed to half a metre, into the back of the man ahead. Following gently does not hold a tight column.`; } },
+      { ask: "Now each matches the man ahead's speed firmly, the way a hand on him feels it at once, still a tenth of a second late. How close does anyone come?", go: go({ view: "night", way: "TOUCH|0.1" }, "night"), choices: ["to the half-metre floor", "no closer than about 0.8 m"],
+        right: () => (nightRow(N, "TOUCH|0.1").closest > 0.7 ? 1 : 0), show: () => { const r = nightRow(N, "TOUCH|0.1"), r3 = nightRow(N, "TOUCH|0.3"); return `No closer than ${fx(r.closest, 3)} m, and nobody stops; three tenths of a second late, still nobody stops, the closest ${fx(r3.closest, 3)} m. Closeness does not steady a column; matching speed does.`; } },
+      { ask: "Reading the cat's eyes with a small error, up to what look-time does nobody stop?", go: go({ view: "eyes", T: "0.13" }), choices: ["0.05 s", "0.13 s", "0.15 s"],
+        right: () => { const e = Q.rows.filter((r) => r.stop === 0).map((r) => +r.T).reduce((a, b) => Math.max(a, b), 0); return Math.abs(e - 0.13) < 1e-9 ? 1 : Math.abs(e - 0.05) < 1e-9 ? 0 : 2; },
+        show: () => `0.13 s: at 0.14 s one walker stops and at 0.15 s four. The first run, with the faulty limit, put the edge at 0.09 s. Prompt beats accurate, but a late read needs a small error to grow from.` } ] },
+    { title: "3. A halt down the line", steps: [
+      { ask: "A metre apart, the head stops dead for ten seconds and the halt is passed back man to man. How long does the thirtieth man stand?", go: go({ view: "halt", sp: "fixed 1 m", ord: "passed man to man" }, "halt"), choices: ["about ten seconds, like the head", "much longer", "hardly at all"],
+        right: () => { const s = H["fixed 1 m|passed man to man"].held[7][0]; return s > 20 ? 1 : s > 8 ? 0 : 2; }, show: () => { const R = H["fixed 1 m|passed man to man"]; return `Much longer: ${fx(R.held[7][0], 2)} s, broken into ${R.held[7][1]} separate halts, and somewhere a man is pressed to half a metre. The halt grows as it travels.`; } },
+      { ask: "The same halt ordered at once and heard by every man: how long does each stand?", go: go({ view: "halt", sp: "fixed 1 m", ord: "ordered at once" }, "halt"), choices: ["ten seconds each", "longer down the line"],
+        right: () => (H["fixed 1 m|ordered at once"].held.every(([s]) => Math.abs(s - 10) < 0.005) ? 0 : 1), show: () => `Ten seconds each, exactly, and no gap closes: the closest stays ${fx(H["fixed 1 m|ordered at once"].closest, 3)} m. A halt heard by all keeps a tight column whole.` },
+      { ask: "A loose column keeping a time gap of a second and a half, the halt passed back: from which walker on does nobody stop?", go: go({ view: "halt", sp: "time gap 1.5 s", ord: "passed man to man" }, "halt"), choices: ["nobody escapes it", "from the tenth man on"],
+        right: () => { const R = H["time gap 1.5 s|passed man to man"]; return [3, 4, 5, 6, 7].every((i) => R.held[i][0] === 0) ? 1 : 0; }, show: () => { const R = H["time gap 1.5 s|passed man to man"]; return `From the tenth man on: the first behind the head stands ${fx(R.held[1][0], 2)} s and the fifth ${fx(R.held[2][0], 2)} s, each spending the room his time gap gave him.`; } } ] },
+  ];
+  const ANS = {};
+  function lessonsDraw() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => { const hh = document.createElement("h3"); hh.textContent = L.title; box.appendChild(hh);
+      L.steps.forEach((st, si) => { const id = `${li}.${si}`, d = document.createElement("div"); d.style.margin = "8px 0 14px";
+        d.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p></p><div class="choices"></div><div class="answer" hidden></div>`; d.querySelector("p").textContent = st.ask;
+        const cs = d.querySelector(".choices"), an = d.querySelector(".answer");
+        const setb = document.createElement("button"); setb.type = "button"; setb.className = "btn"; setb.textContent = "Set the picture"; setb.addEventListener("click", st.go); cs.appendChild(setb);
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { st.go(); if (ANS[id] !== undefined) return; ANS[id] = ci; cs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            const ok = ci === st.right(); an.hidden = false; an.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Right." : "Not this time."}</span> `; an.appendChild(document.createTextNode(st.show())); score(); });
+          cs.appendChild(b); });
+        box.appendChild(d); }); });
+  }
+  function score() { const ids = Object.keys(ANS); let r = 0; ids.forEach((id) => { const [li, si] = id.split(".").map(Number); if (ANS[id] === LESSONS[li].steps[si].right()) r++; });
+    $("score").textContent = ids.length ? `your guesses: ${r} of ${ids.length} right` : "your guesses: none yet"; }
+  window.__room14.lessons = () => LESSONS.map((L) => L.steps.map((st) => ({ ask: st.ask, right: st.right(), show: st.show() })));
+
+  // ---------------- Build ----------------
+  function buildDraw() {
+    ACC.rows.forEach((row) => { const tr = document.createElement("tr"); row.forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); $("rowBody").appendChild(tr); });
+    $("rowNote").textContent = "The four rows as the book's knob register gives them today. The room's check read their claims and their paragraphs' against the data on 8 November, with their twins in the reader's edition; every claim of the four rows held. " + ACC.missNote;
+  }
+
+  // ---------------- Check ----------------
+  function factsDraw() {
+    const box = $("facts"); box.innerHTML = "";
+    ACC.facts.forEach((f) => { const d = document.createElement("div"); d.className = "fact"; const v = f.v.toLowerCase();
+      d.innerHTML = `<span><span class="pill ${v === "held" ? "held" : v === "missed" ? "missed" : "wait"}"></span></span><span></span>`; d.querySelector(".pill").textContent = f.v; d.children[1].textContent = `${f.label} ${f.text}${f.planted ? " (a planted check)" : ""} · ${f.run}`; box.appendChild(d); });
+    $("stamps").textContent = `The room's check: ${ACC.check.run}, its json md5 ${ACC.check.json_md5}. LIMIT_AUDIT's json md5 ${ACC.la_md5}; the five runs' tables read from their run files, md5s ${ACC.md5s.join("; ")}. The verdicts above are the runs of record's own; LIMIT_AUDIT's pairs, in the self-check above, show which of them its repair changed. The room's check missed one judgement, as said aloud before it ran: two sentences said more than the data gives (the Loop Atlas's misses, row 622).`;
+    const mb = $("mapBody"); mb.innerHTML = "";
+    ACC.claims.forEach((c) => { const tr = document.createElement("tr"); [c.agrees ? "agrees" : "does not", c.text, c.where + (c.twin ? " (twin)" : ""), c.rule, c.data].forEach((x, i) => { const td = document.createElement("td"); if (i === 0) { td.innerHTML = `<span class="pill ${c.agrees ? "held" : "missed"}"></span>`; td.firstChild.textContent = x; } else td.textContent = x; tr.appendChild(td); }); mb.appendChild(tr); });
+    $("mapNote").textContent = `${ACC.claims.filter((c) => c.agrees).length} of ${ACC.claims.length} claims agree, as the check read them on 8 November (${ACC.claims.filter((c) => !c.twin).length} as registered and ${ACC.claims.filter((c) => c.twin).length} their twins in the book's other text and the reader's edition). ` + ACC.missNote;
+  }
+  const CK = { res: null, running: false };
+  function checkDraw() {
+    const res = CK.res, rows = (res || []).map((r) => `<tr><td></td><td class="num">${r.n}</td><td class="num">${r.n - r.diff.length}</td><td class="num">${r.diff.length}</td><td><span class="pill ${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</span></td></tr>`);
+    $("checkBody").innerHTML = rows.join(""); [...$("checkBody").querySelectorAll("tr")].forEach((tr, i) => { tr.firstChild.textContent = res[i].name; });
+    const diffs = (res || []).flatMap((r) => r.diff);
+    $("diffWrap").hidden = diffs.length === 0; $("diffBody").innerHTML = ""; diffs.forEach((d) => { const tr = document.createElement("tr"); d.forEach((x) => { const td = document.createElement("td"); td.textContent = x; td.style.fontFamily = "var(--f-num)"; tr.appendChild(td); }); $("diffBody").appendChild(tr); });
+    if (!res) return; const n = res.reduce((a, r) => a + r.n, 0), ok = res.every((r) => r.ok) && n === 111;
+    $("checkFace").textContent = ok ? "passed" : "FAILED"; $("checkFace").className = "facecheck" + (ok ? " ok" : " bad");
+    $("selfState").textContent = ok ? `self-check passed: LIMIT_AUDIT's 101 lines and the walk's 10, the same` : "self-check FAILED: see the Check style"; document.body.dataset.selftest = ok ? "pass" : "fail";
+  }
+  function walkLines() {   // the tool's walk, run here, its lines printed as the night's and the halt's tools print theirs
+    const L = [];
+    for (const [way, k, c, dl] of [["SIGHT", "0.25", "0.5", "0.1"], ["TOUCH", "0.25", "3.0", "0.1"], ["TOUCH", "0.25", "3.0", "0.3"]]) {
+      const r = columnWalk({ k: +k, c: +c, delay: +dl, hgap: 0.0, d0: 1.0, T: 600.0, readFrom: 120.0, word: null, lead: "night", every: 0 }); let st = 0; for (let i = 1; i <= 30; i++) if (r.vmin[i] <= 1e-12) st++;
+      L.push(`   ${way} k ${k} c ${c} delay ${dl}: ${pf(st, "2d")} stop; closest ${pf(r.gapmin, ".3f")}; floor ${r.gapmin <= 0.5 + 1e-9 ? "yes" : "no"}; tail range ${pf(r.vmax[30] - r.vmin[30], ".3f")}`);
+      L.push("      speed range by walker (every fifth): " + [0, 5, 10, 15, 20, 25, 30].map((i) => `${i}: ${pf(r.vmax[i] - r.vmin[i], ".2f")}`).join(", ")); }
+    for (const [name, word, h] of [["fixed 1 m, passed man to man", null, 0.0], ["fixed 1 m, ordered at once", 0.0, 0.0], ["time gap 1.5 s, passed man to man", null, 1.5], ["time gap 1.5 s, ordered at once", 0.0, 1.5]]) {
+      const r = columnWalk({ k: 0.25, c: 0.5, delay: 0.2, hgap: h, d0: 1.0, T: 120.0, readFrom: null, word, lead: "halt", every: 0 });
+      L.push(`   ${name}: halted (s) and halts, walkers 0 (the head), 1, 5, 10, 15, 20, 25, 30: ` + WALK.map((i) => `${pf(r.held[i], ".2f")} (${r.halts[i]})`).join("; ") + `; closest gap ${pf(r.closest, ".3f")} m`); }
+    return L;
+  }
+  const TOOLNAME = { MORTAR_SPACING: "the day column", NIGHT_SPACING: "the night column", CATS_EYES: "the cat's eyes", QUICK_READ: "the quick read", HALT_ORDER: "the halt" };
+  function selfCheck() {
+    if (CK.running) return; CK.running = true; delete document.body.dataset.selftest; const t0 = performance.now();
+    const G2 = genLines(ROOM.limit_audit), res = [];
+    for (const [part, want] of G2.K2PLAN) { const a = G2.MINE[part], rec = ACC.records[part], diff = [], t = part.replace(/_(head|pairs)$/, "");
+      a.forEach((l, i) => { if (l !== rec[i]) diff.push([`${part} ${i + 1}`, rec[i] === undefined ? "(none)" : rec[i], l]); }); if (rec.length !== a.length) diff.push([`${part}: the count`, String(rec.length), String(a.length)]);
+      res.push({ name: `${t}, ${TOOLNAME[t]}: ${part.endsWith("_head") ? "what changed" : "its changed lines, record and fixed"} (${want} line${want === 1 ? "" : "s"})`, n: a.length, diff, ok: diff.length === 0 && a.length === want }); }
+    const WL = walkLines(), wd = []; WL.forEach((l, i) => { if (l !== ACC.walk.table[i]) wd.push([`the walk ${i + 1}`, ACC.walk.table[i], l]); });
+    res.push({ name: "the walk, this page's engine: the night's three ways and the four halts against the room's corrected lines (10 lines)", n: WL.length, diff: wd, ok: wd.length === 0 && WL.length === 10 });
+    CK.res = res; CK.running = false; $("checkTick").textContent = `done in ${fx((performance.now() - t0) / 1000, 2)} s`; checkDraw();
+  }
+  $("checkBtn").addEventListener("click", selfCheck);
+  window.__room14.check = () => CK.res;
+
+  // ---------------- styles ----------------
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.style;
+    $("styleSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); render(); });
+  $("readText").textContent = ACC.read;
+  reset("hiker"); reset("night"); reset("halt"); lessonsDraw(); buildDraw(); factsDraw(); render();
+  setTimeout(selfCheck, 50);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

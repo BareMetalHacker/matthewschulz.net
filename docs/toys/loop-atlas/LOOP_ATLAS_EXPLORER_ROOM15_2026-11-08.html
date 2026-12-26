@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The First Swimmer and Its Faces</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 15, in the family look of rooms 1 to 14: one working column, a style bar on top, the picture shared by every style, each style's panel below. A data room: nothing is run again here; every number is the runs' own, carried in whole, and the lines the runs printed are printed again in the browser by the room's check's own code, carried in by text. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --s4: #8a5cc2; --pass: #1baf7a; --fail: #d0453a;
+  --c-cal: #7c7a74; --c-fix: #e0782e; --c-learn: #2a78d6; --c-rec: #b9b7ae;
+  --c-q: #b9a0de; --c-m: #8a5cc2; --c-l: #4e2585;
+  --c-catch: #1baf7a; --c-waste: #e0782e;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+    --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec; --c-rec: #55534d;
+    --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+    --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+  --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec; --c-rec: #55534d;
+  --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+  --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+header blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--axis); color: var(--ink-2); font-style: italic; max-width: 72ch; }
+header blockquote cite { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.toy span { max-width: 96ch; }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.view[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 15 · the first swimmer and its faces · told in chapter 5</div>
+    <h1>The first swimmer and its faces</h1>
+    <p>At the sink a flat hand swept sideways pushes back hard, and an edge-on hand slips through. In the Loop Atlas's swimmers that difference is one number for each piece, its grip ratio: how much harder it is to drag the piece sideways than along its length, 2 for a thin round rod. Bear asked what happens when a body changes the faces it presents to the water. The first swimmer is three equal pieces joined by two hinges that swing a quarter cycle apart; here one piece or more is given a broad face of grip 6 and the others left round, and the runs say what each body buys.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Travel is the distance the swimmer goes in one lap of its hinges, in body lengths; work is what the water takes from it in that lap, in the toy's units; the broad face's grip of 6 is assumed. Every number on this page is FACE_ALONG's own, carried in whole from its json; nothing is run again here.</span></div>
+  </header>
+
+  <section class="card" aria-label="The picture">
+    <div class="head"><h2 id="picTitle"></h2><span class="readout" id="picRun">FACE_ALONG 20261017_070629</span></div>
+    <div class="bar" style="margin-bottom:10px"><div class="group"><span class="label">Look at</span><div class="seg" id="viewSeg">
+      <button type="button" data-v="bodies">the six bodies</button><button type="button" data-v="sweeps">how broad</button></div></div></div>
+
+    <div class="view" id="view-bodies">
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">The body</span><div class="seg" id="bodySeg"></div></div></div>
+      <canvas id="swimCv" aria-label="The first swimmer's three pieces, each drawn round or broad as the body chosen has them: a picture of the faces, not of the run's motion"></canvas>
+      <div class="bar" style="margin:8px 0"><div class="group"><span class="label">Measure</span><div class="seg" id="measSeg">
+        <button type="button" data-m="travel">travel a lap</button><button type="button" data-m="work">work a lap</button><button type="button" data-m="tw">travel for the work</button></div></div></div>
+      <canvas id="bodyCv" aria-label="The six bodies, the measure chosen each a bar on one ruler, the round body's dashed across"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label" id="bodyAsk"></span><div class="seg" id="bodyGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn" id="bodyShow">Show me</button><span class="readout" id="bodyRead" aria-live="polite"></span></div>
+      <div class="bar" style="margin:4px 0 0"><div class="group"><span class="label">A rival</span><button type="button" class="btn" id="keepBtn">Keep this body as B</button><button type="button" class="btn" id="dropBtn" hidden>Drop B</button><span class="readout" id="rivalRead"></span></div></div>
+      <p class="verdict" id="raceSay" aria-live="polite"></p>
+    </div>
+
+    <div class="view" id="view-sweeps" hidden>
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">Grip of the broadened pieces</span><div class="seg" id="ratioSeg"></div></div></div>
+      <canvas id="sweepCv" aria-label="Travel a lap as the end pieces' grip is swept from 1 to 10 with the middle round, and as the middle's is swept with the ends round"></canvas>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="note" id="picNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the run this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: set it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets the picture for you and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The book's knob register: the row this room reads, as it stands</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>Machine</th><th>Knob</th><th>Set it</th><th>What it trades</th><th>Told in</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note" id="rowNote"></p>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the run of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every number in the pictures is the run's own, carried in this page from its json. Before you trust them, the page prints again, from that data, the 11 untimed lines the run printed from its cases, with Python's widths and roundings, by the room's check's own code, and holds each to the line of record, character for character.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>the run's lines printed again</th><th>count</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The book's claims on the faces, as the room's check read them</h2></div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>the text said</th><th>where</th><th>read as</th><th>the data</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+      <p class="note" id="mapNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the run, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"face":{"bodies":{"round 2,2,2":{"ratios":[2,2,2],"travel":-0.02779715453927628,"travel_600":-0.027798581745613726,"work":0.13747520399760213,"travel_per_work":-0.20219758713550354},"broad head 6,2,2":{"ratios":[6,2,2],"travel":-0.04091266019838152,"travel_600":-0.04091332096175687,"work":0.2074819176642443,"travel_per_work":-0.19718663032885622},"broad middle 2,6,2":{"ratios":[2,6,2],"travel":-0.0531663522013609,"travel_600":-0.053168217629780024,"work":0.18929749147395275,"travel_per_work":-0.2808613668748831},"broad tail 2,2,6":{"ratios":[2,2,6],"travel":-0.040337232993753636,"travel_600":-0.0403396975060305,"work":0.20748191766424434,"travel_per_work":-0.194413245490766},"broad ends 6,2,6":{"ratios":[6,2,6],"travel":-0.06478600547789559,"travel_600":-0.06478729005565331,"work":0.29680715970095894,"travel_per_work":-0.21827642413737325},"all broad 6,6,6":{"ratios":[6,6,6],"travel":-0.11913541705506481,"travel_600":-0.11913720331118821,"work":0.38417597615721394,"travel_per_work":-0.31010636908308853}},"ends_sweep":{"1":-0.009493541167483133,"1.5":-0.019795039128461367,"2":-0.02779715453927628,"3":-0.04000963588383749,"5":-0.057593205167941364,"8":-0.07757041757233762,"10":-0.0890262863230078},"middle_sweep":{"1":-0.012368416189371512,"1.5":-0.020954646226509666,"2":-0.02779715453927628,"3":-0.03787966660053249,"5":-0.0496604288998741,"8":-0.05756048127371416,"10":-0.059834413064059455},"parent_lap":-0.02779715453927628,"patched_lap":-0.02779715453927628,"record":{"1.0":"0.0000","1.5":"0.0144","2.0":"0.0283","5.0":"0.1006","30.0":"0.3857"},"m1":1.7981463282801258e-06,"m1_600":4.628310131260527e-07,"head_less_tail":{"300":0.0005754272046278874,"600":0.0005736234557263686,"1200":0.0005731662299992557},"m2_largest_change":6.109770289031147e-05,"m3_gap":0.0},"sweep_order":["1","1.5","2","3","5","8","10"]}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_FACE_CHECK 20261108_202547", "json_md5": "1047ba06130f2598064198068348c6b9"}, "records": {"m1": ["   M1: every link at ratio 1: travel +1.798e-06 at 300 steps, +4.628e-07 at 600 (ratio 3.885)"], "m2": ["   M2: the largest change of a body's travel from 300 to 600 steps a lap: 0.0061 per cent"], "bodies": ["   round 2,2,2           -0.027797   work 0.13748   travel per work -0.20220", "   broad head 6,2,2      -0.040913   work 0.20748   travel per work -0.19719", "   broad middle 2,6,2    -0.053166   work 0.18930   travel per work -0.28086", "   broad tail 2,2,6      -0.040337   work 0.20748   travel per work -0.19441", "   broad ends 6,2,6      -0.064786   work 0.29681   travel per work -0.21828", "   all broad 6,6,6       -0.119135   work 0.38418   travel per work -0.31011"], "ends": ["   1: -0.00949   1.5: -0.01980   2: -0.02780   3: -0.04001   5: -0.05759   8: -0.07757   10: -0.08903"], "middle": ["   1: -0.01237   1.5: -0.02095   2: -0.02780   3: -0.03788   5: -0.04966   8: -0.05756   10: -0.05983"], "head_tail": ["Broad head less broad tail, in size, at 300, 600 and 1,200 steps a lap: +5.754e-04, +5.736e-04, +5.732e-04"]}, "claims": [{"where": "the paragraph", "text": "The round body travels 0.0278 body lengths a lap", "rule": "the round body's travel, in size, at four places", "agrees": true, "data": "0.0278", "twin": false, "found": true}, {"where": "the row", "text": "the round body 0.0278 body lengths a lap", "rule": "the round body's travel, in size, at four places", "agrees": true, "data": "0.0278", "twin": true, "found": true}, {"where": "ch05", "text": "The round body travels 0.0278 body lengths a lap", "rule": "the round body's travel, in size, at four places", "agrees": true, "data": "0.0278", "twin": true, "found": true}, {"where": "the paragraph", "text": "A broad middle carries it 0.0532, broad ends 0.0648, and broad faces on all three pieces 0.1191, almost twice the ends", "rule": "at four places, and all broad over the broad ends within 1.7 to 2.0", "agrees": true, "data": "0.0532, 0.0648, 0.1191; all over ends 1.839", "twin": false, "found": true}, {"where": "the row", "text": "broad middle 0.0532, broad ends 0.0648, all broad 0.1191", "rule": "at four places", "agrees": true, "data": "0.0532, 0.0648, 0.1191; all over ends 1.839", "twin": true, "found": true}, {"where": "ch05", "text": "A broad middle carries it 0.0532, broad ends 0.0648, and broad faces on all three pieces 0.1191", "rule": "at four places", "agrees": true, "data": "0.0532, 0.0648, 0.1191; all over ends 1.839", "twin": true, "found": true}, {"where": "the paragraph", "text": "the three faces together buy 1.79 times the sum of what each buys alone", "rule": "all broad's gain over the round body against the sum of the broad head's, middle's and tail's gains, at two places", "agrees": true, "data": "all broad's gain 0.091338 against 0.051025: 1.7901", "twin": false, "found": true}, {"where": "the row", "text": "1.79 times the single faces' gains added", "rule": "all broad's gain over the round body against the sum of the broad head's, middle's and tail's gains, at two places", "agrees": true, "data": "all broad's gain 0.091338 against 0.051025: 1.7901", "twin": true, "found": true}, {"where": "ch05", "text": "the three faces together buy 1.79 times the sum of what each buys alone", "rule": "all broad's gain over the round body against the sum of the broad head's, middle's and tail's gains, at two places", "agrees": true, "data": "all broad's gain 0.091338 against 0.051025: 1.7901", "twin": true, "found": true}, {"where": "the paragraph", "text": "the broad ends buy only 0.40 of what making every piece broad buys", "rule": "the broad ends' gain over all broad's, at two places", "agrees": true, "data": "0.036989 over 0.091338: 0.4050", "twin": false, "found": true}, {"where": "the knobs", "text": "Broad faces everywhere buy more than the sum of their parts", "rule": "all broad's gain more than the three single faces' gains added", "agrees": true, "data": "all broad's gain 0.091338 against 0.051025: 1.7901", "twin": false, "found": true}, {"where": "the row", "text": "on every piece for more than the parts add up to", "rule": "all broad's gain more than the three single faces' gains added", "agrees": true, "data": "all broad's gain 0.091338 against 0.051025: 1.7901", "twin": true, "found": true}, {"where": "the paragraph", "text": "A broad head carries it 0.0409 and a broad tail 0.0403, 1.4 per cent apart at 300, 600 and 1,200 steps a lap alike", "rule": "at four places; the head's lead over the tail against the head's travel at two significant figures; and its lead at 600 and 1,200 steps within 1 per cent of its lead at 300", "agrees": true, "data": "0.0409, 0.0403; the lead 1.406 per cent; at 600 and 1,200 steps 0.9969 and 0.9961 of the lead at 300", "twin": false, "found": true}, {"where": "the row", "text": "a broad head 1.4 per cent ahead of a broad tail", "rule": "the head's lead over the tail against the head's travel, at two significant figures", "agrees": true, "data": "0.0409, 0.0403; the lead 1.406 per cent; at 600 and 1,200 steps 0.9969 and 0.9961 of the lead at 300", "twin": true, "found": true}, {"where": "ch05", "text": "a broad head carries it 0.0409 and a broad tail 0.0403", "rule": "at four places", "agrees": true, "data": "0.0409, 0.0403; the lead 1.406 per cent; at 600 and 1,200 steps 0.9969 and 0.9961 of the lead at 300", "twin": true, "found": true}, {"where": "the paragraph", "text": "The water takes 0.137 units of work a lap from the round body, 0.189 from the broad middle and 0.297 from the broad ends", "rule": "at three places", "agrees": true, "data": "0.13748, 0.18930, 0.29681", "twin": false, "found": true}, {"where": "the paragraph", "text": "per unit of work the broad middle goes farthest of the single changes, 0.281 body lengths against the round body's 0.202, and all broad goes farther still, 0.310", "rule": "at three places, the broad middle the most of the broad head, middle, tail and ends, and all broad more", "agrees": true, "data": "broad head 0.19719; broad middle 0.28086; broad tail 0.19441; broad ends 0.21828; round 0.20220; all broad 0.31011", "twin": false, "found": true}, {"where": "the row", "text": "per unit of work the broad middle 0.281 against round 0.202 and all broad 0.310", "rule": "at three places", "agrees": true, "data": "broad head 0.19719; broad middle 0.28086; broad tail 0.19441; broad ends 0.21828; round 0.20220; all broad 0.31011", "twin": true, "found": true}, {"where": "ch05", "text": "Per unit of work the broad middle goes farthest of the single changes, 0.281 body lengths against the round body's 0.202, and all broad goes farther still, 0.310", "rule": "at three places, the broad middle the most of the broad head, middle, tail and ends, and all broad more", "agrees": true, "data": "broad head 0.19719; broad middle 0.28086; broad tail 0.19441; broad ends 0.21828; round 0.20220; all broad 0.31011", "twin": true, "found": true}, {"where": "the knobs", "text": "On the ends it buys the most travel; in the middle it buys the most travel for the work", "rule": "of the broad head, middle, tail and ends, the broad ends travel farthest and the broad middle farthest for the work", "agrees": true, "data": "farthest broad ends 6,2,6; farthest for the work broad middle 2,6,2", "twin": false, "found": true}, {"where": "the row", "text": "on the ends for the most travel, in the middle for the most travel for the work", "rule": "of the broad head, middle, tail and ends, the broad ends travel farthest and the broad middle farthest for the work", "agrees": true, "data": "farthest broad ends 6,2,6; farthest for the work broad middle 2,6,2", "twin": true, "found": true}, {"where": "ch05", "text": "broad ends, both end links made broad together, buy the most travel of any single change, a broad middle the most travel for the work, and broad everywhere more than the sum of its parts", "rule": "of the broad head, middle, tail and ends, the broad ends travel farthest and the broad middle farthest for the work; and all broad's gain more than the three single faces' added", "agrees": true, "data": "farthest broad ends 6,2,6; farthest for the work broad middle 2,6,2", "twin": true, "found": true}, {"where": "the knobs", "text": "The ends keep paying as they broaden (0.0576 at grip 5, 0.0890 at 10), while the middle levels off (0.0497 at 5, 0.0598 at 10)", "rule": "the sweeps at four places, and from grip 8 to 10 the ends gaining at least three times what the middle gains", "agrees": true, "data": "ends 0.0576, 0.0890; middle 0.0497, 0.0598; from 8 to 10 the ends gain 0.01146, the middle 0.00227", "twin": false, "found": true}, {"where": "the row", "text": "the ends keep paying to grip 10 (0.0890), the middle levels off (0.0598)", "rule": "as the knob's", "agrees": true, "data": "ends 0.0576, 0.0890; middle 0.0497, 0.0598; from 8 to 10 the ends gain 0.01146, the middle 0.00227", "twin": true, "found": true}], "facts": [{"label": "M0", "text": "(the parent's lap and the record repeated)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": true}, {"label": "M1", "text": "(no grip, no travel)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": true}, {"label": "M2", "text": "(the step test)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": true}, {"label": "M3", "text": "(the work loop repeats the lap)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": true}, {"label": "(F1)", "text": "(broad ends farther than broad middle)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": false}, {"label": "(F1-r)", "text": "(broad middle farther than broad ends)", "v": "MISSED", "run": "FACE_ALONG 20261017_070629", "planted": false}, {"label": "(F2)", "text": "(broad head and broad tail the same, to 1e-4 of the travel)", "v": "MISSED", "run": "FACE_ALONG 20261017_070629", "planted": false}, {"label": "(F3)", "text": "(every body the same way as the round body)", "v": "HELD", "run": "FACE_ALONG 20261017_070629", "planted": false}, {"label": "(F4)", "text": "(broad ends buy at least half of what all broad buys)", "v": "MISSED", "run": "FACE_ALONG 20261017_070629", "planted": false}, {"label": "K1", "text": "(the room's data equals the run's data)", "v": "HELD", "run": "EXPLORER_FACE_CHECK 20261108_202547", "planted": true}, {"label": "K2", "text": "(the run's 11 untimed lines printed again from the room's data)", "v": "HELD", "run": "EXPLORER_FACE_CHECK 20261108_202547", "planted": true}, {"label": "K3", "text": "(every claim of the row and the paragraph agrees with the data; judged, not a lean)", "v": "HELD", "run": "EXPLORER_FACE_CHECK 20261108_202547", "planted": false}], "read": "A hand swept sideways through water pushes hard, and edge-on it slips through. Give a swimmer of three pieces broad faces and it goes farther: broad at both ends, farthest of the single changes; broad in the middle, farthest for the effort; and broad everywhere, farther than all the single changes added together, as if each broad piece gave the others something to push against. Make the ends broader and they keep paying; make the middle broader and it soon stops. The swimmer even has a front: broad at the head, it goes a little farther than broad at the tail, because the bending starts at the head and runs back. And let the end pieces slip more easily than a plain rod, and two thirds of the travel is gone.", "rows": [["First swimmer, three pieces (Bear's faces)", "where a broad face goes, then how broad", "two broad ends for the most travel; one broad face in the middle, which buys the most of any one face and the most travel for the work [corrected 8 November at Bear's word: first 'on the ends for the most travel, in the middle for the most travel for the work']; on every piece for more than the parts add up to", "the round body 0.0278 body lengths a lap; broad middle 0.0532, broad ends 0.0648, all broad 0.1191 (1.79 times the single faces' gains added); per unit of work the broad middle 0.281 against round 0.202 and all broad 0.310; the ends keep paying to grip 10 (0.0890), the middle levels off (0.0598); a broad head 1.4 per cent ahead of a broad tail", "Canopy, 'Bear's faces' (FACE_ALONG 20261017_070629)"]], "fa_md5": "f19e0236bdf76b10a88021862d6d46ac"}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888888";
+  const $ = (id) => document.getElementById(id);
+  // ---------------- carried in by text: the Python-format helpers the check reads from the heat room's check ----------------
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function fe(x, d) {   // Python's {:.de}: d places after the point, an exponent of at least two digits, an exact tie to the even digit
+  const a = Math.abs(x); let s = a.toExponential(d); const full = a.toExponential(100).split("e"), digits = full[0].replace(".", ""), tail = digits.slice(d + 1);
+  if (/^50*$/.test(tail) && +digits[d] % 2 === 0) s = digits[0] + (d > 0 ? "." + digits.slice(1, d + 1) : "") + "e" + full[1];
+  const [m, e] = s.split("e"), en = +e; return (x < 0 || Object.is(x, -0) ? "-" : "") + m + "e" + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(2, "0"); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [>][+][width][.prec](f|d|s|e)
+  const m = /^>?(\+)?(\d+)?(?:\.(\d+))?([fdse])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  if (ty === "d") { if (!Number.isInteger(x)) throw new Error("d of " + x); return String(x).padStart(w); }
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = ty === "e" ? fe(x, pr) : fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+const pyr = (x) => (typeof x === "boolean" ? (x ? "True" : "False") : x === null ? "None" : Number.isInteger(x) ? x.toFixed(1) : String(x));   // Python's str() of a float, a bool or None
+const pylist = (a) => "[" + a.map(pyr).join(", ") + "]";
+  // ---------------- carried in by text: the room's check's own Python repr helper ----------------
+  // Python's repr of a float (json.dump writes floats so)
+function pyfloat(x) {
+  if (x === Infinity) return "inf"; if (x === -Infinity) return "-inf"; if (Number.isNaN(x)) return "nan";
+  if (x === 0) return Object.is(x, -0) ? "-0.0" : "0.0";
+  const [m, ex] = Math.abs(x).toExponential().split("e"), n = +ex, dg = m.replace(".", ""); let s;
+  if (n >= -4 && n < 16) s = n >= 0 ? (dg.length > n + 1 ? dg.slice(0, n + 1) + "." + dg.slice(n + 1) : dg.padEnd(n + 1, "0") + ".0") : "0." + "0".repeat(-n - 1) + dg;
+  else s = dg[0] + (dg.length > 1 ? "." + dg.slice(1) : "") + "e" + (n < 0 ? "-" : "+") + String(Math.abs(n)).padStart(2, "0");
+  return (x < 0 ? "-" : "") + s;
+}
+  // ---------------- carried in by text: the room's check's code for the run's 11 untimed lines ----------------
+  function genLines(F, RS) {   // RS: the sweeps' ratios in the order the run printed them
+  const M = {};
+  M.m1 = [`   M1: every link at ratio 1: travel ${pf(F.m1, "+.3e")} at 300 steps, ${pf(F.m1_600, "+.3e")} at 600 (ratio ${pf(F.m1 / F.m1_600, ".3f")})`];
+  M.m2 = [`   M2: the largest change of a body's travel from 300 to 600 steps a lap: ${pf(100 * F.m2_largest_change, ".4f")} per cent`];
+  M.bodies = Object.entries(F.bodies).map(([k, b]) => `   ${pf(k, "20s")}  ${pf(b.travel, "+.6f")}   work ${pf(b.work, ".5f")}   travel per work ${pf(b.travel / b.work, "+.5f")}`);
+  M.ends = ["   " + RS.map((r) => `${r}: ${pf(F.ends_sweep[r], "+.5f")}`).join("   ")];
+  M.middle = ["   " + RS.map((r) => `${r}: ${pf(F.middle_sweep[r], "+.5f")}`).join("   ")];
+  M.head_tail = ["Broad head less broad tail, in size, at 300, 600 and 1,200 steps a lap: " + ["300", "600", "1200"].map((n) => pf(F.head_less_tail[n], "+.3e")).join(", ")];
+  return M;
+}
+const K2PLAN = [["m1", 1], ["m2", 1], ["bodies", 6], ["ends", 1], ["middle", 1], ["head_tail", 1]];
+
+  const F = ROOM.face, RS = ROOM.sweep_order, B = F.bodies;
+  const KEYS = ["round 2,2,2", "broad head 6,2,2", "broad middle 2,6,2", "broad tail 2,2,6", "broad ends 6,2,6", "all broad 6,6,6"];
+  const NAME = (k) => k.split(" ").slice(0, -1).join(" "), RATIOS = (k) => B[k].ratios;
+  const VAL = { travel: (k) => Math.abs(B[k].travel), work: (k) => B[k].work, tw: (k) => Math.abs(B[k].travel_per_work) };
+  const MAX = { travel: 0.13, work: 0.4, tw: 0.33 }, MNAME = { travel: "travel a lap, body lengths", work: "work a lap, toy units", tw: "travel for each unit of work" }, DP = { travel: 4, work: 3, tw: 3 };
+  const S = { view: "bodies", body: "broad middle 2,6,2", meas: "travel", ratio: "5" };
+  const G = { body: { guess: null, shown: false, told: false } }, SC = { tries: 0, right: 0 };
+  let rival = null; const LAY = {};
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const b = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, b.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function text(g, s, x, y, col, align, base) { g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = base || "alphabetic"; g.fillText(s, x, y); }
+  // A caption broken into lines no wider than the canvas, at the font already set on g.
+  function wrap(g, s, maxW) { const out = []; let cur = ""; s.split(" ").forEach((wd) => { const t = cur ? cur + " " + wd : wd; if (cur && g.measureText(t).width > maxW) { out.push(cur); cur = wd; } else cur = t; }); if (cur) out.push(cur); return out; }
+  const gainOf = (k) => VAL.travel(k) - VAL.travel("round 2,2,2");
+
+  // ---------------- the swimmer: a picture of the faces, not of the run's motion ----------------
+  const wc = $("swimCv");
+  function drawSwim() {
+    // The canvas is sized to the drawing: the caption's lines, then the two end pieces from the top, the middle a drop below them, and its label under it.
+    const w0 = Math.max(240, wc.getBoundingClientRect().width), narrow0 = w0 < 600, L0 = Math.min(narrow0 ? 95 : 150, w0 / 3.6), lo = narrow0 ? 26 : 30;
+    const CAP = "a picture of the faces, not of the run's motion: round pieces thin, broad faces wide", g0 = wc.getContext("2d"); g0.font = "11px " + css("--f-ui"); const cap = wrap(g0, CAP, w0 - 24);
+    const top = 14 * cap.length + 14 + (narrow0 ? 7 : 9), H0 = Math.ceil(top + L0 * Math.sin(0.45) + lo + 10);
+    const { g, w, h } = sizeCanvas(wc, 0, H0, H0), narrow = w < 600, cx = w / 2, L = Math.min(narrow ? 95 : 150, w / 3.6);
+    g.font = "11px " + css("--f-ui"); cap.forEach((s, i) => text(g, s, 12, 14 + 14 * i, css("--muted"), "left", "alphabetic"));
+    const r = RATIOS(S.body), ang = [0.45, 0, -0.45], links = [];
+    let x = cx - L * 1.5 * Math.cos(0.15), y = top;
+    const seg = []; for (let i = 0; i < 3; i++) { const a = ang[i], x2 = x + L * Math.cos(a), y2 = y + L * Math.sin(a); seg.push([x, y, x2, y2]); x = x2; y = y2; }
+    const off = (seg[0][0] + seg[2][2]) / 2 - cx, offy = (seg[0][1] + seg[2][3]) / 2 - top;
+    seg.forEach(([x1, y1, x2, y2], i) => { const broad = r[i] > 2, wd = broad ? (narrow ? 14 : 18) : 5; g.strokeStyle = css(broad ? "--c-fix" : "--c-cal"); g.lineWidth = wd; g.lineCap = "round";
+      g.beginPath(); g.moveTo(x1 - off, y1 - offy); g.lineTo(x2 - off, y2 - offy); g.stroke(); links.push({ i, broad, x: (x1 + x2) / 2 - off, y: (y1 + y2) / 2 - offy, wd }); });
+    g.fillStyle = css("--ink"); seg.slice(1).forEach(([x1, y1]) => { g.beginPath(); g.arc(x1 - off, y1 - offy, 3.5, 0, 2 * Math.PI); g.fill(); });
+    // The middle's name under it; the head's and the tail's set off square to their own piece, on its outer side, so a broad face never covers its name.
+    g.font = "11px " + css("--f-ui"); ["head", "middle", "tail"].forEach((nm, i) => { const k = links[i], s = `${nm}, grip ${r[i]}`;
+      if (i === 1) { k.lx = k.x; k.ly = k.y + (narrow ? 26 : 30); text(g, s, k.lx, k.ly, css("--ink-2"), "center", "alphabetic"); return; }
+      const d = k.wd / 2 + 10, side = i === 0 ? -1 : 1; k.lx = k.x + side * Math.sin(0.45) * d; k.ly = k.y + Math.cos(0.45) * d; text(g, s, k.lx, k.ly, css("--ink-2"), i === 0 ? "right" : "left", "top"); });
+    LAY.swim = { links, body: S.body, w, h, top, lo: narrow ? 26 : 30, cap: cap.length };
+  }
+
+  // ---------------- the six bodies ----------------
+  // One row a body, the measure chosen a bar on one ruler from none (the knob is the body; its bar is what it buys), the round body's value dashed across.
+  // Covered until a guess or Show me. A kept body drawn thin beneath its own row as B.
+  const bc = $("bodyCv");
+  function drawBodies() {
+    const narrow0 = bc.getBoundingClientRect().width < 600, rh = narrow0 ? 40 : 30, H0 = 26 + 6 * rh + 26, { g, w, h } = sizeCanvas(bc, 0, H0, H0), narrow = w < 600, x0 = 12, x1 = w - 12, lab = narrow ? 0 : 150;
+    const bx0 = x0 + lab, bx1 = x1 - 70, M = S.meas, X = (v) => bx0 + (bx1 - bx0) * v / MAX[M], covered = !(G.body.shown || G.body.guess), bh = narrow ? 12 : 14;
+    g.font = "12px " + css("--f-ui"); text(g, MNAME[M], x0, 14, css("--muted"), "left", "alphabetic");
+    const gy0 = 20, gy1 = 20 + 6 * rh; g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.25, 0.5, 0.75, 1].forEach((q) => { const v = MAX[M] * q; g.beginPath(); g.moveTo(X(v), gy0); g.lineTo(X(v), gy1); g.stroke(); text(g, fx(v, 2), X(v), gy1 + 14, css("--muted"), q === 0 ? "left" : q === 1 ? "right" : "center", "middle"); });
+    const rows = [], labs = [];
+    KEYS.forEach((k, i) => { const yc = gy0 + i * rh + (narrow ? 26 : rh / 2), on = k === S.body, v = VAL[M](k);
+      g.font = (on ? "600 " : "") + "12px " + css("--f-ui"); if (narrow) text(g, NAME(k), x0, yc - bh / 2 - 4, css(on ? "--ink" : "--ink-2"), "left", "alphabetic"); else text(g, NAME(k), x0, yc, css(on ? "--ink" : "--ink-2"), "left", "middle");
+      if (covered) { g.strokeStyle = css("--ink-2"); g.setLineDash([3, 3]); g.lineWidth = 1; g.strokeRect(bx0, yc - bh / 2, bx1 - bx0, bh); g.setLineDash([]); text(g, "?", (bx0 + bx1) / 2, yc + 1, css("--ink-2"), "center", "middle"); rows.push({ key: k, covered: true }); return; }
+      const col = k === "round 2,2,2" ? "--c-cal" : "--c-fix"; g.fillStyle = css(col); g.globalAlpha = on ? 1 : 0.55; g.fillRect(bx0, yc - bh / 2, X(v) - bx0, bh); g.globalAlpha = 1;
+      if (on) { g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.strokeRect(bx0 + 0.75, yc - bh / 2 + 0.75, Math.max(0, X(v) - bx0 - 1.5), bh - 1.5); }
+      labs.push([fx(v, DP[M]), X(v) + 6, yc + 1]);
+      if (rival && rival === k) { g.fillStyle = css("--s4"); g.fillRect(bx0, yc + bh / 2 + 2, X(v) - bx0, 3); }
+      rows.push({ key: k, v, x0: bx0, x: X(v), y: yc, h: bh, col, on }); });
+    if (!covered) { const rv = VAL[M]("round 2,2,2"); g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(X(rv), gy0); g.lineTo(X(rv), gy1); g.stroke(); g.setLineDash([]); }
+    // The values written last, each on a margin of the card's own colour, so the dashed line never runs through a number.
+    g.font = "12px " + css("--f-num"); g.lineJoin = "round"; labs.forEach(([s, x, y]) => { g.strokeStyle = css("--surface"); g.lineWidth = 4; g.textAlign = "left"; g.textBaseline = "middle"; g.strokeText(s, x, y); text(g, s, x, y, css("--ink"), "left", "middle"); });
+    LAY.bodies = { rows, X0: bx0, X1: bx1, max: MAX[M], meas: M, covered, ref: X(VAL[M]("round 2,2,2")) };
+  }
+
+  // ---------------- how broad: the two sweeps ----------------
+  const sc = $("sweepCv");
+  function drawSweeps() {
+    const narrow0 = sc.getBoundingClientRect().width < 600, { g, w, h } = sizeCanvas(sc, 0.45, narrow0 ? 280 : 300, 400), XM = 10, YM = 0.1;
+    g.font = "12px " + css("--f-ui"); const cap = wrap(g, "travel a lap as the broadened pieces' grip grows, the other pieces round", w - 52 - 16);
+    const m = { l: 52, r: 16, t: 16 + 14 * cap.length, b: 40 };
+    const X = (r) => m.l + (w - m.l - m.r) * r / XM, Y = (v) => h - m.b - (h - m.t - m.b) * v / YM;
+    cap.forEach((s, i) => text(g, s, m.l, 14 + 14 * i, css("--muted"), "left", "alphabetic"));
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.025, 0.05, 0.075, 0.1].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, fx(v, 3), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    [1, 2, 4, 6, 8, 10].forEach((r) => text(g, String(r), X(r), h - m.b + 14, css("--muted"), "center", "middle"));
+    text(g, "grip ratio →", w - m.r, h - 4, css("--muted"), "right", "alphabetic");
+    const lines = { ends: [], middle: [] }, labels = {};
+    [["ends", F.ends_sweep, "--c-fix"], ["middle", F.middle_sweep, "--c-learn"]].forEach(([nm, D, col]) => { g.strokeStyle = css(col); g.lineWidth = 2; g.beginPath();
+      RS.forEach((r, i) => { const x = X(+r), y = Y(Math.abs(D[r])); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+      RS.forEach((r) => { const x = X(+r), y = Y(Math.abs(D[r])), on = r === S.ratio; g.fillStyle = css(col); g.beginPath(); g.arc(x, y, on ? 5.5 : 3.5, 0, 2 * Math.PI); g.fill(); lines[nm].push({ r, v: Math.abs(D[r]), px: x, py: y, on }); });
+      // Each curve's name ends at its last point, above the rising end pieces' curve and below the middle's, set clear of the curve along the whole width of the words.
+      const last = RS[RS.length - 1], lab = nm === "ends" ? "the end pieces broadened" : "the middle broadened"; g.font = "11px " + css("--f-ui");
+      const xr = X(+last) - 4, xl = xr - g.measureText(lab).width, yAt = (px) => { for (let i = 1; i < RS.length; i++) { const xa = X(+RS[i - 1]), xb = X(+RS[i]); if (px <= xb) { const t = Math.max(0, (px - xa) / (xb - xa)); return Y(Math.abs(D[RS[i - 1]])) + t * (Y(Math.abs(D[RS[i]])) - Y(Math.abs(D[RS[i - 1]]))); } } return Y(Math.abs(D[last])); };
+      const ya = yAt(xl), yb = Y(Math.abs(D[last])), base = nm === "ends" ? Math.min(ya, yb) - 10 : Math.max(ya, yb) + 14;
+      text(g, lab, xr, base, css(col), "right", "alphabetic"); labels[nm] = { xl, xr, base }; });
+    g.strokeStyle = css("--ink"); g.lineWidth = 1; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X(2), m.t); g.lineTo(X(2), h - m.b); g.stroke(); g.setLineDash([]);
+    g.font = "11px " + css("--f-ui"); text(g, "round, 2", X(2) + 4, m.t + 10, css("--ink"), "left", "alphabetic");
+    LAY.sweeps = { lines, labels, m, w, h, XM, YM };
+  }
+
+  // ---------------- words ----------------
+  function words() {
+    $("picTitle").textContent = S.view === "bodies" ? "The six bodies" : "How broad: the end pieces' grip and the middle's";
+    let v = "", note = "", leg = "";
+    if (S.view === "bodies") {
+      const k = S.body, cov = !(G.body.shown || G.body.guess);
+      v = cov ? `The ${NAME(k)} body: guess, or press Show me.` : `The ${NAME(k)} body travels ${fx(VAL.travel(k), 4)} body lengths a lap for ${fx(VAL.work(k), 3)} units of work, ${fx(VAL.tw(k), 3)} for each unit, against the round body's ${fx(VAL.travel("round 2,2,2"), 4)} for ${fx(VAL.work("round 2,2,2"), 3)}, ${fx(VAL.tw("round 2,2,2"), 3)}.`;
+      note = `Six bodies, each a set of grips for the head, the middle and the tail. Broad ends carry the swimmer farthest of the bodies short of all broad, and a broad middle farthest for the work; broad faces on all three pieces buy ${pf(gainOf("all broad 6,6,6") / (gainOf("broad head 6,2,2") + gainOf("broad middle 2,6,2") + gainOf("broad tail 2,2,6")), ".2f")} times what the three single faces buy added. The swimmer has a front: a broad head goes a little farther than a broad tail, because the bending runs from head to tail. The round body's value is dashed across.`;
+      leg = `<span><i style="background:var(--c-cal)"></i>the round body</span><span><i style="background:var(--c-fix)"></i>a body with broad faces</span><span><i style="background:transparent;width:0;height:12px;border-radius:0;border-left:2px dashed var(--ink);margin-left:5px;margin-right:11px"></i>the round body's value, dashed across</span>` + (rival ? `<span><i style="background:var(--s4)"></i>B</span>` : "");
+    } else {
+      const r = S.ratio; v = `At grip ${r}: the end pieces broadened, ${fx(Math.abs(F.ends_sweep[r]), 4)} body lengths a lap; the middle broadened, ${fx(Math.abs(F.middle_sweep[r]), 4)}.`;
+      note = "The end pieces keep paying as they broaden; the middle levels off. Below grip 2 a piece slips sideways more easily than a round rod, and the swimmer goes less far. The two curves meet at 2, where every piece is round.";
+      leg = `<span><i style="background:var(--c-fix)"></i>the end pieces broadened</span><span><i style="background:var(--c-learn)"></i>the middle broadened</span>`;
+    }
+    $("verdict").textContent = v; $("picNote").textContent = note; $("legend").innerHTML = leg;
+    $("lookSay").textContent = `The round swimmer travels ${fx(VAL.travel("round 2,2,2"), 4)} body lengths a lap. Give its middle a broad face and it travels ${fx(VAL.travel("broad middle 2,6,2"), 4)}; its two end pieces, ${fx(VAL.travel("broad ends 6,2,6"), 4)}; all three, ${fx(VAL.travel("all broad 6,6,6"), 4)}, more than the single faces add up to. The faces cost work, and for the work the broad middle goes farthest of the single changes, ${fx(VAL.tw("broad middle 2,6,2"), 3)} body lengths for each unit against the round body's ${fx(VAL.tw("round 2,2,2"), 3)}. The ends keep paying as they broaden, ${fx(Math.abs(F.ends_sweep["10"]), 4)} at grip 10, while the middle levels off at ${fx(Math.abs(F.middle_sweep["10"]), 4)}.`;
+  }
+  // ---------------- the guess and the race ----------------
+  function bodyAsk() { const k = S.body, same = k === "round 2,2,2"; $("bodyAsk").textContent = same ? "Choose a body other than the round one to guess." : `Before you look: does the ${NAME(k)} body go farther for each unit of work than the round body?`;
+    $("bodyGuess").querySelectorAll("button").forEach((b) => { b.disabled = same || !!G.body.guess; }); }
+  function bodyTell() { const k = S.body; if (!G.body.guess || k === "round 2,2,2") return; const a = VAL.tw(k), r = VAL.tw("round 2,2,2"), truth = a > r ? "yes" : "no", right = truth === G.body.guess;
+    if (!G.body.told) { G.body.told = true; SC.tries++; if (right) SC.right++; } $("bodyRead").textContent = (right ? "Right: " : "Not this time: ") + `${fx(a, 3)} against ${fx(r, 3)}. ${SC.right} of ${SC.tries} right so far.`; }
+  function raceSay() {
+    if (!rival || S.view !== "bodies") { $("raceSay").textContent = ""; return; }
+    if (!(G.body.shown || G.body.guess)) { $("raceSay").textContent = "B is kept. Guess, or press Show me, to see which goes farther."; return; }
+    const a = S.body, b = rival, dt = VAL.travel(a) - VAL.travel(b), who = Math.abs(dt) < 5e-5 ? "A tie in travel, to four places" : dt > 0 ? "A goes farther" : "B goes farther", tw = VAL.tw(a) - VAL.tw(b);
+    $("raceSay").textContent = `${who}: A, the ${NAME(a)} body, ${fx(VAL.travel(a), 4)} a lap; B, the ${NAME(b)} body, ${fx(VAL.travel(b), 4)}. For the work, ${Math.abs(tw) < 5e-4 ? "a tie" : tw > 0 ? "A goes farther" : "B goes farther"}: ${fx(VAL.tw(a), 3)} against ${fx(VAL.tw(b), 3)}.`;
+  }
+  function segButtons(id, items, key) { const box = $(id); box.innerHTML = ""; items.forEach(([val, label]) => { const b = document.createElement("button"); b.type = "button"; b.dataset[key] = val; b.textContent = label; box.appendChild(b); }); }
+  function setPressed() {
+    const pr = (id, f) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(f(b))));
+    pr("viewSeg", (b) => b.dataset.v === S.view); pr("bodySeg", (b) => b.dataset.b === S.body); pr("measSeg", (b) => b.dataset.m === S.meas); pr("ratioSeg", (b) => b.dataset.r === S.ratio); pr("bodyGuess", (b) => b.dataset.g === G.body.guess);
+    ["bodies", "sweeps"].forEach((k) => { $("view-" + k).hidden = k !== S.view; });
+  }
+  function render() { setPressed(); bodyAsk(); words(); if (S.view === "bodies") { drawSwim(); drawBodies(); } else drawSweeps(); raceSay(); }
+  const reset = () => { G.body = { guess: null, shown: false, told: false }; $("bodyRead").textContent = ""; };
+  segButtons("bodySeg", KEYS.map((k) => [k, NAME(k)]), "b"); segButtons("ratioSeg", RS.map((r) => [r, r]), "r");
+  const seg = (id, f) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; f(b); render(); });
+  seg("viewSeg", (b) => { S.view = b.dataset.v; }); seg("bodySeg", (b) => { if (S.body !== b.dataset.b) reset(); S.body = b.dataset.b; }); seg("measSeg", (b) => { S.meas = b.dataset.m; }); seg("ratioSeg", (b) => { S.ratio = b.dataset.r; });
+  seg("bodyGuess", (b) => { if (G.body.guess || S.body === "round 2,2,2") return; G.body.guess = b.dataset.g; bodyTell(); });
+  $("bodyShow").addEventListener("click", () => { G.body.shown = true; render(); });
+  $("keepBtn").addEventListener("click", () => { rival = S.body; $("dropBtn").hidden = false; $("rivalRead").textContent = `B: the ${NAME(rival)} body`; render(); });
+  $("dropBtn").addEventListener("click", () => { rival = null; $("dropBtn").hidden = true; $("rivalRead").textContent = ""; render(); });
+  window.addEventListener("resize", () => render());
+  window.__room15 = { set: (o) => { const b = S.body; Object.assign(S, o); if (S.body !== b) reset(); render(); }, show: () => { G.body.shown = true; render(); }, layout: (k) => LAY[k], keep: () => $("keepBtn").click(), drop: () => $("dropBtn").click(), race: () => $("raceSay").textContent };
+
+  // ---------------- Learn ----------------
+  const go = (o, show) => () => { window.__room15.set(o); if (show) window.__room15.show(); };
+  const R0 = "round 2,2,2", HD = "broad head 6,2,2", MD = "broad middle 2,6,2", TL = "broad tail 2,2,6", EN = "broad ends 6,2,6", AL = "all broad 6,6,6";
+  const LESSONS = [
+    { title: "1. Where the face goes", steps: [
+      { ask: "A broad middle, or broad ends: which carries the swimmer farther?", go: go({ view: "bodies", body: EN, meas: "travel" }, true), choices: ["the broad middle", "the broad ends"],
+        right: () => (VAL.travel(EN) > VAL.travel(MD) ? 1 : 0), show: () => `The broad ends: ${fx(VAL.travel(EN), 4)} body lengths a lap against the broad middle's ${fx(VAL.travel(MD), 4)}, and the round body's ${fx(VAL.travel(R0), 4)}.` },
+      { ask: "For each unit of work the water takes, which of the broad head, middle, tail and ends goes farthest?", go: go({ view: "bodies", body: MD, meas: "tw" }, true), choices: ["the broad ends", "the broad middle", "the broad head"],
+        right: () => { const best = [HD, MD, TL, EN].reduce((a, k) => (VAL.tw(k) > VAL.tw(a) ? k : a)); return best === EN ? 0 : best === MD ? 1 : 2; }, show: () => `The broad middle: ${fx(VAL.tw(MD), 3)} body lengths for each unit of work, against the broad ends' ${fx(VAL.tw(EN), 3)} and the round body's ${fx(VAL.tw(R0), 3)}. The ends go farther, but pay more for it.` },
+      { ask: "Broad faces on all three pieces: do they buy more than the three single faces' gains added, or less?", go: go({ view: "bodies", body: AL, meas: "travel" }, true), choices: ["more", "less"],
+        right: () => (gainOf(AL) > gainOf(HD) + gainOf(MD) + gainOf(TL) ? 0 : 1), show: () => `More: ${pf(gainOf(AL) / (gainOf(HD) + gainOf(MD) + gainOf(TL)), ".2f")} times as much, as if each face helps the others hold the water.` } ] },
+    { title: "2. How broad", steps: [
+      { ask: "Broaden the end pieces from grip 5 to grip 10. Do they keep paying?", go: go({ view: "sweeps", ratio: "10" }), choices: ["yes, they keep paying", "no, they level off"],
+        right: () => (Math.abs(F.ends_sweep["10"]) - Math.abs(F.ends_sweep["5"]) > 0.02 ? 0 : 1), show: () => `They keep paying: ${fx(Math.abs(F.ends_sweep["5"]), 4)} at grip 5, ${fx(Math.abs(F.ends_sweep["10"]), 4)} at 10.` },
+      { ask: "Broaden the middle from grip 5 to 10. Does it keep paying as the ends do?", go: go({ view: "sweeps", ratio: "10" }), choices: ["yes", "no, it levels off"],
+        right: () => (Math.abs(F.middle_sweep["10"]) - Math.abs(F.middle_sweep["8"]) < (Math.abs(F.ends_sweep["10"]) - Math.abs(F.ends_sweep["8"])) / 3 ? 1 : 0), show: () => `It levels off: ${fx(Math.abs(F.middle_sweep["5"]), 4)} at grip 5, ${fx(Math.abs(F.middle_sweep["10"]), 4)} at 10, gaining from 8 to 10 a fifth of what the ends gain.` },
+      { ask: "Make the end pieces slip sideways more easily than a round rod, grip 1. How far does the swimmer go?", go: go({ view: "sweeps", ratio: "1" }), choices: ["about a third as far as round", "about as far as round", "farther"],
+        right: () => { const q = Math.abs(F.ends_sweep["1"]) / Math.abs(F.ends_sweep["2"]); return q < 0.5 ? 0 : q < 1.1 ? 1 : 2; }, show: () => `About a third as far: ${fx(Math.abs(F.ends_sweep["1"]), 4)} against ${fx(Math.abs(F.ends_sweep["2"]), 4)} round. A swimmer moves by the difference between sideways and lengthways drag.` } ] },
+    { title: "3. The swimmer has a front", steps: [
+      { ask: "A broad head, or a broad tail: does it matter which end?", go: go({ view: "bodies", body: HD, meas: "travel" }, true), choices: ["they go the same", "the broad head goes a little farther"],
+        right: () => (VAL.travel(HD) > VAL.travel(TL) ? 1 : 0), show: () => `The broad head, a little: ${fx(VAL.travel(HD), 4)} against ${fx(VAL.travel(TL), 4)}, ${pf(100 * (VAL.travel(HD) - VAL.travel(TL)) / VAL.travel(HD), ".1f")} per cent, the same at every step size tried, because the bending runs from head to tail.` },
+      { ask: "Does a broad head go farther for each unit of work than the round body?", go: go({ view: "bodies", body: HD, meas: "tw" }, true), choices: ["yes", "no, a little less"],
+        right: () => (VAL.tw(HD) > VAL.tw(R0) ? 0 : 1), show: () => `A little less: ${fx(VAL.tw(HD), 3)} against ${fx(VAL.tw(R0), 3)}. It goes farther, but the water takes more work from it than it gives back in travel.` },
+      { ask: "All broad: how much more work does the water take from it than from the round body?", go: go({ view: "bodies", body: AL, meas: "work" }, true), choices: ["about the same", "nearly three times as much"],
+        right: () => (VAL.work(AL) / VAL.work(R0) > 2.5 ? 1 : 0), show: () => `Nearly three times: ${fx(VAL.work(AL), 3)} against ${fx(VAL.work(R0), 3)}, and it still goes farthest for the work, ${fx(VAL.tw(AL), 3)} for each unit.` } ] },
+  ];
+  const ANS = {};
+  function lessonsDraw() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => { const hh = document.createElement("h3"); hh.textContent = L.title; box.appendChild(hh);
+      L.steps.forEach((st, si) => { const id = `${li}.${si}`, d = document.createElement("div"); d.style.margin = "8px 0 14px";
+        d.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p></p><div class="choices"></div><div class="answer" hidden></div>`; d.querySelector("p").textContent = st.ask;
+        const cs = d.querySelector(".choices"), an = d.querySelector(".answer");
+        const setb = document.createElement("button"); setb.type = "button"; setb.className = "btn"; setb.textContent = "Set the picture"; setb.addEventListener("click", st.go); cs.appendChild(setb);
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { st.go(); if (ANS[id] !== undefined) return; ANS[id] = ci; cs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            const ok = ci === st.right(); an.hidden = false; an.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Right." : "Not this time."}</span> `; an.appendChild(document.createTextNode(st.show())); score(); });
+          cs.appendChild(b); });
+        box.appendChild(d); }); });
+  }
+  function score() { const ids = Object.keys(ANS); let r = 0; ids.forEach((id) => { const [li, si] = id.split(".").map(Number); if (ANS[id] === LESSONS[li].steps[si].right()) r++; });
+    $("score").textContent = ids.length ? `your guesses: ${r} of ${ids.length} right` : "your guesses: none yet"; }
+  window.__room15.lessons = () => LESSONS.map((L) => L.steps.map((st) => ({ ask: st.ask, right: st.right(), show: st.show() })));
+
+  // ---------------- Build ----------------
+  function buildDraw() {
+    ACC.rows.forEach((row) => { const tr = document.createElement("tr"); row.forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); $("rowBody").appendChild(tr); });
+    $("rowNote").textContent = "The row as the book's knob register gives it today. The room's check read its claims and its paragraph's against the data on 8 November, with their twins in the reader's edition, and every one held: this room found no sentence that says more than the data gives. A fresh reader found later that the knob's first sentence, as the check read it, was true only of two broad ends against one broad face, and on 8 November, at Bear's word, the row was reworded to say so: the claims below are as the check read them.";
+  }
+
+  // ---------------- Check ----------------
+  function factsDraw() {
+    const box = $("facts"); box.innerHTML = "";
+    ACC.facts.forEach((f) => { const d = document.createElement("div"); d.className = "fact"; const v = f.v.toLowerCase();
+      d.innerHTML = `<span><span class="pill ${v === "held" ? "held" : v === "missed" ? "missed" : "wait"}"></span></span><span></span>`; d.querySelector(".pill").textContent = f.v; d.children[1].textContent = `${f.label} ${f.text}${f.planted ? " (a planted check)" : ""} · ${f.run}`; box.appendChild(d); });
+    $("stamps").textContent = `The room's check: ${ACC.check.run}, its json md5 ${ACC.check.json_md5}. FACE_ALONG's json md5 ${ACC.fa_md5}. With this room, the rooms' count of the book's claims their data does not give was judged: rooms 11 to 15 found one, two, two, two and none (the Loop Atlas's misses, row 623).`;
+    const mb = $("mapBody"); mb.innerHTML = "";
+    ACC.claims.forEach((c) => { const tr = document.createElement("tr"); [c.agrees ? "agrees" : "does not", c.text, c.where + (c.twin ? " (twin)" : ""), c.rule, c.data].forEach((x, i) => { const td = document.createElement("td"); if (i === 0) { td.innerHTML = `<span class="pill ${c.agrees ? "held" : "missed"}"></span>`; td.firstChild.textContent = x; } else td.textContent = x; tr.appendChild(td); }); mb.appendChild(tr); });
+    $("mapNote").textContent = `${ACC.claims.filter((c) => c.agrees).length} of ${ACC.claims.length} claims agree, as the check read them on 8 November (${ACC.claims.filter((c) => !c.twin).length} as registered and ${ACC.claims.filter((c) => c.twin).length} their twins in the row and the reader's edition).`;
+  }
+  const CK = { res: null, running: false };
+  function checkDraw() {
+    const res = CK.res, rows = (res || []).map((r) => `<tr><td></td><td class="num">${r.n}</td><td class="num">${r.n - r.diff.length}</td><td class="num">${r.diff.length}</td><td><span class="pill ${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</span></td></tr>`);
+    $("checkBody").innerHTML = rows.join(""); [...$("checkBody").querySelectorAll("tr")].forEach((tr, i) => { tr.firstChild.textContent = res[i].name; });
+    const diffs = (res || []).flatMap((r) => r.diff);
+    $("diffWrap").hidden = diffs.length === 0; $("diffBody").innerHTML = ""; diffs.forEach((d) => { const tr = document.createElement("tr"); d.forEach((x) => { const td = document.createElement("td"); td.textContent = x; td.style.fontFamily = "var(--f-num)"; tr.appendChild(td); }); $("diffBody").appendChild(tr); });
+    if (!res) return; const n = res.reduce((a, r) => a + r.n, 0), ok = res.every((r) => r.ok) && n === 11;
+    $("checkFace").textContent = ok ? "passed" : "FAILED"; $("checkFace").className = "facecheck" + (ok ? " ok" : " bad");
+    $("selfState").textContent = ok ? `self-check passed: the run's ${n} lines, the same` : "self-check FAILED: see the Check style"; document.body.dataset.selftest = ok ? "pass" : "fail";
+  }
+  const PARTNAME = { m1: "no grip, no travel (M1)", m2: "the step test (M2)", bodies: "the six bodies", ends: "the end pieces' sweep", middle: "the middle's sweep", head_tail: "the broad head less the broad tail" };
+  function selfCheck() {
+    if (CK.running) return; CK.running = true; delete document.body.dataset.selftest; const t0 = performance.now();
+    const mine = genLines(F, RS), res = [];
+    for (const [part, want] of K2PLAN) { const a = mine[part], rec = ACC.records[part], diff = [];
+      a.forEach((l, i) => { if (l !== rec[i]) diff.push([`${part} ${i + 1}`, rec[i] === undefined ? "(none)" : rec[i], l]); }); if (rec.length !== a.length) diff.push([`${part}: the count`, String(rec.length), String(a.length)]);
+      res.push({ name: `${PARTNAME[part]} (${want} line${want === 1 ? "" : "s"})`, n: a.length, diff, ok: diff.length === 0 && a.length === want }); }
+    CK.res = res; CK.running = false; $("checkTick").textContent = `done in ${fx((performance.now() - t0) / 1000, 2)} s`; checkDraw();
+  }
+  $("checkBtn").addEventListener("click", selfCheck);
+  window.__room15.check = () => CK.res;
+
+  // ---------------- styles ----------------
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.style;
+    $("styleSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); render(); });
+  $("readText").textContent = ACC.read;
+  reset(); lessonsDraw(); buildDraw(); factsDraw(); render();
+  setTimeout(selfCheck, 50);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

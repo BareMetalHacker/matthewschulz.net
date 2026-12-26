@@ -1,0 +1,1275 @@
+<title>Holonomy the Cat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 3, Holonomy the Cat, in the family look of rooms 1 and 2: a style bar on top (Play, Look, Learn, Check), one
+   shared stage (the tree seen from the side, with a close-up of the cat in its right corner), each style's panel below. Bear's room for younger visitors
+   (17 October): a cat stuck in a tree, waiting for the fireman, slips off upside down and must land on its feet with no spin at all. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --chip-off: #f6f6f3; --focus: #2a78d6;
+  --c-fur: #e0873a; --c-fur-dark: #9a4f17; --c-belly: #f7e3c4; --c-outline: #5a3210; --c-eye: #3d6b2a; --c-nose: #e07a8f;
+  --c-bark: #7a5536; --c-bark-dark: #5a3d26; --c-leaf: #5f9b48; --c-leaf-dark: #3f7432; --c-grass: #8cc06a; --c-grass-dark: #5e9445;
+  --c-ladder: #d23b2f; --c-rung: #9a9890; --c-sky-top: #9ec7e8; --c-sky-low: #e9f2f7; --c-dust: #b9a68a; --c-arc: #b8b6ad;
+  --c-bend: #eb6834; --c-swing: #7a5cc8; --c-straight: #2a78d6; --c-hold: #a3a199; --c-idle: #d6d4cc; --c-twin: #2a78d6;
+  --pass: #1baf7a; --fail: #d0453a; --meh: #c7731f;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --chip-off: #161615; --focus: #6da7ec;
+    --c-fur: #e69a55; --c-fur-dark: #8a4a1a; --c-belly: #f0d9b5; --c-outline: #2a1606; --c-eye: #8fd16b; --c-nose: #f08aa0;
+    --c-bark: #6b4a30; --c-bark-dark: #4a3220; --c-leaf: #3d6e33; --c-leaf-dark: #2b5124; --c-grass: #2f5a2a; --c-grass-dark: #22421f;
+    --c-ladder: #ff6b5e; --c-rung: #77756e; --c-sky-top: #16263a; --c-sky-low: #2e4256; --c-dust: #8a7c66; --c-arc: #4d4b46;
+    --c-bend: #e88a5c; --c-swing: #a68ce8; --c-straight: #6da7ec; --c-hold: #6f6d66; --c-idle: #3a3936; --c-twin: #6da7ec;
+    --pass: #3fcf98; --fail: #f07a6e; --meh: #e8a05a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --chip-off: #161615; --focus: #6da7ec;
+  --c-fur: #e69a55; --c-fur-dark: #8a4a1a; --c-belly: #f0d9b5; --c-outline: #2a1606; --c-eye: #8fd16b; --c-nose: #f08aa0;
+  --c-bark: #6b4a30; --c-bark-dark: #4a3220; --c-leaf: #3d6e33; --c-leaf-dark: #2b5124; --c-grass: #2f5a2a; --c-grass-dark: #22421f;
+  --c-ladder: #ff6b5e; --c-rung: #77756e; --c-sky-top: #16263a; --c-sky-low: #2e4256; --c-dust: #8a7c66; --c-arc: #4d4b46;
+  --c-bend: #e88a5c; --c-swing: #a68ce8; --c-straight: #6da7ec; --c-hold: #6f6d66; --c-idle: #3a3936; --c-twin: #6da7ec;
+  --pass: #3fcf98; --fail: #f07a6e; --meh: #e8a05a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); max-width: 100%; }
+.toy span { min-width: 0; }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.big { font-size: 15px; padding: 7px 16px; font-weight: 600; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: none; }
+input[type="range"] { accent-color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 66ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.kv { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; }
+.kv b { color: var(--ink); font-weight: 500; }
+.stagewrap { position: relative; }
+.closeup { position: absolute; top: 8px; right: 8px; width: min(34%, 340px); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.closeup .cap { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px; font-size: 11px; color: var(--ink-2); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.closeup .seg button { padding: 1px 7px; font-size: 11px; }
+@media (max-width: 640px) { .closeup { position: static; width: 100%; margin-top: 10px; } }
+.outcome { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; min-height: 26px; }
+.outcome .big { font-size: 18px; font-weight: 600; }
+.outcome .big.good { color: var(--pass); } .outcome .big.bad { color: var(--fail); } .outcome .big.meh { color: var(--meh); }
+.outcome > span { min-width: 0; max-width: 80ch; }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.palette button { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.palette button i, .chips button i, .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chips button { border: 1px solid var(--line); background: var(--chip-off); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--chip); font-weight: 600; }
+.chips button.idle { text-decoration: line-through; color: var(--muted); }
+.editor { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.editor .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.editor .what { font-weight: 600; } .editor .motion { color: var(--ink-2); max-width: 70ch; }
+.knob { display: grid; grid-template-columns: minmax(0, 1fr) 6.2rem; gap: 2px 8px; align-items: center; max-width: 520px; }
+.knob label { font-size: 13px; color: var(--ink-2); grid-column: 1 / -1; }
+.knob input[type="range"] { width: 100%; }
+.knob output { font-family: var(--f-num); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.knobs { display: grid; gap: 10px; }
+h3.k { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { margin-right: 6px; vertical-align: -1px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; }
+.facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+.warn { color: var(--fail); font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="play" aria-pressed="true">Play</button>
+    <button type="button" role="tab" data-style="look" aria-pressed="false">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 3 · Holonomy the Cat · told in chapter 12</div>
+    <h1>Holonomy the Cat</h1>
+    <p>Holonomy is stuck up a tree, waiting for the fireman and his ladder. Then the branch wobbles, and Holonomy slips off upside down, with no spin at all and nothing in the air to push on. Real cats still land on their feet. Lay out Holonomy's moves on the clock of its fall, launch, and watch from the side, or close up from any side you like.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Holonomy is the Loop Atlas's falling cat with a twist-free spine: two equal tubes joined at the waist, each as thick as 0.3 of its length (ASSUMED), that bend and swing but never twist against each other along the spine. No air. It starts on its back, straight, with no spin. ASSUMED: the fastest bend is 600° a second and the fastest swing 1,200° a second, and the waist bends between 45° and 135°.</span></div>
+    <p class="note" style="max-width:80ch">The first version of this room used a toy whose waist secretly wound a whole turn while it swung (the Loop Atlas's CAT_TWIST): it landed after only half a swing, but no real spine can do that. This version's cat never twists, so it has to swing its bend all the way round. The twisting toy is kept in the Look style, beside the real thing, with a meter that shows its waist winding.</p>
+  </header>
+
+  <section class="card" aria-label="The fall">
+    <div class="head"><h2 id="stageTitle">Holonomy's fall</h2><span class="readout" id="stageRead"></span></div>
+    <div class="stagewrap">
+      <canvas id="stage" aria-label="Side view: the tree with the fireman's ladder on the left, the branch, and Holonomy's fall to the grass"></canvas>
+      <div class="closeup" id="closeBox">
+        <canvas id="close" aria-label="Close-up of Holonomy as it falls; drag to walk round it"></canvas>
+        <div class="cap"><span id="closeCap">close up: drag to walk round</span>
+          <div class="seg" id="viewSeg"><button type="button" data-view="side" aria-pressed="false">side</button><button type="button" data-view="q" aria-pressed="true">¾</button><button type="button" data-view="tail" aria-pressed="false">from the tail</button></div></div>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:10px">
+      <div class="group"><button type="button" class="btn primary big" id="launchBtn">Launch</button>
+        <input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Moment of the fall" style="width:200px;max-width:44vw">
+        <span class="readout" id="tRead">0.00 s</span></div>
+      <div class="group"><span class="label">Playback</span><div class="seg" id="paceSeg"><button type="button" data-pace="0.1" aria-pressed="false">slow motion</button><button type="button" data-pace="0.25" aria-pressed="true">¼ speed</button><button type="button" data-pace="1" aria-pressed="false">real time</button></div></div>
+    </div>
+    <div class="outcome" id="outcome" aria-live="polite"></div>
+    <p class="note">Side view: the tree and the drop are to scale, but Holonomy is drawn twice its size so you can see what it does. Its centre falls straight down the dashed line. In the close-up the world stays still and the cat turns; drag to walk round it.</p>
+  </section>
+
+  <section id="style-play" style="display:grid;gap:14px">
+    <div class="card">
+      <div class="head"><h2>1 · Holonomy's clock</h2><span class="readout" id="clockRead"></span></div>
+      <canvas id="clock" tabindex="0" aria-label="The fall's time as a clock, or broken into a line with the moves laid along it"></canvas>
+      <div class="bar" style="margin-top:6px"><button type="button" class="btn" id="unrollBtn">Break the clock into a line</button><span class="note" id="clockHint" style="margin:0"></span></div>
+      <div class="chips" id="chips" aria-label="Holonomy's moves, in order"></div>
+      <div class="editor" id="editor"></div>
+      <div class="legend"><span><i style="background:var(--c-bend)"></i>bending</span><span><i style="background:var(--c-swing)"></i>swinging the bend round</span><span><i style="background:var(--c-straight)"></i>straightening</span><span><i style="background:var(--c-hold)"></i>holding</span><span><i style="background:var(--c-idle)"></i>a swing with no bend to swing</span></div>
+      <p class="note">The trick: bend at the waist, swing the bend all the way round, straighten. Half way round is not enough for a spine that does not twist.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="head"><h2>2 · Add a move</h2></div>
+        <div class="palette" id="palette"></div>
+        <p class="note">A move goes in after the one you have picked on the line. A swing needs a bend: with the waist straight there is nothing to carry round, so the swing does nothing. When the moves run out, Holonomy keeps the shape it is in down to the grass. When the clock runs out, it lands in whatever shape it is in.</p>
+        <div class="bar" style="margin-top:10px"><span class="label">Try</span><div class="seg" id="presetSeg"></div></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>3 · The tree and the cat</h2></div>
+        <div class="knobs">
+          <div class="knob"><label for="kH">How high the branch is: the drop to the grass</label><input type="range" id="kH" min="1" max="5" step="0.25" value="3"><output for="kH" id="oH">3.00 m</output></div>
+          <div class="knob"><label for="kR">How round Holonomy is: each tube's thickness against its length</label><input type="range" id="kR" min="0.15" max="0.45" step="0.05" value="0.3"><output for="kR" id="oR">0.30</output></div>
+        </div>
+        <div class="kv" id="whatKv" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="card"><p class="read">A waiter can carry a plate on his flat palm once round in a circle without spilling a drop, but his arm comes back wound; carry it round once more the same way and the arm comes out straight. Room 3's cat had been carrying its plate once round. It turned over by winding its waist a whole turn, and it always came out exactly turned over, never a degree more or less, with its nose dipped, as if the winding kept the books. A cat whose waist stays unwound has to work for it. It must carry its fold all the way round instead of half, and how far that turns it depends on how deep it folds: most when it folds a little less than square, and then very nearly a whole half turn. And it comes down flat, nose and tail together.<cite>A no-physics read from the Loop Atlas, written from CAT_TWIST's check of the cat's twist. Kept as it was given, with one correction: its 'most when it folds a little less than square' read a turn printed from 0 to 180 degrees. The deeper the cat folds, the further one lap turns it; a little less than square is where one lap turns it exactly over (CAT_SWEET).</cite></p></div>
+  </section>
+
+  <section id="style-look" class="card" hidden>
+    <div class="head"><h2>The twisting toy and the twist-free cat</h2><span class="readout" id="lookRead"></span></div>
+    <div class="two">
+      <div class="knobs">
+        <div class="knob"><label for="kLB">How far both cats bend their waists before they swing</label><input type="range" id="kLB" min="45" max="135" step="5" value="90"><output for="kLB" id="oLB">90°</output></div>
+        <div class="knob"><label for="kLR">How round both cats are</label><input type="range" id="kLR" min="0.15" max="0.45" step="0.05" value="0.3"><output for="kLR" id="oLR">0.30</output></div>
+        <p class="say" id="lookSay"></p>
+      </div>
+      <div style="min-width:0"><canvas id="lookChart" aria-label="Chart: how far from straight down the paws land, against the bend, for the twist-free cat's full circuit and half swing and the twisting toy's half swing"></canvas>
+        <div class="legend"><span><i style="background:var(--c-twin)"></i>twist-free cat, full circuit</span><span><i style="background:var(--c-swing)"></i>twist-free cat, half swing</span><span><i style="background:var(--c-fur)"></i>twisting toy, half swing (its waist winds a whole turn)</span></div></div>
+    </div>
+    <p class="note">Launch to drop them side by side, as fast as a cat can move: on the left the twisting toy (ginger) bends, swings half way round and straightens; on the right the twist-free cat (blue) bends, swings all the way round and straightens. Watch the twist number by each one.</p>
+  </section>
+
+  <section id="style-learn" hidden>
+    <div class="card"><div class="head"><h2>Six lessons: guess, then launch</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets up a fall and asks for your guess before it launches. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">The page's engine is the Loop Atlas's own falling cat, written again in JavaScript. Before it shows a landing, it reruns the cat's numbers from the runs of record and prints each beside its value of record. Each tolerance was written down before the code first ran.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>check</th><th>value of record</th><th>this page</th><th>gap</th><th>tolerance</th><th>run of record</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note">Read by script from the runs' own files; every prediction is in the companion volume, The Loop Atlas: the record, and a miss is printed there with its reason, in its Part 3, under the number given here.</p>
+    </div>
+  </section>
+</div>
+
+<script id="engine-src" type="text/plain">
+/* LOOP_ATLAS_EXPLORER_ENGINE -- TOY MODEL. Loop Atlas, session F, 17 October 2026 (its first exchange, card 194, the explorer's step 1).
+   The physics core shared by the Loop Atlas Explorer's first room: the jumper and the diver. Every body number is ASSUMED, as in the book's Limb I.
+   Written line for line from LOOP_ATLAS_HITCH_LEGS.py (parts, Lcoef, fly, leg, stride_q, still: the six-part body of arms, trunk and two legs of
+   thigh and shank, with no air and no outside twist, so the body's turning momentum about its centre of mass never changes; the trunk's rate is that
+   momentum, less what the moving limbs carry, over the body's inertia; fourth-order stepping, 6,000 steps a flight), from LOOP_ATLAS_DIVER.py (the
+   three-part body's parts and Lcoef) and from LOOP_ATLAS_DIVER_B.py (loop_turn_c, the cat's way on a bent body). Rates by central differences at
+   1e-6, as in the parents. The order of each sum follows the parents' numpy order, so the numbers agree to rounding.
+   Registered in the data ledger (row 'EXPLORER-ENGINE') before this file existed. Checked by LOOP_ATLAS_EXPLORER_ENGINE_CHECK.js under node.
+   The diver's routine (row 'EXPLORER-DIVE', exchange 37) is checked by LOOP_ATLAS_EXPLORER_DIVE_CHECK.js; room 2's routine of moves (row 'EXPLORER-ROOM2',
+   exchange 38), written on that routine's own steps, by LOOP_ATLAS_EXPLORER_ROUTINE_CHECK.js. Holonomy the Cat's body (row 'CAT-ENGINE', exchange 40),
+   written line for line from LOOP_ATLAS_CAT_3D.py and read as LOOP_ATLAS_CAT_3D_2.py reads it, by LOOP_ATLAS_EXPLORER_CAT_CHECK.js.
+   Room 3's routine of moves and landing (row 'CAT-ROOM', exchange 43), on that body, by LOOP_ATLAS_EXPLORER_CAT_ROOM_CHECK.js.
+   No page and no data are embedded here; the page will load this file's text whole. */
+(function (root) {
+  "use strict";
+  const PI = Math.PI, TWO = 2 * Math.PI, RAD2DEG = 180.0 / Math.PI;
+  const deg = (x) => x * RAD2DEG;
+  // Python's float modulo for a positive divisor: fmod, then moved into [0, y)
+  const pmod = (x, y) => { let r = x % y; if (r !== 0 && r < 0) r += y; return r; };
+
+  // ------------------------------------------------------------------ the jumper: HITCH_LEGS's six-part body
+  function makeJumper(opt) {
+    const o = Object.assign({ mA: 7.0, lA: 0.65, mT: 39.0, lT: 0.85, lH: 0.45, lS: 0.50, mH: 7.5, mS: 4.5, hip: 0.70, knee: 1.57, T: 0.9, nstep: 6000 }, opt || {});
+    const L6 = [o.lA, o.lT, o.lH, o.lS, o.lH, o.lS];
+    const ms = [o.mA, o.mT, o.mH, o.mS, o.mH, o.mS];
+    let msum = 0.0; for (let i = 0; i < 6; i++) msum += ms[i];
+    const I6 = new Float64Array(6); for (let i = 0; i < 6; i++) I6[i] = ms[i] * (L6[i] * L6[i]) / 12;
+    // parts(q): centres (x, y) about the centre of mass and the six angles; q = (phi, s, h1, k1, h2, k2)
+    function parts(q, Cx, Cy, ang) {
+      const phi = q[0], s = q[1];
+      const cT = Math.cos(phi), sT = Math.sin(phi);
+      const topx = cT * o.lT / 2, topy = sT * o.lT / 2, botx = (-cT) * o.lT / 2, boty = (-sT) * o.lT / 2;
+      const aA = phi + s; Cx[0] = topx + Math.cos(aA) * o.lA / 2; Cy[0] = topy + Math.sin(aA) * o.lA / 2; ang[0] = aA;
+      Cx[1] = 0.0; Cy[1] = 0.0; ang[1] = phi;
+      for (let j = 0; j < 2; j++) {
+        const h = q[2 + 2 * j], k = q[3 + 2 * j];
+        const aH = phi + PI + h, uHx = Math.cos(aH), uHy = Math.sin(aH), aS = aH + k, uSx = Math.cos(aS), uSy = Math.sin(aS);
+        Cx[2 + 2 * j] = botx + uHx * o.lH / 2; Cy[2 + 2 * j] = boty + uHy * o.lH / 2;
+        Cx[3 + 2 * j] = (botx + uHx * o.lH) + uSx * o.lS / 2; Cy[3 + 2 * j] = (boty + uHy * o.lH) + uSy * o.lS / 2;
+        ang[2 + 2 * j] = aH; ang[3 + 2 * j] = aS;
+      }
+      let comx = ms[0] * Cx[0], comy = ms[0] * Cy[0];
+      for (let i = 1; i < 6; i++) { comx += ms[i] * Cx[i]; comy += ms[i] * Cy[i]; }
+      comx /= msum; comy /= msum;
+      for (let i = 0; i < 6; i++) { Cx[i] -= comx; Cy[i] -= comy; }
+    }
+    const C0x = new Float64Array(6), C0y = new Float64Array(6), A0 = new Float64Array(6);
+    const Cpx = new Float64Array(6), Cpy = new Float64Array(6), Ap = new Float64Array(6);
+    const Cmx = new Float64Array(6), Cmy = new Float64Array(6), Am = new Float64Array(6);
+    const qp = new Float64Array(6), qm = new Float64Array(6);
+    // Lcoef(q): the turning momentum about the centre of mass per unit rate of each of the six coordinates
+    function Lcoef(q, out) {
+      const e = 1e-6, e2 = 2 * e; parts(q, C0x, C0y, A0);
+      for (let k = 0; k < 6; k++) {
+        for (let i = 0; i < 6; i++) { qp[i] = q[i]; qm[i] = q[i]; }
+        qp[k] = q[k] + e; qm[k] = q[k] - e; parts(qp, Cpx, Cpy, Ap); parts(qm, Cmx, Cmy, Am);
+        let s1 = 0.0, s2 = 0.0;
+        for (let i = 0; i < 6; i++) {
+          const vx = (Cpx[i] - Cmx[i]) / e2, vy = (Cpy[i] - Cmy[i]) / e2, w = (Ap[i] - Am[i]) / e2;
+          s1 += ms[i] * (C0x[i] * vy - C0y[i] * vx); s2 += I6[i] * w;
+        }
+        out[k] = s1 + s2;
+      }
+      return out;
+    }
+    const qa = new Float64Array(6), qb = new Float64Array(5), qc = new Float64Array(5), qd = new Float64Array(5), ac = new Float64Array(6);
+    // fly: phi' = (L - sum of a_j q_j')/a_phi with the five joint angles q(t) given (their rates by central differences); returns [phi, momentum at the end]
+    function fly(L, qfun, Tf, n) {
+      n = n || o.nstep; const dt = Tf / n, e = 1e-6;
+      function rate(t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd);
+        qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        Lcoef(qa, ac); let s = 0.0;
+        for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      }
+      let phi = 0.0, t = 0.0;
+      for (let i = 0; i < n; i++) {
+        const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3);
+        phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt;
+      }
+      const r = rate(Tf, phi); let s = 0.0;
+      for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+      return [phi, ac[0] * r + s];
+    }
+    // flyPath: fly's own loop, line for line, keeping the trunk's angle at `frames` evenly spaced moments (frames must divide n); for drawing only
+    function flyPath(L, qfun, Tf, n, frames) {
+      n = n || o.nstep; frames = frames || 240; if (n % frames !== 0) throw new Error("frames must divide the steps");
+      const dt = Tf / n, e = 1e-6, every = n / frames, ts = [0.0], ps = [0.0];
+      function rate(t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd);
+        qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        Lcoef(qa, ac); let s = 0.0;
+        for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      }
+      let phi = 0.0, t = 0.0;
+      for (let i = 0; i < n; i++) {
+        const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3);
+        phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt;
+        if ((i + 1) % every === 0) { ts.push(t); ps.push(phi); }
+      }
+      return { t: ts, phi: ps };
+    }
+    // the running stride: each hip swings `hip` either side of straight down, the knee folds on the way forward, up to `knee` at mid-recovery
+    function leg(theta, hip, knee) { const th = pmod(theta, TWO); return [hip * Math.cos(th), (th > PI ? (-knee) * (Math.sin(th) ** 2) : 0.0)]; }
+    const sPi = () => PI;
+    function strideQ(f, sOfT, hip, knee) {
+      sOfT = sOfT || sPi; hip = (hip === undefined) ? o.hip : hip; knee = (knee === undefined) ? o.knee : knee;
+      return function (t, out) { const a = leg(TWO * f * t, hip, knee), b = leg(TWO * f * t + PI, hip, knee); out[0] = sOfT(t); out[1] = a[0]; out[2] = a[1]; out[3] = b[0]; out[4] = b[1]; };
+    }
+    function still(sOfT) { sOfT = sOfT || sPi; return function (t, out) { out[0] = sOfT(t); out[1] = 0.0; out[2] = 0.0; out[3] = 0.0; out[4] = 0.0; }; }
+    // arms circling na whole circles in a flight of Tf seconds (ARMS_LEGS's arms())
+    function arms(na, Tf) { const r = na / Tf; return (t) => PI - TWO * r * t; }
+    function rigidInertia() { const q = new Float64Array([0.0, PI, 0, 0, 0, 0]); return Lcoef(q, new Float64Array(6))[0]; }
+    return { o, parts, Lcoef, fly, flyPath, leg, strideQ, still, arms, rigidInertia };
+  }
+
+  // ------------------------------------------------------------------ the diver: DIVER's three-part body and DIVER_B's loop on a bent body
+  const DV = { mA: 7.0, lA: 0.65, mT: 39.0, lT: 0.85, mL: 24.0, lL: 0.95 };
+  function diverParts(phi, s, h, Cx, Cy, ang) {
+    const cT = Math.cos(phi), sT = Math.sin(phi);
+    const topx = cT * DV.lT / 2, topy = sT * DV.lT / 2, botx = (-cT) * DV.lT / 2, boty = (-sT) * DV.lT / 2;
+    const aA = phi + s, aL = phi + PI + h;
+    Cx[0] = topx + Math.cos(aA) * DV.lA / 2; Cy[0] = topy + Math.sin(aA) * DV.lA / 2; Cx[1] = 0.0; Cy[1] = 0.0;
+    Cx[2] = botx + Math.cos(aL) * DV.lL / 2; Cy[2] = boty + Math.sin(aL) * DV.lL / 2;
+    const ms = [DV.mA, DV.mT, DV.mL]; let comx = ms[0] * Cx[0], comy = ms[0] * Cy[0];
+    for (let i = 1; i < 3; i++) { comx += ms[i] * Cx[i]; comy += ms[i] * Cy[i]; }
+    const msum = ms[0] + ms[1] + ms[2]; comx /= msum; comy /= msum;
+    for (let i = 0; i < 3; i++) { Cx[i] -= comx; Cy[i] -= comy; }
+    ang[0] = aA; ang[1] = phi; ang[2] = aL;
+  }
+  function diverLcoef(phi, s, h) {
+    const e = 1e-6, ms = [DV.mA, DV.mT, DV.mL], ls = [DV.lA, DV.lT, DV.lL], out = [0, 0, 0];
+    const Cx = new Float64Array(3), Cy = new Float64Array(3), A = new Float64Array(3), Px = new Float64Array(3), Py = new Float64Array(3), Pa = new Float64Array(3), Mx = new Float64Array(3), My = new Float64Array(3), Ma = new Float64Array(3);
+    for (let k = 0; k < 3; k++) {
+      const d = [0, 0, 0]; d[k] = e;
+      diverParts(phi + d[0], s + d[1], h + d[2], Px, Py, Pa); diverParts(phi - d[0], s - d[1], h - d[2], Mx, My, Ma); diverParts(phi, s, h, Cx, Cy, A);
+      let s1 = 0.0, s2 = 0.0;
+      for (let i = 0; i < 3; i++) {
+        const vx = (Px[i] - Mx[i]) / (2 * e), vy = (Py[i] - My[i]) / (2 * e), w = (Pa[i] - Ma[i]) / (2 * e), I = ms[i] * (ls[i] * ls[i]) / 12;
+        s1 += ms[i] * (Cx[i] * vy - Cy[i] * vx); s2 += I * w;
+      }
+      out[k] = s1 + s2;
+    }
+    return out;
+  }
+  // DIVER_B's loop_turn_c: shoulder s and hip h run a loop of amplitude A about the centre (s0, h0); nothing carried; the body's turn per loop (radians)
+  function loopTurn(A, T, s0, h0, n) {
+    n = n || 1000; let phi = 0.0; const dt = T / n;
+    const shape = (t) => { const x = TWO * t / T; return [s0 + A * Math.cos(x), h0 + A * Math.sin(x)]; };
+    const dphi = (t) => {
+      const sh = shape(t), e = 1e-7, p2 = shape(t + e), p1 = shape(t - e), a = diverLcoef(0.0, sh[0], sh[1]);
+      return -(a[1] * (p2[0] - p1[0]) / (2 * e) + a[2] * (p2[1] - p1[1]) / (2 * e)) / a[0];
+    };
+    let t = 0.0;
+    for (let i = 0; i < n; i++) { const k1 = dphi(t), k2 = dphi(t + dt / 2), k3 = dphi(t + dt / 2), k4 = dphi(t + dt); phi += dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); t += dt; }
+    return phi;
+  }
+  // ------------------------------------------------------------------ the diver's routine on the jumper's body: LOOP_ATLAS_DIVE_CUE.py, line for line
+  // A forward one-and-a-half somersault in the tuck from 10 m: layout (arms overhead) at take-off, the tuck from TIN, the kick-out at a trigger,
+  // each change a half-cosine of TAU along the straight line between the two shapes. Every body number ASSUMED.
+  function makeDive(J, opt) {
+    const o = Object.assign({ TF: Math.sqrt(20 / 9.81), MARK: -3 * Math.PI, TAU: 0.15, TIN: 0.05, LAY: [0.0, 0.0, 0.0], TUCK: [Math.PI + 0.8, 2.2, -2.2], n: 3000 }, opt || {});
+    const T1 = o.TIN + o.TAU;
+    const hc = (x) => (x <= 0 ? 0.0 : (x >= 1 ? 1.0 : 0.5 * (1 - Math.cos(Math.PI * x))));
+    function shapeQ(u, out) { const s = o.LAY[0] + u * (o.TUCK[0] - o.LAY[0]), h = o.LAY[1] + u * (o.TUCK[1] - o.LAY[1]), k = o.LAY[2] + u * (o.TUCK[2] - o.LAY[2]); out[0] = s; out[1] = h; out[2] = k; out[3] = h; out[4] = k; }
+    const qClock = (tc) => (t, out) => shapeQ(hc((t - o.TIN) / o.TAU) - hc((t - tc) / o.TAU), out);
+    const qTuck = (t, out) => shapeQ(hc((t - o.TIN) / o.TAU), out);
+    const qKick = (te) => (t, out) => shapeQ(1.0 - hc((t - te) / o.TAU), out);
+    function makeRate(L, qfun) {
+      const e = 1e-6, qa = new Float64Array(6), qb = new Float64Array(5), qc = new Float64Array(5), qd = new Float64Array(5), ac = new Float64Array(6);
+      return function (t, phi) {
+        qfun(t, qb); qfun(t + e, qc); qfun(t - e, qd); qa[0] = phi; for (let i = 0; i < 5; i++) qa[1 + i] = qb[i];
+        J.Lcoef(qa, ac); let s = 0.0; for (let i = 0; i < 5; i++) s += ac[1 + i] * ((qc[i] - qd[i]) / (2 * e));
+        return (L - s) / ac[0];
+      };
+    }
+    function rk4(rate, t, phi, dt) { const k1 = rate(t, phi), k2 = rate(t + dt / 2, phi + dt / 2 * k1), k3 = rate(t + dt / 2, phi + dt / 2 * k2), k4 = rate(t + dt, phi + dt * k3); return phi + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); }
+    function flyClock(L, tc, n) { n = n || o.n; const rate = makeRate(L, qClock(tc)), dt = o.TF / n; let phi = 0.0, t = 0.0; for (let i = 0; i < n; i++) { phi = rk4(rate, t, phi, dt); t += dt; } return phi; }
+    function angleAt(L, tc, n) { n = n || o.n; const m = Math.max(1, Math.round(tc / (o.TF / n))), rate = makeRate(L, qTuck), dt = tc / m; let phi = 0.0, t = 0.0; for (let i = 0; i < m; i++) { phi = rk4(rate, t, phi, dt); t += dt; } return phi; }
+    function flyEvent(L, theta, n, path) {
+      n = n || o.n; const rate = makeRate(L, qTuck), dt = o.TF / n; let phi = 0.0, t = 0.0, te = null; const P = path ? { t: [0.0], phi: [0.0] } : null;
+      for (;;) {
+        const p1 = rk4(rate, t, phi, dt);
+        if (t + dt >= T1 && p1 <= theta && theta < phi) {
+          let lo = 0.0, hi = dt; for (let j = 0; j < 60; j++) { const mid = (lo + hi) / 2; if (rk4(rate, t, phi, mid) <= theta) hi = mid; else lo = mid; }
+          te = t + (lo + hi) / 2; phi = rk4(rate, t, phi, (lo + hi) / 2); if (P) { P.t.push(te); P.phi.push(phi); } break;
+        }
+        phi = p1; t += dt; if (P) { P.t.push(t); P.phi.push(phi); }
+        if (t > o.TF) throw new Error("the event never fired");
+      }
+      const rate2 = makeRate(L, qKick(te)), m = Math.ceil((o.TF - te) / dt), dt2 = (o.TF - te) / m; t = te;
+      for (let i = 0; i < m; i++) { phi = rk4(rate2, t, phi, dt2); t += dt2; if (P) { P.t.push(t); P.phi.push(phi); } }
+      return { phi, te, path: P };
+    }
+    // a clock flight that keeps its angles (fly's loop, for drawing)
+    function flyClockPath(L, tc, n) { n = n || o.n; const rate = makeRate(L, qClock(tc)), dt = o.TF / n; let phi = 0.0, t = 0.0; const P = { t: [0.0], phi: [0.0] }; for (let i = 0; i < n; i++) { phi = rk4(rate, t, phi, dt); t += dt; P.t.push(t); P.phi.push(phi); } return { phi, path: P }; }
+    function nominal(tc, n) { const ph1 = flyClock(1.0, tc, n), ph0 = flyClock(0.0, tc, n), K = ph1 - ph0, L0 = (o.MARK - ph0) / K; return { L0, K, shapeTurn: ph0, theta: angleAt(L0, tc, n) }; }
+
+    // ---- room 2 (session F, exchange 38): a routine of moves laid one after another on gravity's clock, registered as EXPLORER-ROOM2 ----
+    // A plan is { start: [s, h, k], moves: [...] } with each move { kind: "move", dur, to: [s, h, k] } (the shape reached along a half-cosine on the
+    // straight line between the two shapes, as DIVE_CUE's changes are), { kind: "hold", dur }, or { kind: "cue", theta } (held until the trunk first
+    // passes theta). schedule() lays the moves from take-off; a cue's end is te, or open (Infinity) while it has not fired.
+    function schedule(plan, te) {
+      const segs = []; let t = 0.0, cur = plan.start.slice();
+      for (const m of plan.moves) {
+        if (m.kind === "cue") { const t1 = (te === undefined || te === null) ? Infinity : te; segs.push({ kind: "cue", t0: t, t1, dur: t1 - t, from: cur.slice(), to: cur.slice(), theta: m.theta }); t = t1; if (t === Infinity) break; continue; }
+        const to = m.kind === "move" ? m.to.slice() : cur.slice();
+        segs.push({ kind: m.kind, t0: t, t1: t + m.dur, dur: m.dur, from: cur.slice(), to }); t = t + m.dur; cur = to;
+      }
+      return { segs, end: cur, length: t };
+    }
+    // the five joint angles of a scheduled routine at a moment; after the last move its shape is held to the water
+    function routineQ(sch) {
+      const S = sch.segs, N = S.length, end = sch.end;
+      return function (t, out) {
+        let q = end;
+        for (let i = 0; i < N; i++) {
+          const g = S[i];
+          if (t < g.t1) {
+            if (t < g.t0) q = g.from;
+            else if (g.kind === "move") { const u = hc((t - g.t0) / g.dur), s = g.from[0] + u * (g.to[0] - g.from[0]), h = g.from[1] + u * (g.to[1] - g.from[1]), k = g.from[2] + u * (g.to[2] - g.from[2]); out[0] = s; out[1] = h; out[2] = k; out[3] = h; out[4] = k; return; }
+            else q = g.to;
+            break;
+          }
+        }
+        out[0] = q[0]; out[1] = q[1]; out[2] = q[2]; out[3] = q[1]; out[4] = q[2];
+      };
+    }
+    // the flight: flyClock's loop, step for step, when there is no cue; with a cue, flyEvent's: the moment found by 60 bisections inside the step, then
+    // the moves after the cue laid from that moment and flown in equal steps to the water. keep: the angle at every step, for drawing.
+    function flyRoutine(L, plan, n, keep) {
+      n = n || o.n; const dt = o.TF / n; let sch = schedule(plan, null), rate = makeRate(L, routineQ(sch)), phi = 0.0, t = 0.0, te = null;
+      const cue = sch.segs.find((g) => g.kind === "cue") || null, P = keep ? { t: [0.0], phi: [0.0] } : null;
+      const passed = (a, b, th) => (L <= 0 ? (b <= th && th < a) : (b >= th && th > a));
+      for (let i = 0; i < n; i++) {
+        const p1 = rk4(rate, t, phi, dt);
+        if (cue && t + dt >= cue.t0 && passed(phi, p1, cue.theta)) {
+          let lo = 0.0, hi = dt; for (let j = 0; j < 60; j++) { const mid = (lo + hi) / 2; if (passed(phi, rk4(rate, t, phi, mid), cue.theta)) hi = mid; else lo = mid; }
+          te = t + (lo + hi) / 2; phi = rk4(rate, t, phi, (lo + hi) / 2); if (P) { P.t.push(te); P.phi.push(phi); }
+          sch = schedule(plan, te); rate = makeRate(L, routineQ(sch));
+          const m = Math.ceil((o.TF - te) / dt), dt2 = (o.TF - te) / m; t = te;
+          for (let k = 0; k < m; k++) { phi = rk4(rate, t, phi, dt2); t += dt2; if (P) { P.t.push(t); P.phi.push(phi); } }
+          return { phi, te, path: P, sch };
+        }
+        phi = p1; t += dt; if (P) { P.t.push(t); P.phi.push(phi); }
+      }
+      return { phi, te, path: P, sch };
+    }
+    // the moves a player lays on the line, by name, made into a plan. The arms' angle s is measured against the trunk from overhead (0), hanging at pi;
+    // a swing back raises s (down the back from overhead), a swing forward lowers it (down the front). 'home' is the overhead angle the arms last left.
+    const SHAPES = { tuck: [PI + 0.8, 2.2, -2.2], pike: [PI + 2.0, 2.4, 0.0] };
+    function resolve(list, theta) {
+      let s = o.LAY[0], h = o.LAY[1], k = o.LAY[2], home = s, dirLast = 0; const moves = [];
+      const swing = (target, dir) => s + dir * pmod(dir * (target - s), TWO);
+      for (const m of list) {
+        const kd = m.kind;
+        if (kd === "hold") { moves.push({ kind: "hold", dur: m.dur }); continue; }
+        if (kd === "cue") { moves.push({ kind: "cue", theta }); continue; }
+        if (kd === "tuckBack" || kd === "tuckFront" || kd === "pikeBack" || kd === "pikeFront") {
+          const sh = kd.startsWith("tuck") ? SHAPES.tuck : SHAPES.pike, dir = kd.endsWith("Back") ? 1 : -1;
+          s = swing(sh[0], dir); h = sh[1]; k = sh[2]; dirLast = dir;
+        } else if (kd === "kick" || kd === "armsUp") { s = home; if (kd === "kick") { h = 0.0; k = 0.0; } }
+        else if (kd === "kickCircle") { if (dirLast !== 0) s = s + dirLast * pmod(dirLast * (home - s), TWO); h = 0.0; k = 0.0; home = s; }
+        else if (kd === "legsOut") { h = 0.0; k = 0.0; }
+        else throw new Error("unknown move: " + kd);
+        moves.push({ kind: "move", dur: m.dur, to: [s, h, k] });
+      }
+      return { start: o.LAY.slice(), moves };
+    }
+    return { o, T1, hc, shapeQ, qClock, qTuck, qKick, makeRate, rk4, flyClock, angleAt, flyEvent, flyClockPath, nominal, schedule, routineQ, flyRoutine, SHAPES, resolve };
+  }
+  // ---- Holonomy the Cat (session F, exchange 40, card 206, row 'CAT-ENGINE'): LOOP_ATLAS_CAT_3D's two-cylinder cat, line for line ----
+  // Two identical solid cylinders (mass 1, length 1, radius r) joined at the waist; the back half's orientation relative to the front is a pure
+  // bend, a turn by (PI - bend) about the line n = (cos psi, sin psi, 0), so there is no twist at the waist. The turning momentum about the
+  // common centre is held at zero; the front half's angular velocity (its own frame) solves M w = -S I S^T sig - 2 m d x d'. One addition, said
+  // aloud in the row: the bend may change as well as swing, sig = psi'(z - S z) - bend' n; with the bend held this is CAT_3D's sig exactly.
+  function makeCat(opt) {
+    opt = opt || {};
+    const MASS = 1.0, LEN = 1.0, A_ = LEN / 2, r = opt.r === undefined ? 0.3 : opt.r;
+    // version g (session F, exchange 45, row 'ROOM3-TWISTFREE'): twist 'toy' (the default: CAT_3D's convention, everything before unchanged) or 'free'
+    // (a spine with no twist: the back half is the front's frame carried across the bend without turning, rot(n, -bend) rot(x, pi); CAT_TWIST, card 211)
+    const FREE = opt.twist === "free";
+    const Z = [0.0, 0.0, 1.0], X = [1.0, 0.0, 0.0];
+    const Ia = MASS * r * r / 2, Ic = MASS * (r * r / 4 + LEN * LEN / 12), I = [[Ic, 0, 0], [0, Ic, 0], [0, 0, Ia]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = (a) => Math.sqrt(dot(a, a));
+    const mv = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1] + A[0][2] * v[2], A[1][0] * v[0] + A[1][1] * v[1] + A[1][2] * v[2], A[2][0] * v[0] + A[2][1] * v[1] + A[2][2] * v[2]];
+    const mm = (A, B) => { const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]; return C; };
+    const tr = (A) => [[A[0][0], A[1][0], A[2][0]], [A[0][1], A[1][1], A[2][1]], [A[0][2], A[1][2], A[2][2]]];
+    function rot(n, a) {
+      const l = norm(n); n = [n[0] / l, n[1] / l, n[2] / l];
+      const K = [[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]], KK = mm(K, K), s = Math.sin(a), c1 = 1 - Math.cos(a), R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i][j] = ((i === j ? 1 : 0) + s * K[i][j]) + c1 * KK[i][j];
+      return R;
+    }
+    const RXPI = rot([1.0, 0.0, 0.0], PI);
+    const S_of = FREE ? (psi, bend) => mm(rot([Math.cos(psi), Math.sin(psi), 0.0], -bend), RXPI) : (psi, bend) => rot([Math.cos(psi), Math.sin(psi), 0.0], PI - bend);
+    function solve3(M, b) {   // elimination with partial pivoting (numpy's solve is LU with partial pivoting)
+      const A = [M[0].slice(), M[1].slice(), M[2].slice()], x = b.slice();
+      for (let k = 0; k < 3; k++) {
+        let p = k; for (let i = k + 1; i < 3; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+        if (p !== k) { const t = A[k]; A[k] = A[p]; A[p] = t; const u = x[k]; x[k] = x[p]; x[p] = u; }
+        for (let i = k + 1; i < 3; i++) { const f = A[i][k] / A[k][k]; for (let j = k; j < 3; j++) A[i][j] -= f * A[k][j]; x[i] -= f * x[k]; }
+      }
+      const y = [0, 0, 0]; for (let i = 2; i >= 0; i--) { let s = x[i]; for (let j = i + 1; j < 3; j++) s -= A[i][j] * y[j]; y[i] = s / A[i][i]; }
+      return y;
+    }
+    // the shape at a moment: g = [psi, psi', bend, bend']
+    function omegaB(g) {
+      const psi = g[0], pd = g[1], bend = g[2], bd = g[3], S = S_of(psi, bend), Sz = mv(S, Z), n = [Math.cos(psi), Math.sin(psi), 0.0];
+      const sg = FREE ? 1 : -1, sig = [pd * (Z[0] + sg * Sz[0]) - bd * n[0], pd * (Z[1] + sg * Sz[1]) - bd * n[1], pd * (Z[2] + sg * Sz[2]) - bd * n[2]];
+      const d = [(A_ * Z[0] - A_ * Sz[0]) / 2, (A_ * Z[1] - A_ * Sz[1]) / 2, (A_ * Z[2] - A_ * Sz[2]) / 2], cs = cross(sig, Sz), dd = [-(A_ / 2) * cs[0], -(A_ / 2) * cs[1], -(A_ / 2) * cs[2]];
+      const I2 = mm(mm(S, I), tr(S)), d2 = dot(d, d), M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M[i][j] = (I[i][j] + I2[i][j]) + 2 * MASS * ((i === j ? d2 : 0) - d[i] * d[j]);
+      const a = mv(I2, sig), e = cross(d, dd), rhs = [-a[0] - 2 * MASS * e[0], -a[1] - 2 * MASS * e[1], -a[2] - 2 * MASS * e[2]];
+      return { w: solve3(M, rhs), S, sig, d, dd, I2 };
+    }
+    function qmul(a, b) {
+      const [w1, x1, y1, z1] = a, [w2, x2, y2, z2] = b;
+      return [w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2];
+    }
+    function qmat(q) {
+      const [w, x, y, z] = q;
+      return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
+    }
+    // fly a path of shapes, path(t) -> [psi, psi', bend, bend'], from t0 to t1 in n RK4 steps (CAT_3D's step, renormalised each step)
+    function fly(path, t0, t1, n, keep, q0) {
+      const h = (t1 - t0) / n; let q = q0 ? q0.slice() : [1.0, 0.0, 0.0, 0.0]; const qs = keep ? [q.slice()] : null;
+      const f = (t, q) => { const w = omegaB(path(t)).w, p = qmul(q, [0.0, w[0], w[1], w[2]]); return [0.5 * p[0], 0.5 * p[1], 0.5 * p[2], 0.5 * p[3]]; };
+      const ax = (q, s, k) => [q[0] + s * k[0], q[1] + s * k[1], q[2] + s * k[2], q[3] + s * k[3]];
+      for (let k = 0; k < n; k++) {
+        const t = t0 + k * h, k1 = f(t, q), k2 = f(t + h / 2, ax(q, h / 2, k1)), k3 = f(t + h / 2, ax(q, h / 2, k2)), k4 = f(t + h, ax(q, h, k3)), c = h / 6;
+        q = [q[0] + c * (((k1[0] + 2 * k2[0]) + 2 * k3[0]) + k4[0]), q[1] + c * (((k1[1] + 2 * k2[1]) + 2 * k3[1]) + k4[1]), q[2] + c * (((k1[2] + 2 * k2[2]) + 2 * k3[2]) + k4[2]), q[3] + c * (((k1[3] + 2 * k2[3]) + 2 * k3[3]) + k4[3])];
+        const l = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); q = [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+        if (keep) qs.push(q);
+      }
+      return keep ? { q, qs, h } : { q };
+    }
+    // CAT_3D's circuit: psi = sense 2 PI t / T over one period T, the bend held
+    const circuitPath = (bend, T, sense) => (t) => [sense * 2 * PI * t / T, sense * 2 * PI / T, bend, 0.0];
+    function rotvec(R) {
+      const c = Math.max(-1.0, Math.min(1.0, (R[0][0] + R[1][1] + R[2][2] - 1) / 2)), th = Math.acos(c);
+      if (th < 1e-12) return [0, 0, 0];
+      if (PI - th < 1e-6) { const B = [(R[0][0] + 1) / 2, (R[1][1] + 1) / 2, (R[2][2] + 1) / 2], i = B.indexOf(Math.max(...B)); const v = [(R[0][i] + R[i][0]) / 2, (R[1][i] + R[i][1]) / 2, (R[2][i] + R[i][2]) / 2]; v[i] = B[i]; const l = norm(v); return [th * v[0] / l, th * v[1] / l, th * v[2] / l]; }
+      const s = 2 * Math.sin(th); return [th * (R[2][1] - R[1][2]) / s, th * (R[0][2] - R[2][0]) / s, th * (R[1][0] - R[0][1]) / s];
+    }
+    // CAT_3D's reading: the final pose's turn, signed about the line bisecting the halves at the start; its axis off the end-to-end line
+    function netTurn(q, bend) {
+      const v = rotvec(qmat(q)), th = norm(v), ax = th > 0 ? [v[0] / th, v[1] / th, v[2] / th] : v, S0z = mv(S_of(0.0, bend), Z);
+      const lz = [Z[0] - S0z[0], Z[1] - S0z[1], Z[2] - S0z[2]], bz = [Z[0] + S0z[0], Z[1] + S0z[1], Z[2] + S0z[2]], ln = norm(lz), bn = norm(bz);
+      const lng = lz.map((x) => x / ln), bis = bz.map((x) => x / bn), sgn = dot(ax, bis) >= 0 ? 1 : -1;
+      return { turn: deg(th) * sgn, offLong: deg(Math.acos(Math.min(1.0, Math.abs(dot(ax, lng))))), offBis: deg(Math.acos(Math.min(1.0, Math.abs(dot(ax, bis))))) };
+    }
+    // the body's whole turn read from the quaternion itself (for turns too small for the pose's trace to resolve)
+    const quatAngle = (q) => deg(2 * Math.atan2(Math.sqrt(q[1] * q[1] + q[2] * q[2] + q[3] * q[3]), Math.abs(q[0])));
+    // CAT_3D_2's reading: each half's leg mark (its own x) turned about the half's own axis, in space; the V's end-to-end line's movement
+    function legTurns(q, g0, g1) {
+      const R1 = qmat(q), S0 = S_of(g0[0], g0[2]), S1 = S_of(g1[0], g1[2]), E3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      function legturn(Ra, Rb, Sa, Sb) {
+        const ax = mv(mm(Rb, Sb), Z), m0 = mv(mm(Ra, Sa), X), m1 = mv(mm(Rb, Sb), X);
+        let p0 = m0.map((x, i) => x - dot(m0, ax) * ax[i]), p1 = m1.map((x, i) => x - dot(m1, ax) * ax[i]); const n0 = norm(p0), n1 = norm(p1); p0 = p0.map((x) => x / n0); p1 = p1.map((x) => x / n1);
+        return deg(Math.atan2(dot(cross(p0, p1), ax), dot(p0, p1)));
+      }
+      const front = legturn(E3, R1, E3, E3), back = legturn(E3, R1, S0, S1);
+      const z0 = mv(S0, Z), z1 = mv(S1, Z); let l0 = [Z[0] - z0[0], Z[1] - z0[1], Z[2] - z0[2]]; let l1 = mv(R1, [Z[0] - z1[0], Z[1] - z1[1], Z[2] - z1[2]]);
+      const a0 = norm(l0), a1 = norm(l1); l0 = l0.map((x) => x / a0); l1 = l1.map((x) => x / a1);
+      return { front, back, move: deg(Math.acos(Math.max(-1.0, Math.min(1.0, dot(l0, l1))))) };
+    }
+    // the turning momentum in space, re-read from an angular velocity in space (CAT_3D's check)
+    function momentumWorld(q, wWorld, g) {
+      const R = qmat(q), wb = mv(tr(R), wWorld), o = omegaB(g), ws = [wb[0] + o.sig[0], wb[1] + o.sig[1], wb[2] + o.sig[2]];
+      const a = mv(I, wb), b = mv(o.I2, ws), c = cross(o.d, (() => { const u = cross(wb, o.d); return [u[0] + o.dd[0], u[1] + o.dd[1], u[2] + o.dd[2]]; })());
+      return mv(R, [a[0] + b[0] + 2 * MASS * c[0], a[1] + b[1] + 2 * MASS * c[1], a[2] + b[2] + 2 * MASS * c[2]]);
+    }
+    // a room's moves: bend (from straight to a bend), swing (the bend's direction carried round), straighten; each a half-cosine blend
+    function movesPath(list) {
+      let t = 0, psi = 0, bend = 0; const seg = [];
+      for (const m of list) {
+        const dur = m.dur, p0 = psi, b0 = bend, p1 = m.kind === "swing" ? psi + m.by : psi, b1 = m.kind === "bend" ? m.to : m.kind === "straighten" ? 0.0 : bend;
+        seg.push({ t0: t, t1: t + dur, p0, p1, b0, b1 }); t += dur; psi = p1; bend = b1;
+      }
+      const T = t;
+      const path = (tt) => {
+        let s = seg[seg.length - 1]; for (const g of seg) if (tt < g.t1) { s = g; break; }
+        const u = Math.min(1, Math.max(0, (tt - s.t0) / (s.t1 - s.t0))), w = (1 - Math.cos(PI * u)) / 2, wd = PI * Math.sin(PI * u) / (2 * (s.t1 - s.t0));
+        return [s.p0 + (s.p1 - s.p0) * w, (s.p1 - s.p0) * wd, s.b0 + (s.b1 - s.b0) * w, (s.b1 - s.b0) * wd];
+      };
+      return { path, T, seg, end: [psi, 0, bend, 0] };
+    }
+    // ---- room 3 (session F, exchange 43, row 'CAT-ROOM'): a routine of moves flown until the fall's clock runs out, and the landing read ----
+    // the cat starts on its back: its legs (each half's own x) point up, world +x; down is world -x. Angles by atan2, so a zero reads as a zero.
+    const angle = (u, v) => deg(Math.atan2(norm(cross(u, v)), dot(u, v)));
+    function landing(q, g) {
+      const R = qmat(q), RS = mm(R, S_of(g[0], g[2])), down = [-1, 0, 0];
+      const fl = mv(R, X), bl = mv(RS, X), zf = mv(R, Z), zb = mv(RS, Z), l = [zf[0] - zb[0], zf[1] - zb[1], zf[2] - zb[2]], ln = norm(l);
+      return { frontFromDown: angle(fl, down), backFromDown: angle(bl, down), frontFromUp: angle(fl, X), tilt: deg(Math.asin(Math.max(-1, Math.min(1, l[0] / ln)))), turn: quatAngle(q) };
+    }
+    // each move is flown as its own stretch of steps, so that no step straddles a move's edge, where the blend's rate turns a corner and the
+    // fourth-order step would lose its order (the room's check, R1 in its first blind run, said aloud in the row); steps shared by duration
+    function routine(list, tFall, n, keep) {
+      const mp = movesPath(list), tEnd = Math.min(mp.T, tFall), m = n || 3000;
+      let q = [1.0, 0.0, 0.0, 0.0]; const qs = keep ? [q.slice()] : null, ts = keep ? [0.0] : null;
+      for (const s of mp.seg) {
+        if (s.t0 >= tEnd) break;
+        const t1 = Math.min(s.t1, tEnd), k = Math.max(1, Math.round(m * (t1 - s.t0) / Math.max(tEnd, 1e-12))), o = fly(mp.path, s.t0, t1, k, keep, q); q = o.q;
+        if (keep) for (let i = 1; i < o.qs.length; i++) { qs.push(o.qs[i]); ts.push(s.t0 + i * o.h); }
+      }
+      const g = tEnd < mp.T ? mp.path(tEnd) : mp.end;
+      return Object.assign({ T: mp.T, tEnd, done: mp.T <= tFall, g, seg: mp.seg, path: mp.path, q, qs, ts }, landing(q, g));
+    }
+    // the waist's twist at a shape: the back half's legs against the front's carried across the bend by the smallest turn from the front's
+    // tangent z to the back's -Sz (radians, -pi to pi; a caller follows it along a flight without wrapping)
+    function twistAt(g) {
+      const S = S_of(g[0], g[2]), Sz = mv(S, Z), SX = mv(S, X), tb = [-Sz[0], -Sz[1], -Sz[2]], ax = cross(Z, tb), s = norm(ax), c = dot(Z, tb);
+      const T = s > 1e-14 ? mv(rot(ax, Math.atan2(s, c)), X) : X.slice();
+      return Math.atan2(dot(cross(T, SX), tb), dot(T, SX));
+    }
+    return { r, twist: FREE ? "free" : "toy", MASS, LEN, Z, X, rot, S_of, omegaB, qmul, qmat, fly, circuitPath, rotvec, netTurn, quatAngle, legTurns, momentumWorld, movesPath, landing, routine, angle, twistAt };
+  }
+
+  // gravity's clock: the fall from rest, no upward spring (DIVER's part C)
+  const fallTime = (height, g) => Math.sqrt(2 * height / (g || 9.81));
+  const entrySpeed = (height, g) => Math.sqrt(2 * (g || 9.81) * height);
+
+  const API = { version: "LOOP_ATLAS_EXPLORER_ENGINE 2026-10-18g (makeCat given a twist-free switch and a twist reading; the default and everything before unchanged)", PI, TWO, deg, pmod, makeJumper, makeDive, makeCat, diverParts, diverLcoef, loopTurn, fallTime, entrySpeed };
+  if (typeof module !== "undefined" && module.exports) module.exports = API; else root.LoopAtlasEngine = API;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script id="acceptance" type="application/json">{"engine_md5": "09088fd00e0c77d511736a451d61f254", "rows": [{"id": "E18", "name": "the full circuit of the bend at 90 degrees, radius 0.3, 20,000 steps: the body's turn (degrees)", "record": [57.1565731], "tol": 1e-06, "run": "CAT_3D 20261006_201322"}, {"id": "E21 (0.15)", "name": "half a circuit at radius 0.15: front legs, back legs, the V's movement (degrees)", "record": [-174.1981, -174.1981, 8.1774], "tol": 0.0001, "run": "CAT_3D_2 20261006_202140"}, {"id": "E21 (0.30)", "name": "half a circuit at radius 0.3 (degrees)", "record": [-158.9343, -158.9343, 28.5783], "tol": 0.0001, "run": "CAT_3D_2 20261006_202140"}, {"id": "E21 (0.45)", "name": "half a circuit at radius 0.45 (degrees)", "record": [-136.6971, -136.6971, 53.1195], "tol": 0.0001, "run": "CAT_3D_2 20261006_202140"}, {"id": "E22", "name": "bend to 90 and back, the bend's direction held: the body's turn (degrees)", "record": [0.0], "tol": 1e-09, "run": "planted (EXPLORER_CAT_CHECK 20261017_183736)"}, {"id": "R1", "name": "the cat's trick at two timings, 3,000 steps: front legs from straight up (degrees)", "record": [151.42171345890512, 151.42171345890512], "tol": 1e-06, "run": "EXPLORER_CAT_CHECK 20261017_183736"}, {"id": "R2", "name": "bend and straighten, no swing: front legs from straight up (degrees)", "record": [0.0], "tol": 1e-09, "run": "planted (EXPLORER_CAT_ROOM_CHECK 20261017_211325)"}, {"id": "R3", "name": "the trick swung the other way, against the trick (degrees)", "record": [0.0], "tol": 1e-09, "run": "planted (EXPLORER_CAT_ROOM_CHECK 20261017_211325)"}, {"id": "P5", "name": "the twisting toy: the spine's tilt after the half trick less the half circuit's V movement, at five bends and radii (degrees)", "record": [0.0, 0.0, 0.0, 0.0, 0.0], "tol": 1e-06, "run": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"id": "F1", "name": "twist-free: bend 90, swing half round, straighten: front paws from straight down (degrees)", "record": [75.94561229981687], "tol": 1e-06, "run": "CAT_TWIST 20261017_231928"}, {"id": "F2", "name": "twist-free: bend, full circuit, straighten at bends 90 and 75: front paws from straight down (degrees)", "record": [28.108775400471192, 10.280051123071406], "tol": 1e-06, "run": "CAT_TWIST 20261017_231928"}, {"id": "F3", "name": "twist-free: the largest tilt at landing, bends 45 to 135 (degrees)", "record": [0.0], "tol": 1e-09, "run": "planted (EXPLORER_CAT_TWISTFREE_CHECK 20261018_031532)"}, {"id": "F4 (toy)", "name": "the twisting toy's waist at the half swing's end (degrees)", "record": [360.0], "tol": 1e-06, "run": "CAT_TWIST 20261017_231928"}, {"id": "F4 (twist-free)", "name": "the twist-free waist, largest twist over the trick (degrees)", "record": [0.0], "tol": 1e-09, "run": "planted (CAT_TWIST 20261017_231928)"}], "facts": [{"v": "HELD", "text": "The twisting toy's half trick (bend 90 degrees, swing half way round, straighten) lands the same at two timings of its moves, within 4.5e-12 degrees: a loop with no clock. (The first blind run missed this by 4.9e-6 until each move was flown as its own stretch of steps.)", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325; the record's miss 336"}, {"v": "HELD", "text": "Bend and straighten with no swing: no turn at all, still on its back.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"v": "HELD", "text": "The toy's trick swung the other way lands as its mirror image, the same angle from straight down.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"v": "HELD", "text": "Claude's guess, for the twisting toy: the deeper the bend, the more the spine tilts at landing. 14.56, 28.58 and 57.17 degrees at bends of 60, 90 and 120.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"v": "HELD", "text": "Claude's guess, for the twisting toy: the tilt is exactly how far the V of the body moved in half a swing, and the whole body turns exactly half a turn. Within 1.2e-11 degrees at five bends and radii.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"v": "MISSED", "text": "The rival: they differ by more than 0.01 degrees somewhere.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325; the record's miss 337"}, {"v": "HELD", "text": "One fall at 3,000 steps takes under 30 ms in node: a median of 9.79 ms.", "where": "EXPLORER_CAT_ROOM_CHECK 20261017_211325"}, {"v": "HELD", "text": "The engine's cat repeats CAT_3D's full circuit of the bend: +57.1566 degrees at a bend of 90.", "where": "EXPLORER_CAT_CHECK 20261017_183736"}, {"v": "HELD", "text": "It repeats CAT_3D_2's half circuits: at radius 0.3 the legs turn 158.93 degrees about the tubes and the V moves 28.58.", "where": "EXPLORER_CAT_CHECK 20261017_183736"}, {"v": "HELD", "text": "Bending and straightening with the bend held still turns the body by 1.9e-12 degrees: nothing.", "where": "EXPLORER_CAT_CHECK 20261017_183736"}, {"v": "HELD", "text": "CAT_TWIST: the first version of this room's toy cat wound its waist a whole turn (360 degrees) over its half swing; a twist-free spine winds none.", "where": "CAT_TWIST 20261017_231928"}, {"v": "HELD", "text": "Claude's guess: a twist-free cat's half swing at a bend of 90 does not land it on its feet. Its paws end 75.95 degrees from straight down.", "where": "CAT_TWIST 20261017_231928"}, {"v": "MISSED", "text": "The rival: it lands on its feet.", "where": "CAT_TWIST 20261017_231928; the record's miss 340"}, {"v": "HELD", "text": "Claude's guess: a twist-free cat turns itself over with one full circuit of a steady bend somewhere from 90 to 135 degrees. At 90 and 95 it lands on its feet.", "where": "CAT_TWIST 20261017_231928"}, {"v": "HELD", "text": "Claude's guess: the bend whose one full circuit lands nearest straight down lies between 70 and 80 degrees. It is 79, the paws 0.43 degrees from straight down.", "where": "EXPLORER_CAT_TWISTFREE_CHECK 20261018_031532"}, {"v": "HELD", "text": "One twist-free fall with a full circuit takes under 30 ms in node: a median of 16.94 ms.", "where": "EXPLORER_CAT_TWISTFREE_CHECK 20261018_031532"}]}</script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const SRC = $("engine-src").textContent, ACC = JSON.parse($("acceptance").textContent);
+  const mod = { exports: {} }; (new Function("module", SRC))(mod); const E = mod.exports;
+  const PI = Math.PI, TWO = 2 * PI, rad = (x) => x * PI / 180, N = 3000, GR = 9.81;
+  const UNIT = 0.25, DRAW = 2.0, YL = 0.42, LAND = 0.21;   // pictures only: metres per tube length; the side view draws the cat twice its size; the centre's height at landing in the side view and the close-up
+  const LIM = { bend: 600, swing: 1200 }, BMIN = 45, BMAX = 135;   // ASSUMED, degrees a second and degrees
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
+  const fallT = (H) => E.fallTime(H);
+
+  // ---------------- the moves ----------------
+  const MOVES = {
+    bend: { name: "Bend", motion: "fold at the waist, so the front half and the back half make a V", col: "--c-bend" },
+    swing: { name: "Swing", motion: "carry the bend round the spine, like stirring a pot with the back half: the V stays a V and the way it folds turns round, while the two halves never twist against each other", col: "--c-swing" },
+    straighten: { name: "Straighten", motion: "unfold the waist until the body is straight again", col: "--c-straight" },
+    hold: { name: "Hold", motion: "keep the shape it is in", col: "--c-hold" } };
+  const PALETTE = ["bend", "swing", "straighten", "hold"];
+  const B = (to, dur) => ({ kind: "bend", to, dur }), W = (by, dur) => ({ kind: "swing", by, dur }), St = (dur) => ({ kind: "straighten", dur }), Ho = (dur) => ({ kind: "hold", dur });
+  const fast = (x) => Math.max(0.05, Math.ceil(x * 100 - 1e-9) / 100);
+  const TRICK = (b, sw, d) => { b = b || 90; sw = sw === undefined ? 360 : sw; d = d || [fast(b / LIM.bend), fast(Math.abs(sw) / LIM.swing), fast(b / LIM.bend)]; return [B(b, d[0]), W(sw, d[1]), St(d[2])]; };
+  const PRESETS = [
+    { id: "rec", name: "The cat's trick", line: () => TRICK() },
+    { id: "half", name: "Only half way round", line: () => TRICK(90, 180) },
+    { id: "noswing", name: "No swing", line: () => [B(90, 0.15), St(0.15)] },
+    { id: "other", name: "The other way round", line: () => TRICK(90, -360) },
+    { id: "sweet", name: "The sweet spot", line: () => TRICK(79) },
+    { id: "deep", name: "A deep bend", line: () => TRICK(120) },
+    { id: "deephalf", name: "Deep bend, half swing", line: () => TRICK(135, 180) },
+    { id: "twice", name: "Twice round", line: () => TRICK(90, 720) },
+    { id: "slow", name: "Slow and steady", line: () => TRICK(90, 360, [0.3, 0.6, 0.3]) }];
+
+  // the room's rules: bends kept between 45 and 135 degrees, no move faster than its limit (each move's time raised to it), a swing with no bend does nothing
+  function norm(line) {
+    let cur = 0; const info = [];
+    for (const m of line) {
+      let min = 0.05, idle = false; const b0 = cur;
+      if (m.kind === "bend") { m.to = Math.max(BMIN, Math.min(BMAX, m.to)); min = Math.max(min, Math.abs(m.to - cur) / LIM.bend); cur = m.to; }
+      else if (m.kind === "swing") { if (cur < 1e-9) idle = true; else min = Math.max(min, Math.abs(m.by) / LIM.swing); }
+      else if (m.kind === "straighten") { min = Math.max(min, cur / LIM.bend); cur = 0; }
+      min = fast(min); m.dur = Math.min(1.0, Math.max(min, Math.round(m.dur * 100) / 100));
+      info.push({ min, idle, b0, b1: cur, fastest: Math.abs(m.dur - min) < 1e-9 });
+    }
+    return info;
+  }
+  const toEngine = (m, inf) => m.kind === "bend" ? { kind: "bend", to: rad(m.to), dur: m.dur } : m.kind === "swing" ? (inf.idle ? { kind: "hold", dur: m.dur } : { kind: "swing", by: rad(m.by), dur: m.dur }) : m.kind === "straighten" ? { kind: "straighten", dur: m.dur } : { kind: "hold", dur: m.dur };
+  const lineSum = (line) => line.reduce((a, m) => a + m.dur, 0);
+  const moveWord = (m) => m.kind === "bend" ? `bend to ${m.to}°` : m.kind === "swing" ? `swing ${m.by > 0 ? "+" : m.by < 0 ? "−" : ""}${Math.abs(m.by)}°` : m.kind;
+
+  // ---------------- state ----------------
+  const S = { line: TRICK(), sel: 1, H: 3, r: 0.3, view: "q", yaw: 40, pitch: 18, pace: 0.25, mode: "clock", lam: 0, preset: "rec", style: "play", lookB: 90, lookR: 0.3 };
+  let PREV = null, FL = [], T = 0, playing = false, landed = false, checkDone = false, CHECK = null;
+  const CATS = {}, TOYS = {}; const cat = (r) => CATS[r] || (CATS[r] = E.makeCat({ r, twist: "free" })); const toyCat = (r) => TOYS[r] || (TOYS[r] = E.makeCat({ r }));
+
+  // ---------------- flights ----------------
+  function flyLine(line, H, r, toy) {
+    const t0 = performance.now(), L = line.map((m) => ({ ...m })), info = norm(L), C = toy ? toyCat(r) : cat(r), tf = fallT(H);
+    const res = C.routine(L.map((m, i) => toEngine(m, info[i])), tf, N, true);
+    let low = 0; for (const p of catParts(C, res.q, res.g)) for (const u of (p.tri || p.pts)) low = Math.min(low, u[0] - (p.tri ? 0 : p.w / 2));
+    // the waist's twist followed along the flight without wrapping (degrees), at the flight's own moments
+    const tw = new Float64Array(res.ts.length); let prev = C.twistAt(shapeAtRes(res, 0)), acc = prev;
+    for (let k = 0; k < res.ts.length; k++) { const w = C.twistAt(shapeAtRes(res, res.ts[k])); let d = w - prev; while (d > PI) d -= TWO; while (d < -PI) d += TWO; acc += d; prev = w; tw[k] = acc * 180 / PI; }
+    return { line: L, info, H, r, C, toy: !!toy, tf, res, tw, judge: judge(res, L, info), yl: Math.max(0.03, -low * UNIT * DRAW), lt: Math.max(0.02, -low * UNIT), ms: performance.now() - t0 };
+  }
+  function shapeAtRes(R, t) { if (!R.seg.length) return [0, 0, 0, 0]; return t >= R.tEnd ? R.g : R.path(Math.max(0, t)); }
+  function twAt(f, t) { const ts = f.res.ts, n = ts.length; if (!n) return 0; if (t <= ts[0]) return f.tw[0]; if (t >= ts[n - 1]) return f.tw[n - 1];
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; } const u = (t - ts[lo]) / (ts[hi] - ts[lo]); return f.tw[lo] + u * (f.tw[hi] - f.tw[lo]); }
+  function qAt(f, t) {
+    const R = f.res, ts = R.ts, n = ts.length; if (n < 2 || t <= 0) return R.qs[0]; if (t >= ts[n - 1]) return R.q;
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m; else hi = m; }
+    const u = (t - ts[lo]) / (ts[hi] - ts[lo]), a = R.qs[lo], b = R.qs[hi], sg = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+    const q = [0, 1, 2, 3].map((i) => a[i] + u * (sg * b[i] - a[i])), l = Math.hypot(q[0], q[1], q[2], q[3]); return q.map((x) => x / l);
+  }
+  function shapeAt(f, t) { const R = f.res; if (!R.seg.length) return [0, 0, 0, 0]; return t >= R.tEnd ? R.g : R.path(Math.max(0, t)); }
+  function judge(res, line, info) {
+    const a = res.frontFromDown, b = res.backFromDown, lo = Math.min(a, b), hi = Math.max(a, b), tilt = res.tilt;
+    let cls, tone;
+    if (hi <= 40) { cls = "On its feet"; tone = "good"; }
+    else if (lo <= 40) { cls = "Two paws down"; tone = "meh"; }
+    else if (hi <= 70) { cls = tilt < 0 ? "Nose first" : "Tail first"; tone = "meh"; }
+    else if (lo >= 140) { cls = "On its back"; tone = "bad"; }
+    else { cls = "On its side"; tone = "bad"; }
+    const swung = line.some((m, i) => m.kind === "swing" && !info[i].idle && m.by !== 0);
+    // the turn as the rotation's own angle from 0 to 360, read from its quaternion kept signed along the flight, so that one circuit's turn past a
+    // half turn reads as such (the engine's own turn is read from 0 to 180); past a whole turn this cannot be read, so more than one circuit
+    // of swing shows the angle from 0 to 180 and says so
+    const q = res.q, swingAll = line.reduce((s, m) => s + (m.kind === "swing" ? Math.abs(m.by) : 0), 0);
+    const turnU = q ? 2 * Math.atan2(Math.hypot(q[1], q[2], q[3]), q[0]) * 180 / PI : res.turn, whole = swingAll <= 360.0001;
+    return { a, b, lo, hi, tilt, cls, tone, done: res.done, turn: res.turn, turnU, whole, bend: res.g[2] * 180 / PI, swung, idle: info.some((x) => x.idle) };
+  }
+  function sayJudge(j) {
+    const t = Math.abs(j.tilt), tw = t < 5 ? "all four paws at once, its spine nearly level" : j.tilt < 0 ? `front paws first: its nose end ${t.toFixed(1)}° lower than its tail end` : `back paws first: its tail end ${t.toFixed(1)}° lower than its nose end`;
+    let s = { "On its feet": `Both pairs of paws within 40° of straight down (front ${j.a.toFixed(1)}°, back ${j.b.toFixed(1)}°): ${tw}.`,
+      "Two paws down": `One pair of paws found the grass (${j.lo.toFixed(0)}° from straight down); the other pointed ${j.hi.toFixed(0)}° away, because the cat was still bent.`,
+      "Nose first": `Its paws pointed ${j.lo.toFixed(0)}° from straight down: it tipped forward onto its nose with a bump.`,
+      "Tail first": `Its paws pointed ${j.lo.toFixed(0)}° from straight down: it tipped back onto its bottom with a bump.`,
+      "On its back": j.swung ? `Upside down again (its paws ${j.lo.toFixed(0)}° from straight down): thump.` : `Still upside down: thump. With nothing to push on, only a change of shape can turn it over, and bending and straightening alone turn it nothing: whatever the bend turns, the straightening turns back.`,
+      "On its side": `Its paws pointed ${j.lo.toFixed(0)}° from straight down: it landed on its side.` }[j.cls];
+    if (!j.done) s += " The grass came in the middle of a move: it was still busy when it landed.";
+    if (j.idle) s += " (A swing came while the waist was straight, so it did nothing.)";
+    return s;
+  }
+
+  // ---------------- small vector helpers ----------------
+  const mm3 = (A, Bm) => { const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) C[i][k] = A[i][0] * Bm[0][k] + A[i][1] * Bm[1][k] + A[i][2] * Bm[2][k]; return C; };
+  const colv = (M, i) => [M[0][i], M[1][i], M[2][i]];
+  const ad = (p, d, s) => [p[0] + d[0] * s, p[1] + d[1] * s, p[2] + d[2] * s];
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const nrm3 = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const neg = (a) => [-a[0], -a[1], -a[2]];
+
+  // ---------------- the cat's body: the engine's two tubes, dressed ----------------
+  // world axes: x is up, so the cat starts with its legs (each tube's own x) pointing up; each tube is one length long and starts at the waist
+  function catParts(C, q, g) {
+    const R = C.qmat(q), RS = mm3(R, C.S_of(g[0], g[2])), r = C.r;
+    const fx = colv(R, 0), fy = colv(R, 1), fz = colv(R, 2), bx = colv(RS, 0), by = colv(RS, 1), bz = colv(RS, 2);
+    const J = [-(fz[0] + bz[0]) / 4, -(fz[1] + bz[1]) / 4, -(fz[2] + bz[2]) / 4], P = [];
+    const tube = (ax, sx, sy, s1) => {
+      const a = J, b = ad(J, ax, s1), d = neg(sx), kids = [];
+      kids.push({ pts: [ad(a, sx, 0.74 * r), ad(b, sx, 0.74 * r)], w: 0.42 * r, col: "be", face: sx });
+      kids.push({ pts: [ad(ad(a, ax, 0.12), d, 0.8 * r), ad(b, d, 0.8 * r)], w: 0.3 * r, col: "fd", face: d });
+      for (const u of [0.3, 0.52, 0.74]) { const c = ad(a, ax, s1 * u); kids.push({ pts: [-58, -22, 22, 58].map((t) => ad(ad(c, d, 0.97 * r * Math.cos(rad(t))), sy, 0.97 * r * Math.sin(rad(t)))), w: 0.11 * r + 0.02, col: "fd", face: d }); }
+      return { pts: [a, b], w: 2 * r, col: "fu", kids };
+    };
+    P.push(tube(fz, fx, fy, 0.86), tube(bz, bx, by, 0.9));
+    for (const s of [-1, 1]) {
+      const hf = ad(ad(ad(J, fz, 0.68), fx, 0.45 * r), fy, s * 0.55 * r), hb = ad(ad(ad(J, bz, 0.72), bx, 0.45 * r), by, s * 0.55 * r);
+      P.push({ pts: [hf, ad(hf, fx, 0.56)], w: 0.15, col: "fu", kids: [] }, { pts: [hb, ad(hb, bx, 0.6)], w: 0.17, col: "fu", kids: [] });
+      P.push({ pts: [ad(hf, fx, 0.6), ad(hf, fx, 0.6)], w: 0.17, col: "be", kids: [] }, { pts: [ad(hb, bx, 0.64), ad(hb, bx, 0.64)], w: 0.18, col: "be", kids: [] });
+    }
+    const tb = ad(ad(J, bz, 0.88), bx, -0.35 * r), dB = neg(bx), tl = (u, v) => ad(ad(tb, bz, u), dB, v);
+    P.push({ pts: [tb, tl(0.3, 0.05), tl(0.52, 0.22), tl(0.62, 0.48), tl(0.58, 0.68)], w: 0.12, col: "fu", kids: [{ pts: [tl(0.615, 0.5), tl(0.58, 0.68)], w: 0.125, col: "fd", face: null }] });
+    const dF = neg(fx), hc = ad(ad(J, fz, 1.04), dF, 0.08), hk = [];
+    hk.push({ pts: [ad(ad(hc, fz, 0.19), fx, 0.08), ad(ad(hc, fz, 0.19), fx, 0.08)], w: 0.22, col: "be", face: fz });
+    for (const s of [-1, 1]) { const e = ad(ad(ad(hc, fz, 0.2), dF, 0.08), fy, s * 0.12); hk.push({ pts: [e, e], w: 0.085, col: "ey", face: nrm3([e[0] - hc[0], e[1] - hc[1], e[2] - hc[2]]) }); }
+    const ns = ad(ad(hc, fz, 0.29), fx, 0.03); hk.push({ pts: [ns, ns], w: 0.06, col: "no", face: fz });
+    P.push({ pts: [hc, hc], w: 0.6, col: "fu", kids: hk });
+    for (const s of [-1, 1]) { const base = ad(ad(hc, dF, 0.2), fy, s * 0.14), tip = ad(ad(ad(hc, dF, 0.47), fy, s * 0.2), fz, -0.04); P.push({ tri: [ad(base, fz, 0.1), ad(base, fz, -0.1), tip], col: "fu" }); }
+    return P;
+  }
+  function drawCat(g, parts, proj, toCam, alpha, tint) {
+    const col = { fu: tint || css("--c-fur"), fd: css("--c-fur-dark"), be: css("--c-belly"), ey: css("--c-eye"), no: css("--c-nose") }, ol = css("--c-outline");
+    const its = parts.map((p) => { const pts = (p.tri || p.pts).map(proj); return { p, pts, z: pts.reduce((a, u) => a + u[2], 0) / pts.length }; }).sort((x, y) => y.z - x.z);
+    const stroke = (q) => { g.beginPath(); q.forEach((u, i) => { if (!i) g.moveTo(u[0], u[1]); else g.lineTo(u[0] + (i === q.length - 1 && Math.hypot(u[0] - q[0][0], u[1] - q[0][1]) < 0.01 ? 0.01 : 0), u[1]); }); if (q.length === 1) g.lineTo(q[0][0] + 0.01, q[0][1]); g.stroke(); };
+    g.save(); g.lineCap = "round"; g.lineJoin = "round";
+    for (const it of its) {
+      const p = it.p, k = it.pts.reduce((a, u) => a + u[3], 0) / it.pts.length; g.globalAlpha = alpha;
+      if (p.tri) { g.beginPath(); it.pts.forEach((u, i) => i ? g.lineTo(u[0], u[1]) : g.moveTo(u[0], u[1])); g.closePath(); g.fillStyle = col[p.col]; g.strokeStyle = ol; g.lineWidth = Math.max(1, 0.03 * k); g.fill(); g.stroke(); continue; }
+      g.strokeStyle = ol; g.lineWidth = p.w * k + Math.max(1.2, 0.045 * k); stroke(it.pts);
+      g.strokeStyle = col[p.col]; g.lineWidth = p.w * k; stroke(it.pts);
+      for (const c of p.kids || []) {
+        let vis = 1; if (c.face) { vis = (dot3(c.face, toCam(c.pts[0])) - 0.08) / 0.4; if (vis <= 0) continue; vis = Math.min(1, vis); }
+        g.globalAlpha = alpha * vis; g.strokeStyle = col[c.col]; g.lineWidth = c.w * k; stroke(c.pts.map(proj));
+      }
+    }
+    g.restore();
+  }
+
+  // ---------------- canvases ----------------
+  function sizeCanvas(c, w, h) {
+    const dpr = window.devicePixelRatio || 1; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px";
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return g;
+  }
+  const stage = $("stage"), close = $("close"), clockCv = $("clock"), chartCv = $("lookChart");
+  const yAt = (f, t) => f.yl + Math.max(0, f.H - 0.5 * GR * Math.min(t, f.tf) ** 2);
+
+  // ---------------- the side view: the tree, the ladder, the grass ----------------
+  function drawStage() {
+    const w = Math.max(280, stage.getBoundingClientRect().width), narrow = w < 640, h = Math.round(Math.max(300, Math.min(520, w * (narrow ? 0.95 : 0.5))));
+    const g = sizeCanvas(stage, w, h), pad = 12, list = FL.length ? FL : (PREV ? [{ f: PREV, dx: 0, label: "", ghost: true }] : []);
+    const H = list.length ? list[0].f.H : S.H, dxm = list.reduce((a, it) => Math.max(a, it.dx), 0), YL0 = list.length ? list[0].f.yl : YL, YLm = list.reduce((a, it) => Math.max(a, it.f.yl), YL0);
+    const zL = -3.7, zR = narrow ? 2.7 : 3.4, yT = Math.max(3.2, H + YLm + 1.7), yB = -0.45;
+    const s = Math.min((w - 2 * pad) / (zR - zL), (h - 2 * pad) / (yT - yB)), extra = Math.max(0, w - 2 * pad - (zR - zL) * s), ox = pad + (-zL) * s + extra * (narrow ? 0.5 : 0.12), oy = pad + yT * s;
+    const X = (z) => ox + z * s, Y = (y) => oy - y * s;
+    const sky = g.createLinearGradient(0, 0, 0, Y(0)); sky.addColorStop(0, css("--c-sky-top")); sky.addColorStop(1, css("--c-sky-low")); g.fillStyle = sky; g.fillRect(0, 0, w, Y(0));
+    const hb = YLm + H + 0.45, tip = dxm + 0.4, leaf = (z, y, r, c) => { g.fillStyle = css(c); g.beginPath(); g.arc(X(z), Y(y), r * s, 0, TWO); g.fill(); };
+    leaf(-1.3, hb + 1.05, 1.05, "--c-leaf-dark"); leaf(-2.2, hb + 0.55, 0.8, "--c-leaf-dark");
+    g.fillStyle = css("--c-bark"); g.fillRect(X(-1.5), Y(hb + 1.2), 0.4 * s, (hb + 1.2) * s);
+    g.fillStyle = css("--c-bark-dark"); g.fillRect(X(-1.5), Y(hb + 1.2), 0.08 * s, (hb + 1.2) * s);
+    // the fireman's ladder, leaning on the trunk
+    const lt = Math.min(H + YL0 - 0.2, 0.75 * (H + YL0) + 0.3), a = [-3.25, 0], b = [-1.52, lt], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy), nx = -uy / ul * 0.09, ny = ux / ul * 0.09;
+    g.strokeStyle = css("--c-rung"); g.lineWidth = Math.max(1.5, 0.035 * s);
+    for (let k = 1; k * 0.28 < ul - 0.1; k++) { const u = k * 0.28 / ul; g.beginPath(); g.moveTo(X(a[0] + ux * u - nx), Y(a[1] + uy * u - ny)); g.lineTo(X(a[0] + ux * u + nx), Y(a[1] + uy * u + ny)); g.stroke(); }
+    g.strokeStyle = css("--c-ladder"); g.lineWidth = Math.max(2, 0.045 * s); g.lineCap = "round";
+    for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(X(a[0] + sg * nx), Y(a[1] + sg * ny)); g.lineTo(X(b[0] + sg * nx), Y(b[1] + sg * ny)); g.stroke(); }
+    g.font = "11px " + css("--f-ui"); g.fillStyle = css("--ink-2"); g.textAlign = "left"; g.fillText("fireman's ladder", X(-3.6), Y(-0.25));
+    // the branch the cat slipped from
+    g.fillStyle = css("--c-bark"); g.beginPath(); g.moveTo(X(-1.15), Y(hb + 0.08)); g.lineTo(X(tip), Y(hb + 0.03)); g.lineTo(X(tip), Y(hb - 0.02)); g.lineTo(X(-1.15), Y(hb - 0.08)); g.closePath(); g.fill();
+    leaf(-0.35, hb + 0.62, 0.62, "--c-leaf"); leaf(-1.0, hb + 1.4, 0.75, "--c-leaf"); leaf(tip + 0.05, hb + 0.24, 0.26, "--c-leaf"); leaf(tip - 0.35, hb + 0.3, 0.22, "--c-leaf-dark");
+    // the grass
+    g.fillStyle = css("--c-grass"); g.fillRect(0, Y(0), w, h - Y(0)); g.strokeStyle = css("--c-grass-dark"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    g.lineWidth = 1.2; for (let k = 0; k < 40; k++) { const z = zL + (k * 0.618034 % 1) * (zR - zL + 1) - 0.5, hh = 0.05 + 0.05 * ((k * 0.414) % 1); g.beginPath(); g.moveTo(X(z), Y(0)); g.lineTo(X(z + 0.03), Y(hh)); g.moveTo(X(z + 0.05), Y(0)); g.lineTo(X(z + 0.09), Y(hh * 0.8)); g.stroke(); }
+    // the drop, marked
+    const zm = dxm + 0.95; g.strokeStyle = css("--ink-2"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(zm), Y(YL0)); g.lineTo(X(zm), Y(YL0 + H)); g.moveTo(X(zm) - 4, Y(YL0)); g.lineTo(X(zm) + 4, Y(YL0)); g.moveTo(X(zm) - 4, Y(YL0 + H)); g.lineTo(X(zm) + 4, Y(YL0 + H)); g.stroke();
+    g.fillStyle = css("--ink-2"); g.font = "11px " + css("--f-num"); g.textAlign = "left"; g.fillText(`${H.toFixed(2)} m`, X(zm) + 6, Y(YL0 + H / 2) + 4);
+    // the centre's path
+    for (const it of list) { g.setLineDash([4, 5]); g.strokeStyle = css("--c-arc"); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(it.dx), Y(it.f.yl + H)); g.lineTo(X(it.dx), Y(it.f.yl)); g.stroke(); g.setLineDash([]); }
+    // the cat, and the moments it has passed
+    const kp = s * UNIT * DRAW, toCam = () => [0, 1, 0];
+    for (const it of list) {
+      const f = it.f, proj = (zc, yc) => (p) => [X(zc + p[2] * UNIT * DRAW), Y(yc + p[0] * UNIT * DRAW), -p[1], kp], tint = it.tint ? css(it.tint) : null;
+      if (!it.ghost) for (let j = 1; j <= 5; j++) { const tk = f.tf * j / 6; if (tk > T) break; drawCat(g, catParts(f.C, qAt(f, tk), shapeAt(f, tk)), proj(it.dx, yAt(f, tk)), toCam, 0.16, tint); }
+      const t = it.ghost ? 0 : Math.min(T, f.tf); drawCat(g, catParts(f.C, qAt(f, t), shapeAt(f, t)), proj(it.dx, yAt(f, t)), toCam, it.ghost ? 0.9 : 1, tint);
+      if (it.label && !it.ghost) { g.fillStyle = it.tint ? css(it.tint) : css("--ink"); g.font = "600 12px " + css("--f-ui"); g.textAlign = "center"; g.fillText(it.label, X(it.dx), Y(yAt(f, t)) - 0.55 * s - 20); g.font = "11px " + css("--f-num"); g.fillText(`twist ${Math.abs(twAt(f, t)).toFixed(0)}°`, X(it.dx), Y(yAt(f, t)) - 0.55 * s - 6); }
+      if (landed && !it.ghost) drawDust(g, X(it.dx), Y(0), s, T - f.tf, f.judge);
+    }
+    if (FL.length && T > 0) drawMiniClock(g, pad + 40, pad + 40, 32, FL[0].f, Math.min(T, FL[0].f.tf));
+    if (list.length && list.length === 1) drawTwistMeter(g, pad + 40, pad + 140, 26, list[0].ghost ? 0 : twAt(list[0].f, Math.min(T, list[0].f.tf)));
+    const tf = list.length ? list[0].f.tf : fallT(S.H); $("tRead").textContent = `${Math.min(T, tf).toFixed(2)} s of ${tf.toFixed(2)} s`;
+  }
+  function drawDust(g, x, y, s, tau, j) {
+    if (tau < 0 || tau > 1.6) return; const big = j.tone === "bad" ? 1.6 : j.tone === "meh" ? 1.15 : 0.7, u = Math.min(1, tau / 0.5);
+    g.save(); g.globalAlpha = Math.max(0, 1 - tau / 1.6) * 0.8; g.fillStyle = css("--c-dust");
+    for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.2, rr = (0.07 + 0.05 * ((i * 0.618) % 1)) * s * big, d = (0.15 + 0.35 * u) * s * big; g.beginPath(); g.arc(x + Math.sin(a) * d, y - Math.abs(Math.cos(a)) * d * 0.35, rr * (0.6 + 0.6 * u), 0, TWO); g.fill(); }
+    if (j.tone === "bad" && tau < 1.2) { g.globalAlpha = 1 - tau / 1.2; g.fillStyle = css("--fail"); g.font = "600 13px " + css("--f-ui"); g.textAlign = "center"; g.fillText("thump!", x, y - 0.8 * s); }
+    g.restore();
+  }
+  // the waist's twist as a dial: a full ring is a whole turn of twist, more than any real spine has
+  function drawTwistMeter(g, cx, cy, R, tw) {
+    const a = Math.abs(tw), frac = Math.min(1, a / 360);
+    g.save(); g.fillStyle = css("--surface"); g.globalAlpha = 0.92; g.beginPath(); g.arc(cx, cy, R + 6, 0, TWO); g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 5; g.strokeStyle = css("--grid"); g.beginPath(); g.arc(cx, cy, R, 0, TWO); g.stroke();
+    if (frac > 1e-4) { g.strokeStyle = a > 30 ? css("--fail") : css("--pass"); g.beginPath(); g.arc(cx, cy, R, -PI / 2, -PI / 2 + TWO * frac); g.stroke(); }
+    g.fillStyle = css("--ink"); g.font = "600 11px " + css("--f-num"); g.textAlign = "center"; g.fillText(`${a.toFixed(0)}°`, cx, cy + 4);
+    g.font = "10px " + css("--f-ui"); g.fillStyle = css("--ink-2"); g.fillText("waist twist", cx, cy + R + 18); g.restore();
+  }
+  function drawMiniClock(g, cx, cy, R, f, t) {
+    g.save(); g.fillStyle = css("--surface"); g.globalAlpha = 0.92; g.beginPath(); g.arc(cx, cy, R + 6, 0, TWO); g.fill(); g.globalAlpha = 1; g.lineWidth = 6; g.lineCap = "butt";
+    let t0 = 0; f.line.forEach((m, i) => { const t1 = t0 + m.dur, a0 = t0 / f.tf, a1 = Math.min(1, t1 / f.tf); if (a0 < 1) { g.strokeStyle = css(f.info[i].idle ? "--c-idle" : MOVES[m.kind].col); g.beginPath(); g.arc(cx, cy, R, -PI / 2 + TWO * a0, -PI / 2 + TWO * a1); g.stroke(); } t0 = t1; });
+    if (t0 < f.tf) { g.strokeStyle = css("--c-hold"); g.globalAlpha = 0.4; g.beginPath(); g.arc(cx, cy, R, -PI / 2 + TWO * t0 / f.tf, -PI / 2 + TWO); g.stroke(); g.globalAlpha = 1; }
+    const a = -PI / 2 + TWO * t / f.tf; g.strokeStyle = css("--ink"); g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R - 2), cy + Math.sin(a) * (R - 2)); g.stroke();
+    g.fillStyle = css("--ink"); g.font = "10px " + css("--f-num"); g.textAlign = "center"; g.fillText(t.toFixed(2) + " s", cx, cy + R + 18); g.restore();
+  }
+
+  // ---------------- the close-up: the world held still, the cat turning in it ----------------
+  const BG = document.createElement("canvas"); let PAL = null;
+  const rgb = (v) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css(v); const m = c.fillStyle.match(/^#([0-9a-f]{6})$/i); if (m) { const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; } const r = c.fillStyle.match(/\d+/g); return r ? r.slice(0, 3).map(Number) : [128, 128, 128]; };
+  const palette = () => { PAL = { skyT: rgb("--c-sky-top"), skyL: rgb("--c-sky-low"), gr: rgb("--c-grass"), grD: rgb("--c-grass-dark"), bark: rgb("--c-bark"), barkD: rgb("--c-bark-dark"), leaf: rgb("--c-leaf"), leafD: rgb("--c-leaf-dark"), lad: rgb("--c-ladder") }; };
+  const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  const VIEWS = { side: [0, 8], q: [40, 18], tail: [-90, 14] };
+  function camera() {
+    const th = rad(S.yaw), ph = rad(S.pitch), off = [Math.sin(ph), Math.cos(ph) * Math.cos(th), Math.cos(ph) * Math.sin(th)], D = 5.4;
+    const F = neg(off), Rt = nrm3(cross3(F, [1, 0, 0])), Up = cross3(Rt, F);
+    return { C: [off[0] * D, off[1] * D, off[2] * D], F, Rt, Up };
+  }
+  // ray against a cylinder whose axis runs along one world axis (ax 0: up, 2: along the branch), centred at c on the other two axes
+  function rayCyl(O, d, ax, c, rr, lo, hi) {
+    const i = ax === 0 ? 1 : 0, j = 2 === ax ? 1 : 2, oi = O[i] - c[0], oj = O[j] - c[1], A = d[i] * d[i] + d[j] * d[j], Bq = 2 * (oi * d[i] + oj * d[j]), Cq = oi * oi + oj * oj - rr * rr, disc = Bq * Bq - 4 * A * Cq;
+    if (A < 1e-12 || disc < 0) return null; const t = (-Bq - Math.sqrt(disc)) / (2 * A); if (t <= 0) return null; const along = O[ax] + t * d[ax]; if (along < lo || along > hi) return null;
+    return { t, ni: (oi + t * d[i]) / rr, nj: (oj + t * d[j]) / rr, along };
+  }
+  function drawClose(f, t, launched) {
+    const w = Math.max(220, close.getBoundingClientRect().width), h = Math.round(w * 1.0), g = sizeCanvas(close, w, h);
+    if (!PAL) palette();
+    const cm = camera(), foc = h / (2 * Math.tan(rad(17))), cx = w / 2, cy = h / 2, H = f ? f.H : S.H, tt = launched && f ? Math.min(t, f.tf) : 0;
+    const LD = f ? f.lt : LAND, ya = LD + Math.max(0, H - 0.5 * GR * tt * tt), O = [cm.C[0] * UNIT, cm.C[1] * UNIT, cm.C[2] * UNIT];
+    const hb = LD + H + 0.3 - ya, trunk = [-0.35, -1.3], canopy = [LD + H + 1.15 - ya, -0.55, -1.25], Lg = nrm3([0.8, 0.35, 0.45]);
+    const bw = Math.max(60, Math.round(w / 3)), bh = Math.max(60, Math.round(h / 3)); BG.width = bw; BG.height = bh; const bg = BG.getContext("2d"), im = bg.createImageData(bw, bh), dat = im.data;
+    for (let jy = 0; jy < bh; jy++) for (let ix = 0; ix < bw; ix++) {
+      const sx = ((ix + 0.5) / bw * w - cx) / foc, sy = -((jy + 0.5) / bh * h - cy) / foc, d = nrm3([cm.F[0] + cm.Rt[0] * sx + cm.Up[0] * sy, cm.F[1] + cm.Rt[1] * sx + cm.Up[1] * sy, cm.F[2] + cm.Rt[2] * sx + cm.Up[2] * sy]);
+      let best = 1e9, col = null;
+      if (d[0] < -1e-6) { const tg = (-ya - O[0]) / d[0]; if (tg > 0) { best = tg; const py = O[1] + tg * d[1], pz = O[2] + tg * d[2], fog = Math.min(1, tg / 40), band = (Math.floor(pz / 0.7) & 1) ? 0.12 : 0;
+        col = mix(PAL.gr, PAL.grD, 0.2 + band); const sh = Math.hypot(py, pz) / (0.2 + 0.03 * ya); if (sh < 1) col = mix(col, [0, 0, 0], 0.32 * (1 - sh * sh)); col = mix(col, PAL.skyL, 0.6 * fog); } }
+      const c1 = rayCyl(O, d, 0, trunk, 0.2, -ya, LD + H + 1.4 - ya); if (c1 && c1.t < best) { best = c1.t; const lit = 0.55 + 0.45 * Math.max(0, c1.ni * Lg[1] + c1.nj * Lg[2]), groove = Math.abs(Math.sin(Math.atan2(c1.nj, c1.ni) * 7 + c1.along * 1.5)) > 0.85 ? 0.5 : 0; col = mix(mix(PAL.barkD, PAL.bark, lit), PAL.barkD, groove); }
+      const c2 = rayCyl(O, d, 2, [hb, -0.35], 0.06, -1.3, 0.38); if (c2 && c2.t < best) { best = c2.t; col = mix(PAL.barkD, PAL.bark, 0.5 + 0.5 * Math.max(0, c2.ni)); }
+      { const oc = [O[0] - canopy[0], O[1] - canopy[1], O[2] - canopy[2]], bq = dot3(oc, d), cq = dot3(oc, oc) - 1.1 * 1.1, ds = bq * bq - cq; if (ds > 0) { const tc = -bq - Math.sqrt(ds); if (tc > 0 && tc < best) { best = tc; const p = ad(oc, d, tc), nz = (Math.sin(p[0] * 9.1) * Math.sin(p[1] * 7.3 + 1) * Math.sin(p[2] * 8.7 + 2) + 1) / 2; col = mix(PAL.leafD, PAL.leaf, 0.3 + 0.6 * nz * (0.6 + 0.4 * Math.max(0, dot3(nrm3(p), Lg)))); } } }
+      if (!col) col = mix(PAL.skyL, PAL.skyT, Math.pow(Math.max(0, d[0]), 0.6));
+      const kk = 4 * (jy * bw + ix); dat[kk] = col[0]; dat[kk + 1] = col[1]; dat[kk + 2] = col[2]; dat[kk + 3] = 255;
+    }
+    bg.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(BG, 0, 0, w, h);
+    const C0 = f ? f.C : cat(S.r), q = f && launched ? qAt(f, tt) : [1, 0, 0, 0], sh = f && launched ? shapeAt(f, tt) : [0, 0, 0, 0];
+    const proj = (p) => { const v = [p[0] - cm.C[0], p[1] - cm.C[1], p[2] - cm.C[2]], z = dot3(v, cm.F); return [cx + foc * dot3(v, cm.Rt) / z, cy - foc * dot3(v, cm.Up) / z, z, foc / z]; };
+    drawCat(g, catParts(C0, q, sh), proj, (p) => nrm3([cm.C[0] - p[0], cm.C[1] - p[1], cm.C[2] - p[2]]), 1, null);
+    if (!launched) { g.fillStyle = css("--surface"); g.globalAlpha = 0.25; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    g.font = "11px " + css("--f-num"); g.textAlign = "left"; g.fillStyle = css("--surface"); g.globalAlpha = 0.82; g.fillRect(0, h - 22, w, 22); g.globalAlpha = 1; g.fillStyle = css("--ink");
+    g.fillText(launched && f ? `${tt.toFixed(2)} s · turned ${C0.quatAngle(q).toFixed(0)}° · ${(ya - LD).toFixed(1)} m to the grass` : "launch to watch it fall", 8, h - 7);
+  }
+
+  // ---------------- the clock and the line ----------------
+  const TFnow = () => fallT(S.H);
+  function lineGeom() {
+    const w = Math.max(280, clockCv.getBoundingClientRect().width), m = 14, R = Math.min(96, (w - 2 * m - 34) / (TWO + 1)), x0 = m + R + 34, yl = 40, rest = 1 - S.lam;
+    const low = rest >= 0.5 ? yl + 2 * R : yl + R * (1 - Math.cos(TWO * rest));
+    return { w, h: Math.round(Math.max(yl + 52, low + 34)), m, R, x0, yl, len: TWO * R };
+  }
+  let LG = null;
+  function segsForLine() { const info = norm(S.line), out = []; let t = 0; S.line.forEach((m, i) => { out.push({ i, t0: t, t1: t + m.dur, kind: m.kind, idle: info[i].idle, m }); t += m.dur; }); return { segs: out, end: t, info }; }
+  function drawClock() {
+    const G0 = lineGeom(); LG = G0; const g = sizeCanvas(clockCv, G0.w, G0.h), { R, x0, yl, len } = G0, lam = S.lam, TF = TFnow();
+    const { segs, end } = segsForLine();
+    const pt = (u) => { const l = lam * len, cxr = x0 + l, cyr = yl + R; if (u <= lam) return [x0 + u * len, yl, 0]; const a = TWO * (u - lam); return [cxr + R * Math.sin(a), cyr - R * Math.cos(a), a]; };
+    const path = (u0, u1) => { const n = Math.max(2, Math.ceil((u1 - u0) * 120)); g.beginPath(); for (let k = 0; k <= n; k++) { const p = pt(u0 + (u1 - u0) * k / n); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } };
+    g.strokeStyle = css("--grid"); g.lineWidth = 14; g.lineCap = "butt"; path(0, 1); g.stroke();
+    for (const sg of segs) { const u0 = sg.t0 / TF, u1 = Math.min(1, sg.t1 / TF); if (u0 >= 1) continue; g.strokeStyle = css(sg.idle ? "--c-idle" : MOVES[sg.kind].col); g.lineWidth = sg.i === S.sel ? 16 : 12; path(u0, u1); g.stroke(); }
+    if (end < TF) { g.strokeStyle = css("--c-hold"); g.globalAlpha = 0.35; g.lineWidth = 12; path(end / TF, 1); g.stroke(); g.globalAlpha = 1; }
+    g.strokeStyle = css("--surface"); g.lineWidth = 2;
+    for (const sg of segs) { if (sg.t0 <= 0 || sg.t0 >= TF) continue; const p = pt(sg.t0 / TF), nr = lam > 0 && lam >= sg.t0 / TF ? [0, 1] : [Math.sin(p[2]), -Math.cos(p[2])]; g.beginPath(); g.moveTo(p[0] - nr[0] * 8, p[1] - nr[1] * 8); g.lineTo(p[0] + nr[0] * 8, p[1] + nr[1] * 8); g.stroke(); }
+    g.fillStyle = css("--muted"); g.font = "10.5px " + css("--f-num"); g.textAlign = "center";
+    for (let k = 0; k * 0.05 <= TF + 1e-9; k++) {
+      const u = k * 0.05 / TF, p = pt(u), nr = lam > 0 && lam >= u ? [0, 1] : [Math.sin(p[2]), -Math.cos(p[2])];
+      g.strokeStyle = css("--axis"); g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + nr[0] * 9, p[1] + nr[1] * 9); g.lineTo(p[0] + nr[0] * (k % 2 ? 12 : 15), p[1] + nr[1] * (k % 2 ? 12 : 15)); g.stroke();
+      if (k % (len * 0.1 / TF < 40 ? 4 : 2) === 0 && (TF - k * 0.05 > 0.04 || k === 0)) g.fillText((k * 0.05).toFixed(1) + " s", p[0] + nr[0] * 25, p[1] + nr[1] * 25 + 3);
+    }
+    const pe = pt(1); g.fillStyle = css("--c-grass-dark"); g.beginPath(); g.arc(pe[0], pe[1], 4, 0, TWO); g.fill();
+    if (lam > 0.98) { g.fillStyle = css("--ink-2"); g.font = "11px " + css("--f-ui"); g.textAlign = "left"; g.fillText("grass", pe[0] + 8, pe[1] + 4); }
+    if (lam < 0.02) { g.textAlign = "center"; g.font = "600 15px " + css("--f-ui"); g.fillStyle = css("--ink"); g.fillText(TF.toFixed(2) + " s", x0, yl + R + 2); g.font = "11px " + css("--f-ui"); g.fillStyle = css("--muted"); g.fillText("gravity's clock", x0, yl + R + 18); g.fillText(`from ${S.H.toFixed(2)} m`, x0, yl + R + 31); }
+    if (lam > 0.98) {
+      g.font = "11px " + css("--f-ui"); g.textAlign = "center";
+      for (const sg of segs) { const a = pt(Math.min(1, sg.t0 / TF)), b = pt(Math.min(1, sg.t1 / TF)), wpx = b[0] - a[0]; if (wpx < 26) continue; g.fillStyle = sg.i === S.sel ? css("--ink") : css("--ink-2"); g.fillText(fitText(g, sg.idle ? "nothing to swing" : moveWord(sg.m), wpx - 4), (a[0] + b[0]) / 2, yl - 14); }
+      if (end < TF - 0.02) { const a = pt(end / TF), b = pt(1); if (b[0] - a[0] > 40) { g.fillStyle = css("--muted"); g.fillText(fitText(g, "held to the grass", b[0] - a[0] - 4), (a[0] + b[0]) / 2, yl - 14); } }
+      if (end > TF) { g.fillStyle = css("--fail"); g.textAlign = "right"; g.fillText(`${(end - TF).toFixed(2)} s of moves cut off by the grass`, pe[0], yl + 30); }
+      g.textAlign = "left"; g.fillStyle = css("--muted"); g.fillText("branch", 2, yl + 4);
+    }
+    const tNow = FL.length ? Math.min(T, FL[0].f.tf) : T;
+    if (tNow > 0 || FL.length) { const p = pt(Math.min(1, tNow / TF)); g.strokeStyle = css("--ink"); g.lineWidth = 2; if (lam > 0.98) { g.beginPath(); g.moveTo(p[0], yl - 10); g.lineTo(p[0], yl + 12); g.stroke(); } else { g.beginPath(); g.moveTo(x0 + lam * len, yl + R); g.lineTo(p[0], p[1]); g.stroke(); } }
+    $("clockRead").textContent = clockWords();
+  }
+  function fitText(g, s, wpx) { if (g.measureText(s).width <= wpx) return s; let t = s; while (t.length > 2 && g.measureText(t + "…").width > wpx) t = t.slice(0, -1); return t + "…"; }
+  function clockWords() { const sum = lineSum(S.line), TF = TFnow(); return sum > TF + 1e-9 ? `your moves run ${(sum - TF).toFixed(2)} s past the grass` : `moves fill ${sum.toFixed(2)} s of ${TF.toFixed(2)} s`; }
+  let rollRaf = null;
+  function roll(toLine) {
+    if (rollRaf) cancelAnimationFrame(rollRaf); const from = S.lam, to = toLine ? 1 : 0, dur = reduce ? 1 : 1300; let st = 0;
+    const step = (ts) => { if (!st) st = ts; const u = Math.min(1, (ts - st) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.lam = from + (to - from) * e; drawClock(); if (u < 1) rollRaf = requestAnimationFrame(step); else { rollRaf = null; S.mode = toLine ? "line" : "clock"; uiClockBtn(); } };
+    rollRaf = requestAnimationFrame(step);
+  }
+  function uiClockBtn() { $("unrollBtn").textContent = S.lam > 0.5 ? "Roll it back into a clock" : "Break the clock into a line"; $("clockHint").textContent = S.lam > 0.5 ? "Pick a move on the line or in the list below; drag the joint between two moves to change the first one's time." : "One turn of the clock is the whole fall, from the branch to the grass."; }
+  $("unrollBtn").addEventListener("click", () => roll(S.lam < 0.5));
+  let drag = null;
+  function lineHit(ev) {
+    if (!LG || S.lam < 0.98) return null; const r = clockCv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; if (y < LG.yl - 26 || y > LG.yl + 26) return null;
+    const TF = TFnow(), t = (x - LG.x0) / LG.len * TF, { segs } = segsForLine();
+    for (const sg of segs) { const xb = LG.x0 + sg.t1 / TF * LG.len; if (Math.abs(x - xb) < 7 && sg.t1 < TF + 0.3) return { type: "joint", i: sg.i, x, t }; }
+    for (const sg of segs) if (t >= sg.t0 && t < sg.t1) return { type: "seg", i: sg.i, t };
+    return { type: "scrub", t: Math.max(0, Math.min(TF, t)) };
+  }
+  clockCv.addEventListener("pointerdown", (ev) => {
+    const hit = lineHit(ev); if (!hit) return; clockCv.setPointerCapture(ev.pointerId);
+    if (hit.type === "joint") { drag = { i: hit.i, x0: hit.x, d0: S.line[hit.i].dur }; S.sel = hit.i; uiList(); }
+    else if (hit.type === "seg") { S.sel = hit.i; uiList(); drawClock(); }
+    else { stopPlay(); T = hit.t; drawAll(); }
+  });
+  clockCv.addEventListener("pointermove", (ev) => {
+    if (!drag) { const h = lineHit(ev); clockCv.style.cursor = h && h.type === "joint" ? "ew-resize" : h ? "pointer" : "default"; return; }
+    const r = clockCv.getBoundingClientRect(), x = ev.clientX - r.left, d = Math.max(0.05, Math.min(1.0, Math.round((drag.d0 + (x - drag.x0) / LG.len * TFnow()) * 100) / 100));
+    if (d !== S.line[drag.i].dur) { S.line[drag.i].dur = d; edited(true); }
+  });
+  clockCv.addEventListener("pointerup", () => { if (drag) { drag = null; edited(); } });
+  clockCv.addEventListener("keydown", (ev) => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { S.sel = Math.max(0, Math.min(S.line.length - 1, S.sel + (ev.key === "ArrowRight" ? 1 : -1))); uiList(); drawClock(); ev.preventDefault(); } });
+
+  // ---------------- the list, the editor and the palette ----------------
+  function uiList() {
+    const box = $("chips"); box.innerHTML = ""; const info = norm(S.line);
+    S.line.forEach((m, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", String(i === S.sel)); if (info[i].idle) b.className = "idle";
+      b.innerHTML = `<i style="background:var(${info[i].idle ? "--c-idle" : MOVES[m.kind].col})"></i>${i + 1}. ${moveWord(m)} <span class="label">${m.dur.toFixed(2)} s</span>`; b.addEventListener("click", () => { S.sel = i; uiList(); drawClock(); }); box.appendChild(b); });
+    const ed = $("editor"), m = S.line[S.sel];
+    if (!m) { ed.innerHTML = `<div class="note">No move picked. Add one from the list of moves.</div>`; return; }
+    const M = MOVES[m.kind], inf = info[S.sel];
+    const angle = m.kind === "bend" ? `<div class="knob" style="min-width:220px;flex:1"><label for="kAng">Bend the waist to</label><input type="range" id="kAng" min="${BMIN}" max="${BMAX}" step="5" value="${m.to}"><output id="oAng">${m.to}°</output></div>`
+      : m.kind === "swing" ? `<div class="knob" style="min-width:220px;flex:1"><label for="kAng">Swing the bend round by (minus is the other way)</label><input type="range" id="kAng" min="-360" max="360" step="15" value="${m.by}"><output id="oAng">${m.by > 0 ? "+" : m.by < 0 ? "−" : ""}${Math.abs(m.by)}°</output></div>` : "";
+    const why = inf.idle ? `<div class="warn">The waist is straight here, so there is no bend to carry round: this swing does nothing. Put a bend before it.</div>`
+      : `<span class="label">${inf.fastest ? "as fast as Holonomy can" : `fastest possible: ${inf.min.toFixed(2)} s`}${m.kind === "bend" || m.kind === "straighten" ? ` (from ${inf.b0}° to ${inf.b1}°)` : ""}</span>`;
+    ed.innerHTML = `<div class="row"><span class="what">${S.sel + 1}. ${M.name}</span><span class="motion">${M.motion}</span></div>
+      <div class="row">${angle}<div class="knob" style="min-width:220px;flex:1"><label for="kDur">How long it takes (s)</label><input type="range" id="kDur" min="${inf.min}" max="1.00" step="0.01" value="${m.dur}"><output id="oDur">${m.dur.toFixed(2)} s</output></div></div>
+      <div class="row">${why}</div>
+      <div class="row"><div class="group"><button type="button" class="btn" id="mvL" ${S.sel === 0 ? "disabled" : ""}>◀ earlier</button><button type="button" class="btn" id="mvR" ${S.sel === S.line.length - 1 ? "disabled" : ""}>later ▶</button><button type="button" class="btn" id="mvX">remove</button></div></div>`;
+    $("kDur").addEventListener("input", (e) => { m.dur = +e.target.value; $("oDur").textContent = m.dur.toFixed(2) + " s"; edited(true); });
+    $("kDur").addEventListener("change", () => edited());
+    if ($("kAng")) { $("kAng").addEventListener("input", (e) => { const v = +e.target.value; if (m.kind === "bend") m.to = v; else m.by = v; $("oAng").textContent = m.kind === "bend" ? v + "°" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "°"; edited(true); }); $("kAng").addEventListener("change", () => edited()); }
+    $("mvL").addEventListener("click", () => { const i = S.sel; [S.line[i - 1], S.line[i]] = [S.line[i], S.line[i - 1]]; S.sel = i - 1; edited(); });
+    $("mvR").addEventListener("click", () => { const i = S.sel; [S.line[i + 1], S.line[i]] = [S.line[i], S.line[i + 1]]; S.sel = i + 1; edited(); });
+    $("mvX").addEventListener("click", () => { S.line.splice(S.sel, 1); S.sel = Math.min(S.sel, S.line.length - 1); edited(); });
+  }
+  function uiPalette() {
+    const p = $("palette"); p.innerHTML = "";
+    PALETTE.forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i style="background:var(${MOVES[k].col})"></i>${MOVES[k].name}`; b.title = MOVES[k].motion;
+      b.addEventListener("click", () => { if (S.line.length >= 12) return; const at = S.sel >= 0 ? S.sel + 1 : S.line.length, nm = k === "bend" ? B(90, 0.05) : k === "swing" ? W(180, 0.05) : k === "straighten" ? St(0.05) : Ho(0.1); S.line.splice(at, 0, nm); S.sel = at; if (S.lam < 0.5 && !reduce) roll(true); edited(); }); p.appendChild(b); });
+    const ps = $("presetSeg"); ps.innerHTML = "";
+    PRESETS.forEach((pr) => { const b = document.createElement("button"); b.type = "button"; b.textContent = pr.name; b.dataset.p = pr.id; b.setAttribute("aria-pressed", String(pr.id === S.preset)); b.addEventListener("click", () => setPreset(pr.id, true)); ps.appendChild(b); });
+  }
+  function setPreset(id, go) { const pr = PRESETS.find((x) => x.id === id); S.line = pr.line(); S.preset = id; S.sel = Math.min(1, S.line.length - 1); edited(); $("presetSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === id))); if (go) launch(); }
+  let edT = null;
+  function edited(quick) {
+    stopPlay(); FL = []; landed = false; T = 0; norm(S.line); $("outcome").innerHTML = '<span class="label">Lay out Holonomy\'s moves, then launch.</span>';
+    clearTimeout(edT); edT = setTimeout(() => { PREV = flyLine(S.line, S.H, S.r); if (!quick) uiList(); drawAll(); whatKv(); }, quick ? 120 : 0);
+    if (!quick) uiList(); else { const c = $("chips").children[S.sel], m = S.line[S.sel]; if (c && m) c.querySelector(".label").textContent = m.dur.toFixed(2) + " s"; }
+    drawClock();
+    if (!quick) $("presetSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  }
+  $("kH").addEventListener("input", (e) => { S.H = +e.target.value; $("oH").textContent = S.H.toFixed(2) + " m"; edited(true); });
+  $("kR").addEventListener("input", (e) => { S.r = Math.round(+e.target.value * 100) / 100; $("oR").textContent = S.r.toFixed(2); edited(true); });
+  ["kH", "kR"].forEach((id) => $(id).addEventListener("change", () => edited()));
+
+  // ---------------- launch and playback ----------------
+  let raf = null, last = 0, launches = 0, feet = 0;
+  const lookFlights = () => [{ f: flyLine(TRICK(S.lookB, 180), S.H, S.lookR, true), dx: 0, label: "twisting toy", tint: null }, { f: flyLine(TRICK(S.lookB, 360), S.H, S.lookR), dx: 1.5, label: "twist-free", tint: "--c-twin" }];
+  async function launch() {
+    stopPlay();
+    if (!checkDone) { $("outcome").innerHTML = '<span class="label">Checking this page against the runs of record before the first landing…</span>'; await CHECK; }
+    if (S.style === "look") { FL = lookFlights(); lookWords(); }
+    else { const f = flyLine(S.line, S.H, S.r); PREV = f; FL = [{ f, dx: 0, label: "" }]; }
+    landed = false; T = 0; $("outcome").innerHTML = S.style === "look" ? "" : '<span class="label">Falling…</span>';
+    $("stageRead").textContent = `${FL[0].f.ms.toFixed(0)} ms a fall at ${N.toLocaleString()} steps`;
+    if (reduce) { T = FL[0].f.tf + 1.8; landed = true; showOutcome(); drawAll(); return; }
+    startPlay();
+  }
+  function startPlay() { if (raf) return; last = 0; playing = true; $("launchBtn").textContent = "Pause"; raf = requestAnimationFrame(tick); }
+  function stopPlay() { if (raf) cancelAnimationFrame(raf); raf = null; playing = false; $("launchBtn").textContent = FL.length && T > 0 && T < FL[0].f.tf ? "Go on" : "Launch"; }
+  function tick(ts) {
+    if (!last) last = ts; const dt = Math.min(0.1, (ts - last) / 1000), tf = FL[0].f.tf; last = ts;
+    T += dt * (T < tf ? S.pace : 1);
+    if (T >= tf && !landed) { landed = true; showOutcome(); }
+    $("tSlider").value = Math.round(Math.min(T, tf) / tf * 1000); drawAll();
+    if (T > tf + 1.8) { stopPlay(); $("launchBtn").textContent = "Launch again"; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  $("launchBtn").addEventListener("click", () => { if (playing) { stopPlay(); return; } if (FL.length && T > 0 && T < FL[0].f.tf) { startPlay(); return; } launch(); });
+  $("tSlider").addEventListener("input", (e) => { if (!FL.length) return; stopPlay(); const tf = FL[0].f.tf; T = +e.target.value / 1000 * tf; if (T >= tf) { if (!landed) { landed = true; showOutcome(); } } else landed = false; drawAll(); });
+  $("paceSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.pace = +b.dataset.pace; $("paceSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  $("viewSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.view = b.dataset.view; [S.yaw, S.pitch] = VIEWS[S.view]; $("viewSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawCloseNow(); });
+  let orb = null;
+  close.addEventListener("pointerdown", (ev) => { orb = { x: ev.clientX, y: ev.clientY, yaw: S.yaw, pitch: S.pitch }; close.setPointerCapture(ev.pointerId); });
+  close.addEventListener("pointermove", (ev) => { if (!orb) return; S.yaw = orb.yaw - (ev.clientX - orb.x) * 0.6; S.pitch = Math.max(-35, Math.min(70, orb.pitch + (ev.clientY - orb.y) * 0.4)); $("viewSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false")); drawCloseNow(); });
+  close.addEventListener("pointerup", () => { orb = null; });
+  function showOutcome() {
+    const o = $("outcome");
+    if (S.style === "look") { lookWords(); o.innerHTML = FL.map((it) => `<span><b style="color:${it.tint ? css(it.tint) : css("--ink")}">${it.label}:</b> ${it.f.judge.cls.toLowerCase()}, the spine ${Math.abs(it.f.judge.tilt).toFixed(1)}° off level</span>`).join(""); return; }
+    if (FL.length > 1) { o.innerHTML = FL.map((it) => `<span><b style="color:${it.tint ? css(it.tint) : css("--ink")}">${it.label}:</b> <span class="big ${it.f.judge.tone}" style="font-size:15px">${it.f.judge.cls}.</span> ${sayJudge(it.f.judge)}</span>`).join(""); return; }
+    const j = FL[0].f.judge; if (S.style === "play") { launches++; if (j.cls === "On its feet") feet++; }
+    o.innerHTML = `<span class="big ${j.tone}">${j.cls}</span><span>${sayJudge(j)}</span>`; whatKv();
+  }
+  function whatKv() {
+    const kv = [], f = FL.length === 1 && S.style === "play" ? FL[0].f : null;
+    kv.push(["time in the air", `${TFnow().toFixed(3)} s (gravity's clock)`], ["the moves take", `${lineSum(S.line).toFixed(2)} s`]);
+    if (f && landed) { const j = f.judge; kv.push(["landed", j.cls], ["the waist's twist", `${Math.abs(f.tw[f.tw.length - 1]).toFixed(1)}° (a twist-free spine)`], ["front paws", `${j.a.toFixed(1)}° from straight down`], ["back paws", `${j.b.toFixed(1)}° from straight down`], ["the spine", `${Math.abs(j.tilt).toFixed(1)}° off level, ${j.tilt < -0.05 ? "nose end low" : j.tilt > 0.05 ? "tail end low" : "level"}`], ["the whole body turned", j.whole ? `${j.turnU.toFixed(1)}° (${j.turnU >= 180 ? (j.turnU - 180).toFixed(1) + "° past" : (180 - j.turnU).toFixed(1) + "° short of"} a half turn)` : `${j.turn.toFixed(1)}° from where it started (more than one circuit: read from 0 to 180°)`], ["falls this visit", `${launches}, on its feet ${feet}`]); }
+    else kv.push(["landing", "launch to find out"]);
+    $("whatKv").innerHTML = kv.map(([k, x]) => `<span>${k}</span><b>${x}</b>`).join("");
+  }
+  function drawCloseNow() { if (FL.length) { const it = FL[0]; drawClose(it.f, Math.min(T, it.f.tf), true); } else drawClose(PREV, 0, false); }
+  function drawAll() { drawStage(); drawCloseNow(); if (S.style === "play") drawClock(); }
+
+  // ---------------- Look: the twisting toy and the twist-free cat ----------------
+  const BENDS = []; for (let b = 45; b <= 135; b += 5) BENDS.push(b);
+  const CH = {}; let chQ = [], chT = null;   // CH[r][kind][bend] = paws from straight down at landing; kinds: free full circuit, free half swing, toy half swing
+  const trickE = (b, sw) => [{ kind: "bend", to: rad(b), dur: 0.15 }, { kind: "swing", by: rad(sw), dur: sw === 360 ? 0.3 : 0.15 }, { kind: "straighten", dur: 0.15 }];
+  function chartNeed() {
+    const r = S.lookR; CH[r] = CH[r] || { full: {}, half: {}, toy: {} };
+    for (const k of ["full", "half", "toy"]) for (const b of BENDS) if (CH[r][k][b] === undefined) chQ.push([k, r, b]);
+    if (!chT) chT = setTimeout(chWork, 0);
+  }
+  function chWork() {
+    chT = null; const t0 = performance.now();
+    while (chQ.length && performance.now() - t0 < 24) { const [k, r, b] = chQ.shift(); if (CH[r][k][b] !== undefined) continue;
+      const C = k === "toy" ? toyCat(r) : cat(r), x = C.routine(trickE(b, k === "full" ? 360 : 180), 10.0, 1000); CH[r][k][b] = Math.max(x.frontFromDown, x.backFromDown); }
+    drawChart(); if (chQ.length) chT = setTimeout(chWork, 0); else if (S.style === "look") lookWords();
+  }
+  function drawChart() {
+    if (S.style !== "look") return;
+    const w = Math.max(260, chartCv.getBoundingClientRect().width), h = Math.round(Math.min(320, Math.max(230, w * 0.62))), g = sizeCanvas(chartCv, w, h);
+    const L = 46, Rm = 14, Tm = 12, Bm = 40, X = (b) => L + (b - 45) / 90 * (w - L - Rm), Y = (v) => Tm + (v / 180) * (h - Tm - Bm);
+    g.fillStyle = css("--pass"); g.globalAlpha = 0.09; g.fillRect(L, Y(0), w - L - Rm, Y(40) - Y(0)); g.globalAlpha = 1;
+    g.font = "11px " + css("--f-num"); g.lineWidth = 1;
+    for (let v = 0; v <= 180; v += 30) { g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - Rm, Y(v)); g.stroke(); g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText(v + "°", L - 6, Y(v) + 4); }
+    for (let b = 45; b <= 135; b += 15) { g.fillStyle = css("--muted"); g.textAlign = "center"; g.fillText(b + "°", X(b), h - Bm + 15); }
+    g.fillStyle = css("--ink-2"); g.font = "11px " + css("--f-ui"); g.textAlign = "center"; g.fillText("how far the waist bends", (L + w - Rm) / 2, h - 8);
+    g.save(); g.translate(12, (Tm + h - Bm) / 2); g.rotate(-PI / 2); g.fillText("paws from straight down at landing", 0, 0); g.restore();
+    g.setLineDash([5, 4]); g.strokeStyle = css("--pass"); g.beginPath(); g.moveTo(L, Y(40)); g.lineTo(w - Rm, Y(40)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css("--pass"); g.textAlign = "left"; g.fillText("on its feet above the line", L + 6, Y(40) - 6);
+    const D = CH[S.lookR] || { full: {}, half: {}, toy: {} };
+    for (const [k, col, dash, wd] of [["toy", "--c-fur", [6, 4], 2], ["half", "--c-swing", [], 2], ["full", "--c-twin", [], 2.6]]) {
+      const pts = BENDS.filter((b) => D[k][b] !== undefined); if (pts.length < 2) continue;
+      g.strokeStyle = css(col); g.lineWidth = wd; g.setLineDash(dash); g.beginPath(); pts.forEach((b, i) => { const y = Y(D[k][b]); i ? g.lineTo(X(b), y) : g.moveTo(X(b), y); }); g.stroke(); g.setLineDash([]); }
+    g.strokeStyle = css("--ink"); g.setLineDash([3, 3]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(S.lookB), Tm); g.lineTo(X(S.lookB), Y(180)); g.stroke(); g.setLineDash([]);
+  }
+  function lookWords() {
+    const toy = flyLine(TRICK(S.lookB, 180), S.H, S.lookR, true), free = flyLine(TRICK(S.lookB, 360), S.H, S.lookR), half = flyLine(TRICK(S.lookB, 180), S.H, S.lookR);
+    const jt = toy.judge, jf = free.judge, jh = half.judge, twT = Math.abs(toy.tw[toy.tw.length - 1]);
+    const D = CH[S.lookR], done = D && BENDS.every((b) => D.full[b] !== undefined), best = done ? BENDS.reduce((a, b) => (D.full[b] < D.full[a] ? b : a), BENDS[0]) : null;
+    $("lookSay").innerHTML = `Bent to ${S.lookB}°, the twisting toy's half swing lands its paws <b>${jt.lo.toFixed(1)}°</b> from straight down (${jt.cls.toLowerCase()}), but its waist winds <b>${twT.toFixed(0)}°</b> to do it. The twist-free cat's half swing gets only to ${jh.lo.toFixed(1)}° (${jh.cls.toLowerCase()}); its full circuit lands <b>${jf.lo.toFixed(1)}°</b> from straight down (${jf.cls.toLowerCase()}), level, its waist never twisted.${best !== null ? ` For a cat this round, one full circuit lands best near a bend of ${best}° on this chart.` : ""}`;
+    $("lookRead").textContent = `toy ${jt.lo.toFixed(1)}° · twist-free ${jf.lo.toFixed(1)}°`;
+  }
+  let lookT = null;
+  const lookChanged = () => { $("oLB").textContent = S.lookB + "°"; $("oLR").textContent = S.lookR.toFixed(2); chartNeed(); drawChart(); lookWords(); clearTimeout(lookT); lookT = setTimeout(() => { if (S.style === "look") launch(); }, 350); };
+  $("kLB").addEventListener("input", (e) => { S.lookB = +e.target.value; lookChanged(); });
+  $("kLR").addEventListener("input", (e) => { S.lookR = Math.round(+e.target.value * 100) / 100; lookChanged(); });
+
+  // ---------------- Learn ----------------
+  const one = () => FL[0].f.judge, twin = (i) => FL[i].f.judge;
+  const LESSONS = [
+    { title: "1. Gravity's clock", steps: [
+      { ask: "Holonomy slips off a branch 3 m up. A round, heavy cat and a thin cat do the same trick. Which one gets longer in the air?", H: 3, r: 0.3, twin: [[TRICK(), 3, 0.45, "round"], [TRICK(), 3, 0.15, "thin"]], choices: ["The round cat", "The thin cat", "The same"], right: () => 2,
+        show: () => `The same ${FL[0].f.tf.toFixed(2)} s for both: the time is set by the height alone, the square root of twice the height over gravity's pull, which is why the clock is a circle of one fixed size. But look how they land: the round cat ${twin(0).cls.toLowerCase()}, its paws ${twin(0).lo.toFixed(1)}° from straight down; the thin one ${twin(1).cls.toLowerCase()}, ${twin(1).lo.toFixed(1)}°. One circuit turned the round cat ${twin(0).turnU.toFixed(1)}° and the thin one ${twin(1).turnU.toFixed(1)}°: for a twist-free cat bending 90°, a thinner body turns further, and this thin one overshoots its feet.` }] },
+    { title: "2. Nothing to push on", steps: [
+      { ask: "No spin, and nothing in the air to push on. Holonomy bends its waist and straightens it again, with no swing. Does it turn over?", H: 3, r: 0.3, line: () => [B(90, 0.15), St(0.15)], choices: ["No", "Yes"], right: () => 0,
+        show: () => `Its paws end ${one().a.toFixed(1)}° from straight down: still on its back. Whatever the bend turned it, the straightening turned back.` },
+      { ask: "Now: bend, swing the bend half way round, then straighten. Does it turn over?", H: 3, r: 0.3, line: () => TRICK(90, 180), choices: ["No, not at all", "Part of the way: onto its side", "All the way, onto its feet"], right: () => 1,
+        show: () => `Part of the way: its paws end ${one().lo.toFixed(1)}° from straight down, so it lands on its side. Its waist never twisted, and half a swing was not enough.` },
+      { ask: "Same again, but this time the swing goes all the way round before it straightens. Where does it land?", H: 3, r: 0.3, line: () => TRICK(), choices: ["On its back", "On its side", "On its feet"], right: () => 2,
+        show: () => `On its feet: its paws ${one().lo.toFixed(1)}° from straight down, its spine level. Nothing pushed it, and its waist never twisted: the road its shape took did the turning. Two engineers, Thomas Kane and M. P. Scher, explained the falling cat this way in 1969, with the bend carried a full circuit.` }] },
+    { title: "3. Fast or slow", steps: [
+      { ask: "Two cats do the trick, one as fast as a cat can and one at a different pace. Both finish before the grass. Which lands nearer straight down?", H: 3, r: 0.3, twin: [[TRICK(90, 360, [0.2, 0.3, 0.2]), 3, 0.3, "steady"], [TRICK(90, 360, [0.25, 0.4, 0.1]), 3, 0.3, "another pace"]], choices: ["The first cat", "The second cat", "Both the same"], right: () => 2,
+        show: () => `Both the same: ${twin(0).a.toFixed(4)}° and ${twin(1).a.toFixed(4)}° from straight down. The turn is set by the road of shapes, not by how fast the cat goes along it. Speed matters only for finishing before the grass.` }] },
+    { title: "4. The twisting toy", steps: [
+      { ask: "The first version of this room had a toy cat that landed on its feet after only half a swing. Here it falls beside this room's cat doing the same half swing. What was the toy doing that this cat will not?", H: 3, r: 0.3, twin: [[TRICK(90, 180), 3, 0.3, "twisting toy", true], [TRICK(90, 180), 3, 0.3, "twist-free"]], choices: ["Pushing on the air", "Twisting its waist a whole turn", "Swinging faster"], right: () => 1,
+        show: () => `Twisting its waist a whole turn: watch the twist numbers by each cat. The toy's waist winds to ${Math.abs(FL[0].f.tw[FL[0].f.tw.length - 1]).toFixed(0)}° and it lands ${twin(0).lo.toFixed(1)}° from straight down; the twist-free cat stays at ${Math.abs(FL[1].f.tw[FL[1].f.tw.length - 1]).toFixed(0)}° and lands ${twin(1).lo.toFixed(1)}°. A real spine twists only a little, so a real cat swings all the way round.` }] },
+    { title: "5. The sweet spot", steps: [
+      { ask: "Bending, swinging all the way round, and straightening: which bend lands Holonomy nearest straight down?", H: 3, r: 0.3, line: () => TRICK(79), choices: ["A shallow bend, 60°", "A middling bend, about 80°", "A deep bend, 120°"], right: () => 1,
+        show: () => { const a = flyLine(TRICK(60), 3, 0.3).judge.lo, c = flyLine(TRICK(120), 3, 0.3).judge.lo; return `About 80°: at a bend of 79° its paws land ${one().lo.toFixed(2)}° from straight down. At 60° they land ${a.toFixed(1)}° away, and at 120° ${c.toFixed(1)}°, on its side. The deeper the bend, the further one full circuit turns the cat: too shallow and it turns too little, too deep and it turns too far, past its feet and on toward its back.`; } }] },
+    { title: "6. Twice round", steps: [
+      { ask: "If one full circuit turns Holonomy over onto its feet, does going round twice keep it on its feet?", H: 5, r: 0.3, line: () => TRICK(90, 720), choices: ["Yes, it stays on its feet", "No: it carries on past and ends up nearly on its back"], right: () => 1,
+        show: () => `No: after two circuits its paws are ${one().lo.toFixed(1)}° from straight down. The second circuit turns it the same way again, carrying it past right side up and on round toward its back. The trick is one circuit, at the right bend.` }] }];
+  let hits = 0, misses = 0; const guessed = {};
+  function lessonsUI() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((Ls, li) => {
+      const d = document.createElement("div"); d.style.marginBottom = "14px"; d.innerHTML = `<h3>${Ls.title}</h3>`;
+      Ls.steps.forEach((st, si) => {
+        const key = li + "." + si, w = document.createElement("div"); w.style.marginTop = "8px";
+        w.innerHTML = `<div class="step">step ${si + 1} of ${Ls.steps.length}</div><p>${st.ask}</p>`;
+        const ch = document.createElement("div"); ch.className = "choices"; const ans = document.createElement("div"); ans.className = "answer"; ans.hidden = true;
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", async () => {
+            if (guessed[key] !== undefined) return; guessed[key] = ci; b.setAttribute("aria-pressed", "true");
+            stopPlay(); if (!checkDone) await CHECK;
+            S.H = st.H; S.r = st.r; $("kH").value = S.H; $("oH").textContent = S.H.toFixed(2) + " m"; $("kR").value = S.r; $("oR").textContent = S.r.toFixed(2);
+            if (st.twin) FL = st.twin.map(([ln, H, r, lab, toy], i) => ({ f: flyLine(ln, H, r, toy), dx: i * 1.5, label: lab, tint: i ? "--c-twin" : null }));
+            else { S.line = st.line(); norm(S.line); const f = flyLine(S.line, S.H, S.r); FL = [{ f, dx: 0, label: "" }]; }
+            PREV = FL[0].f; landed = false; T = 0; if (reduce) { T = FL[0].f.tf + 1.8; landed = true; showOutcome(); drawAll(); } else startPlay();
+            const ok = ci === st.right(); ok ? hits++ : misses++;
+            ans.hidden = false; ans.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Your guess held." : "Your guess missed."}</span> ${st.show()}`;
+            $("score").textContent = `your guesses: ${hits} held, ${misses} missed`; });
+          ch.appendChild(b); });
+        w.appendChild(ch); w.appendChild(ans); d.appendChild(w);
+      });
+      box.appendChild(d);
+    });
+  }
+
+  // ---------------- Check ----------------
+  const fmtV = (v) => (Math.abs(v) >= 1e-3 || v === 0 ? v.toFixed(Math.abs(v) >= 10 ? 6 : 9) : v.toExponential(3));
+  function checkRows() { $("checkBody").innerHTML = ACC.rows.map((r, i) => `<tr id="cr${i}"><td>${r.id} ${r.name}</td><td class="num">${r.record.map(fmtV).join("<br>")}</td><td class="num">·</td><td class="num">·</td><td class="num">${r.tol}</td><td>${r.run}</td><td><span class="pill wait">not run</span></td></tr>`).join(""); }
+  function computeAll() {
+    const PI = Math.PI, rad = (x) => x * PI / 180, C3 = E.makeCat({ r: 0.3 });
+    const f90 = C3.netTurn(C3.fly(C3.circuitPath(rad(90), 1.0, 1), 0, 1.0, 20000).q, rad(90)).turn;
+    const half = (r, b, n) => { const C = E.makeCat({ r }); return C.legTurns(C.fly(C.circuitPath(rad(b), 1.0, 1), 0, 0.5, n).q, [0, 0, rad(b), 0], [PI, 0, rad(b), 0]); };
+    const h3 = (r) => { const o = half(r, 90, 10000); return [o.front, o.back, o.move]; };
+    const bendPath = (t) => [0.0, 0.0, rad(90) * Math.sin(PI * t) ** 2, rad(90) * PI * Math.sin(2 * PI * t)], e22 = C3.quatAngle(C3.fly(bendPath, 0, 1.0, 20000).q);
+    const mv = (b, sw, d) => [{ kind: "bend", to: rad(b), dur: d[0] }, { kind: "swing", by: rad(sw), dur: d[1] }, { kind: "straighten", dur: d[2] }];
+    const a1 = C3.routine(mv(90, 180, [0.15, 0.15, 0.15]), 10.0, 3000), a2 = C3.routine(mv(90, 180, [0.1, 0.2, 0.12]), 10.0, 3000);
+    const b2 = C3.routine([{ kind: "bend", to: rad(90), dur: 0.15 }, { kind: "straighten", dur: 0.15 }], 10.0, 3000), c3 = C3.routine(mv(90, -180, [0.15, 0.15, 0.15]), 10.0, 3000);
+    const p5 = [[0.3, 60], [0.3, 90], [0.3, 120], [0.15, 90], [0.45, 90]].map(([r, b]) => Math.abs(E.makeCat({ r }).routine(mv(b, 180, [0.15, 0.15, 0.15]), 10.0, 3000).tilt) - half(r, b, 10000).move);
+    const Fc = E.makeCat({ r: 0.3, twist: "free" }), fh = Fc.routine(mv(90, 180, [0.15, 0.15, 0.15]), 10.0, 3000), ff90 = Fc.routine(mv(90, 360, [0.2, 0.3, 0.2]), 10.0, 3000), ff75 = Fc.routine(mv(75, 360, [0.2, 0.3, 0.2]), 10.0, 3000);
+    let tmax = 0; for (let b = 45; b <= 135; b += 15) for (const sw of [180, 360]) tmax = Math.max(tmax, Math.abs(Fc.routine(mv(b, sw, sw === 180 ? [0.15, 0.15, 0.15] : [0.2, 0.3, 0.2]), 10.0, 3000).tilt));
+    const follow = (C) => { const mp = C.movesPath(mv(90, 180, [0.15, 0.15, 0.15])); let prev = C.twistAt(mp.path(0)), acc = prev, mx = Math.abs(prev), atEnd = 0;
+      for (let k = 1; k <= 4500; k++) { const w = C.twistAt(mp.path(mp.T * k / 4500)); let d = w - prev; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; acc += d; prev = w; mx = Math.max(mx, Math.abs(acc)); if (k === 3000) atEnd = acc; }
+      return [atEnd * 180 / PI, mx * 180 / PI]; };
+    const ft = follow(C3), fF = follow(Fc);
+    return { E18: [f90], "E21 (0.15)": h3(0.15), "E21 (0.30)": h3(0.3), "E21 (0.45)": h3(0.45), E22: [e22], R1: [a1.frontFromUp, a2.frontFromUp], R2: [b2.frontFromUp], R3: [c3.frontFromUp - a1.frontFromUp], P5: p5,
+      F1: [fh.frontFromDown], F2: [ff90.frontFromDown, ff75.frontFromDown], F3: [tmax], "F4 (toy)": [ft[0]], "F4 (twist-free)": [fF[1]] };
+  }
+  let worker = null;
+  try { const wsrc = SRC + "\n" + computeAll.toString() + "\nconst E = self.LoopAtlasEngine;\nself.onmessage = () => { try { self.postMessage({ r: computeAll() }); } catch (err) { self.postMessage({ err: String(err) }); } };"; worker = new Worker(URL.createObjectURL(new Blob([wsrc], { type: "text/javascript" }))); } catch (e) { worker = null; }
+  function getAll() {
+    if (worker) return new Promise((res, rej) => { worker.onmessage = (e) => e.data.err ? rej(new Error(e.data.err)) : res(e.data.r); worker.onerror = (ev) => { ev.preventDefault(); worker = null; res(computeAll()); }; worker.postMessage({}); });
+    return new Promise((res) => setTimeout(() => res(computeAll()), 0));
+  }
+  async function runCheck() {
+    const t0 = performance.now(); $("checkTick").textContent = "running…"; $("checkFace").textContent = ""; checkRows(); $("selfState").textContent = "self-check: running"; $("selfState").style.color = "";
+    let R; try { R = await getAll(); } catch (err) { $("checkTick").textContent = "the self-check stopped: " + err.message; checkDone = true; document.body.dataset.selftest = "fail"; return; }
+    let np = 0, nf = 0;
+    ACC.rows.forEach((r, i) => { const v = R[r.id], gaps = v.map((x, j) => x - r.record[j]), ok = gaps.every((g) => Math.abs(g) <= r.tol); ok ? np++ : nf++;
+      const tr = $("cr" + i); tr.children[2].innerHTML = v.map(fmtV).join("<br>"); tr.children[3].innerHTML = gaps.map((g) => g.toExponential(2)).join("<br>"); tr.children[6].innerHTML = ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>'; });
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    $("checkTick").textContent = `${np} of ${ACC.rows.length} pass, in ${sec} s`;
+    const face = $("checkFace"); face.className = "facecheck " + (nf ? "bad" : "ok"); face.textContent = nf ? `${nf} check${nf > 1 ? "s" : ""} failed: do not trust this page's landings` : "every check passed";
+    $("selfState").textContent = nf ? `self-check: ${nf} failed` : `self-check: all ${np} passed`; $("selfState").style.color = nf ? css("--fail") : css("--pass");
+    checkDone = true; document.body.dataset.selftest = nf ? "fail" : "pass";
+  }
+  $("checkBtn").addEventListener("click", () => { CHECK = runCheck(); });
+  function factsUI() { $("facts").innerHTML = ACC.facts.map((f) => `<div class="fact"><span class="pill ${f.v === "HELD" ? "held" : "missed"}">${f.v}</span><span>${f.text} <span class="label">${f.where}</span></span></div>`).join(""); }
+
+  // ---------------- styles ----------------
+  function setStyle(s) {
+    const was = S.style; S.style = s; $("styleSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === s)));
+    ["play", "look", "learn", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; });
+    try { localStorage.setItem("loopAtlasRoom3Style", s); } catch (e) {}
+    $("stageTitle").textContent = s === "look" ? "The twisting toy and the twist-free cat" : s === "learn" ? "The lesson's fall" : "Holonomy's fall";
+    stopPlay();
+    if (s === "look") { FL = []; landed = false; T = 0; chartNeed(); lookWords(); $("outcome").innerHTML = '<span class="label">Launch to drop both cats.</span>'; }
+    else if (was === "look") { FL = []; landed = false; T = 0; PREV = flyLine(S.line, S.H, S.r); $("outcome").innerHTML = '<span class="label">Lay out Holonomy\'s moves, then launch.</span>'; }
+    if (s === "play") { uiList(); drawClock(); whatKv(); }
+    if (s === "look") { PREV = lookFlights()[0].f; FL = []; }
+    drawAll(); drawChart();
+  }
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setStyle(b.dataset.style); });
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { drawAll(); drawClock(); drawChart(); }, 80); });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { PAL = null; drawAll(); drawClock(); drawChart(); });
+
+  // ---------------- start ----------------
+  CHECK = runCheck(); factsUI(); lessonsUI(); uiPalette();
+  norm(S.line); PREV = flyLine(S.line, S.H, S.r); uiList(); uiClockBtn(); whatKv(); $("outcome").innerHTML = '<span class="label">Lay out Holonomy\'s moves, then launch. The cat\'s trick is laid out to start.</span>';
+  let start = "play"; try { start = localStorage.getItem("loopAtlasRoom3Style") || "play"; } catch (e) {}
+  if (/^#(play|look|learn|check)$/.test(location.hash)) start = location.hash.slice(1);
+  setStyle(start);
+  if (start === "play" && !reduce) setTimeout(() => { if (S.lam === 0 && S.mode === "clock") roll(true); }, 1600);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

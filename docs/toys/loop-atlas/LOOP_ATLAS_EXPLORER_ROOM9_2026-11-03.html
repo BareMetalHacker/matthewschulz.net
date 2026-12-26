@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat in a Small Piece</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 9, in the family look of rooms 1 to 8: one working column, a style bar on top, the picture shared by every style, each style's panel below. The rod is HEAT_RING's, written again in this page and checked against the runs' stored cases before it is trusted. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --c-slow: #33486e; --c-pass: #e0782e; --c-open: #a9c7a0; --c-hatch: #d9d7cf; --c-clock: #e0782e; --c-wheel: #0b0b0b; --s1: #2a78d6; --s2: #e0782e; --s3: #1baf7a; --s4: #8a5cc2;
+  --pass: #1baf7a; --fail: #d0453a;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --c-slow: #7d9bd1; --c-pass: #f0975a; --c-open: #5f7d58; --c-hatch: #2f2f2c; --c-clock: #f0975a; --c-wheel: #f4f4f1; --s1: #6da7ec; --s2: #f0975a; --s3: #3fcf98; --s4: #b393e6;
+    --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --c-slow: #7d9bd1; --c-pass: #f0975a; --c-open: #5f7d58; --c-hatch: #2f2f2c; --c-clock: #f0975a; --c-wheel: #f4f4f1; --s1: #6da7ec; --s2: #f0975a; --s3: #3fcf98; --s4: #b393e6;
+  --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+input[type="range"] { accent-color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.kv { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; }
+.kv b { color: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+.wrap { grid-template-columns: minmax(0, 1fr); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.quote { font-size: 13px; color: var(--ink-2); max-width: 90ch; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 9 · heat in a small piece · told in chapter 3</div>
+    <h1>Heat in a small piece</h1>
+    <p>Heat, as the textbooks first teach it, only ever settles: a warm thing in ice cools, smoothly, and never goes colder than the ice. Give heat's flow a small memory, a moment to catch up, and in a piece small enough it rings instead: the middle of a rod swings below the ice's temperature and back. This room runs that rod, at the lengths the toy's runs of record ran.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Heat with a memory in a rod whose ends sit in ice, in the toy's own units: heat's catch-up time is 1 and its spreading rate is 1, so lengths are in √(τD), times in τ, and heat's top speed is 1. The rod is the toy's, written again in this page: 400 cells, a time step of half a cell, to time 60. Before it plays, the page checks it against every case the runs stored.</span></div>
+  </header>
+
+  <section class="card" aria-label="The picture">
+    <div class="head"><h2 id="picTitle"></h2><span class="readout" id="picRun"></span></div>
+    <div class="bar" style="margin-bottom:8px">
+      <div class="group"><span class="label">Show</span><div class="seg" id="picSeg"><button type="button" data-p="rod">the rod</button><button type="button" data-p="line">the line</button><button type="button" data-p="echo">the echo</button></div></div>
+    </div>
+    <div id="rodControls">
+      <div class="bar" style="margin-bottom:6px"><div class="group"><span class="label">Start</span><div class="seg" id="startSeg"><button type="button" data-s="brick">a warm brick</button><button type="button" data-s="mode">one hump</button></div></div><div class="group"><span class="label">scale</span><div class="seg" id="zoomSeg"><button type="button" data-z="0">the whole swing</button><button type="button" data-z="1">near the ice</button></div></div></div>
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">length, over 2π√(τD)</span><div class="seg" id="lenSeg"></div></div></div>
+    </div>
+    <canvas id="scene" aria-label="The brick between two blocks of ice, coloured by how warm each part is, with a thermometer at its middle"></canvas>
+    <div class="bar" style="margin-top:8px;margin-bottom:10px" id="playBar">
+      <div class="group"><button type="button" class="btn primary" id="playBtn" aria-pressed="false">Play</button><label class="label" for="time">time</label><input type="range" id="time" min="0" max="600" value="0" style="width:260px;max-width:52vw"><span class="readout" id="timeRead"></span></div>
+      <div class="group"><span class="label">A rival</span><button type="button" class="btn" id="keepBtn">Keep this brick as B</button><button type="button" class="btn" id="dropBtn" hidden>Let B go</button><span class="readout" id="rivalRead"></span></div>
+      <div class="group"><span class="label">Guess first</span><div class="seg" id="guessSeg"><button type="button" data-guess="ring">its middle goes colder than the ice</button><button type="button" data-guess="settle">it only cools</button></div><span class="readout" id="guessRead" aria-live="polite"></span></div>
+    </div>
+    <p class="verdict" id="raceSay" aria-live="polite" style="margin:0 0 8px"></p>
+    <canvas id="pic" aria-label="The picture chosen above"></canvas>
+    <canvas id="trace" aria-label="The middle of the rod over time" style="margin-top:6px"></canvas>
+    <div class="legend" id="legend"></div>
+    <p class="verdict" id="verdict"></p>
+    <p class="note" id="picNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the runs this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: try it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets the picture for you and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The knob, in the words a builder meets it</h2><span class="readout">the book's knob register</span></div>
+      <div class="tablewrap"><table><thead><tr><th>machine</th><th>the knob</th><th>set it</th><th>what the runs measured</th><th>checked against the data</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note" id="rowNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The warm brick and the hump: the deepest dip below zero, by length</h2><span class="readout">HEAT_RING 20261016_174342; BRICK_LINE 20261016_205112</span></div>
+      <div class="tablewrap"><table><thead><tr><th>length over 2π√(τD)</th><th>the brick's deepest dip</th><th>when</th><th>the hump's deepest dip</th><th>when</th></tr></thead><tbody id="dBody"></tbody></table></div>
+      <p class="note">A dip is how far the rod's middle goes below the ice, as a share of where it started. A blank is a length that run did not try; 0 is a rod that settled without ever going below.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Heat's top speed: a hot spot in a long rod</h2><span class="readout">HEAT_RING 20261016_174342</span></div>
+      <div class="tablewrap"><table><thead><tr><th>distance</th><th>first above 1e-9 of the start</th><th>first above 1e-6</th><th>heat with no memory there, at the distance less 1.5</th></tr></thead><tbody id="sBody"></tbody></table></div>
+      <p class="note">With a memory, heat is felt only once a front could get there at its top speed, 1; heat with no memory is already felt everywhere at once, a little.</p>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every number here is from the runs' data, carried in this page, or from the rod this page runs. Before you trust it, the page prints every line the two runs printed about this room's cases again from that data, with Python's widths and its rounding, and runs its rod again at every case the runs stored, setting each beside the stored value: the warm brick's to the last bit, the hump's within 1e-12 of its starting height.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>check</th><th>values</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line or case</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The knob register's heat row against the data, as the room's check read it</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>column</th><th>the row said</th><th>read from</th><th></th></tr></thead><tbody id="mapBody"></tbody></table></div>
+      <p class="note" id="mapNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"ring":{"mode":{"0.8":[0.015163975875191032,8.37548601447039,-0.015163975875191032],"0.85":[0.006287163717847566,10.140668386706153,-0.006287163717847566],"0.9":[0.001523545761209304,12.97085066850886,-0.001523545761209304],"0.95":[7.059806890569219e-05,19.115805898930493,-7.059806890569219e-05],"1.05":[0,60.00284888723826,1.878713197111491e-09],"1.1":[0,60.00049269274806,4.2604980635789776e-08],"1.15":[0,60.00009999366635,3.8440134286501384e-07],"1.2":[0,59.99813649825787,2.093543508835279e-06]},"brick":{"0.25":[0.7044809780577674,0.8109236037078654,-0.7044809780577674],"0.5":[0.2474722164734083,4.637776154861933,-0.2474722164734083],"0.75":[0.07684909608830483,6.992007149645783,-0.07684909608830483],"1.0":[0,59.99656570193108,3.7759890324540955e-12],"1.05":[0,60.00284888723826,2.392071917520698e-09],"1.1":[0,60.00049269274806,5.424602638845647e-08],"1.2":[0,59.99813649825787,2.665568652846207e-06],"1.25":[0,60.00441968356505,1.0422344720775231e-05],"1.5":[0,60.00049269274806,0.0007172573683875798],"2.0":[0,60.004419683565054,0.0246383307092169],"3.0":[0,59.9887117202971,0.23599080455650448]},"step_test":[[0.5,"mode",0.16303245010838413,0.16303320954747721,true],[0.5,"brick",0.2474722164734083,0.249411604913585,true],[1.1,"mode",0,0,true],[1.1,"brick",0,0,true]],"band_test":[[0.5,0.16303245010838413,[true,true,true]],[0.9,0.001523545761209304,[true,true,true]],[1.1,0,[false,false,false]]],"speed":[{"d":5,"first_above_1e_9":3.8000000000000003,"first_above_1e_6":4.0600000000000005,"fourier_at_d_minus_1_5":0.012768039056572795},{"d":10,"first_above_1e_9":8.9,"first_above_1e_6":9.18,"fourier_at_d_minus_1_5":0.0025760656814593193},{"d":20,"first_above_1e_9":19.080000000000002,"first_above_1e_6":19.48,"fourier_at_d_minus_1_5":0.00014848818697429944}],"m0_error":2.4157155860127233e-06},"line":{"mode":{"0.75":[0.028374609527850498,7.121597846606361,-0.028374609527850498],"0.76":[0.025382094312933395,7.347871057481167,-0.025382094312933395],"0.77":[0.022565143266833648,7.583647586133082,-0.022565143266833648],"0.78":[0.01992340811560466,7.829163052011123,-0.01992340811560466],"0.79":[0.01745653835588292,8.097062365545993,-0.01745653835588292],"0.8":[0.015163975875191032,8.37548601447039,-0.015163975875191032],"0.81":[0.013045171979511933,8.677393068480368,-0.013045171979511933],"0.82":[0.011099311414944506,9.003490385922987,-0.011099311414944506],"0.83":[0.009325366891769384,9.347966020389109,-0.009325366891769384],"0.84":[0.0077219358174484875,9.724485899921845,-0.0077219358174484875],"0.85":[0.006287163717847566,10.140668386706153,-0.006287163717847566],"0.86":[0.0050185536965598925,10.59093715378191,-0.0050185536965598925],"0.87":[0.003912826654569204,11.08990060698831,-0.003912826654569204],"0.88":[0.002965712002945669,11.638972463019465,-0.002965712002945669],"0.89":[0.0021716533815273583,12.267526613186444,-0.0021716533815273583],"0.9":[0.001523545761209304,12.97085066850886,-0.001523545761209304],"0.91":[0.0010123644077864064,13.793947943749385,-0.0010123644077864064],"0.92":[0.0006268149733088151,14.747578393746567,-0.0006268149733088151],"0.93":[0.0003529757906163854,15.90124975596108,-0.0003529757906163854],"0.94":[0.00017408042201268967,17.31253171576995,-0.00017408042201268967],"0.95":[7.059806890569219e-05,19.115805898930493,-7.059806890569219e-05]},"brick":{"0.75":[0.07684909608830483,6.992007149645783,-0.07684909608830483],"0.76":[0.07105695980454112,7.08523391164106,-0.07105695980454112],"0.77":[0.06532016236494992,7.178460673636338,-0.06532016236494992],"0.78":[0.0596376398075424,7.271687435631614,-0.0596376398075424],"0.79":[0.05401389510247938,7.371118843117732,-0.05401389510247938],"0.8":[0.048453587095525275,7.464424144929349,-0.048453587095525275],"0.81":[0.042943865509077556,7.557729446740966,-0.042943865509077556],"0.82":[0.03748383063490374,7.651034748552582,-0.03748383063490374],"0.83":[0.03207261082101584,7.744340050364198,-0.03207261082101584],"0.84":[0.026709361178426535,7.837645352175815,-0.026709361178426535],"0.85":[0.02139326235489375,7.930950653987433,-0.02139326235489375],"0.86":[0.01612351939751238,8.024255955799049,-0.01612351939751238],"0.87":[0.010899360654824462,8.117561257610667,-0.010899360654824462],"0.88":[0.005720036764656212,8.210866559422284,-0.005720036764656212],"0.89":[0.0037585417394678552,12.155685914718648,-0.0037585417394678552],"0.9":[0.0027524015849241367,12.511392742921352,-0.0027524015849241367],"0.91":[0.0017912252398571552,12.871969039737122,-0.0017912252398571552],"0.92":[0.001121362568735911,14.617516457887948,-0.001121362568735911],"0.93":[0.000622374794988011,14.776402506343254,-0.000622374794988011],"0.94":[0.0002968364035804067,16.618553898591966,-0.0002968364035804067],"0.95":[0.00011726595502642412,20.80951703829709,-0.00011726595502642412]},"half_step_0_90":[0.0015237033509938507,0.0027290494479658505],"ratio_to_4_over_pi":{"0.75":2.1271531108566046,"0.76":2.1987155606248,"0.77":2.2735213753177983,"0.78":2.3509678917592565,"0.79":2.4301733337144253,"0.8":2.5095897426943403,"0.81":2.585480141847729,"0.82":2.6523926248357808,"0.83":2.701209499480346,"0.84":2.716609372439302,"0.85":2.67246563262164,"0.86":2.523313147170234,"0.87":2.1877631176196384,"0.88":1.514815452432578,"0.89":1.3593107465218734,"0.9":1.418881667207543,"0.91":1.3896429020959638,"0.92":1.4050655129355434,"0.93":1.3848315774712403,"0.94":1.3392359893553147,"0.95":1.3045748578453735}}}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_HEAT_CHECK 20261103_065559", "json_md5": "b05f1df6d3d6e8e50328f3b019326d68"}, "records": [{"what": "HEAT_RING brick 0", "line": "    0.25     1.571   7.0448e-01     0.811   -7.0448e-01"}, {"what": "HEAT_RING brick 1", "line": "    0.50     3.142   2.4747e-01     4.638   -2.4747e-01"}, {"what": "HEAT_RING brick 2", "line": "    0.75     4.712   7.6849e-02     6.992   -7.6849e-02"}, {"what": "HEAT_RING brick 3", "line": "    1.00     6.283   0.0000e+00    59.997   +3.7760e-12"}, {"what": "HEAT_RING brick 4", "line": "    1.05     6.597   0.0000e+00    60.003   +2.3921e-09"}, {"what": "HEAT_RING brick 5", "line": "    1.10     6.912   0.0000e+00    60.000   +5.4246e-08"}, {"what": "HEAT_RING brick 6", "line": "    1.20     7.540   0.0000e+00    59.998   +2.6656e-06"}, {"what": "HEAT_RING brick 7", "line": "    1.25     7.854   0.0000e+00    60.004   +1.0422e-05"}, {"what": "HEAT_RING brick 8", "line": "    1.50     9.425   0.0000e+00    60.000   +7.1726e-04"}, {"what": "HEAT_RING brick 9", "line": "    2.00    12.566   0.0000e+00    60.004   +2.4638e-02"}, {"what": "HEAT_RING brick 10", "line": "    3.00    18.850   0.0000e+00    59.989   +2.3599e-01"}, {"what": "HEAT_RING fronts", "line": "   the cold fronts' drop at the middle, 2 exp(-L/4), for comparison: 0.25: 1.350, 0.5: 0.912, 0.75: 0.616, 1.0: 0.416, 1.05: 0.384, 1.1: 0.355, 1.2: 0.304, 1.25: 0.281, 1.5: 0.190, 2.0: 0.086, 3.0: 0.018"}, {"what": "HEAT_RING mode 0", "line": "    0.80   1.5164e-02     8.375"}, {"what": "HEAT_RING mode 1", "line": "    0.85   6.2872e-03    10.141"}, {"what": "HEAT_RING mode 2", "line": "    0.90   1.5235e-03    12.971"}, {"what": "HEAT_RING mode 3", "line": "    0.95   7.0598e-05    19.116"}, {"what": "HEAT_RING mode 4", "line": "    1.05   0.0000e+00    60.003"}, {"what": "HEAT_RING mode 5", "line": "    1.10   0.0000e+00    60.000"}, {"what": "HEAT_RING mode 6", "line": "    1.15   0.0000e+00    60.000"}, {"what": "HEAT_RING mode 7", "line": "    1.20   0.0000e+00    59.998"}, {"what": "HEAT_RING speed 0", "line": "     5.0      3.800      4.060   1.277e-02"}, {"what": "HEAT_RING speed 1", "line": "    10.0      8.900      9.180   2.576e-03"}, {"what": "HEAT_RING speed 2", "line": "    20.0     19.080     19.480   1.485e-04"}, {"what": "BRICK_LINE 0", "line": "   0.75   2.8375e-02    7.122    7.6849e-02    6.992    2.127"}, {"what": "BRICK_LINE 1", "line": "   0.76   2.5382e-02    7.348    7.1057e-02    7.085    2.199"}, {"what": "BRICK_LINE 2", "line": "   0.77   2.2565e-02    7.584    6.5320e-02    7.178    2.274"}, {"what": "BRICK_LINE 3", "line": "   0.78   1.9923e-02    7.829    5.9638e-02    7.272    2.351"}, {"what": "BRICK_LINE 4", "line": "   0.79   1.7457e-02    8.097    5.4014e-02    7.371    2.430"}, {"what": "BRICK_LINE 5", "line": "   0.80   1.5164e-02    8.375    4.8454e-02    7.464    2.510"}, {"what": "BRICK_LINE 6", "line": "   0.81   1.3045e-02    8.677    4.2944e-02    7.558    2.585"}, {"what": "BRICK_LINE 7", "line": "   0.82   1.1099e-02    9.003    3.7484e-02    7.651    2.652"}, {"what": "BRICK_LINE 8", "line": "   0.83   9.3254e-03    9.348    3.2073e-02    7.744    2.701"}, {"what": "BRICK_LINE 9", "line": "   0.84   7.7219e-03    9.724    2.6709e-02    7.838    2.717"}, {"what": "BRICK_LINE 10", "line": "   0.85   6.2872e-03   10.141    2.1393e-02    7.931    2.672"}, {"what": "BRICK_LINE 11", "line": "   0.86   5.0186e-03   10.591    1.6124e-02    8.024    2.523"}, {"what": "BRICK_LINE 12", "line": "   0.87   3.9128e-03   11.090    1.0899e-02    8.118    2.188"}, {"what": "BRICK_LINE 13", "line": "   0.88   2.9657e-03   11.639    5.7200e-03    8.211    1.515"}, {"what": "BRICK_LINE 14", "line": "   0.89   2.1717e-03   12.268    3.7585e-03   12.156    1.359"}, {"what": "BRICK_LINE 15", "line": "   0.90   1.5235e-03   12.971    2.7524e-03   12.511    1.419"}, {"what": "BRICK_LINE 16", "line": "   0.91   1.0124e-03   13.794    1.7912e-03   12.872    1.390"}, {"what": "BRICK_LINE 17", "line": "   0.92   6.2681e-04   14.748    1.1214e-03   14.618    1.405"}, {"what": "BRICK_LINE 18", "line": "   0.93   3.5298e-04   15.901    6.2237e-04   14.776    1.385"}, {"what": "BRICK_LINE 19", "line": "   0.94   1.7408e-04   17.313    2.9684e-04   16.619    1.339"}, {"what": "BRICK_LINE 20", "line": "   0.95   7.0598e-05   19.116    1.1727e-04   20.810    1.305"}], "k4": [{"what": "HEAT_RING brick 0.25 dip", "stored": 0.7044809780577674, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.25 time", "stored": 0.8109236037078654, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.25 lowest", "stored": -0.7044809780577674, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.5 dip", "stored": 0.2474722164734083, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.5 time", "stored": 4.637776154861933, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.5 lowest", "stored": -0.2474722164734083, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.75 dip", "stored": 0.07684909608830483, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.75 time", "stored": 6.992007149645783, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 0.75 lowest", "stored": -0.07684909608830483, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.0 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.0 time", "stored": 59.99656570193108, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.0 lowest", "stored": 3.7759890324540955e-12, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.05 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.05 time", "stored": 60.00284888723826, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.05 lowest", "stored": 2.392071917520698e-09, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.1 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.1 time", "stored": 60.00049269274806, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.1 lowest", "stored": 5.424602638845647e-08, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.2 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.2 time", "stored": 59.99813649825787, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.2 lowest", "stored": 2.665568652846207e-06, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.25 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.25 time", "stored": 60.00441968356505, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.25 lowest", "stored": 1.0422344720775231e-05, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.5 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.5 time", "stored": 60.00049269274806, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 1.5 lowest", "stored": 0.0007172573683875798, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 2.0 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 2.0 time", "stored": 60.004419683565054, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 2.0 lowest", "stored": 0.0246383307092169, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 3.0 dip", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 3.0 time", "stored": 59.9887117202971, "how": "exact", "ok": true}, {"what": "HEAT_RING brick 3.0 lowest", "stored": 0.23599080455650448, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 0.8 dip", "stored": 0.015163975875191032, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.8 time", "stored": 8.37548601447039, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 0.8 lowest", "stored": -0.015163975875191032, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.85 dip", "stored": 0.006287163717847566, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.85 time", "stored": 10.140668386706153, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 0.85 lowest", "stored": -0.006287163717847566, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.9 dip", "stored": 0.001523545761209304, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.9 time", "stored": 12.97085066850886, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 0.9 lowest", "stored": -0.001523545761209304, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.95 dip", "stored": 7.059806890569219e-05, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 0.95 time", "stored": 19.115805898930493, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 0.95 lowest", "stored": -7.059806890569219e-05, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.05 dip", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.05 time", "stored": 60.00284888723826, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 1.05 lowest", "stored": 1.878713197111491e-09, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.1 dip", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.1 time", "stored": 60.00049269274806, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 1.1 lowest", "stored": 4.2604980635789776e-08, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.15 dip", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.15 time", "stored": 60.00009999366635, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 1.15 lowest", "stored": 3.8440134286501384e-07, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.2 dip", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING mode 1.2 time", "stored": 59.99813649825787, "how": "exact", "ok": true}, {"what": "HEAT_RING mode 1.2 lowest", "stored": 2.093543508835279e-06, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE brick 0.75 dip", "stored": 0.07684909608830483, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.75 time", "stored": 6.992007149645783, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.75 lowest", "stored": -0.07684909608830483, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.76 dip", "stored": 0.07105695980454112, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.76 time", "stored": 7.08523391164106, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.76 lowest", "stored": -0.07105695980454112, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.77 dip", "stored": 0.06532016236494992, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.77 time", "stored": 7.178460673636338, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.77 lowest", "stored": -0.06532016236494992, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.78 dip", "stored": 0.0596376398075424, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.78 time", "stored": 7.271687435631614, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.78 lowest", "stored": -0.0596376398075424, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.79 dip", "stored": 0.05401389510247938, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.79 time", "stored": 7.371118843117732, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.79 lowest", "stored": -0.05401389510247938, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.8 dip", "stored": 0.048453587095525275, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.8 time", "stored": 7.464424144929349, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.8 lowest", "stored": -0.048453587095525275, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.81 dip", "stored": 0.042943865509077556, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.81 time", "stored": 7.557729446740966, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.81 lowest", "stored": -0.042943865509077556, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.82 dip", "stored": 0.03748383063490374, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.82 time", "stored": 7.651034748552582, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.82 lowest", "stored": -0.03748383063490374, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.83 dip", "stored": 0.03207261082101584, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.83 time", "stored": 7.744340050364198, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.83 lowest", "stored": -0.03207261082101584, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.84 dip", "stored": 0.026709361178426535, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.84 time", "stored": 7.837645352175815, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.84 lowest", "stored": -0.026709361178426535, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.85 dip", "stored": 0.02139326235489375, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.85 time", "stored": 7.930950653987433, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.85 lowest", "stored": -0.02139326235489375, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.86 dip", "stored": 0.01612351939751238, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.86 time", "stored": 8.024255955799049, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.86 lowest", "stored": -0.01612351939751238, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.87 dip", "stored": 0.010899360654824462, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.87 time", "stored": 8.117561257610667, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.87 lowest", "stored": -0.010899360654824462, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.88 dip", "stored": 0.005720036764656212, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.88 time", "stored": 8.210866559422284, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.88 lowest", "stored": -0.005720036764656212, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.89 dip", "stored": 0.0037585417394678552, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.89 time", "stored": 12.155685914718648, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.89 lowest", "stored": -0.0037585417394678552, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.9 dip", "stored": 0.0027524015849241367, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.9 time", "stored": 12.511392742921352, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.9 lowest", "stored": -0.0027524015849241367, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.91 dip", "stored": 0.0017912252398571552, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.91 time", "stored": 12.871969039737122, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.91 lowest", "stored": -0.0017912252398571552, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.92 dip", "stored": 0.001121362568735911, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.92 time", "stored": 14.617516457887948, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.92 lowest", "stored": -0.001121362568735911, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.93 dip", "stored": 0.000622374794988011, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.93 time", "stored": 14.776402506343254, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.93 lowest", "stored": -0.000622374794988011, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.94 dip", "stored": 0.0002968364035804067, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.94 time", "stored": 16.618553898591966, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.94 lowest", "stored": -0.0002968364035804067, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.95 dip", "stored": 0.00011726595502642412, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.95 time", "stored": 20.80951703829709, "how": "exact", "ok": true}, {"what": "BRICK_LINE brick 0.95 lowest", "stored": -0.00011726595502642412, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.75 dip", "stored": 0.028374609527850498, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.75 time", "stored": 7.121597846606361, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.75 lowest", "stored": -0.028374609527850498, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.76 dip", "stored": 0.025382094312933395, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.76 time", "stored": 7.347871057481167, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.76 lowest", "stored": -0.025382094312933395, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.77 dip", "stored": 0.022565143266833648, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.77 time", "stored": 7.583647586133082, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.77 lowest", "stored": -0.022565143266833648, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.78 dip", "stored": 0.01992340811560466, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.78 time", "stored": 7.829163052011123, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.78 lowest", "stored": -0.01992340811560466, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.79 dip", "stored": 0.01745653835588292, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.79 time", "stored": 8.097062365545993, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.79 lowest", "stored": -0.01745653835588292, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.8 dip", "stored": 0.015163975875191032, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.8 time", "stored": 8.37548601447039, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.8 lowest", "stored": -0.015163975875191032, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.81 dip", "stored": 0.013045171979511933, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.81 time", "stored": 8.677393068480368, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.81 lowest", "stored": -0.013045171979511933, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.82 dip", "stored": 0.011099311414944506, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.82 time", "stored": 9.003490385922987, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.82 lowest", "stored": -0.011099311414944506, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.83 dip", "stored": 0.009325366891769384, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.83 time", "stored": 9.347966020389109, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.83 lowest", "stored": -0.009325366891769384, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.84 dip", "stored": 0.0077219358174484875, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.84 time", "stored": 9.724485899921845, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.84 lowest", "stored": -0.0077219358174484875, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.85 dip", "stored": 0.006287163717847566, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.85 time", "stored": 10.140668386706153, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.85 lowest", "stored": -0.006287163717847566, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.86 dip", "stored": 0.0050185536965598925, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.86 time", "stored": 10.59093715378191, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.86 lowest", "stored": -0.0050185536965598925, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.87 dip", "stored": 0.003912826654569204, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.87 time", "stored": 11.08990060698831, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.87 lowest", "stored": -0.003912826654569204, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.88 dip", "stored": 0.002965712002945669, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.88 time", "stored": 11.638972463019465, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.88 lowest", "stored": -0.002965712002945669, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.89 dip", "stored": 0.0021716533815273583, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.89 time", "stored": 12.267526613186444, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.89 lowest", "stored": -0.0021716533815273583, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.9 dip", "stored": 0.001523545761209304, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.9 time", "stored": 12.97085066850886, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.9 lowest", "stored": -0.001523545761209304, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.91 dip", "stored": 0.0010123644077864064, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.91 time", "stored": 13.793947943749385, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.91 lowest", "stored": -0.0010123644077864064, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.92 dip", "stored": 0.0006268149733088151, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.92 time", "stored": 14.747578393746567, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.92 lowest", "stored": -0.0006268149733088151, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.93 dip", "stored": 0.0003529757906163854, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.93 time", "stored": 15.90124975596108, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.93 lowest", "stored": -0.0003529757906163854, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.94 dip", "stored": 0.00017408042201268967, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.94 time", "stored": 17.31253171576995, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.94 lowest", "stored": -0.00017408042201268967, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.95 dip", "stored": 7.059806890569219e-05, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE mode 0.95 time", "stored": 19.115805898930493, "how": "exact", "ok": true}, {"what": "BRICK_LINE mode 0.95 lowest", "stored": -7.059806890569219e-05, "how": "1e-12", "ok": true}, {"what": "HEAT_RING step test 0.5 mode at 400 cells", "stored": 0.16303245010838413, "how": "1e-12", "ok": true}, {"what": "HEAT_RING step test 0.5 mode at 800 cells", "stored": 0.16303320954747721, "how": "1e-12", "ok": true}, {"what": "HEAT_RING step test 0.5 brick at 400 cells", "stored": 0.2474722164734083, "how": "exact", "ok": true}, {"what": "HEAT_RING step test 0.5 brick at 800 cells", "stored": 0.249411604913585, "how": "exact", "ok": true}, {"what": "HEAT_RING step test 1.1 mode at 400 cells", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING step test 1.1 mode at 800 cells", "stored": 0, "how": "1e-12", "ok": true}, {"what": "HEAT_RING step test 1.1 brick at 400 cells", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING step test 1.1 brick at 800 cells", "stored": 0, "how": "exact", "ok": true}, {"what": "HEAT_RING band test 0.5", "stored": 0.16303245010838413, "how": "1e-12", "ok": true}, {"what": "HEAT_RING band test 0.9", "stored": 0.001523545761209304, "how": "1e-12", "ok": true}, {"what": "HEAT_RING band test 1.1", "stored": 0, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE 0.90 at 800 cells, mode", "stored": 0.0015237033509938507, "how": "1e-12", "ok": true}, {"what": "BRICK_LINE 0.90 at 800 cells, brick", "stored": 0.0027290494479658505, "how": "exact", "ok": true}, {"what": "HEAT_RING M0, the first mode's gap to the exact curve", "stored": 2.4157155860127233e-06, "how": "1e-12", "ok": true}, {"what": "HEAT_RING speed 5: first above 1e-9", "stored": 3.8000000000000003, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 5: first above 1e-6", "stored": 4.0600000000000005, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 5: Fourier's heat", "stored": 0.012768039056572795, "how": "rel 1e-12", "ok": true}, {"what": "HEAT_RING speed 10: first above 1e-9", "stored": 8.9, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 10: first above 1e-6", "stored": 9.18, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 10: Fourier's heat", "stored": 0.0025760656814593193, "how": "rel 1e-12", "ok": true}, {"what": "HEAT_RING speed 20: first above 1e-9", "stored": 19.080000000000002, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 20: first above 1e-6", "stored": 19.48, "how": "exact", "ok": true}, {"what": "HEAT_RING speed 20: Fourier's heat", "stored": 0.00014848818697429944, "how": "rel 1e-12", "ok": true}], "map": [{"column": "set it", "words": "shorter than about 2π of it to ring, longer to settle", "source": "HEAT_RING and BRICK_LINE: the first mode dips below zero at every length below the line and at none above", "data": "shorter than about 2π of it to ring, longer to settle", "agrees": true}, {"column": "numbers", "words": "a hump rings below the line by 0.015 at 0.80 of it and settles above", "source": "HEAT_RING: the first mode's dip at 0.80, and none above the line", "data": "a hump rings below the line by 0.015 at 0.80 of it and settles above", "agrees": true}, {"column": "numbers", "words": "a warm brick quenched (Bear's word) rings in short pieces when its two cold fronts meet (0.70 at a quarter of the length)", "source": "HEAT_RING: the brick's dip at 0.25", "data": "a warm brick quenched (Bear's word) rings in short pieces when its two cold fronts meet (0.70 at a quarter of the length)", "agrees": true}, {"column": "numbers", "words": "stops ringing exactly at the hump's line", "source": "BRICK_LINE: the brick dips wherever the first mode does; HEAT_RING: no dip from 1.0", "data": "stops ringing exactly at the hump's line", "agrees": true}, {"column": "numbers", "words": "and below 0.88 of it rings deepest at an echo", "source": "BRICK_LINE: the brick's deepest dip before 1.6 lengths of travel at every length to 0.88, after it from 0.89", "data": "and below 0.88 of it rings deepest at an echo", "agrees": true}, {"column": "numbers", "words": "1.485 lengths of heat's travel after the quench", "source": "BRICK_LINE: the echo's time over the length, to 0.88, rounded to three places", "data": "the echo at the toy's 1187 or 1188th step, 1.48375 or 1.48500 lengths of heat's travel after the quench", "agrees": false}], "rowNow": "| Heat in a small piece | the piece's length against the square root of heat's catch-up time times its diffusivity | shorter than about 2π of it to ring, longer to settle | a hump rings below the line by 0.015 at 0.80 of it and settles above; a warm brick quenched (Bear's word) rings in short pieces when its two cold fronts meet (0.70 at a quarter of the length on the toy's 400 cells, 0.72 on finer ones), stops ringing exactly at the hump's line, and below 0.88 of it rings deepest at an echo, about 1.5 lengths of heat's travel after the quench, the cold fronts back across the middle (1.484 to 1.485 on the toy's 400 cells, one step of its clock apart; 1.490 to 1.492 on 1,600) [corrected 3 November: the row had given 1.485 alone, and the brick's digits are the 400-cell grid's; misses rows 584 and 586] | Trunk 5, 'The hole in the bin, and what fills it' and 'Where a quenched brick stops ringing' (HEAT_RING 20261016_174342; BRICK_LINE 20261016_205112) |", "facts": [{"label": "M0", "text": "the first mode against the exact curve", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": true}, {"label": "M1", "text": "the first mode's line is critical damping", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": true}, {"label": "M2", "text": "the step test", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": true}, {"label": "M3", "text": "the band test", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": true}, {"label": "(h1)", "text": "the brick stays above zero at L/2 pi 1.05, 1.10, 1.20", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": false}, {"label": "(h1-r)", "text": "the rival: it dips below zero there", "v": "MISSED", "run": "HEAT_RING 20261016_174342", "planted": false}, {"label": "(h2)", "text": "the brick's deepest dip never grows with L", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": false}, {"label": "(h3)", "text": "heat's speed limit: below 1e-9 until d - 1.5, above 1e-6 by d + 0.5, Fourier's above 1e-6 by d - 1.5", "v": "HELD", "run": "HEAT_RING 20261016_174342", "planted": false}, {"label": "M0", "text": "HEAT_RING repeated", "v": "HELD", "run": "BRICK_LINE 20261016_205112", "planted": true}, {"label": "M1", "text": "the step test", "v": "HELD", "run": "BRICK_LINE 20261016_205112", "planted": true}, {"label": "M2", "text": "the band test", "v": "HELD", "run": "BRICK_LINE 20261016_205112", "planted": true}, {"label": "(B1)", "text": "the brick dips wherever its first mode does", "v": "HELD", "run": "BRICK_LINE 20261016_205112", "planted": false}, {"label": "(B1-r)", "text": "the brick stops sooner", "v": "MISSED", "run": "BRICK_LINE 20261016_205112", "planted": false}, {"label": "(B2)", "text": "from 0.80 to 0.95, within 35 per cent of 4/pi times the first mode's dip", "v": "MISSED", "run": "BRICK_LINE 20261016_205112", "planted": false}], "read": "A warm brick is dropped into ice, and in a short enough brick the cold does something heat is not supposed to do: it comes in from both ends, meets in the middle, runs on to the far faces, turns round there and comes back, and when it crosses the middle the second time the middle goes colder than the ice. Measure when that happens and divide by the brick's length, and you get the same number at every length up to a point, just under one and a half: the cold travels like a wave, at one speed, there and back and there. The toy counts time in little ticks that grow with the brick, so the echo always lands on the same tick, the 1,187th or the 1,188th, and the book had written down the tick's last digit as if it were the brick's. Past a certain length the echo stops being the deepest moment, and the slow sway of the whole brick takes over, until at the line it stops swaying too and simply cools.", "json_md5": {"HEAT_RING 20261016_174342": "9b86a5166087e05c28cfc684c6fc07db", "BRICK_LINE 20261016_205112": "26ed9c6a6bdd638d371fd281e20558f3"}}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888888";
+  const $ = (id) => document.getElementById(id);
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function fe(x, d) {   // Python's {:.de}: d places after the point, an exponent of at least two digits, an exact tie to the even digit
+  const a = Math.abs(x); let s = a.toExponential(d); const full = a.toExponential(100).split("e"), digits = full[0].replace(".", ""), tail = digits.slice(d + 1);
+  if (/^50*$/.test(tail) && +digits[d] % 2 === 0) s = digits[0] + (d > 0 ? "." + digits.slice(1, d + 1) : "") + "e" + full[1];
+  const [m, e] = s.split("e"), en = +e; return (x < 0 || Object.is(x, -0) ? "-" : "") + m + "e" + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(2, "0"); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [>][+][width][.prec](f|d|s|e)
+  const m = /^>?(\+)?(\d+)?(?:\.(\d+))?([fdse])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  if (ty === "d") { if (!Number.isInteger(x)) throw new Error("d of " + x); return String(x).padStart(w); }
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = ty === "e" ? fe(x, pr) : fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+const pyr = (x) => (typeof x === "boolean" ? (x ? "True" : "False") : x === null ? "None" : Number.isInteger(x) ? x.toFixed(1) : String(x));   // Python's str() of a float, a bool or None
+const pylist = (a) => "[" + a.map(pyr).join(", ") + "]";
+const mean = (a) => { let t = 0; for (const v of a) t += v; return t / a.length; };
+const gkeys = (D) => Object.keys(D).map(Number);   // the lengths a table holds, as Python wrote them (L over 2 pi)
+// ---- the rod: HEAT_RING's rod() and dip(), written again line for line, in the same order of operations
+const TWO_PI = 2 * Math.PI, BAND = 1e-6;
+function pyround(x) { const f = Math.floor(x), r = x - f; if (r > 0.5) return f + 1; if (r < 0.5) return f; return f % 2 === 0 ? f : f + 1; }
+function rod(L, start, ncell = 400, cfl = 0.5, tend = 60.0, probe = null, frameEvery = 0) {
+  const dx = L / ncell, dt = cfl * dx, N = ncell + 1, dx2 = dx * dx, dt2 = dt * dt, frames = [];
+  let T = new Float64Array(N);
+  for (let i = 0; i < N; i++) { const x = i * dx; if (start === "mode") T[i] = Math.sin(Math.PI * x / L); else if (start === "brick") T[i] = 1; else { const u = x - L / 2; T[i] = Math.exp(-(u * u) / (2 * (start * start))); } }
+  T[0] = 0; T[N - 1] = 0;
+  const lap = (u, o) => { o[0] = 0; o[N - 1] = 0; for (let i = 1; i < N - 1; i++) o[i] = (u[i + 1] - 2 * u[i] + u[i - 1]) / dx2; return o; };
+  let Tp = T.slice(); const l0 = lap(T, new Float64Array(N)), h = dt * dt / 2; T = T.map((v, i) => v + h * l0[i]); T[0] = 0; T[N - 1] = 0;
+  const c1 = 1 / dt2 + 1 / (2 * dt), n = pyround(tend / dt), idx = probe === null ? [Math.floor(ncell / 2)] : probe.map((p) => pyround(p / dx));
+  const rec = [idx.map((j) => Tp[j]), idx.map((j) => T[j])], lp = new Float64Array(N); let Tn = new Float64Array(N);
+  if (frameEvery) { frames.push(Array.from(Tp)); }
+  for (let s = 0; s < n - 1; s++) {
+    lap(T, lp); for (let i = 0; i < N; i++) Tn[i] = (lp[i] + (2 * T[i] - Tp[i]) / dt2 + Tp[i] / (2 * dt)) / c1; Tn[0] = 0; Tn[N - 1] = 0;
+    const o = Tp; Tp = T; T = Tn; Tn = o; rec.push(idx.map((j) => T[j]));
+    if (frameEvery && (s + 2) % frameEvery === 0) frames.push(Array.from(T));
+  }
+  return { t: rec.map((_, k) => k * dt), m: rec, dt, frames };
+}
+function dip(L, start, ncell = 400) { const r = rod(L, start, ncell); let k = 0; for (let i = 1; i < r.m.length; i++) if (r.m[i][0] < r.m[k][0]) k = i; const v = r.m[k][0]; return [v < 0 ? -v : 0.0, r.t[k], v]; }
+function k4cases(ROOM) {   // every case the two runs stored, run again on the rod: [what, stored, here, how they must agree]
+  const C = [], H = ROOM.ring, B = ROOM.line, near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const put3 = (what, st, here, exact) => ["dip", "time", "lowest"].forEach((w, i) => C.push([`${what} ${w}`, st[i], here[i], i === 1 || exact ? "exact" : "1e-12"]));
+  for (const [tab, D] of [["HEAT_RING", H], ["BRICK_LINE", B]]) for (const st of ["brick", "mode"]) for (const [g, v] of Object.entries(D[st])) put3(`${tab} ${st} ${g}`, v, dip(+g * TWO_PI, st), st === "brick");
+  for (const [g, st, a, b] of H.step_test) { C.push([`HEAT_RING step test ${g} ${st} at 400 cells`, a, dip(g * TWO_PI, st)[0], st === "brick" ? "exact" : "1e-12"]); C.push([`HEAT_RING step test ${g} ${st} at 800 cells`, b, dip(g * TWO_PI, st, 800)[0], st === "brick" ? "exact" : "1e-12"]); }
+  for (const [g, d] of H.band_test) C.push([`HEAT_RING band test ${g}`, d, dip(g * TWO_PI, "mode")[0], "1e-12"]);
+  B.half_step_0_90.forEach((v, i) => C.push([`BRICK_LINE 0.90 at 800 cells, ${i ? "brick" : "mode"}`, v, dip(0.9 * TWO_PI, i ? "brick" : "mode", 800)[0], i ? "exact" : "1e-12"]));
+  const L0 = 10.0, k0 = Math.PI / L0, r0 = rod(L0, "mode", 400, 0.5, 20.0), q = Math.sqrt(1 - 4 * k0 * k0), r1 = (-1 + q) / 2, r2 = (-1 - q) / 2;
+  let e0 = 0; r0.t.forEach((t, k) => { e0 = Math.max(e0, Math.abs(r0.m[k][0] - (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1))); });
+  C.push(["HEAT_RING M0, the first mode's gap to the exact curve", H.m0_error, e0, "1e-12"]);
+  const DS = H.speed.map((s) => s.d), LS = 60.0, sp = rod(LS, 0.2, 3000, 1.0, 21.0, DS.map((d) => LS / 2 + d));
+  const first = (c, lev) => { for (let k = 0; k < sp.m.length; k++) if (Math.abs(sp.m[k][c]) > lev) return sp.t[k]; return Infinity; };
+  const fourier = (d, t) => 0.2 / Math.sqrt(0.04 + 2 * t) * Math.exp(-d * d / (2 * (0.04 + 2 * t)));
+  H.speed.forEach((s, i) => { C.push([`HEAT_RING speed ${s.d}: first above 1e-9`, s.first_above_1e_9, first(i, 1e-9), "exact"]); C.push([`HEAT_RING speed ${s.d}: first above 1e-6`, s.first_above_1e_6, first(i, 1e-6), "exact"]);
+    C.push([`HEAT_RING speed ${s.d}: Fourier's heat`, s.fourier_at_d_minus_1_5, fourier(s.d, s.d - 1.5), "rel 1e-12"]); });
+  return C.map(([w, a, b, how]) => [w, a, b, how, how === "exact" ? a === b : how === "1e-12" ? near(a, b, 1e-12) : near(a, b, 1e-12 * Math.abs(a))]);
+}
+// ---- end of the rod
+
+  // ---------------- the data and the rod's cases ----------------
+  const HR = ROOM.ring, BL = ROOM.line;
+  const LENS = { brick: [...new Set([...Object.keys(HR.brick), ...Object.keys(BL.brick)].map(Number))].sort((a, b) => a - b),
+                 mode: [...new Set([...Object.keys(HR.mode), ...Object.keys(BL.mode)].map(Number))].sort((a, b) => a - b) };
+  const stored = (st, g) => (BL[st][pyr(g)] || HR[st][pyr(g)]);
+  const S = { pic: "rod", start: "brick", g: 0.25, f: 0, rate: 30, zoom: false, guess: null, told: false };
+  const SCORE = { tries: 0, right: 0 };
+  const FR = 600, cache = {};
+  function run(st, g) {   // the page's own rod, at a length the runs ran: its middle every step and ~600 frames of the whole rod
+    const k = st + "|" + g; if (cache[k]) return cache[k];
+    const L = g * TWO_PI, n = pyround(60 / (0.5 * (L / 400))), every = Math.max(1, Math.ceil(n / FR)), r = rod(L, st, 400, 0.5, 60.0, null, every);
+    let kmin = 0; for (let i = 1; i < r.m.length; i++) if (r.m[i][0] < r.m[kmin][0]) kmin = i;
+    const v = r.m[kmin][0]; return (cache[k] = { L, every, r, dip: v < 0 ? -v : 0.0, tdip: r.t[kmin], low: v });
+  }
+  const cv = $("pic"), ct = $("trace");
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const b = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, b.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function text(g, s, x, y, col, align, base) { g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = base || "alphabetic"; g.fillText(s, x, y); }
+  const LAY = {};
+  const RANGE = () => (S.zoom ? [-0.04, 0.08, [-0.04, -0.02, 0, 0.02, 0.04, 0.06, 0.08], 2] : [-0.8, 1.05, [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1], 1]);
+
+  // ---------------- the scene: the same frame, drawn as the brick itself (6 November 2026, session K: Bear asked for the rooms to be more engaging) ----------------
+  // Nothing new is computed here: each cell is coloured from the frame the chart below draws, on the chart's own scale (the whole swing, or near the ice),
+  // warm towards the start's warmth, the paper's colour at the ice's temperature, blue below it; the thermometer reads the rod's middle, the value the trace plots.
+  // Below the ice the scene's scale runs only to 0.1 of the start's warmth (or the chart's own 0.04 near the ice), so a dip a tenth as deep as the start still shows; its key prints that scale.
+  const sc = $("scene");
+  const hex = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c); return m ? [0, 2, 4].map((k) => parseInt(m[1].slice(k, k + 2), 16)) : [136, 136, 136]; };
+  const mix = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(",")})`;
+  function heatColour(v, lo, hi) { const ice = hex(css("--surface")); return v >= 0 ? mix(ice, hex(css("--s2")), Math.min(1, v / hi)) : mix(ice, hex(css("--s1")), Math.min(1, v / lo)); }
+  // ---------------- a rival (6 November 2026, session K: Bear asked for each room to be a race or a challenge) ----------------
+  // 'Keep this brick as B' keeps a start and a length; B's brick is drawn under yours, each as long as it is against the longer of the two, both read at
+  // the same moment of the run (every run goes to time 60), each with its own thermometer. Nothing new is computed: B is the page's own rod at its length.
+  let rival = null;
+  const frameAt = (R, t) => Math.max(0, Math.min(R.r.frames.length - 1, Math.round(t / (R.every * R.r.dt))));
+  const nameOf = (o) => `${o.start === "brick" ? "a warm brick" : "one hump"} ${fx(o.g, 2)} of the line long`;
+  function raceSay(done) {
+    if (!rival) { $("raceSay").textContent = ""; return; }
+    const RA = run(S.start, S.g), RB = run(rival.start, rival.g), a = RA.dip > BAND ? RA.dip : 0, b = RB.dip > BAND ? RB.dip : 0;
+    if (!done) { $("raceSay").textContent = `A, ${nameOf(S)}, against B, ${nameOf(rival)}: whose middle goes colder than the ice, and by how much? Press Play.`; return; }
+    const who = !a && !b ? "Neither middle goes colder than the ice" : Math.abs(a - b) < 1e-4 ? "A tie" : a > b ? "A's middle goes colder" : "B's middle goes colder";
+    const say = (R, d) => d ? `dips ${fx(R.dip, 4)} below the ice at time ${fx(R.tdip, 3)}` : "only cools";
+    $("raceSay").textContent = `${who}. A, ${nameOf(S)}: ${say(RA, a)}. B, ${nameOf(rival)}: ${say(RB, b)}.`;
+  }
+  $("keepBtn").addEventListener("click", () => { rival = { start: S.start, g: S.g }; $("dropBtn").hidden = false; $("rivalRead").textContent = "B: " + nameOf(rival); raceSay(false); render(); });
+  $("dropBtn").addEventListener("click", () => { rival = null; $("dropBtn").hidden = true; $("rivalRead").textContent = ""; raceSay(false); render(); });
+  function drawScene(T, R, t, i) {
+    const rows = [{ who: "A", T, R, g: S.g }]; if (rival) { const RB = run(rival.start, rival.g); rows.push({ who: "B", T: RB.r.frames[frameAt(RB, t)], R: RB, g: rival.g }); }
+    const two = rows.length === 2, { g, w, h } = sizeCanvas(sc, 0.2, two ? 250 : 150, two ? 300 : 210), [lo0, hi] = RANGE(), lo = Math.max(lo0, -0.1), thW = two ? (w < 600 ? 92 : 130) : 96, iceW = Math.max(34, Math.min(70, w * 0.07));
+    const gmax = Math.max(...rows.map((r) => r.g)), xa = 12 + iceW, xb = w - thW - 18 - iceW, rodH = two ? Math.max(30, Math.min(44, h * 0.16)) : Math.max(34, Math.min(56, h * 0.3));
+    g.font = "11px " + css("--f-num");
+    const lay = [];
+    rows.forEach((row, r) => {
+      const N = row.T.length, x0 = xa, x1 = xa + (xb - xa) * row.g / gmax, y0 = two ? (r === 0 ? h * 0.2 : h * 0.56) : h * 0.42 - rodH / 2, mid = Math.round((N - 1) / 2), vm = row.T[mid];
+      // the two blocks of ice the ends sit in
+      [[12, x0], [x1, x1 + iceW]].forEach(([a, b]) => { g.fillStyle = css("--s1"); g.globalAlpha = 0.16; g.fillRect(a, y0 - rodH * 0.55, b - a, rodH * 2.1); g.globalAlpha = 0.55; g.strokeStyle = css("--s1"); g.lineWidth = 1; g.strokeRect(a + 0.5, y0 - rodH * 0.55 + 0.5, b - a - 1, rodH * 2.1 - 1);
+        g.globalAlpha = 0.35; g.beginPath(); g.moveTo(a + 5, y0 - rodH * 0.4); g.lineTo(a + (b - a) * 0.45, y0 - rodH * 0.4); g.stroke(); g.globalAlpha = 1; if (!two) text(g, "ice", (a + b) / 2, y0 + rodH * 1.55 + 14, css("--muted"), "center", "alphabetic"); });
+      // the brick, cell by cell
+      const cw = (x1 - x0) / N; for (let j = 0; j < N; j++) { g.fillStyle = heatColour(row.T[j], lo, hi); g.fillRect(x0 + j * cw, y0, cw + 0.6, rodH); }
+      g.strokeStyle = css("--ink-2"); g.lineWidth = 1; g.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, rodH - 1);
+      const xm = x0 + (mid + 0.5) * cw; g.fillStyle = css("--ink"); g.beginPath(); g.moveTo(xm, y0 - 3); g.lineTo(xm - 5, y0 - 11); g.lineTo(xm + 5, y0 - 11); g.closePath(); g.fill();
+      if (!two) text(g, "the middle", xm, y0 - 15, css("--ink-2"), "center", "alphabetic");
+      if (vm < 0) text(g, "colder than the ice", xm, y0 + rodH + 14, css("--s1"), "center", "alphabetic");
+      if (two) text(g, w >= 700 ? `${row.who}, ${fx(row.g, 2)} of the line long; the mark is its middle` : `${row.who}, ${fx(row.g, 2)} long`, x0, y0 - 15, css("--ink"), "left", "alphabetic");
+      lay.push({ x0, x1, N, mid, vm });
+    });
+    // the key: its left half runs from the scene's coldest down to the ice, its right half from the ice up to the start's warmth
+    const ky = h - 16, kx0 = xa, kx1 = xb, steps = 60; for (let k = 0; k < steps; k++) { const v = k < steps / 2 ? lo * (1 - (k + 0.5) / (steps / 2)) : hi * (k - steps / 2 + 0.5) / (steps / 2); g.fillStyle = heatColour(v, lo, hi); g.fillRect(kx0 + (kx1 - kx0) * k / steps, ky, (kx1 - kx0) / steps + 0.6, 6); }
+    const KX = (v) => (kx0 + kx1) / 2; text(g, fx(lo, 2) + (kx1 - kx0 > 260 ? " or colder" : ""), kx0, ky - 3, css("--muted"), "left", "alphabetic"); text(g, "ice", KX(0), ky - 3, css("--muted"), "center", "alphabetic"); text(g, fx(hi, S.zoom ? 2 : 2), kx1, ky - 3, css("--muted"), "right", "alphabetic");
+    // a thermometer at each middle, on the same scale, with the deepest it has read so far
+    const tt = 14, tb = h - 34, TY = (v) => tb - (tb - tt) * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo), bulbR = 9; let lows = [];
+    rows.forEach((row, r) => {
+      const tx = two ? w - thW + 20 + r * (w < 600 ? 40 : 60) : w - thW + 22, vm = lay[r].vm;
+      g.strokeStyle = css("--ink-2"); g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(tx - 6, tt - 4, 12, tb - tt + 8, 6) : g.rect(tx - 6, tt - 4, 12, tb - tt + 8); g.stroke();
+      g.fillStyle = vm < 0 ? css("--s1") : css("--s2"); g.fillRect(tx - 3.5, TY(vm), 7, tb + 4 - TY(vm)); g.beginPath(); g.arc(tx, tb + bulbR, bulbR, 0, 2 * Math.PI); g.fill();
+      g.strokeStyle = css("--ink"); g.setLineDash([2, 2]); g.beginPath(); g.moveTo(tx - 13, TY(0)); g.lineTo(tx + 13, TY(0)); g.stroke(); g.setLineDash([]); if (r === 0) text(g, "ice", tx - 15, TY(0), css("--ink-2"), "right", "middle");
+      let low = Infinity; const mm = row.R.r.m, ts = row.R.r.t; for (let k = 0; k < mm.length && ts[k] <= t + 1e-12; k++) low = Math.min(low, mm[k][0]); lows.push(low);
+      if (low < 0) { g.strokeStyle = css("--s1"); g.lineWidth = 2; g.beginPath(); g.moveTo(tx + 7, TY(low)); g.lineTo(tx + 15, TY(low)); g.stroke(); if (!two) text(g, "deepest", tx + 17, TY(low), css("--s1"), "left", "middle"); }
+      text(g, two ? `${row.who} ${fx(vm, w < 600 ? 2 : 3)}` : "middle " + fx(vm, S.zoom ? 4 : 3), tx, h - 2, vm < 0 ? css("--s1") : css("--ink"), "center", "alphabetic");
+    });
+    LAY.scene = { w, h, x0: lay[0].x0, x1: lay[0].x1, N: lay[0].N, mid: lay[0].mid, middle: lay[0].vm, lowSoFar: lows[0], frame: i, rival: two ? { middle: lay[1].vm, lowSoFar: lows[1] } : null };
+  }
+
+  // ---------------- the rod ----------------
+  function drawRod() {
+    const R = run(S.start, S.g), fr = R.r.frames, i = Math.min(S.f, fr.length - 1), T = fr[i], t = i * R.every * R.r.dt;
+    drawScene(T, R, t, i);
+    const { g, w, h } = sizeCanvas(cv, 0.36, 210, 330), m = { l: 44, r: 12, t: 14, b: 30 }, N = T.length;
+    const [TLO, THI, TICKS, TD] = RANGE(), X = (j) => m.l + (w - m.l - m.r) * j / (N - 1), Y = (v) => m.t + (h - m.t - m.b) * (THI - v) / (THI - TLO);
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    TICKS.forEach((v, k) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); if (S.zoom || k % 2 === 1) text(g, fx(v, TD), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    g.fillStyle = css("--c-open"); g.globalAlpha = 0.35; g.fillRect(m.l, Y(0), w - m.l - m.r, Y(TLO) - Y(0)); g.globalAlpha = 1;
+    text(g, "colder than the ice", m.l + 6, Y(TLO) - 6, css("--ink-2"), "left", "alphabetic");
+    g.strokeStyle = css("--ink"); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.l, Y(0)); g.lineTo(w - m.r, Y(0)); g.stroke(); g.setLineDash([]);
+    text(g, "ice end", m.l, h - 8, css("--muted"), "left", "alphabetic"); text(g, "the middle", m.l + (w - m.l - m.r) / 2, h - 8, css("--muted"), "center", "alphabetic"); text(g, "ice end", w - m.r, h - 8, css("--muted"), "right", "alphabetic");
+    g.save(); g.beginPath(); g.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); g.clip();
+    g.strokeStyle = css("--s2"); g.lineWidth = 2.5; g.beginPath(); for (let j = 0; j < N; j++) { const x = X(j), y = Y(T[j]); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore();
+    LAY.rod = { m, w, h, N, frame: i, t, lo: TLO, hi: THI, start: S.start, g: S.g, every: R.every };
+    drawTrace(R, t);
+  }
+  function drawTrace(R, tNow) {
+    const { g, w, h } = sizeCanvas(ct, 0.2, 120, 190), m = { l: 44, r: 12, t: 10, b: 24 }, mid = R.r.m, tt = R.r.t, [lo, hi] = RANGE();
+    const X = (t) => m.l + (w - m.l - m.r) * t / 60, Y = (v) => m.t + (h - m.t - m.b) * (hi - v) / (hi - lo);
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    [0, 10, 20, 30, 40, 50, 60].forEach((t) => { g.beginPath(); g.moveTo(X(t), m.t); g.lineTo(X(t), h - m.b); g.stroke(); text(g, String(t), X(t), h - m.b + 13, css("--muted"), "center", "middle"); });
+    text(g, "time →", w - m.r, h - 2, css("--muted"), "right", "alphabetic"); text(g, "the middle", m.l + 4, m.t + 9, css("--muted"), "left", "middle");
+    g.strokeStyle = css("--ink"); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.l, Y(0)); g.lineTo(w - m.r, Y(0)); g.stroke(); g.setLineDash([]);
+    g.save(); g.beginPath(); g.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); g.clip();
+    const hide = S.guess && !S.told;   // while a guess waits, the middle is drawn only up to now, so the answer is not shown before Play
+    g.strokeStyle = css("--s1"); g.lineWidth = 2; g.beginPath(); for (let k = 0; k < mid.length && !(hide && tt[k] > tNow + 1e-12); k++) { const x = X(tt[k]), y = Y(mid[k][0]); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore();
+    g.strokeStyle = css("--s2"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(tNow), m.t); g.lineTo(X(tNow), h - m.b); g.stroke();
+    if (R.dip > BAND && !(hide && R.tdip > tNow)) { g.fillStyle = css("--fail"); g.beginPath(); g.arc(X(R.tdip), Y(R.low), 4, 0, 2 * Math.PI); g.fill(); }
+    LAY.trace = { m, w, h, lo, hi };
+  }
+
+  // ---------------- the line ----------------
+  function drawLine() {
+    const { g, w, h } = sizeCanvas(cv, 0.5, 260, 400), m = { l: 52, r: 12, t: 14, b: 34 }, xl = 0.2, xh = 3.05, yl = -5.3, yh = 0.2, pts = [];
+    const X = (v) => m.l + (w - m.l - m.r) * (Math.log(v) - Math.log(xl)) / (Math.log(xh) - Math.log(xl)), Y = (lv) => m.t + (h - m.t - m.b) * (yh - lv) / (yh - yl), floorY = h - m.b - 6;
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    [-5, -4, -3, -2, -1, 0].forEach((e) => { g.beginPath(); g.moveTo(m.l, Y(e)); g.lineTo(w - m.r, Y(e)); g.stroke(); text(g, e === 0 ? "1" : `1e${e}`, m.l - 6, Y(e), css("--muted"), "right", "middle"); });
+    [0.25, 0.5, 0.75, 1, 1.5, 2, 3].forEach((v) => text(g, String(v), X(v), h - m.b + 14, css("--muted"), "center", "middle"));
+    text(g, "length over 2π√(τD), on a log ruler →", w - m.r, h - 3, css("--muted"), "right", "alphabetic");
+    text(g, "settled: no dip", m.l + 4, floorY - 8, css("--muted"), "left", "alphabetic");
+    g.strokeStyle = css("--ink"); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(1), m.t); g.lineTo(X(1), h - m.b); g.stroke(); g.setLineDash([]);
+    text(g, "the line", X(1) + 4, m.t + 8, css("--ink-2"), "left", "middle");
+    [["brick", "--s2"], ["mode", "--s1"]].forEach(([st, c]) => { const col = css(c);
+      LENS[st].forEach((gg) => { const d = stored(st, gg)[0], x = X(gg), y = d > BAND ? Y(Math.log10(d)) : floorY;
+        g.beginPath(); g.arc(x, y, 4, 0, 2 * Math.PI); if (d > BAND) { g.fillStyle = col; g.fill(); } else { g.fillStyle = css("--surface"); g.fill(); g.strokeStyle = col; g.lineWidth = 1.5; g.stroke(); }
+        pts.push({ start: st, g: gg, d, x, y }); }); });
+    LAY.line = { m, w, h, xl, xh, yl, yh, floorY, pts };
+  }
+
+  // ---------------- the echo ----------------
+  function drawEcho() {
+    const { g, w, h } = sizeCanvas(cv, 0.5, 260, 400), m = { l: 52, r: 12, t: 14, b: 34 }, xl = 0.745, xh = 0.955, yl = 1.3, yh = 3.6, pts = [];
+    const X = (v) => m.l + (w - m.l - m.r) * (v - xl) / (xh - xl), Y = (v) => m.t + (h - m.t - m.b) * (yh - v) / (yh - yl);
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    [1.5, 2, 2.5, 3, 3.5].forEach((v) => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); text(g, fx(v, 1), m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+    [0.75, 0.8, 0.85, 0.9, 0.95].forEach((v) => text(g, fx(v, 2), X(v), h - m.b + 14, css("--muted"), "center", "middle"));
+    text(g, "length over 2π√(τD) →", w - m.r, h - 3, css("--muted"), "right", "alphabetic");
+    g.strokeStyle = css("--ink"); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.l, Y(1.5)); g.lineTo(w - m.r, Y(1.5)); g.stroke(); g.setLineDash([]);
+    text(g, "the fronts back across the middle: 1.5 lengths", w - m.r, Y(1.5) - 6, css("--ink-2"), "right", "alphabetic");
+    const col = css("--s2"); gkeys(BL.brick).forEach((gg) => { const v = BL.brick[pyr(gg)], r = v[1] / (gg * TWO_PI), x = X(gg), y = Y(r);
+      g.beginPath(); g.arc(x, y, 4, 0, 2 * Math.PI); g.fillStyle = col; g.fill(); pts.push({ g: gg, r, x, y }); });
+    LAY.echo = { m, w, h, xl, xh, yl, yh, pts };
+  }
+
+  // ---------------- words ----------------
+  function words() {
+    const rod_ = S.pic === "rod"; $("rodControls").hidden = !rod_; ct.hidden = !rod_; sc.hidden = !rod_; $("playBar").hidden = !rod_;
+    let title = "", runs = "", verdict = "", note = "", say = "", legend = "";
+    if (rod_) {
+      const R = run(S.start, S.g), st = stored(S.start, S.g), t = (Math.min(S.f, R.r.frames.length - 1)) * R.every * R.r.dt;
+      title = `${S.start === "brick" ? "A warm brick" : "One hump"}, ${fx(S.g, 2)} of the line long (${fx(R.L, 3)} units), its ends in ice`; runs = (BL[S.start][pyr(S.g)] ? "BRICK_LINE 20261016_205112" : "HEAT_RING 20261016_174342") + " · the rod run in this page";
+      $("timeRead").textContent = `time ${fx(t, 2)} of 60`;
+      verdict = S.guess && !S.told ? "Your guess is in. Press Play and watch the thermometer at the middle." : R.dip > BAND ? `It rings: its middle dips ${fx(R.dip, 4)} below the ice at time ${fx(R.tdip, 3)} (the run of record: ${fx(st[0], 4)} at ${fx(st[1], 3)}).` : `It settles: its middle never goes below the ice (the run of record: no dip either).`;
+      note = `Above: the temperature along the rod at this moment, as a share of where it started; the shaded band is colder than the ice. Below: the rod's middle over the whole run, the orange line marking now` + (R.dip > BAND ? ", the red dot its deepest dip." : ".") + (S.start === "brick" ? " The small ripples beside each cold front are the toy's grid, not heat: they double in number whenever the cells do, and on finer grids the brick dips a few per cent deeper (BRICK_QUARTER 20261103_180126); the hump does not move." : "") + (S.start === "brick" && S.g <= 0.88 && R.dip > BAND && S.g >= 0.75 ? ` The deepest dip comes ${fx(R.tdip / R.L, 5)} lengths of heat's travel after the drop, the cold fronts having crossed back through the middle: the toy's clock ticks in steps of 1/800 of a length, so this lands on its ${Math.round(R.tdip / R.r.dt)}th step.` : "");
+      say = S.start === "brick" ? "A warm brick, its ends dropped in ice. The cold comes in from both ends as two fronts; in a short brick they meet in the middle, run on, turn round at the far faces and come back, and the middle goes colder than the ice before it settles. A long brick only cools." : "One smooth hump of warmth. In a short rod it sways below the ice and back like a weight on a spring; in a rod longer than the line, 2π√(τD), the spring is too soft against heat's own friction and the hump only sinks.";
+      legend = `<span><i style="background:var(--s2)"></i>the rod now</span><span><i style="background:var(--s1)"></i>its middle over time</span><span><i style="background:var(--c-open)"></i>colder than the ice</span>`;
+    } else if (S.pic === "line") {
+      title = "The line: where heat stops ringing"; runs = "HEAT_RING 20261016_174342; BRICK_LINE 20261016_205112";
+      const lastB = Math.max(...LENS.brick.filter((g) => stored("brick", g)[0] > BAND)), firstBs = Math.min(...LENS.brick.filter((g) => stored("brick", g)[0] <= BAND));
+      verdict = `The hump rings at every length below the line and at none above; the brick rings up to ${fx(lastB, 2)} and has stopped by ${fx(firstBs, 2)}.`;
+      note = "Each dot is one run's deepest dip below the ice, on a log ruler; a hollow dot on the floor is a rod that settled without a dip. The line is 2π√(τD), where one hump's swing is critically damped.";
+      say = "One number decides whether heat rings: the piece's length against the distance heat's top speed covers in its catch-up time. Shorter than about 2π of it, a piece rings; longer, it settles. The warm brick, which starts as many humps at once, stops ringing at the same line.";
+      legend = `<span><i style="background:var(--s2)"></i>the warm brick</span><span><i style="background:var(--s1)"></i>one hump</span><span><i style="background:transparent;border:1.5px solid var(--ink-2);border-radius:50%"></i>settled: no dip</span>`;
+    } else {
+      title = "The echo: when the warm brick dips deepest"; runs = "BRICK_LINE 20261016_205112";
+      const e = gkeys(BL.brick).filter((g) => g <= 0.88 + 1e-9).map((g) => BL.brick[pyr(g)][1] / (g * TWO_PI));
+      verdict = `Up to 0.88 of the line the brick dips deepest ${fx(Math.min(...e), 3)} to ${fx(Math.max(...e), 3)} lengths of heat's travel after the drop, every time; from 0.89 its deepest moment comes later, and wanders.`;
+      note = "Each dot is the time of the brick's deepest dip over its length: in heat's own time units, the distance its top speed covers. The toy's clock ticks in steps of 1/800 of a length, so the echo lands on its 1,187th step at the four shortest lengths and its 1,188th above them: the third decimal is the clock's, not the brick's. On finer grids the echo moves on toward 1.5 itself, the fronts' own return, while its end at 0.88 holds (BRICK_FINE 20261103_180438).";
+      say = "In a short brick the deepest cold is an echo: the two fronts cross the middle, run to the far faces, turn round and cross it again, about one and a half lengths of travel after the drop. In a longer brick the echo is no longer the deepest moment; the slow sway of the whole brick is, later and later, until at the line it stops swaying too.";
+      legend = `<span><i style="background:var(--s2)"></i>the warm brick's deepest dip</span>`;
+    }
+    $("picTitle").textContent = title; $("picRun").textContent = runs; $("verdict").textContent = verdict; $("picNote").textContent = note; $("lookSay").textContent = say; $("legend").innerHTML = legend;
+  }
+  function render() { words(); if (S.pic === "rod") drawRod(); else if (S.pic === "line") drawLine(); else drawEcho(); setPressed(); }
+  function lenButtons() { if (!LENS[S.start].includes(S.g)) S.g = LENS[S.start][0]; $("lenSeg").innerHTML = LENS[S.start].map((g) => `<button type="button" data-g="${g}">${fx(g, 2)}</button>`).join(""); }
+  function setPressed() {
+    const pr = (id, f) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(f(b))));
+    pr("picSeg", (b) => b.dataset.p === S.pic); pr("startSeg", (b) => b.dataset.s === S.start); pr("lenSeg", (b) => +b.dataset.g === S.g); pr("zoomSeg", (b) => (b.dataset.z === "1") === S.zoom);
+    const R = S.pic === "rod" ? run(S.start, S.g) : null; if (R) { $("time").max = String(R.r.frames.length - 1); $("time").value = String(Math.min(S.f, R.r.frames.length - 1)); }
+  }
+  const onSeg = (id, f) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { stopPlay(); f(b); render(); } });
+  onSeg("picSeg", (b) => { S.pic = b.dataset.p; }); onSeg("startSeg", (b) => { S.start = b.dataset.s; S.f = 0; S.zoom = S.start === "mode"; lenButtons(); newGuess(); }); onSeg("zoomSeg", (b) => { S.zoom = b.dataset.z === "1"; }); onSeg("lenSeg", (b) => { S.g = +b.dataset.g; S.f = 0; newGuess(); });
+  function newGuess() { raceSay(false); S.guess = null; S.told = false; $("guessSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); $("guessRead").textContent = SCORE.tries ? `${SCORE.right} of ${SCORE.tries} right so far` : ""; }
+  function tell() { if (!S.guess || S.told) return; const rings = run(S.start, S.g).dip > BAND, right = (S.guess === "ring") === rings; S.told = true; SCORE.tries++; if (right) SCORE.right++;
+    $("guessRead").textContent = (right ? "Right: " : "Not this time: ") + (rings ? "it went colder than the ice." : "it only cooled.") + ` ${SCORE.right} of ${SCORE.tries} right so far.`; }
+  $("guessSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || S.told) return; stopPlay(); S.guess = b.dataset.guess; S.f = 0;
+    $("guessSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("guessRead").textContent = "now press Play"; render(); });
+  $("time").addEventListener("input", (e) => { stopPlay(); S.f = +e.target.value; render(); });
+  let timer = null;
+  function stopPlay() { if (timer) clearInterval(timer); timer = null; $("playBtn").textContent = "Play"; $("playBtn").setAttribute("aria-pressed", "false"); }
+  function play() { const R = run(S.start, S.g); if (S.f >= R.r.frames.length - 1) S.f = 0; $("playBtn").textContent = "Stop"; $("playBtn").setAttribute("aria-pressed", "true");
+    timer = setInterval(() => { const n = run(S.start, S.g).r.frames.length; if (S.f >= n - 1) { stopPlay(); tell(); raceSay(true); render(); return; } S.f = Math.min(n - 1, S.f + 2); render(); }, reduce ? 250 : 1000 / S.rate); }
+  $("playBtn").addEventListener("click", () => { if (timer) { stopPlay(); return; } play(); });
+  window.__room9 = { set: (o) => { stopPlay(); Object.assign(S, o); if (o.start && o.zoom === undefined) S.zoom = o.start === "mode"; if (o.start) lenButtons(); render(); }, layout: (k) => LAY[k], run: (st, g) => { const R = run(st, g); return { every: R.every, dt: R.r.dt, nframes: R.r.frames.length, dip: R.dip, tdip: R.tdip }; }, lens: () => LENS };
+
+  // ---------------- Build ----------------
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  function buildUI() {
+    const c = cells(ACC.rowNow), n = ACC.map.length, a = ACC.map.filter((x) => x.agrees).length;
+    $("rowBody").innerHTML = `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td class="num">${a} of ${n} agreed</td></tr>`;
+    $("rowNote").textContent = `The row as the book now gives it; its sources: ${c[4]}. Its claims were read against the two runs' data before this page was built (${ACC.check.run}); the one that differed, the echo's single '1.485', now gives about 1.5 with the toy's 400-cell range and the finer grids' beside it, with its date, as the Check style shows.`;
+    const all = [...new Set([...LENS.brick, ...LENS.mode])].sort((x, y) => x - y), cell = (st, g) => { const v = BL[st][pyr(g)] || HR[st][pyr(g)]; return v ? `<td class="num">${v[0] > BAND ? fx(v[0], 5) : "0"}</td><td class="num">${fx(v[1], 3)}</td>` : "<td></td><td></td>"; };
+    $("dBody").innerHTML = all.map((g) => `<tr><td class="num">${fx(g, 2)}</td>${cell("brick", g)}${cell("mode", g)}</tr>`).join("");
+    $("sBody").innerHTML = HR.speed.map((s) => `<tr><td class="num">${fx(s.d, 0)}</td><td class="num">${fx(s.first_above_1e_9, 2)}</td><td class="num">${fx(s.first_above_1e_6, 2)}</td><td class="num">${pf(s.fourier_at_d_minus_1_5, ".2e")}</td></tr>`).join("");
+  }
+
+  // ---------------- Learn ----------------
+  const go = (o) => () => { stopPlay(); Object.assign(S, o); if (o.start) { S.zoom = o.start === "mode"; lenButtons(); } render(); };
+  const dipOf = (st, g) => stored(st, g)[0];
+  const LESSONS = [
+    { title: "1. One hump", steps: [
+      { ask: "A rod 0.80 of the line long, started as one smooth hump of warmth, its ends in ice. Does its middle ever go colder than the ice?", go: go({ pic: "rod", start: "mode", g: 0.8, f: 0 }), choices: ["yes", "no"],
+        right: () => (dipOf("mode", 0.8) > BAND ? 0 : 1), show: () => `Yes: ${fx(dipOf("mode", 0.8), 4)} of its start below the ice, at time ${fx(stored("mode", 0.8)[1], 2)}. Play it and watch the hump sway through zero.` },
+      { ask: "Now 1.05 of the line long?", go: go({ pic: "rod", start: "mode", g: 1.05, f: 0 }), choices: ["yes", "no"],
+        right: () => (dipOf("mode", 1.05) > BAND ? 0 : 1), show: () => "No: it sinks and never crosses. Heat's friction wins over its spring once the rod is longer than the line." },
+      { ask: "So where does ringing stop for one hump?", go: go({ pic: "line" }), choices: ["well short of the line", "at the line", "well past it"],
+        right: () => (LENS.mode.filter((g) => g < 1).every((g) => dipOf("mode", g) > BAND) && LENS.mode.filter((g) => g > 1).every((g) => dipOf("mode", g) <= BAND) ? 1 : 0), show: () => `At the line: it rings at ${fx(Math.max(...LENS.mode.filter((g) => g < 1)), 2)} and settles at ${fx(Math.min(...LENS.mode.filter((g) => g > 1)), 2)}, and one hump's swing is critically damped exactly at 2π√(τD).` }] },
+    { title: "2. A warm brick", steps: [
+      { ask: "A warm brick a quarter of the line long, dropped into ice. How cold does its middle get?", go: go({ pic: "rod", start: "brick", g: 0.25, f: 0 }), choices: ["never below the ice", "a little below", "most of its warmth below"],
+        right: () => { const d = dipOf("brick", 0.25); return d <= BAND ? 0 : d < 0.3 ? 1 : 2; }, show: () => `Most of its warmth below: ${fx(dipOf("brick", 0.25), 2)} of its start, when the two cold fronts meet in the middle.` },
+      { ask: "A warm brick a full line long?", go: go({ pic: "rod", start: "brick", g: 1, f: 0 }), choices: ["it rings", "it settles"],
+        right: () => (dipOf("brick", 1) > BAND ? 0 : 1), show: () => "It settles. The brick stops ringing where one hump does: it dips at every length where the hump does and nowhere past the line." },
+      { ask: "A brick 0.80 of the line long dips deepest when the cold fronts have crossed back through the middle. Is the time of that echo the brick's own, to three places?", go: go({ pic: "echo" }), choices: ["yes, 1.485 lengths", "only to one tick of the toy's clock"],
+        right: () => 1, show: () => "Only to one tick: the toy's clock steps 1/800 of a length at a time, and the echo lands on the 1,187th step at the shortest lengths (1.48375) and the 1,188th above them (1.485). On finer grids the echo moves on toward 1.5, the cold fronts' own return; the book now says about 1.5." }] },
+    { title: "3. Heat's top speed", steps: [
+      { ask: "A narrow hot spot in a long rod. When does a point 10 away first feel it, above a billionth of the spot's warmth?", go: go({ pic: "line" }), choices: ["at once, a little", "after about 9 time units", "after about 100"],
+        right: () => { const t = HR.speed[1].first_above_1e_9; return t < 1 ? 0 : t < 30 ? 1 : 2; }, show: () => `After ${fx(HR.speed[1].first_above_1e_9, 1)} time units: a front at heat's top speed, 1, needs 10 to arrive, and the spot's own width gives it a head start.` },
+      { ask: "Heat with no memory, the textbook kind: at the same point, at time 8.5?", go: go({ pic: "line" }), choices: ["nothing yet", "already warm"],
+        right: () => (HR.speed[1].fourier_at_d_minus_1_5 > 1e-6 ? 1 : 0), show: () => `Already warm: ${pf(HR.speed[1].fourier_at_d_minus_1_5, ".2e")} of the spot. Heat with no memory is felt everywhere at once, a little; heat with a memory waits for its front.` },
+      { ask: "So what gives heat its spring, the thing that lets a small piece ring?", go: go({ pic: "rod", start: "mode", g: 0.8, f: 0 }), choices: ["its memory", "its spreading"],
+        right: () => 0, show: () => "Its memory: the flow takes a moment to catch up, so it overshoots, like a weight on a spring. Spreading alone only settles." }] }];
+  let hits = 0, misses = 0; const guessed = {};
+  function lessonsUI() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => {
+      const d = document.createElement("div"); d.style.marginBottom = "14px"; d.innerHTML = `<h3>${L.title}</h3>`;
+      L.steps.forEach((st, si) => {
+        const key = li + "." + si, wd = document.createElement("div"); wd.style.marginTop = "8px"; wd.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p>${st.ask}</p>`;
+        const ch = document.createElement("div"); ch.className = "choices"; const ans = document.createElement("div"); ans.className = "answer"; ans.hidden = true;
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { if (guessed[key] !== undefined) return; guessed[key] = ci; b.setAttribute("aria-pressed", "true"); st.go();
+            const ok = ci === st.right(); ok ? hits++ : misses++; ans.hidden = false; ans.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Your guess held." : "Your guess missed."}</span> ${st.show()}`;
+            $("score").textContent = `your guesses: ${hits} held, ${misses} missed`; });
+          ch.appendChild(b); });
+        wd.appendChild(ch); wd.appendChild(ans); d.appendChild(wd); });
+      box.appendChild(d); });
+  }
+
+  // ---------------- Check ----------------
+  function genLines(ROOM, pf, fx) {   // EXPLORER_HEAT_CHECK's own K2 code, taken by text; here it prints, and does not read the run files
+  const out = [], lines = () => null, after = (L, head, n) => new Array(n).fill(null), one = () => null, untimed = (l) => l, put = (what, rec, mine) => out.push([what, mine]);
+{ // HEAT_RING: the brick, the first mode and the speed limit
+  const D = ROOM.ring, L = lines("ring"), B = after(L, "THE BRICK (warm throughout", 12), M = after(L, "THE FIRST MODE: L/2 pi", 8), S = after(L, "THE SPEED LIMIT:", 3);
+  const GB = gkeys(D.brick), G1 = gkeys(D.mode);
+  GB.forEach((g, i) => { const v = D.brick[pyr(g)]; put(`HEAT_RING brick ${i}`, B[i], `   ${pf(g, "5.2f")}   ${pf(g * TWO_PI, "7.3f")}   ${pf(v[0], ".4e")}   ${pf(v[1], "7.3f")}   ${pf(v[2], "+.4e")}`); });
+  put("HEAT_RING fronts", B[GB.length], "   the cold fronts' drop at the middle, 2 exp(-L/4), for comparison: " + GB.map((g) => `${pyr(g)}: ${pf(2 * Math.exp(-g * TWO_PI / 4), ".3f")}`).join(", "));
+  G1.forEach((g, i) => { const v = D.mode[pyr(g)]; put(`HEAT_RING mode ${i}`, M[i], `   ${pf(g, "5.2f")}   ${pf(v[0], ".4e")}   ${pf(v[1], "7.3f")}`); });
+  D.speed.forEach((s, i) => put(`HEAT_RING speed ${i}`, S[i], `   ${pf(s.d, "5.1f")}   ${pf(s.first_above_1e_9, "8.3f")}   ${pf(s.first_above_1e_6, "8.3f")}   ${pf(s.fourier_at_d_minus_1_5, ".3e")}`));
+}
+{ // BRICK_LINE: the first mode and the brick side by side, 0.75 to 0.95
+  const D = ROOM.line, L = lines("line"), T = after(L, "L/2 pi, the first mode's deepest dip and when", 21);
+  gkeys(D.mode).forEach((g, i) => { const k = pyr(g), a = D.mode[k], b = D.brick[k], r = D.ratio_to_4_over_pi[k];
+    put(`BRICK_LINE ${i}`, T[i], `   ${pf(g, "4.2f")}   ${pf(a[0], ".4e")}  ${pf(a[1], "7.3f")}    ${pf(b[0], ".4e")}  ${pf(b[1], "7.3f")}    ` + (r !== undefined ? pf(r, ".3f") : "  --")); });
+}
+  return out;
+}
+  function onCheck(mine, k4) {
+    const res = {}, diffs = [];
+    ACC.records.forEach((r, i) => { const run_ = r.what.split(" ")[0], x = res[run_] || (res[run_] = { n: 0, same: 0 }); x.n++; const m = mine[i] && mine[i][0] === r.what ? mine[i][1] : null; if (m === r.line) x.same++; else diffs.push([r.what, r.line, m]); });
+    const rk = { n: k4.length, same: 0 }; k4.forEach((c, i) => { const ok = c[4] && ACC.k4[i] && ACC.k4[i].what === c[0] && ACC.k4[i].stored === c[1]; if (ok) rk.same++; else diffs.push([c[0], String(c[1]), String(c[2])]); });
+    const rows = [["HEAT_RING's lines", res.HEAT_RING || { n: 0, same: 0 }], ["BRICK_LINE's lines", res.BRICK_LINE || { n: 0, same: 0 }], ["the rod, at every stored case", rk]];
+    $("checkBody").innerHTML = rows.map(([w, x]) => `<tr><td>${w}</td><td class="num">${x.n}</td><td class="num">${x.same}</td><td class="num">${x.n - x.same}</td><td>${x.n && x.n === x.same ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td></tr>`).join("");
+    $("diffWrap").hidden = !diffs.length; $("diffBody").innerHTML = diffs.map((d) => `<tr><td>${d[0]}</td><td class="num">${d[1]}</td><td class="num">${d[2]}</td></tr>`).join("");
+    const all = mine.length === ACC.records.length && k4.length === ACC.k4.length && !diffs.length && rows.every(([, x]) => x.n && x.n === x.same);
+    $("checkTick").textContent = `${ACC.records.length} lines and ${k4.length} rod values: ${diffs.length} different`;
+    const face = $("checkFace"); face.className = "facecheck " + (all ? "ok" : "bad"); face.textContent = all ? "every check passed" : "a check failed: do not trust this page";
+    $("selfState").textContent = all ? "self-check: the lines and the rod the same" : "self-check: failed"; $("selfState").style.color = all ? css("--pass") : css("--fail");
+    document.body.dataset.selftest = all ? "pass" : "fail";
+  }
+  function runCheck() { $("checkTick").textContent = "running the rod at every stored case…"; $("selfState").textContent = "self-check: running";
+    setTimeout(() => { try { onCheck(genLines(ROOM, pf, fx), k4cases(ROOM)); } catch (err) { $("checkTick").textContent = "the self-check stopped: " + err; document.body.dataset.selftest = "fail"; } }, 30); }
+  $("checkBtn").addEventListener("click", runCheck);
+  function factsUI() {
+    const who = (f) => (f.planted ? "planted" : /(-r|\dr)\)?$/.test(f.label) ? "the rival" : "Claude's lean");
+    $("facts").innerHTML = ACC.facts.filter((f) => !f.planted).map((f) => `<div class="fact"><span class="pill ${f.v === "HELD" ? "held" : f.v === "MISSED" ? "missed" : "wait"}">${f.v}</span><span>${f.label} ${f.text} <span class="label">${who(f)}; ${f.run}</span></span></div>`).join("");
+    const planted = ACC.facts.filter((f) => f.planted), ph = planted.filter((f) => f.v === "HELD").length;
+    $("stamps").textContent = `Planted checks in the two runs: ${ph} of ${planted.length} held. The runs' data files by md5: ${Object.entries(ACC.json_md5).map(([k, v]) => `${k} ${v}`).join("; ")}. This page's data is the data of ${ACC.check.run} (md5 ${ACC.check.json_md5}), which found it equal to the two runs' value for value and its rod equal to theirs. Every prediction and every miss is in the companion volume, The Loop Atlas: the record.`;
+    $("mapBody").innerHTML = ACC.map.map((x) => `<tr><td>${x.column}</td><td>${x.words}</td><td>${x.source}</td><td>${x.agrees ? '<span class="pill pass">agrees</span>' : `<span class="pill fail">differs</span> <span class="label">the data: ${x.data}</span>`}</td></tr>`).join("");
+    $("mapNote").textContent = `${ACC.map.filter((x) => x.agrees).length} of ${ACC.map.length} claims agreed as the row stood when the check ran. The one that differed was expected and said aloud before the check ran; the row now gives the echo as about 1.5 with the grids' ranges, with its date, and the Build style gives it as it now stands.`;
+  }
+
+  // ---------------- styles ----------------
+  let style = "look";
+  function setStyle(s) { style = s; $("styleSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === s)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); try { localStorage.setItem("loopAtlasRoom9Style", s); } catch (e) {} render(); }
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setStyle(b.dataset.style); });
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(render, 80); });
+
+  // ---------------- start ----------------
+  $("readText").textContent = ACC.read; lenButtons(); buildUI(); lessonsUI(); factsUI();
+  let start = "look"; try { start = localStorage.getItem("loopAtlasRoom9Style") || "look"; } catch (e) {}
+  if (/^#(look|learn|build|check)$/.test(location.hash)) start = location.hash.slice(1);
+  setStyle(start); setTimeout(runCheck, 200);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

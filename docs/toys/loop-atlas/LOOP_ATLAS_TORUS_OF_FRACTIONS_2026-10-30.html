@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Torus of Fractions</title>
+<style>
+:root{--bg:#f6f6f3;--surface:#fcfcfb;--ink:#0b0b0b;--muted:#6f6d67;--grid:#e4e3dc;--axis:#c3c2b7;--chip:#efeee9;--focus:#2a78d6;
+ --oo:#c2410c;--eo:#2563eb;--oe:#15803d;--gold:#b8860b;--sel:#111;--f-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-num:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#141414;--surface:#1c1c1b;--ink:#f1f0ec;--muted:#a3a19a;--grid:#2c2c2a;--axis:#4a4945;--chip:#262624;
+ --oo:#fb923c;--eo:#60a5fa;--oe:#4ade80;--gold:#facc15;--sel:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em}
+h1{margin:4px 0 6px;font-size:28px}
+.lede{max-width:80ch;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:12px}
+#view{width:100%;height:560px;display:block;border-radius:8px;background:var(--surface);touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.label{font-size:12px;color:var(--muted);min-width:78px}
+button.chip{font:inherit;font-size:13px;padding:4px 9px;border-radius:999px;border:1px solid var(--axis);background:var(--chip);color:var(--ink);cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+select,input[type=range]{font:inherit;font-size:13px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#list{max-height:220px;overflow:auto;font-family:var(--f-num);font-size:12.5px;border-top:1px solid var(--grid);margin-top:6px;padding-top:6px}
+#list div{padding:1px 4px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+#list div:hover{background:var(--chip)} #list div.on{background:var(--ink);color:var(--bg)}
+.mono{font-family:var(--f-num);font-size:12.5px}
+.note{font-size:13px;color:var(--muted);max-width:80ch;overflow-wrap:anywhere}
+#info{font-size:13.5px;min-height:3.2em}
+#tree{width:100%;height:190px;display:block}
+.prose p{max-width:80ch} .prose h2{font-size:18px;margin:14px 0 4px}
+table.counts{border-collapse:collapse;font-family:var(--f-num);font-size:12px} table.counts td,table.counts th{padding:1px 6px;text-align:right;border-bottom:1px solid var(--grid)}
+#checkFace{font-family:var(--f-num);font-size:12.5px}
+.ok{color:var(--oe)} .bad{color:#dc2626}
+footer{font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="eyebrow">Loop Atlas · the needle's world as a doughnut · TOY MODEL data</div>
+ <h1>The Torus of Fractions</h1>
+ <p class="lede">The needle's angle goes round and comes back; so does the drive's beat. Two circles make the skin of a doughnut. A needle locked at <b>p</b> turns every <b>q</b> beats draws one closed loop on it: round the hole <b>q</b> times while it goes round the tube <b>p</b> times. Every lock the needle found is one of these loops, and every loop is the child of two parents. Drag to turn it; click a loop, a row or a node of the tree to see its family.</p>
+</header>
+<div class="grid">
+ <div class="card">
+  <canvas id="view" aria-label="The torus of fractions, drawn in 3D; drag to turn"></canvas>
+  <div class="row mono" style="font-size:12px">
+   <span><span class="sw" style="background:var(--oo)"></span>odd over odd</span>
+   <span><span class="sw" style="background:var(--eo)"></span>even over odd</span>
+   <span><span class="sw" style="background:var(--oe)"></span>odd over even</span>
+   <span><span class="sw" style="background:var(--gold)"></span>the golden path</span>
+  </div>
+  <div id="info" aria-live="polite"></div>
+ </div>
+ <div class="card" aria-label="Controls">
+  <div class="row"><span class="label">Show</span>
+   <button class="chip" data-g="set" data-v="stair" aria-pressed="true">the needle's staircase</button>
+   <button class="chip" data-g="set" data-v="tree" aria-pressed="false">the whole tree</button></div>
+  <div class="row"><span class="label">Widest steps</span><input type="range" id="widest" min="2" max="59" value="8" aria-label="How many of the needle's widest steps"><span id="widestRead" class="mono"></span></div>
+  <div class="row"><span class="label">Tree depth</span><input type="range" id="depth" min="1" max="8" value="5" aria-label="Tree depth"><span id="depthRead" class="mono"></span></div>
+  <div class="row"><span class="label">Layout</span>
+   <button class="chip" data-g="lay" data-v="forest" aria-pressed="true">a forest, a doughnut for each loop</button>
+   <button class="chip" data-g="lay" data-v="shared" aria-pressed="false">one shared torus</button>
+   <button class="chip" data-g="lay" data-v="depth" aria-pressed="false">nested by generation</button>
+   <button class="chip" data-g="lay" data-v="den" aria-pressed="false">nested by denominator</button></div>
+  <div class="row"><span class="label">Turn</span>
+   <button class="chip" id="golden" aria-pressed="true">golden-angle turn of each layer</button></div>
+  <div class="row"><span class="label">Colour</span>
+   <button class="chip" data-g="col" data-v="parity" aria-pressed="true">odds and evens</button>
+   <button class="chip" data-g="col" data-v="depth" aria-pressed="false">generation</button></div>
+  <div class="row"><span class="label">Kinds</span>
+   <button class="chip" data-k="oo" aria-pressed="true">odd/odd</button>
+   <button class="chip" data-k="eo" aria-pressed="true">even/odd</button>
+   <button class="chip" data-k="oe" aria-pressed="true">odd/even</button></div>
+  <div class="row"><span class="label">Bottoms</span>
+   <button class="chip" data-g="den" data-v="all" aria-pressed="true">all</button>
+   <button class="chip" data-g="den" data-v="prime" aria-pressed="false">prime</button>
+   <button class="chip" data-g="den" data-v="comp" aria-pressed="false">not prime</button></div>
+  <div class="row"><span class="label">Also</span>
+   <button class="chip" id="goldpath" aria-pressed="false">the golden path</button>
+   <button class="chip" id="orbits" aria-pressed="true">the explorer's two orbits</button>
+   <button class="chip" id="spin" aria-pressed="false">spin</button>
+   <button class="chip" id="clear">clear the choice</button></div>
+  <div id="list" role="listbox" aria-label="The loops shown"></div>
+ </div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><div class="mono" style="font-size:12px;color:var(--muted)">The family tree (Stern–Brocot) between 0 and 1 turn a beat, to six generations; click a node</div><canvas id="tree" aria-label="The Stern-Brocot tree"></canvas></div>
+ <div class="card"><div class="mono" style="font-size:12px;color:var(--muted)">Loops that go round the hole q times: shown, and all there are</div><table class="counts" id="counts"></table></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="mono" style="font-size:12px;color:var(--muted)">Self-check, run when the page opens</div><div id="checkFace">self-check: not run yet</div></div>
+<div class="card prose" style="margin-top:14px">
+ <h2>What you are looking at</h2>
+ <p>The needle's equation is the one a superconducting junction obeys, driven by a pulsed current; the Stretch and Squeeze Explorer shows it from the inside. Its angle wraps, since a whole turn brings it back, but its speed does not, so its world is the side of a can. The drive repeats every beat, so the beat's own clock wraps too, and the two circles together make the skin of a doughnut: the long way round, around the hole, is the beat; the short way round, around the tube, is the needle's turn. (Its speed, the third direction, is the doughnut's thickness and is left out here.)</p>
+ <p>A needle locked at p turns every q beats is back at the same place, at the same moment of the beat, after q beats: one closed loop that goes round the hole q times and round the tube p times. The fraction is always in lowest terms. A loop that went twice round the tube in four beats would really be once in two, drawn twice. The Stretch and Squeeze Explorer's long orbit is the loop 9/19: nine turns of the needle in nineteen beats, counted from its own data; its quarter window is 1/4.</p>
+ <p>The fraction is always in lowest terms, but the loop is not always simple. Inside the needle's 2/3 step, from pace 1.0332 to 1.0475, the needle comes back to the same place at the same moment of the beat only every six beats, not every three: its two rounds of three differ a little, so its loop goes round the hole six times and round the tube four, two strands of 2/3 lying side by side. On the doughnut's skin such a loop must cross itself; it passes itself only through the doughnut's thickness, the needle's speed. More than half of the step's 511 paces are doubled like this, in one band with plain three-beat paces on both sides. In the middle of the band the two rounds differ by most of a radian; at its lower end the difference grows as the square root of the distance from pace 1.03319, the mark of an ordinary period doubling. In the 5/7 step the doubling comes in from both edges too, 7 beats and then 14, and between them the needle tumbles.</p>
+ <p>Four ways to set the loops out. In the forest, each loop has a doughnut of its own, in a row for its generation and in order of size from left to right, with a line up to each of its parents that is shown; drag, and every doughnut turns together. On one shared torus they all lie on one skin, as in the needle's own world. Nested, they lie on doughnuts one inside another, by generation or by bottom.</p>
+ <h2>Parents and children</h2>
+ <p>Every fraction between 0 and 1 has two parents: the two nearest fractions with smaller bottoms whose tops and bottoms add up to it. 2/3 and 3/4 make 5/7. That sum is the mediant, and the family tree it makes is the Stern–Brocot tree, drawn below. Two parents are always neighbours: cross-multiply them and the two products differ by exactly one. A child has two parents, but a parent has endless children: first the two it makes with each of its own parents (3/4 makes 5/7 with 2/3 and 4/5 with 1/1), then every fraction it makes with one of those (8/11, 7/9) and on, a line of them on either side. On the doughnut the family shows as crossings: two loops a/b and c/d cross each other |ad − bc| times, so two parents cross exactly once, and a child crosses each of its parents exactly once. 3/5 and 2/5 are not neighbours: their loops cross five times. The needle met its locks in this order. Between two of its steps, the widest new step is their child (chapter 10), and in its own staircase every measured child is no wider than either measured parent (the self-check counts them).</p>
+ <h2>Knots</h2>
+ <p>Lay the doughnut in space, and each loop is a knot: the torus knot T(p, q). 2/3 is the trefoil, 2/5 the cinquefoil, 3/4 the knot 8<sub>19</sub>, 3/5 the knot 10<sub>124</sub>; a loop with p or q equal to 1 comes undone, the unknot. The doubled 2/3 loop is two strands of a trefoil braided round each other, a cable of it: each round, the needles beside the old loop swap sides, so the ribbon round it carries a half twist, and the doubled loop runs along its edge.</p>
+ <h2>Odds and evens</h2>
+ <p>Because a fraction in lowest terms never has two even numbers, every loop is one of three kinds: odd over odd (1/1, 3/5, 5/7), even over odd (2/3, 4/5) or odd over even (1/2, 3/4). Two parents are never the same kind, since two numbers of one kind cannot cross-multiply to differ by one, and their child is always the third kind. So every family of two parents and a child holds all three kinds, one each, all the way down the tree.</p>
+ <h2>Counting by the bottom</h2>
+ <p>The loops that go round the hole exactly q times, between 0 and 1 turn a beat, number φ(q), Euler's count of the tops from 1 to q that share no factor with q. For a prime q every top works, so there are q − 1 of them: a prime bottom fills its layer completely. For 12, only the tops 1, 5, 7 and 11 work, so 12 has four loops. In the needle, a step narrows as its bottom grows: each n/(n+1) step is 0.45 to 0.57 times as wide as the one before.</p>
+ <h2>The golden path</h2>
+ <p>Zigzag down the tree, left, right, left: 1/1, 1/2, 2/3, 3/5, 5/8, 8/13, 13/21, 21/34, each a ratio of neighbouring Fibonacci numbers, closing on 0.618, one over the golden ratio. Its fractions close in on it more slowly than any other number's do, which is why, in driven circles like this needle, a motion at that ratio is known to be among the last that a lock captures. The golden-angle turn is different: it turns each layer by 137.5 degrees, as a sunflower places its seeds, so that the loops do not all start at one point. That is a choice of drawing, not of the needle.</p>
+ <h2>A ring with a nick</h2>
+ <p>Close the junction into a superconducting ring and each whole turn traps one more quantum of magnetic flux in the ring, at a cost; the free laps of the doughnut become a ladder of trapped states. This page draws the open junction, whose laps are free, which is why they can be counted. A count of free laps is what the world's voltage standard is built on: a junction driven by microwaves locks onto steps whose voltage is a whole number times the drive's frequency times a constant of nature.</p>
+ <p class="note">Where the numbers come from. The needle's staircase: STAIR_WIDTHS 20261013_184033, the remembering needle (memory 1, pulse 0.2) from rest at paces 1.0250 to 1.2500, 59 locks with their first and last pace and width. The doubled loops: counted from the same scan's saved data, LOOP_ATLAS_STAIR_WIDTHS_scan_20261013_184033.npz, pace by pace, and their edge paces flown again four times as long with the same needle and lock rule, since near a doubling the plain loop settles slowly and a fixed wait can read it as doubled. The explorer's two orbits: counted from LOOP_ATLAS_STRETCH_SQUEEZE_EXPLORER_2026-10-13's own data. TOY MODEL: the widths are a small computer model's, with values we chose.</p>
+</div>
+<footer>The Torus of Fractions · Loop Atlas · TOY MODEL · built 30 October 2026</footer>
+</div>
+<script>
+"use strict";
+// The Torus of Fractions -- Loop Atlas, session H, exchange 39 (30 October 2026), at Bear's asking. Plain JavaScript, no libraries.
+const STAIR = [[3, 5, 1.0328, 1.03295, 0.0002, 3], [2, 3, 1.0273, 1.05365, 0.0264, 511], [9, 13, 1.05575, 1.05575, 5e-05, 1], [7, 10, 1.05715, 1.0572, 0.0001, 2], [5, 7, 1.05445, 1.0609, 0.0065, 28], [8, 11, 1.0589, 1.05895, 0.0001, 2], [3, 4, 1.0627, 1.07445, 0.0118, 236], [16, 21, 1.07565, 1.07565, 5e-05, 1], [13, 17, 1.0762, 1.0762, 5e-05, 1], [10, 13, 1.07595, 1.07735, 0.00145, 9], [7, 9, 1.0778, 1.0801, 0.00235, 39], [11, 14, 1.0808, 1.0818, 0.00105, 19], [15, 19, 1.08195, 1.08255, 0.00065, 6], [27, 34, 1.08315, 1.08315, 5e-05, 1], [4, 5, 1.08385, 1.0895, 0.0057, 114], [29, 36, 1.09005, 1.0901, 0.0001, 2], [25, 31, 1.0902, 1.0903, 0.00015, 3], [21, 26, 1.09045, 1.09055, 0.00015, 3], [17, 21, 1.09085, 1.09105, 0.00025, 5], [30, 37, 1.0913, 1.0913, 5e-05, 1], [13, 16, 1.0916, 1.092, 0.00045, 9], [22, 27, 1.0924, 1.0925, 0.00015, 3], [31, 38, 1.0927, 1.09275, 0.0001, 2], [9, 11, 1.09315, 1.09405, 0.00095, 19], [32, 39, 1.09445, 1.09445, 5e-05, 1], [23, 28, 1.0947, 1.09475, 0.0001, 2], [14, 17, 1.09525, 1.0955, 0.0003, 6], [33, 40, 1.09585, 1.09585, 5e-05, 1], [19, 23, 1.0961, 1.0962, 0.00015, 3], [24, 29, 1.0966, 1.09665, 0.0001, 2], [29, 35, 1.0969, 1.0969, 5e-05, 1], [5, 6, 1.0977, 1.10065, 0.003, 60], [31, 37, 1.10135, 1.10135, 5e-05, 1], [26, 31, 1.1016, 1.1016, 5e-05, 1], [21, 25, 1.10195, 1.102, 0.0001, 2], [16, 19, 1.1026, 1.1027, 0.00015, 3], [27, 32, 1.1032, 1.1032, 5e-05, 1], [11, 13, 1.10385, 1.1042, 0.0004, 8], [17, 20, 1.10535, 1.1054, 0.0001, 2], [23, 27, 1.106, 1.106, 5e-05, 1], [6, 7, 1.1073, 1.10895, 0.0017, 34], [19, 22, 1.1106, 1.1106, 5e-05, 1], [13, 15, 1.1116, 1.11175, 0.0002, 4], [20, 23, 1.1127, 1.1127, 5e-05, 1], [7, 8, 1.11425, 1.1152, 0.001, 20], [15, 17, 1.1174, 1.1174, 5e-05, 1], [8, 9, 1.11945, 1.12005, 0.00065, 13], [9, 10, 1.1234, 1.1238, 0.00045, 9], [10, 11, 1.1265, 1.12675, 0.0003, 6], [11, 12, 1.12895, 1.1291, 0.0002, 4], [12, 13, 1.13095, 1.13105, 0.00015, 3], [13, 14, 1.13255, 1.13265, 0.00015, 3], [14, 15, 1.1339, 1.13395, 0.0001, 2], [15, 16, 1.13505, 1.13505, 5e-05, 1], [16, 17, 1.136, 1.136, 5e-05, 1], [17, 18, 1.1368, 1.1368, 5e-05, 1], [18, 19, 1.1375, 1.1375, 5e-05, 1], [20, 21, 1.1386, 1.1386, 5e-05, 1], [1, 1, 1.1441, 1.25, 0.10595, 2119]];   // [p, q, first pace, last pace, width, paces locked], STAIR_WIDTHS 20261013_184033, read by text from its run file
+const ORBITS = [[9, 19, "the explorer's 19-beat orbit, pace 0.99375"], [1, 4, "the explorer's quarter window, pace 0.98375"]];
+const FLOOR = 0.00005;     // the scan's finest step in pace: a width of one pace
+const SCAN_END = 1.25;     // the scan's last pace: a step that reaches it may run on past it
+const TAU = 2 * Math.PI, GOLD = TAU * (1 - (Math.sqrt(5) - 1) / 2) ; // the golden angle, 137.5 degrees
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const isPrime = n => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
+function phi(n) { let r = n, m = n; for (let k = 2; k * k <= m; k++) if (m % k === 0) { while (m % k === 0) m /= k; r -= r / k; } if (m > 1) r -= r / m; return r; }
+const key = (p, q) => p + "/" + q;
+const fmtW = x => Number(x).toPrecision(3);   // a width to three figures
+// Stern-Brocot path from 0/1 and 1/0: the depth (1/1 is 1), the two parents
+function family(p, q) {
+  let lo = [0, 1], hi = [1, 0], d = 0;
+  for (;;) { const m = [lo[0] + hi[0], lo[1] + hi[1]]; d++;
+    if (m[0] === p && m[1] === q) return { depth: d, left: lo, right: hi };
+    if (p * m[1] < m[0] * q) hi = m; else lo = m; if (d > 400) throw new Error("no path to " + p + "/" + q); }
+}
+const kind = (p, q) => (p % 2 ? "o" : "e") + (q % 2 ? "o" : "e");   // oo, eo, oe
+function treeTo(D) { const out = [[1, 1]]; (function go(a, b, d) { if (d > D) return; const m = [a[0] + b[0], a[1] + b[1]]; out.push(m); go(a, m, d + 1); go(m, b, d + 1); })([0, 1], [1, 1], 2); return out; }
+const FIB = [[1, 1], [1, 2], [2, 3], [3, 5], [5, 8], [8, 13], [13, 21], [21, 34]].map(f => key(f[0], f[1]));
+const W = {}; STAIR.forEach(r => W[key(r[0], r[1])] = r);
+
+// ---- state
+const S = { set: "stair", depth: 5, widest: 8, lay: "forest", golden: true, col: "parity", kinds: { oo: true, eo: true, oe: true }, den: "all", goldpath: false, orbits: true, spin: false, sel: null,
+  yaw: 0.55, pitch: 0.8, zoom: 1.0 };
+const cv = document.getElementById("view"), cx = cv.getContext("2d");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function loopsShown() {
+  let L = S.set === "stair" ? STAIR.slice().sort((a, b) => b[4] - a[4] || a[1] - b[1]).slice(0, S.widest).map(r => ({ p: r[0], q: r[1], w: r[4], src: "stair" })) : treeTo(S.depth).map(f => ({ p: f[0], q: f[1], w: W[key(f[0], f[1])] ? W[key(f[0], f[1])][4] : null, src: "tree" }));
+  if (S.orbits) ORBITS.forEach(o => { if (!L.some(l => l.p === o[0] && l.q === o[1])) L.push({ p: o[0], q: o[1], w: null, src: "orbit", note: o[2] }); });
+  L = L.filter(l => S.kinds[kind(l.p, l.q)] && (S.den === "all" || (S.den === "prime" ? isPrime(l.q) : !isPrime(l.q))));
+  L.forEach(l => { const f = family(l.p, l.q); l.depth = f.depth; l.left = f.left; l.right = f.right; l.k = key(l.p, l.q); });
+  L.sort((a, b) => a.p / a.q - b.p / b.q);
+  // layers: tube radius and the golden turn (the forest: a doughnut each, its row its generation, its column its place in size)
+  const dens = [...new Set(L.map(l => l.q))].sort((a, b) => a - b), depths = [...new Set(L.map(l => l.depth))].sort((a, b) => a - b);
+  L.forEach((l, i) => {
+    let layer;
+    if (S.lay === "shared") { l.r = 0.42; layer = i; }
+    else if (S.lay === "forest") { layer = depths.indexOf(l.depth); l.r = 0.45; l.row = layer; l.col = i; }
+    else if (S.lay === "depth") { layer = depths.indexOf(l.depth); l.r = 0.10 + 0.52 * layer / Math.max(1, depths.length - 1); }
+    else { layer = dens.indexOf(l.q); l.r = 0.10 + 0.52 * layer / Math.max(1, dens.length - 1); }
+    l.turn = S.golden ? (layer * GOLD) % TAU : 0;
+  });
+  return L;
+}
+// a loop's points: u round the hole (the beat) q times, v round the tube (the needle) p times
+function loopPoints(l, per) {
+  const n = Math.max(120, per * l.q), pts = new Array(n + 1);
+  for (let i = 0; i <= n; i++) { const u = TAU * l.q * i / n, v = l.p / l.q * u, a = u + l.turn, rr = 1 + l.r * Math.cos(v);
+    pts[i] = [rr * Math.cos(a), rr * Math.sin(a), l.r * Math.sin(v)]; }
+  return pts;
+}
+function project(P, w, h) {
+  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+  let x = P[0] * cy - P[1] * sy, y = P[0] * sy + P[1] * cy, z = P[2];
+  const y2 = y * cp - z * sp, z2 = y * sp + z * cp, dist = 4.2, s = Math.min(w, h) * 1.15 * S.zoom / (dist + y2);   // y2 is depth: nearer is larger
+  return [w / 2 + x * s, h / 2 - z2 * s, y2];
+}
+function projectAt(P, ox, oy, s) {
+  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+  const x = P[0] * cy - P[1] * sy, y = P[0] * sy + P[1] * cy, z = P[2], y2 = y * cp - z * sp, z2 = y * sp + z * cp, k = s / (1 + 0.1 * y2);
+  return [ox + x * k, oy - z2 * k, y2];
+}
+function colourOf(l) {
+  if (S.goldpath && FIB.includes(l.k)) return css("--gold");
+  if (S.col === "parity") return css(l.k === "1/1" ? "--oo" : "--" + kind(l.p, l.q));
+  const hue = 210 - 190 * Math.min(1, (l.depth - 1) / 12); return `hsl(${hue} 70% 48%)`;
+}
+function related(l) {
+  if (!S.sel) return 0; if (l.k === S.sel.k) return 3;
+  const par = [key(S.sel.left[0], S.sel.left[1]), key(S.sel.right[0], S.sel.right[1])];
+  if (par.includes(l.k)) return 2;
+  if (l.left && [key(l.left[0], l.left[1]), key(l.right[0], l.right[1])].includes(S.sel.k)) return 1;   // a child: the chosen loop is one of its parents
+  return -1;
+}
+let SHOWN = [], DRAWN = [];
+function draw() {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
+  // the doughnut's faint rings: one shared skin, or in the forest a small skin for every loop
+  const forest = S.lay === "forest", rows = forest ? 1 + Math.max(0, ...SHOWN.map(l => l.row)) : 1, n = Math.max(1, SHOWN.length);
+  const cw = w / n, rh = (h - 34) / rows, sz = forest ? Math.min(cw * 0.3, rh * 0.34) * S.zoom : 0;
+  const at = l => forest ? [cw * (l.col + 0.5), 10 + rh * (l.row + 0.5), sz] : null;   // a doughnut's centre and size on the screen
+  const proj = (P, l) => { const A = at(l); return A ? projectAt(P, A[0], A[1], A[2]) : project(P, w, h); };
+  cx.lineWidth = 0.6; cx.strokeStyle = css("--grid");
+  const skins = forest ? SHOWN : [{ r: 0.62, shared: true }];
+  for (const k of skins) { const R0 = k.r; for (let j = 0; j < (forest ? 12 : 24); j++) { const v = TAU * j / (forest ? 12 : 24); cx.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = TAU * i / 72, rr = 1 + R0 * Math.cos(v), Q = proj([rr * Math.cos(u), rr * Math.sin(u), R0 * Math.sin(v)], k); i ? cx.lineTo(Q[0], Q[1]) : cx.moveTo(Q[0], Q[1]); }
+    cx.stroke(); } }
+  // in the forest, a line from every loop to each parent that is shown
+  if (forest) { cx.fillStyle = css("--muted"); cx.font = "11px " + css("--f-num"); cx.textAlign = "center"; SHOWN.forEach(l => { const A = at(l); cx.fillText(l.k, A[0], A[1] + A[2] * 1.55 + 6); }); cx.textAlign = "left"; const pos = {}; SHOWN.forEach(l => pos[l.k] = at(l));
+    SHOWN.forEach(l => [l.left, l.right].forEach(P => { const A = pos[key(P[0], P[1])], B = pos[l.k]; if (!A) return;
+      const lit = S.sel && (S.sel.k === l.k || S.sel.k === key(P[0], P[1]));   // to the chosen loop's parents, or from it to its children
+      cx.strokeStyle = css(lit ? "--sel" : "--axis"); cx.globalAlpha = lit ? 0.9 : 0.45; cx.lineWidth = lit ? 1.6 : 0.8;
+      cx.beginPath(); cx.moveTo(A[0], A[1] + A[2] * 0.75); cx.lineTo(B[0], B[1] - B[2] * 0.75); cx.stroke(); cx.globalAlpha = 1; })); }
+  DRAWN = [];
+  const order = SHOWN.map(l => ({ l, rel: related(l) })).sort((a, b) => a.rel - b.rel);
+  for (const { l, rel } of order) {
+    const pts = loopPoints(l, 60).map(P => proj(P, l)); DRAWN.push({ l, pts });
+    const base = l.w ? 0.7 + 2.8 * Math.max(0, Math.min(1, (Math.log10(l.w) + 4.4) / 3.5)) : (l.src === "orbit" ? 1.8 : 1.1);
+    const many = SHOWN.length > 20; cx.lineWidth = rel === 3 ? base + 1.6 : (rel >= 1 ? base + 0.8 : (many ? base * 0.7 : base));
+    cx.globalAlpha = S.sel ? (rel >= 1 ? 0.95 : 0.08) : (many ? 0.5 : 0.85); cx.strokeStyle = rel === 3 ? css("--sel") : colourOf(l);
+    cx.setLineDash(l.src === "orbit" ? [5, 3] : []);
+    cx.beginPath(); pts.forEach((Q, i) => i ? cx.lineTo(Q[0], Q[1]) : cx.moveTo(Q[0], Q[1])); cx.stroke();
+  }
+  cx.globalAlpha = 1; cx.setLineDash([]);
+}
+function info() {
+  const el = document.getElementById("info"); const l = S.sel;
+  if (!l) { el.textContent = `${SHOWN.length} loops shown. Click a loop, a row or a node to see its parents and children.`; return; }
+  const L = l.left, R = l.right, kids = [[L[0] + l.p, L[1] + l.q], [l.p + R[0], l.q + R[1]]];
+  const det = L[0] * R[1] - L[1] * R[0], names = { oo: "odd over odd", eo: "even over odd", oe: "odd over even" };
+  const w = W[l.k] ? `; in the needle's staircase from pace ${W[l.k][2].toFixed(5)} to ${W[l.k][3].toFixed(5)}, width ${fmtW(W[l.k][4])}${W[l.k][3] >= SCAN_END ? " at least, since the scan stops there" : ""}` : (l.note ? `; ${l.note}` : "; not met in the needle's staircase scan");
+  el.innerHTML = `<b>${l.k}</b>: round the hole ${l.q} times while round the tube ${l.p} times (${(l.p / l.q).toFixed(5)} of a turn a beat), generation ${l.depth}, ${names[kind(l.p, l.q)]}${isPrime(l.q) ? ", prime bottom" : ""}. ` +
+    `Parents <b>${L[0]}/${L[1]}</b> and <b>${R[0]}/${R[1]}</b> (cross-multiplied they differ by ${Math.abs(det)}); first children <b>${kids[0][0]}/${kids[0][1]}</b> and <b>${kids[1][0]}/${kids[1][1]}</b>, and after them every fraction it makes with one of those, such as <b>${kids[0][0] + l.p}/${kids[0][1] + l.q}</b> and <b>${kids[1][0] + l.p}/${kids[1][1] + l.q}</b>${w}.`;
+}
+function list() {
+  const el = document.getElementById("list"); el.innerHTML = "";
+  SHOWN.forEach(l => { const d = document.createElement("div"); d.setAttribute("role", "option"); d.className = S.sel && S.sel.k === l.k ? "on" : "";
+    d.innerHTML = `<span>${l.k}${l.src === "orbit" ? " (orbit)" : ""}</span><span>${l.w ? "width " + fmtW(l.w) : ""}</span>`; d.onclick = () => select(l.p, l.q); el.appendChild(d); });
+}
+function counts() {
+  const t = document.getElementById("counts"), byq = {}; SHOWN.forEach(l => byq[l.q] = (byq[l.q] || 0) + 1);
+  const qs = Object.keys(byq).map(Number).sort((a, b) => a - b).slice(0, 16);
+  t.innerHTML = "<tr><th>q</th><th>shown</th><th>all, φ(q)</th><th>prime</th></tr>" + qs.map(q => `<tr><td>${q}</td><td>${byq[q]}</td><td>${phi(q)}</td><td>${isPrime(q) ? "yes" : ""}</td></tr>`).join("");
+}
+// ---- the family tree, six generations between 0/1 and 1/1
+const tc = document.getElementById("tree"), tx = tc.getContext("2d"); let TNODES = [];
+function drawTree() {
+  const dpr = window.devicePixelRatio || 1, w = tc.clientWidth, h = tc.clientHeight; tc.width = Math.round(w * dpr); tc.height = Math.round(h * dpr); tx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  tx.clearRect(0, 0, w, h); TNODES = []; const G = 7, rowH = (h - 24) / (G - 2);   // generations 2 to 7: 1/2 at the top, between 0/1 and 1/1
+  tx.fillStyle = css("--muted"); tx.font = "11px " + css("--f-num"); tx.fillText("0/1", 2, 12); tx.fillText("1/1 above", w - 62, 12);
+  (function go(a, b, d, x0, x1, px, py) {
+    if (d > G) return; const m = [a[0] + b[0], a[1] + b[1]], x = (x0 + x1) / 2, y = 14 + (d - 2) * rowH, l = { p: m[0], q: m[1], k: key(m[0], m[1]) };
+    if (px !== null) { tx.strokeStyle = css("--axis"); tx.lineWidth = 0.8; tx.beginPath(); tx.moveTo(px, py); tx.lineTo(x, y); tx.stroke(); }
+    go(a, m, d + 1, x0, x, x, y); go(m, b, d + 1, x, x1, x, y);
+    const f = family(m[0], m[1]); l.depth = f.depth; l.left = f.left; l.right = f.right; const rel = S.sel ? related(l) : 0;
+    tx.fillStyle = rel === 3 ? css("--sel") : (S.goldpath && FIB.includes(l.k) ? css("--gold") : css(l.k === "1/1" ? "--oo" : "--" + kind(m[0], m[1])));
+    tx.globalAlpha = S.sel && rel < 0 ? 0.3 : 1; tx.beginPath(); tx.arc(x, y, rel >= 1 ? 5 : 3.2, 0, TAU); tx.fill(); tx.globalAlpha = 1;
+    if (d <= 5 || rel >= 1) { tx.fillStyle = css("--ink"); tx.font = "11px " + css("--f-num"); tx.fillText(l.k, x + 5, y + 4); }
+    TNODES.push({ x, y, p: m[0], q: m[1] });
+  })([0, 1], [1, 1], 2, 0, w, null, null);
+}
+function select(p, q) { const f = family(p, q); S.sel = { p, q, k: key(p, q), depth: f.depth, left: f.left, right: f.right, note: (ORBITS.find(o => o[0] === p && o[1] === q) || [])[2] }; refresh(); }
+function refresh() { document.getElementById("depthRead").textContent = `${S.depth} generations, ${treeTo(S.depth).length} fractions` + (S.set === "tree" ? "" : " (for the whole tree)");
+  document.getElementById("widestRead").textContent = `${S.widest} of ${STAIR.length}` + (S.set === "stair" ? "" : " (for the staircase)");
+  SHOWN = loopsShown(); draw(); info(); list(); counts(); drawTree(); }
+// ---- controls
+document.querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { const g = b.dataset.g; document.querySelectorAll(`button[data-g="${g}"]`).forEach(x => x.setAttribute("aria-pressed", x === b)); S[g] = b.dataset.v; refresh(); });
+document.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => { S.kinds[b.dataset.k] = !S.kinds[b.dataset.k]; b.setAttribute("aria-pressed", S.kinds[b.dataset.k]); refresh(); });
+const tog = (id, k) => document.getElementById(id).onclick = e => { S[k] = !S[k]; e.currentTarget.setAttribute("aria-pressed", S[k]); if (k === "spin" && S.spin) spin(); refresh(); };
+tog("golden", "golden"); tog("goldpath", "goldpath"); tog("orbits", "orbits"); tog("spin", "spin");
+document.getElementById("clear").onclick = () => { S.sel = null; refresh(); };
+document.getElementById("depth").oninput = e => { S.depth = +e.target.value; refresh(); };
+document.getElementById("widest").oninput = e => { S.widest = +e.target.value; refresh(); };
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  S.yaw = drag.yaw + dx * 0.01; S.pitch = Math.max(0.05, Math.min(Math.PI - 0.05, drag.pitch + dy * 0.01)); draw(); });
+cv.addEventListener("pointerup", e => { const d = drag; drag = null; if (d && !d.moved) pick(e); });
+cv.addEventListener("wheel", e => { e.preventDefault(); S.zoom = Math.max(0.5, Math.min(2.5, S.zoom * Math.exp(-e.deltaY * 0.001))); draw(); }, { passive: false });
+function pick(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 64;
+  DRAWN.forEach(D => D.pts.forEach(Q => { const d = (Q[0] - x) ** 2 + (Q[1] - y) ** 2; if (d < bd) { bd = d; best = D.l; } })); if (best) select(best.p, best.q); }
+tc.addEventListener("click", e => { const r = tc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 100;
+  TNODES.forEach(n => { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n; } }); if (best) select(best.p, best.q); });
+function spin() { if (!S.spin) return; S.yaw += 0.004; draw(); requestAnimationFrame(spin); }
+window.addEventListener("resize", refresh);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
+
+// ---- the self-check, run when the page opens
+function selfCheck() {
+  const lines = []; let allOk = true; const say = (ok, s) => { allOk = allOk && ok; lines.push(`<span class="${ok ? "ok" : "bad"}">${ok ? "held" : "FAILED"}</span> ${s}`); };
+  // C1: every loop closes after q laps of the hole and p of the tube (unwrapped from its own drawn points)
+  const test = treeTo(7).map(f => ({ p: f[0], q: f[1] })).concat(STAIR.map(r => ({ p: r[0], q: r[1] })), ORBITS.map(o => ({ p: o[0], q: o[1] })));
+  let c1 = 0; test.forEach(t => { const l = { p: t.p, q: t.q, r: 0.4, turn: 0.3 }, P = loopPoints(l, 60); let U = 0, V = 0;
+    for (let i = 1; i < P.length; i++) { const a0 = Math.atan2(P[i - 1][1], P[i - 1][0]), a1 = Math.atan2(P[i][1], P[i][0]); let du = a1 - a0; du -= TAU * Math.round(du / TAU); U += du;
+      const v0 = Math.atan2(P[i - 1][2], Math.hypot(P[i - 1][0], P[i - 1][1]) - 1), v1 = Math.atan2(P[i][2], Math.hypot(P[i][0], P[i][1]) - 1); let dv = v1 - v0; dv -= TAU * Math.round(dv / TAU); V += dv; }
+    if (Math.abs(U / TAU - t.q) < 1e-9 && Math.abs(V / TAU - t.p) < 1e-9) c1++; });
+  say(c1 === test.length, `every loop closes after q laps of the hole and p of the tube, read back from its own points: ${c1} of ${test.length}`);
+  // C2: to ten generations, every child is its parents' mediant and its parents are neighbours
+  let c2 = 0, n2 = 0; treeTo(10).forEach(f => { n2++; const F = family(f[0], f[1]), L = F.left, R = F.right;
+    if (L[0] + R[0] === f[0] && L[1] + R[1] === f[1] && Math.abs(L[0] * R[1] - L[1] * R[0]) === 1 && gcd(f[0], f[1]) === 1) c2++; });
+  say(c2 === n2, `to ten generations, every fraction is its two parents' mediant, in lowest terms, and its parents cross-multiply to differ by one: ${c2} of ${n2}`);
+  // C3: two parents are never one kind, and the child is the third
+  let c3 = 0, n3 = 0; treeTo(10).forEach(f => { const F = family(f[0], f[1]); if (F.right[1] === 0) return; n3++;
+    const ks = new Set([kind(F.left[0], F.left[1]), kind(F.right[0], F.right[1]), kind(f[0], f[1])]); if (ks.size === 3) c3++; });
+  say(c3 === n3, `to ten generations, two parents and their child are the three kinds, one each: ${c3} of ${n3}`);
+  // C4: counting by the bottom, two ways: every top from 1 to q with no shared factor, and Euler's product over q's primes
+  let c4 = 0; for (let q = 1; q <= 60; q++) { let n = 0; for (let p = 1; p <= q; p++) if (gcd(p, q) === 1) n++; if (n === phi(q)) c4++; }
+  say(c4 === 60, `for every bottom q from 1 to 60, the loops counted top by top equal Euler's φ(q): ${c4} of 60`);
+  // C5: the needle's staircase: every measured child no wider than either measured parent (a tie only at the scan's finest step)
+  let n5 = 0, c5 = 0, strict = 0; STAIR.forEach(r => { const F = family(r[0], r[1]), a = W[key(F.left[0], F.left[1])], b = W[key(F.right[0], F.right[1])];
+    if (!a || !b) return; n5++; const w = r[4]; const lower = Math.min(a[4], b[4]);
+    if (w < a[4] && w < b[4]) { strict++; c5++; } else if (w <= lower + 1e-12 && Math.abs(w - lower) < 1e-12 && w <= FLOOR * 3 + 1e-12) c5++; });
+  say(c5 === n5, `in the needle's staircase, every lock whose two parents were measured is no wider than either parent: ${c5} of ${n5} (${strict} strictly narrower, the rest tied with a parent at widths of one to three paces of the scan)`);
+  // C6: the staircase as read: 59 locks, every fraction in lowest terms
+  say(STAIR.length === 59 && STAIR.every(r => gcd(r[0], r[1]) === 1), `the needle's staircase as read from STAIR_WIDTHS 20261013_184033: ${STAIR.length} locks, every one in lowest terms`);
+  // C7: two loops a/b and c/d, drawn straight on the flat doughnut, one shifted off the other, cross |ad - bc| times: every meeting solved for and counted
+  const crossings = (x, y, c = 0.3183098, e = 0.2718282) => { const [p1, q1] = x, [p2, q2] = y, D = p1 * q2 - q1 * p2; let n = 0; if (!D) return 0;
+    for (let m = -(q2 + 2); m <= q1 + 2; m++) for (let k = -(p2 + 2); k <= p1 + 2; k++) { const t = (-p2 * (c + m) + q2 * (e + k)) / D, u = (q1 * (e + k) - p1 * (c + m)) / D;
+      if (t >= 0 && t < 1 && u >= 0 && u < 1) n++; } return n; };
+  const F5 = treeTo(5); let c7 = 0, n7 = 0, par1 = 0, npar = 0;
+  for (let a = 0; a < F5.length; a++) for (let b = a + 1; b < F5.length; b++) { n7++; if (crossings(F5[a], F5[b]) === Math.abs(F5[a][0] * F5[b][1] - F5[a][1] * F5[b][0])) c7++; }
+  F5.forEach(f => { const F = family(f[0], f[1]); [F.left, F.right].forEach(P => { if (P[0] === 0 || P[1] === 0) return; npar++; if (crossings(f, P) === 1) par1++; }); });
+  say(c7 === n7 && par1 === npar, `two loops a/b and c/d cross each other |ad − bc| times, counted on the flat doughnut: ${c7} of ${n7} pairs to five generations; a child crosses each of its parents exactly once: ${par1} of ${npar}`);
+  document.getElementById("checkFace").innerHTML = (allOk ? "every check passed" : "A CHECK FAILED") + "<br>" + lines.join("<br>");
+}
+refresh(); selfCheck();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Loop Atlas Explorer: the tree of rooms</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* The Loop Atlas Explorer's front page (session K, exchange 33, 9 November 2026; card 194, the front page with the tree, as the explorer's scope of
+   17 October set it): the book's chapters drawn as a tree, from its roots to its canopy, every toy page hung on the chapter that tells it, a style chosen
+   here for the rooms that read one, and the opening of 'What loops cannot do'. Its data, every page's name, file, what you do there and its chapters,
+   is read by its BUILD script from the reader's edition's chapter 2 and 13 at the build; nothing here is run. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --line: rgba(11,11,11,0.10); --chip: #efeee9;
+  --bark: #8a6a4a; --leaf: #1baf7a; --leaf-2: #2a78d6; --crown: #8a5cc2; --pass: #1baf7a; --fail: #d0453a;
+  --f-ui: system-ui, -apple-system, "Segoe UI", sans-serif; --f-num: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --line: rgba(255,255,255,0.10); --chip: #262624;
+    --bark: #b08d66; --leaf: #3fcf98; --leaf-2: #6da7ec; --crown: #b393e6; --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.5; margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 22px 16px 60px; }
+h1 { font-size: 26px; margin: 0 0 4px; } .kicker { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.lede { color: var(--ink-2); max-width: 760px; margin: 6px 0 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.label { color: var(--muted); font-size: 13px; } .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg button { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+svg { width: 100%; height: auto; display: block; }
+svg a:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+.crown { border-left: 4px solid var(--crown); }
+.crown p { margin: 4px 0; }
+.list h3 { font-size: 15px; margin: 14px 0 4px; } .list ul { margin: 0; padding-left: 18px; } .list li { margin: 3px 0; }
+.list a { color: var(--leaf-2); } .list .what { color: var(--ink-2); }
+.facecheck { font-size: 12px; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+</style>
+<main>
+  <div class="kicker">The Loop Atlas · the explorer's front page</div>
+  <h1>The tree of rooms</h1>
+  <p class="lede">The book grows like a tree: its roots are how it began, its trunk the three questions every loop is asked, its branches the kinds of thing a loop leaves behind, its crown what loops cannot do. Every toy page hangs on the chapter that tells it. Pick one, and it opens in your browser; each checks itself against its runs as it opens.</p>
+  <div class="card">
+    <div class="bar"><span class="label">Open the rooms in</span><div class="seg" id="styleSeg"><button type="button" data-s="look">Look</button><button type="button" data-s="learn">Learn</button><button type="button" data-s="build">Build</button><button type="button" data-s="check">Check</button></div>
+      <span class="facecheck" id="selfState"></span></div>
+    <p class="note" id="styleNote"></p>
+  </div>
+  <div class="card crown"><div class="label" id="crownHead"></div><p id="crownText"></p></div>
+  <div class="card"><svg id="tree" viewBox="0 0 1000 1080" role="img" aria-label="The book's chapters as a tree, with every toy page hung on its chapter as a leaf you can open"></svg>
+    <p class="note">Each leaf is a page: hover or focus it for its name, click to open it. A page told in two chapters hangs on the first. On a phone the list below is easier to tap.</p></div>
+  <div class="card list" id="list"></div>
+  <p class="note">TOY MODEL: every page is a small computer model with values we chose, and teaches about the real thing only as far as the model is faithful to it.</p>
+</main>
+<script id="front-data" type="application/json">
+{
+ "chapters": [
+  {
+   "n": 1,
+   "title": "How it began",
+   "short": "How it began"
+  },
+  {
+   "n": 2,
+   "title": "Toys to try first",
+   "short": "Toys to try first"
+  },
+  {
+   "n": 3,
+   "title": "The bench: knobs, walls and the room inside the loop",
+   "short": "The bench"
+  },
+  {
+   "n": 4,
+   "title": "Three questions for every loop: faster, backward, again",
+   "short": "Three questions"
+  },
+  {
+   "n": 5,
+   "title": "Loops that leave a turn, and loops that leave a shift",
+   "short": "A turn or a shift"
+  },
+  {
+   "n": 6,
+   "title": "Loops that leave work: the swing that listens",
+   "short": "Work"
+  },
+  {
+   "n": 7,
+   "title": "Loops that leave a timing mismatch: light, gyroscopes and paper mountains",
+   "short": "A timing mismatch"
+  },
+  {
+   "n": 8,
+   "title": "Not loops: spends and rides",
+   "short": "Spends and rides"
+  },
+  {
+   "n": 9,
+   "title": "Partners that remember: smoke rings and jellyfish",
+   "short": "Partners that remember"
+  },
+  {
+   "n": 10,
+   "title": "The lock inside the engine: one gear, then a staircase",
+   "short": "The lock inside the engine"
+  },
+  {
+   "n": 11,
+   "title": "Clock against listening: who opens the gate",
+   "short": "Clock against listening"
+  },
+  {
+   "n": 12,
+   "title": "Two worlds: free fall, divers and falling cats",
+   "short": "Two worlds"
+  },
+  {
+   "n": 13,
+   "title": "What loops cannot do",
+   "short": "What loops cannot do"
+  },
+  {
+   "n": 14,
+   "title": "The bonuses: ten habits that pay, and a meter for wear",
+   "short": "The bonuses"
+  },
+  {
+   "n": 15,
+   "title": "The builder's manual",
+   "short": "The builder's manual"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Holonomy the Cat",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM3_2026-10-17.html",
+   "what": "help a cat that falls with no spin turn over and land on its feet",
+   "chapters": [
+    12
+   ],
+   "styles": [
+    "play",
+    "look",
+    "learn",
+    "check"
+   ],
+   "tag": "3",
+   "room": true
+  },
+  {
+   "name": "The Diver's Clock",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM2_2026-10-17.html",
+   "what": "lay a dive's moves along its clock, time the kick-out by the count or by the cue, and let three judges score it",
+   "chapters": [
+    12
+   ],
+   "styles": [
+    "dive",
+    "look",
+    "learn",
+    "check"
+   ],
+   "tag": "2",
+   "room": true
+  },
+  {
+   "name": "Running Through the Air",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM1_2026-10-17.html",
+   "what": "give a long jumper arm circles and a hitch-kick, see how much forward tip each takes back, and race him against a rival jumper",
+   "chapters": [
+    12
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "1",
+   "room": true
+  },
+  {
+   "name": "A Skater Who Never Pushes Off",
+   "file": "LOOP_ATLAS_SKATER.html",
+   "what": "swizzle a skater forward on two knobs, toe swing and leg push, and race her against a rival",
+   "chapters": [
+    3
+   ],
+   "styles": [],
+   "tag": "Sk",
+   "room": false
+  },
+  {
+   "name": "The Stretch and Squeeze Explorer",
+   "file": "LOOP_ATLAS_STRETCH_SQUEEZE_EXPLORER_2026-10-13.html",
+   "what": "carry a small circle of needles round one orbit and watch it stretched long and thin, then crushed",
+   "chapters": [
+    10
+   ],
+   "styles": [],
+   "tag": "SS",
+   "room": false
+  },
+  {
+   "name": "The Torus of Fractions",
+   "file": "LOOP_ATLAS_TORUS_OF_FRACTIONS_2026-10-30.html",
+   "what": "turn the needle's locks as loops on a doughnut, and light any fraction's parents and children",
+   "chapters": [
+    10
+   ],
+   "styles": [],
+   "tag": "To",
+   "room": false
+  },
+  {
+   "name": "The Two-Gear Hill",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM4_2026-10-31.html",
+   "what": "stand a truck on a hill with a wave passing, guess which lane it ends in, let it go, and race it against another",
+   "chapters": [
+    15
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "4",
+   "room": true
+  },
+  {
+   "name": "Latches and Switches",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM5_2026-10-31.html",
+   "what": "turn one knob of a bead's ear at a time, and race the beads along the soup",
+   "chapters": [
+    11,
+    15
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "5",
+   "room": true
+  },
+  {
+   "name": "The Long Snake",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM6_2026-10-31.html",
+   "what": "race two snakes on the same swell, by equal time or equal fuel, each on its own knobs",
+   "chapters": [
+    8
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "6",
+   "room": true
+  },
+  {
+   "name": "Rings That Leapfrog",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM7_2026-11-02.html",
+   "what": "fly smoke rings as the runs flew them beside one ring alone on the same fuel, and race one train of rings against another",
+   "chapters": [
+    9
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "7",
+   "room": true
+  },
+  {
+   "name": "Tied Bells in a Remembering Water",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM8_2026-11-03.html",
+   "what": "find the waters where the rings pay two tied bells, and swim them beside plain water and a rival water",
+   "chapters": [
+    4,
+    13
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "8",
+   "room": true
+  },
+  {
+   "name": "Heat in a Small Piece",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM9_2026-11-03.html",
+   "what": "set a warm brick between two blocks of ice, guess whether its middle goes colder than the ice, and race a brick of another length",
+   "chapters": [
+    3
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "build",
+    "check"
+   ],
+   "tag": "9",
+   "room": true
+  },
+  {
+   "name": "The Needle's Stretch and Squeeze",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM10_2026-11-04.html",
+   "what": "carry a hair's difference round the pulsed needle's lap, guess how big it grows, and race another start",
+   "chapters": [
+    10
+   ],
+   "styles": [
+    "look",
+    "learn",
+    "check"
+   ],
+   "tag": "10",
+   "room": true
+  },
+  {
+   "name": "The Machine on the Grid",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM11_2026-11-08.html",
+   "what": "set a generator's load and its inertia, knock it out of step, guess whether it comes back by itself, and race it against another",
+   "chapters": [
+    10
+   ],
+   "styles": [],
+   "tag": "11",
+   "room": true
+  },
+  {
+   "name": "The Wave Soup and Its Ears",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM12_2026-11-08.html",
+   "what": "choose how a bead's ear looks and what it reads between looks, guess whether it keeps its headway, race one ear against another, and watch 64 riders surf a crest",
+   "chapters": [
+    11,
+    15
+   ],
+   "styles": [],
+   "tag": "12",
+   "room": true
+  },
+  {
+   "name": "The Maintenance Meter",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM13_2026-11-08.html",
+   "what": "pick a fleet of machines and a reminder, guess whether it throws away less of each life than the calendar, race it against another, see where a needle's cliff sits in each room, and set a slowing rider's two clocks side by side",
+   "chapters": [
+    14,
+    15
+   ],
+   "styles": [],
+   "tag": "13",
+   "room": true
+  },
+  {
+   "name": "The Column and the Hiker",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM14_2026-11-08.html",
+   "what": "set a hiker's pack and how often he looks up, follow a column a metre apart at night by sight or by touch, read the cat's eyes late, and pass a halt back or order it at once, guessing first and racing one halt against another",
+   "chapters": [
+    11,
+    15
+   ],
+   "styles": [],
+   "tag": "14",
+   "room": true
+  },
+  {
+   "name": "The First Swimmer and Its Faces",
+   "file": "LOOP_ATLAS_EXPLORER_ROOM15_2026-11-08.html",
+   "what": "make a three-piece swimmer's head, middle or tail broad, guess whether it goes farther for the work than the round swimmer, race one body against another, and broaden the ends or the middle from grip 1 to 10",
+   "chapters": [
+    5
+   ],
+   "styles": [],
+   "tag": "15",
+   "room": true
+  }
+ ],
+ "count": 18,
+ "crown": {
+  "title": "What loops cannot do",
+  "text": "Here is what the loops cannot do, each with the number that says so. With nothing to push against, on a flat floor, a loop can turn you but cannot move you."
+ }
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("front-data").textContent), $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+  let style = "look"; try { style = localStorage.getItem("loopAtlasFrontStyle") || "look"; } catch (e) {}
+  const href = (p) => p.file + (p.styles.includes(style) ? "#" + style : "");
+  const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // where each chapter sits on the tree: the roots (1 to 3), the trunk (4), branches left and right (5 to 12), the crown (13), the canopy (14), the toolbox at the foot (15)
+  const PLACE = { 1: [300, 1010], 2: [500, 1040], 3: [700, 1010], 4: [500, 820], 13: [500, 150], 14: [720, 62], 15: [880, 940] };
+  [5, 6, 7, 8, 9, 10, 11, 12].forEach((c, i) => { PLACE[c] = [i % 2 === 0 ? 255 : 745, 760 - i * 75]; });
+  function draw() {
+    const s = $("tree"); s.innerHTML = ""; const bark = css("--bark"), ink = css("--ink"), ink2 = css("--ink-2"), muted = css("--muted");
+    el("ellipse", { cx: 500, cy: 95, rx: 330, ry: 80, fill: css("--leaf"), opacity: 0.10 }, s);
+    el("line", { x1: 60, y1: 900, x2: 940, y2: 900, stroke: css("--grid"), "stroke-width": 3 }, s);
+    el("path", { d: "M470,900 C478,600 486,350 492,150 L508,150 C514,350 522,600 530,900 Z", fill: bark, opacity: 0.85 }, s);
+    [[300, 1010], [700, 1010], [500, 1040]].forEach(([x, y]) => el("path", { d: `M500,900 Q${(500 + x) / 2},${y - 70} ${x},${y - 30}`, stroke: bark, "stroke-width": 7, fill: "none", "stroke-linecap": "round", opacity: 0.7 }, s));
+    for (const c of [5, 6, 7, 8, 9, 10, 11, 12]) { const [x, y] = PLACE[c], y0 = y + 50; el("path", { d: `M500,${y0} Q${(500 + x) / 2},${y0 - 10} ${x},${y}`, stroke: bark, "stroke-width": 8, fill: "none", "stroke-linecap": "round" }, s); }
+    el("rect", { x: 820, y: 905, width: 120, height: 34, rx: 5, fill: "none", stroke: bark, "stroke-width": 3 }, s);
+    const lay = [];
+    for (const ch of D.chapters) {
+      const [x, y] = PLACE[ch.n], left = x < 500 && ch.n >= 5 && ch.n <= 12, right = x > 500 && ch.n >= 5 && ch.n <= 12;
+      const tx = left ? x - 8 : right ? x + 8 : ch.n === 4 ? x + 42 : ch.n === 14 ? x + 26 : x, anchor = left ? "end" : (right || ch.n === 4 || ch.n === 14) ? "start" : "middle";
+      const ty = ch.n === 15 ? y + 30 : ch.n <= 3 ? y + 6 : ch.n === 4 ? y + 12 : ch.n === 14 ? y + 12 : ch.n === 13 ? y + 6 : y - 14;
+      const t = el("text", { x: ch.n === 15 ? 880 : tx, y: ty, "text-anchor": ch.n === 15 ? "middle" : anchor, "font-size": 15, fill: ink2, "font-family": "system-ui, sans-serif" }, s);
+      t.textContent = `${ch.n} · ${ch.short}`;
+      const pages = D.pages.filter((p) => p.chapters[0] === ch.n);
+      pages.forEach((p, k) => {
+        const dx = left ? -38 * k : right ? 38 * k : (k - (pages.length - 1) / 2) * 42, lx = (ch.n === 15 ? 880 : x) + dx + (left ? 6 : right ? -6 : 0), ly = ch.n <= 3 ? y - 46 : ch.n === 15 ? y - 34 : ch.n === 14 ? y : ch.n === 4 ? y : y + 26;
+        el("line", { x1: lx, y1: ly - 18, x2: lx, y2: ly - 8, stroke: bark, "stroke-width": 2 }, s);
+        const a = el("a", { href: href(p), "data-file": p.file }, s); const tt = el("title", {}, a); tt.textContent = `${p.name} (chapter${p.chapters.length > 1 ? "s" : ""} ${p.chapters.join(" and ")}): ${p.what}`;
+        el("circle", { cx: lx, cy: ly + 6, r: 15, fill: p.room ? css("--leaf") : css("--leaf-2") }, a);
+        const lt = el("text", { x: lx, y: ly + 11, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#ffffff", "font-family": "system-ui, sans-serif" }, a); lt.textContent = p.tag;
+        lay.push({ file: p.file, chapter: ch.n, x: lx, y: ly + 6, href: href(p) });
+      });
+    }
+    const ct = el("text", { x: 250, y: 74, "text-anchor": "middle", "font-size": 13, fill: muted, "font-family": "system-ui, sans-serif" }, s); ct.textContent = "the canopy";
+    window.__front = { layout: () => lay, style: () => style };
+  }
+  function list() {
+    const box = $("list"); box.innerHTML = "<div class='label'>Every page, by chapter</div>";
+    for (const ch of D.chapters) {
+      const pages = D.pages.filter((p) => p.chapters[0] === ch.n); if (!pages.length) continue;
+      const h = document.createElement("h3"); h.textContent = `Chapter ${ch.n}. ${ch.title}`; box.appendChild(h);
+      const ul = document.createElement("ul"); box.appendChild(ul);
+      pages.forEach((p) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = href(p); a.textContent = p.name; a.dataset.file = p.file; li.appendChild(a);
+        const w = document.createElement("span"); w.className = "what"; w.textContent = `: ${p.what}` + (p.chapters.length > 1 ? ` (also chapter ${p.chapters.slice(1).join(" and ")})` : ""); li.appendChild(w); ul.appendChild(li); });
+    }
+  }
+  function render() {
+    $("styleSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === style)));
+    const n = D.pages.filter((p) => p.styles.length).length, m = D.pages.filter((p) => p.styles.includes(style)).length;
+    $("styleNote").textContent = `${n} of the ${D.pages.length} pages can be opened straight into a style chosen here. ` + `${m} of the ${D.pages.length} pages open in ${style[0].toUpperCase() + style.slice(1)}; the other ${D.pages.length - m} open in their first style, because they have no ${style[0].toUpperCase() + style.slice(1)} or cannot yet be opened straight into one.`;
+    draw(); list();
+  }
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; style = b.dataset.s; try { localStorage.setItem("loopAtlasFrontStyle", style); } catch (er) {} render(); });
+  $("crownHead").textContent = `Chapter 13. ${D.crown.title}`; $("crownText").textContent = D.crown.text;
+  render();
+  const ok = D.pages.length === D.count && D.pages.every((p) => p.chapters.every((c) => D.chapters.some((ch) => ch.n === c))) && new Set(D.pages.map((p) => p.file)).size === D.pages.length;
+  $("selfState").textContent = ok ? `self-check passed: ${D.pages.length} pages, each on a chapter of the book` : "self-check FAILED"; $("selfState").className = "facecheck " + (ok ? "ok" : "bad");
+  document.body.dataset.selftest = ok ? "pass" : "fail";
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

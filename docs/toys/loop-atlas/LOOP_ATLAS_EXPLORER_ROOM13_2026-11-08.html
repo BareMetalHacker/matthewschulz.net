@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Maintenance Meter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 13, in the family look of rooms 1 to 12: one working column, a style bar on top, the picture shared by every style, each style's panel below. A data room: nothing is run again here; every number is the runs' own, carried in whole, and the lines the runs printed are printed again in the browser by the room's check's own code, carried in by text. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --s4: #8a5cc2; --pass: #1baf7a; --fail: #d0453a;
+  --c-cal: #7c7a74; --c-fix: #e0782e; --c-learn: #2a78d6;
+  --c-q: #b9a0de; --c-m: #8a5cc2; --c-l: #4e2585;
+  --c-catch: #1baf7a; --c-waste: #e0782e;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+    --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec;
+    --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+    --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+  --c-cal: #a9a79f; --c-fix: #f0975a; --c-learn: #6da7ec;
+  --c-q: #6b4e99; --c-m: #9e7dd6; --c-l: #dccbf7;
+  --c-catch: #3fcf98; --c-waste: #f0975a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+header blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--axis); color: var(--ink-2); font-style: italic; max-width: 72ch; }
+header blockquote cite { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.toy span { max-width: 96ch; }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.view[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 13 · the maintenance meter · told in chapters 14 and 15</div>
+    <h1>The maintenance meter</h1>
+    <blockquote>"The dream of the Internet of Things is monitoring power use. When equipment starts wearing out, it starts drawing more power, so the alarm becomes a reminder to schedule maintenance, because the failure is coming."<cite>Bear, 4 October</cite></blockquote>
+    <p>Every machine in the Loop Atlas has a cliff, and a reminder is worth something only if it comes before the cliff and not too long before. So the toys were built into fleets: hundreds of machines, each living from birth to death in its own room, a noise standing for temperature and humidity, each wearing at its own rate and reporting after every flight what its gauges read. A reminder is scored by how much of each life it throws away, servicing a machine that had life left. This room lays out the fleets and their reminders straight from the runs: a needle whose grip wears, a rider whose reaction slows, a rider that grows weak, and one that works harder as it weakens.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Life thrown away is the share of a machine's life left when the reminder fires, averaged over the machines it caught; caught is the share of machines it fired for before they fell. Every number on this page is a run's own, carried in whole from RIDER_FLEET, WORN_RIDER, EQUAL_CATCH, LAG_METER and RESTED_LAG, and from the tables MAINTENANCE_METER and MAINTENANCE_METER_B printed; nothing is run again here.</span></div>
+  </header>
+
+  <section class="card" aria-label="The picture">
+    <div class="head"><h2 id="picTitle"></h2><span class="readout" id="picRun"></span></div>
+    <div class="bar" style="margin-bottom:10px"><div class="group"><span class="label">Look at</span><div class="seg" id="viewSeg">
+      <button type="button" data-v="fleet">the fleet and its reminders</button><button type="button" data-v="cliff">the needle's cliff and its room</button><button type="button" data-v="clocks">the rider's two clocks</button></div></div></div>
+
+    <div class="view" id="view-fleet">
+      <div class="bar" style="margin-bottom:8px">
+        <div class="group"><span class="label">Fleet</span><div class="seg" id="fleetSeg"></div></div>
+      </div>
+      <div class="bar" style="margin-bottom:8px">
+        <div class="group"><span class="label">Your reminder</span><div class="seg" id="polSeg"></div></div>
+        <div class="group" id="seedGroup"><span class="label">Fleet seed</span><div class="seg" id="seedSeg"></div></div>
+      </div>
+      <canvas id="fleetCv" aria-label="Life thrown away by each reminder in this fleet, each on a ruler from none to a whole life, with the calendar dashed across, and the share of machines each caught"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label" id="fleetAsk"></span><div class="seg" id="fleetGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn" id="fleetShow">Show me</button><span class="readout" id="fleetRead" aria-live="polite"></span></div>
+      <div class="bar" style="margin:4px 0 0"><div class="group"><span class="label">A rival</span><button type="button" class="btn" id="keepBtn">Keep this reminder as B</button><button type="button" class="btn" id="dropBtn" hidden>Drop B</button><span class="readout" id="rivalRead"></span></div></div>
+      <p class="verdict" id="raceSay" aria-live="polite"></p>
+    </div>
+
+    <div class="view" id="view-cliff" hidden>
+      <div class="bar" style="margin-bottom:8px">
+        <div class="group"><span class="label">The needle's clock</span><div class="seg" id="clockSeg"><button type="button" data-c="tach">wear by running turns</button><button type="button" data-c="hours">wear by the hour</button></div></div>
+        <div class="group"><span class="label">Its room's noise</span><div class="seg" id="roomSeg"><button type="button" data-r="0.10">0.10, quiet</button><button type="button" data-r="0.20">0.20</button><button type="button" data-r="0.30">0.30, loud</button></div></div>
+      </div>
+      <canvas id="cliffCv" aria-label="The pull gauge's reading on the last flight before the needle gives out, the median in each of three rooms, on a ruler from a new needle's 1.00 down to 0.75"></canvas>
+      <div class="bar" style="margin:10px 0 8px"><div class="group"><span class="label">A reminder, in quiet rooms and loud</span><div class="seg" id="mpolSeg"></div></div></div>
+      <canvas id="roomCv" aria-label="This reminder's share caught and life thrown away, in the quiet rooms, in the loud rooms, and over all rooms"></canvas>
+    </div>
+
+    <div class="view" id="view-clocks" hidden>
+      <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">Fleet seed</span><div class="seg" id="seed2Seg"></div></div></div>
+      <canvas id="clockCv" aria-label="The slowing rider's lag, its median on a new rider's first flight and on its last before it falls, in five fleets: read at every tap, and read only where the rest has run out"></canvas>
+      <div class="bar" style="margin-top:6px">
+        <div class="group"><span class="label">Before you look: read at every tap, does the gauge climb by more than a tenth of a fall time from a new rider's first flight to its last?</span><div class="seg" id="clockGuess"><button type="button" data-g="yes">yes</button><button type="button" data-g="no">no</button></div></div>
+        <button type="button" class="btn" id="clockShow">Show me</button><span class="readout" id="clockRead" aria-live="polite"></span></div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="note" id="picNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the runs this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: set it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets the picture for you and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The book's knob register: the three rows this room reads, as they stand</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>Machine</th><th>Knob</th><th>Set it</th><th>What it trades</th><th>Told in</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note" id="rowNote"></p>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every number in the pictures is the runs' own, carried in this page from their files. Before you trust them, the page prints again, from that data, the 60 lines the five runs printed from their cases, with Python's widths and roundings, by the room's check's own code, and holds each to the line of record, character for character.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>the run's lines printed again</th><th>count</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The book's claims on the meter, as the room's check read them</h2></div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>the text said</th><th>where</th><th>read as</th><th>the data</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+      <p class="note" id="mapNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"rider_fleet":{"slowing|calendar, age":[0.859375,0.33333333333333337],"slowing|fixed power level":[0.9921875,0.9032258064516129],"slowing|fixed wobble level":[0.84375,0.8688172043010753],"slowing|learned: power, age, room":[0.828125,0.3042929292929293],"slowing|learned: wobble, age, room":[0.84375,0.3090277777777778],"slowing|ratio":[1.0,0.8895554744623346],"slowing|lives":[32.0,21.0,43.5],"weakening|calendar, age":[0.8828125,0.3448275862068966],"weakening|fixed power level":[0.9765625,0.9166666666666666],"weakening|fixed wobble level":[0.890625,0.9583333333333334],"weakening|learned: power, age, room":[0.9453125,0.125],"weakening|learned: wobble, age, room":[0.9140625,0.10526315789473684],"weakening|ratio":[0.6933760683760684,0.14959231066503248],"weakening|lives":[28.0,19.0,38.0]},"worn_rider":{"off":{"calendar, age":[0.8828125,0.3448275862068966],"fixed power level":[0.9765625,0.9166666666666666],"fixed wobble level":[0.890625,0.9583333333333334],"learned: power, age, room":[0.9453125,0.125],"learned: wobble, age, room":[0.9140625,0.10526315789473684],"ratio":[0.6933760683760684,0.14959231066503248],"lives":[28.0,19.0,38.0]},"on":{"calendar, age":[0.859375,0.34375],"fixed power level":[0.859375,0.1898326898326898],"fixed wobble level":[0.890625,0.8556547619047619],"learned: power, age, room":[0.875,0.11651583710407243],"learned: wobble, age, room":[0.953125,0.0357142857142857],"ratio":[3.0526315789473686,0.16094294296867798],"lives":[31.0,20.0,42.5]},"step_test":{"400":1.8868749999999999,"800":1.8659375,"1600":1.86125},"taps_ratio_on":0.7669683257918553,"command_last_median":1.2,"share_at_cap":0.98828125},"equal_catch":{"record_thresholds":{"11":{"calendar, age":[0.859375,0.33333333333333337],"fixed power level":[0.9921875,0.9032258064516129],"fixed wobble level":[0.84375,0.8688172043010753],"learned: power, age, room":[0.828125,0.3042929292929293],"learned: wobble, age, room":[0.84375,0.3090277777777778]},"12":{"calendar, age":[0.953125,0.3870967741935484],"fixed power level":[1.0,0.9166666666666666],"fixed wobble level":[0.8515625,0.7894736842105263],"learned: power, age, room":[0.9453125,0.3870967741935484],"learned: wobble, age, room":[0.953125,0.34375]},"13":{"calendar, age":[0.9375,0.3870967741935484],"fixed power level":[1.0,0.9080338266384778],"fixed wobble level":[0.8828125,0.8823529411764706],"learned: power, age, room":[0.921875,0.3548387096774194],"learned: wobble, age, room":[0.890625,0.32258064516129037]},"14":{"calendar, age":[0.8828125,0.3125],"fixed power level":[1.0,0.9130434782608696],"fixed wobble level":[0.7890625,0.8518518518518519],"learned: power, age, room":[0.8515625,0.2727272727272727],"learned: wobble, age, room":[0.859375,0.27698863636363635]},"15":{"calendar, age":[0.90625,0.3649193548387097],"fixed power level":[1.0,0.9090909090909091],"fixed wobble level":[0.9140625,0.8529411764705882],"learned: power, age, room":[0.8671875,0.32352941176470584],"learned: wobble, age, room":[0.8828125,0.32258064516129037]}},"equal_catch":{"11":{"calendar, age":[0.859375,0.33333333333333337],"fixed power level":[0.9921875,0.9032258064516129],"fixed wobble level":[0.859375,0.8748778103616813],"learned: power, age, room":[0.859375,0.3284313725490196],"learned: wobble, age, room":[0.859375,0.31009615384615385]},"12":{"calendar, age":[0.8515625,0.25],"fixed power level":[1.0,0.9166666666666666],"fixed wobble level":[0.8515625,0.78125],"learned: power, age, room":[0.8515625,0.24242424242424243],"learned: wobble, age, room":[0.8515625,0.25]},"13":{"calendar, age":[0.8671875,0.29032258064516125],"fixed power level":[1.0,0.9080338266384778],"fixed wobble level":[0.8671875,0.8653846153846154],"learned: power, age, room":[0.8671875,0.32258064516129037],"learned: wobble, age, room":[0.8671875,0.31034482758620685]},"14":{"calendar, age":[0.859375,0.28125],"fixed power level":[1.0,0.9130434782608696],"fixed wobble level":[0.859375,0.8733974358974359],"learned: power, age, room":[0.859375,0.28125],"learned: wobble, age, room":[0.859375,0.2727272727272727]},"15":{"calendar, age":[0.8515625,0.3125],"fixed power level":[1.0,0.9090909090909091],"fixed wobble level":[0.8515625,0.8260869565217391],"learned: power, age, room":[0.8515625,0.303030303030303],"learned: wobble, age, room":[0.8515625,0.30000000000000004]}},"median_life":{"11":32.0,"12":31.0,"13":31.0,"14":31.0,"15":30.0},"gain_mean":{"fixed power level":-0.6165309546260083,"fixed wobble level":-0.5507181808373954,"learned: power, age, room":-0.002062129837272153,"learned: wobble, age, room":0.0048475319637722334},"gain_sd":{"fixed power level":0.036471498154479635,"fixed wobble level":0.032213743664420307,"learned: power, age, room":0.017251212363725302,"learned: wobble, age, room":0.016219208770420393}},"lag_meter":{"equal_catch":{"11":{"calendar, age":[0.859375,0.33333333333333337],"learned: wobble, age, room":[0.859375,0.31009615384615385],"fixed lag level":[0.859375,0.8],"learned: lag, age, room":[0.859375,0.33333333333333337]},"12":{"calendar, age":[0.8515625,0.25],"learned: wobble, age, room":[0.8515625,0.25],"fixed lag level":[0.8515625,0.8275862068965517],"learned: lag, age, room":[0.8515625,0.2894736842105263]},"13":{"calendar, age":[0.8671875,0.29032258064516125],"learned: wobble, age, room":[0.8671875,0.31034482758620685],"fixed lag level":[0.8671875,0.8275862068965517],"learned: lag, age, room":[0.8671875,0.3589743589743589]},"14":{"calendar, age":[0.859375,0.28125],"learned: wobble, age, room":[0.859375,0.2727272727272727],"fixed lag level":[0.859375,0.8037464985994398],"learned: lag, age, room":[0.859375,0.2727272727272727]},"15":{"calendar, age":[0.8515625,0.3125],"learned: wobble, age, room":[0.8515625,0.30000000000000004],"fixed lag level":[0.8515625,0.7857142857142857],"learned: lag, age, room":[0.8515625,0.31818181818181823]}},"lag_first_flight":{"11":0.4707432432432432,"12":0.4687331081081081,"13":0.470682354925776,"14":0.46990625,"15":0.4693669871794872},"lag_last_flight":{"11":0.49720089285714286,"12":0.4971286764705882,"13":0.497125,"14":0.4971052631578947,"15":0.4971052631578947},"gain_mean":{"learned: wobble, age, room":0.0048475319637722334,"fixed lag level":-0.5154454568256669,"learned: lag, age, room":-0.021056910689762988},"gain_sd":{"learned: wobble, age, room":0.016219208770420393,"fixed lag level":0.046233279976040466,"learned: lag, age, room":0.03224589474625764}},"rested_lag":{"equal_catch":{"11":{"calendar, age":[0.859375,0.33333333333333337],"learned: wobble, age, room":[0.859375,0.31009615384615385],"fixed rested-lag level":[0.8671875,0.05128205128205132],"learned: rested lag, age, room":[0.859375,0.030303030303030276]},"12":{"calendar, age":[0.8515625,0.25],"learned: wobble, age, room":[0.8515625,0.25],"fixed rested-lag level":[0.875,0.03125],"learned: rested lag, age, room":[0.8515625,0.0357142857142857]},"13":{"calendar, age":[0.8671875,0.29032258064516125],"learned: wobble, age, room":[0.8671875,0.31034482758620685],"fixed rested-lag level":[0.875,0.032258064516129004],"learned: rested lag, age, room":[0.8671875,0.06451612903225812]},"14":{"calendar, age":[0.859375,0.28125],"learned: wobble, age, room":[0.859375,0.2727272727272727],"fixed rested-lag level":[0.875,0.04083333333333333],"learned: rested lag, age, room":[0.859375,0.0519568151147099]},"15":{"calendar, age":[0.8515625,0.3125],"learned: wobble, age, room":[0.8515625,0.30000000000000004],"fixed rested-lag level":[0.8515625,0.03703703703703709],"learned: rested lag, age, room":[0.8515625,0.052631578947368474]}},"lag_first_flight":{"11":0.0025,"12":0.0025,"13":0.0025,"14":0.0025,"15":0.0025},"lag_last_flight":{"11":0.4925,"12":0.49,"13":0.49,"14":0.49,"15":0.49},"share_flights_no_rested_tap":{"11":0.35136729074403,"12":0.3677380922700514,"13":0.36677296021421557,"14":0.35988199030188395,"15":0.3556274572134507},"gain_mean":{"learned: wobble, age, room":0.0048475319637722334,"fixed rested-lag level":0.25494908556198875,"learned: rested lag, age, room":0.2464568149733684},"gain_sd":{"learned: wobble, age, room":0.016219208770420393,"fixed rested-lag level":0.02591630337576053,"learned: rested lag, age, room":0.03583447415802369}},"mm":{"tach":{"rooms":{"0.10":0.977,"0.20":0.899,"0.30":0.797},"pol":{"calendar, tach turns":[0.945,0.533,1,0.595,0.841,0.403],"calendar, hours":[0.914,0.566,0.968,0.598,0.795,0.476],"fixed pull level":[0.914,0.215,1,0.261,0.773,0.156],"fixed recovery level":[0.898,0.253,1,0.284,0.727,0.208],"learned: pull, age":[0.906,0.237,1,0.271,0.727,0.177],"learned: pull, age, room":[0.891,0.079,0.968,0.07,0.773,0.111],"learned: recovery, age, room":[0.906,0.21,0.952,0.164,0.818,0.322]}},"hours":{"rooms":{"0.10":0.982,"0.20":0.904,"0.30":0.809},"pol":{"calendar, tach turns":[0.922,0.473,1,0.538,0.773,0.316],"calendar, hours":[0.922,0.533,0.984,0.593,0.795,0.407],"fixed pull level":[0.891,0.219,1,0.261,0.705,0.161],"fixed recovery level":[0.867,0.228,1,0.255,0.636,0.104],"learned: pull, age":[0.93,0.231,1,0.271,0.795,0.148],"learned: pull, age, room":[0.852,0.095,0.921,0.07,0.75,0.153],"learned: recovery, age, room":[0.875,0.206,0.889,0.147,0.841,0.316]}}},"mb":{"seeds":[{"seed":11,"clock":"tach","pol":{"calendar, tach turns":[0.945,0.533],"calendar, hours":[0.914,0.566],"learned: pull, age, room":[0.891,0.079]},"hrs":[5600,2150,0.384],"tach":[401,222,0.555]},{"seed":11,"clock":"hours","pol":{"calendar, tach turns":[0.922,0.473],"calendar, hours":[0.922,0.533],"learned: pull, age, room":[0.852,0.095]},"hrs":[4700,2650,0.564],"tach":[337,274,0.814]},{"seed":12,"clock":"tach","pol":{"calendar, tach turns":[0.969,0.558],"calendar, hours":[0.969,0.646],"learned: pull, age, room":[0.93,0.106]},"hrs":[5250,2125,0.405],"tach":[376,220,0.585]},{"seed":12,"clock":"hours","pol":{"calendar, tach turns":[0.977,0.528],"calendar, hours":[0.969,0.579],"learned: pull, age, room":[0.898,0.098]},"hrs":[4475,2575,0.575],"tach":[320,266,0.831]},{"seed":13,"clock":"tach","pol":{"calendar, tach turns":[0.938,0.462],"calendar, hours":[0.961,0.535],"learned: pull, age, room":[0.867,0.096]},"hrs":[5700,2250,0.395],"tach":[408,233,0.57]},{"seed":13,"clock":"hours","pol":{"calendar, tach turns":[0.945,0.39],"calendar, hours":[0.93,0.465],"learned: pull, age, room":[0.891,0.108]},"hrs":[4800,2600,0.542],"tach":[344,269,0.782]},{"seed":14,"clock":"tach","pol":{"calendar, tach turns":[0.93,0.5],"calendar, hours":[0.93,0.592],"learned: pull, age, room":[0.945,0.115]},"hrs":[5625,2150,0.382],"tach":[403,222,0.552]},{"seed":14,"clock":"hours","pol":{"calendar, tach turns":[0.922,0.453],"calendar, hours":[0.93,0.514],"learned: pull, age, room":[0.93,0.132]},"hrs":[4475,2550,0.57],"tach":[320,264,0.823]},{"seed":15,"clock":"tach","pol":{"calendar, tach turns":[0.906,0.496],"calendar, hours":[0.914,0.569],"learned: pull, age, room":[0.867,0.108]},"hrs":[5600,2050,0.366],"tach":[401,212,0.529]},{"seed":15,"clock":"hours","pol":{"calendar, tach turns":[0.93,0.484],"calendar, hours":[0.93,0.542],"learned: pull, age, room":[0.914,0.16]},"hrs":[4550,2400,0.527],"tach":[326,248,0.762]}],"means":[{"clock":"tach","lab":"calendar, tach turns","c":0.938,"w":0.51,"sd":0.037},{"clock":"tach","lab":"calendar, hours","c":0.938,"w":0.582,"sd":0.041},{"clock":"tach","lab":"learned: pull, age, room","c":0.9,"w":0.101,"sd":0.014},{"clock":"hours","lab":"calendar, tach turns","c":0.939,"w":0.466,"sd":0.05},{"clock":"hours","lab":"calendar, hours","c":0.936,"w":0.527,"sd":0.042},{"clock":"hours","lab":"learned: pull, age, room","c":0.897,"w":0.119,"sd":0.027}]}}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_METER_CHECK 20261108_182139", "json_md5": "0563a7303dfc83b44ee2672078473562"}, "records": {"rider_fleet": ["slowing-reaction fleet: lives in flights of 20 fall times, median 32, 10th to 90th percentile 21 to 44", "   median over riders, last flight before death over first flight: taps (Bear's power gauge) 1.000; wobble 0.890", "   calendar, age                    0.859      0.333", "   fixed power level                0.992      0.903", "   fixed wobble level               0.844      0.869", "   learned: power, age, room        0.828      0.304", "   learned: wobble, age, room       0.844      0.309", "weakening-tap fleet: lives in flights of 20 fall times, median 28, 10th to 90th percentile 19 to 38", "   median over riders, last flight before death over first flight: taps (Bear's power gauge) 0.693; wobble 0.150", "   calendar, age                    0.883      0.345", "   fixed power level                0.977      0.917", "   fixed wobble level               0.891      0.958", "   learned: power, age, room        0.945      0.125", "   learned: wobble, age, room       0.914      0.105"], "worn_rider": ["plain weakening riders (controller off, RIDER_FLEET's fleet): lives in flights of 20 fall times, median 28, 10th to 90th percentile 19 to 38", "   median, last flight before death over first: Bear's power gauge 0.693; wobble 0.150", "   calendar, age                    0.883      0.345", "   fixed power level                0.977      0.917", "   fixed wobble level               0.891      0.958", "   learned: power, age, room        0.945      0.125", "   learned: wobble, age, room       0.914      0.105", "riders that work harder (controller on): lives in flights of 20 fall times, median 31, 10th to 90th percentile 20 to 42", "   median, last flight before death over first: Bear's power gauge 3.053; wobble 0.161", "   calendar, age                    0.859      0.344", "   fixed power level                0.859      0.190", "   fixed wobble level               0.891      0.856", "   learned: power, age, room        0.875      0.117", "   learned: wobble, age, room       0.953      0.036"], "worn_harder": ["riders that work harder, last flight before death: taps over first flight 0.767; command 1.200 at the median (new rider 0.3); share at the cap of 1.2: 0.988"], "eq_equal": ["   calendar, age                    0.859 0.333    0.852 0.250    0.867 0.290    0.859 0.281    0.852 0.312  ", "   fixed power level                0.992 0.903    1.000 0.917    1.000 0.908    1.000 0.913    1.000 0.909  ", "   fixed wobble level               0.859 0.875    0.852 0.781    0.867 0.865    0.859 0.873    0.852 0.826  ", "   learned: power, age, room        0.859 0.328    0.852 0.242    0.867 0.323    0.859 0.281    0.852 0.303  ", "   learned: wobble, age, room       0.859 0.310    0.852 0.250    0.867 0.310    0.859 0.273    0.852 0.300  "], "eq_gain": ["   fixed power level              -0.570 -0.667 -0.618 -0.632 -0.597   mean -0.6165  sd 0.0365  ratio -16.90", "   fixed wobble level             -0.542 -0.531 -0.575 -0.592 -0.514   mean -0.5507  sd 0.0322  ratio -17.10", "   learned: power, age, room      +0.005 +0.008 -0.032 +0.000 +0.009   mean -0.0021  sd 0.0173  ratio -0.12", "   learned: wobble, age, room     +0.023 +0.000 -0.020 +0.009 +0.012   mean +0.0048  sd 0.0162  ratio +0.30"], "eq_thresholds": ["   calendar, age                    0.859 0.333    0.953 0.387    0.938 0.387    0.883 0.312    0.906 0.365  ", "   fixed power level                0.992 0.903    1.000 0.917    1.000 0.908    1.000 0.913    1.000 0.909  ", "   fixed wobble level               0.844 0.869    0.852 0.789    0.883 0.882    0.789 0.852    0.914 0.853  ", "   learned: power, age, room        0.828 0.304    0.945 0.387    0.922 0.355    0.852 0.273    0.867 0.324  ", "   learned: wobble, age, room       0.844 0.309    0.953 0.344    0.891 0.323    0.859 0.277    0.883 0.323  "], "rl_equal": ["   calendar, age                    0.859 0.333    0.852 0.250    0.867 0.290    0.859 0.281    0.852 0.312  ", "   learned: wobble, age, room       0.859 0.310    0.852 0.250    0.867 0.310    0.859 0.273    0.852 0.300  ", "   fixed rested-lag level           0.867 0.051    0.875 0.031    0.875 0.032    0.875 0.041    0.852 0.037  ", "   learned: rested lag, age, room   0.859 0.030    0.852 0.036    0.867 0.065    0.859 0.052    0.852 0.053  "], "rl_gain": ["   learned: wobble, age, room     +0.023 +0.000 -0.020 +0.009 +0.012   mean +0.0048  sd 0.0162  ratio +0.30", "   fixed rested-lag level         +0.282 +0.219 +0.258 +0.240 +0.275   mean +0.2549  sd 0.0259  ratio +9.84", "   learned: rested lag, age, room +0.303 +0.214 +0.226 +0.229 +0.260   mean +0.2465  sd 0.0358  ratio +6.88"], "lm_equal": ["   calendar, age                    0.859 0.333    0.852 0.250    0.867 0.290    0.859 0.281    0.852 0.312  ", "   learned: wobble, age, room       0.859 0.310    0.852 0.250    0.867 0.310    0.859 0.273    0.852 0.300  ", "   fixed lag level                  0.859 0.800    0.852 0.828    0.867 0.828    0.859 0.804    0.852 0.786  ", "   learned: lag, age, room          0.859 0.333    0.852 0.289    0.867 0.359    0.859 0.273    0.852 0.318  "], "lm_gain": ["   learned: wobble, age, room     +0.023 +0.000 -0.020 +0.009 +0.012   mean +0.0048  sd 0.0162  ratio +0.30", "   fixed lag level                -0.467 -0.578 -0.537 -0.522 -0.473   mean -0.5154  sd 0.0462  ratio -11.15", "   learned: lag, age, room        +0.000 -0.039 -0.069 +0.009 -0.006   mean -0.0211  sd 0.0322  ratio -0.65"], "rl_norest": ["flights with no rested tap, share over riders' lives, by seed: seed 11: 0.351; seed 12: 0.368; seed 13: 0.367; seed 14: 0.360; seed 15: 0.356"], "rl_m1": ["   M1: the rested lag's median, first flight and last before death, by seed: seed 11: 0.0025 then 0.4925; seed 12: 0.0025 then 0.4900; seed 13: 0.0025 then 0.4900; seed 14: 0.0025 then 0.4900; seed 15: 0.0025 then 0.4900"], "lm_lag": ["   seed 11: 0.4707 then 0.4972; seed 12: 0.4687 then 0.4971; seed 13: 0.4707 then 0.4971; seed 14: 0.4699 then 0.4971; seed 15: 0.4694 then 0.4971"]}, "claims": [{"where": "first row", "text": "about a tenth of a life thrown away against about half for the calendar", "rule": "the learned reminder that knows the room, its five-seed means in both of MAINTENANCE_METER_B's fleets within 0.05 to 0.15, and the two calendars' five-seed means in both within 0.4 to 0.6", "agrees": true, "data": "learned 0.101, 0.119; calendars 0.510, 0.582, 0.466, 0.527", "twin": false, "found": true}, {"where": "the meter's paragraph", "text": "its pull gauge reads 0.977, 0.899 and 0.797 in rooms of noise 0.10, 0.20 and 0.30", "rule": "MAINTENANCE_METER's tach fleet, its median last-flight pull reading in each room, at three places", "agrees": true, "data": "0.977, 0.899, 0.797", "twin": false, "found": true}, {"where": "ch14 'The needle that wears'", "text": "its pull gauge reads 0.977, 0.899 and 0.797 in rooms of noise 0.10, 0.20 and 0.30", "rule": "MAINTENANCE_METER's tach fleet, its median last-flight pull reading in each room, at three places", "agrees": true, "data": "0.977, 0.899, 0.797", "twin": true, "found": true}, {"where": "the meter's paragraph", "text": "so one fixed alarm level comes too late in a loud room and too early in a quiet one", "rule": "the fixed pull level catching fewer in the loud rooms than the quiet and wasting more in the quiet than the loud, in both fleets", "agrees": true, "data": "tach: quiet 1.000, 0.261 | loud 0.773, 0.156; hours: quiet 1.000, 0.261 | loud 0.705, 0.161", "twin": false, "found": true}, {"where": "ch14 'The needle that wears'", "text": "so one fixed alarm level comes too late in a loud room and too early in a quiet one", "rule": "the fixed pull level catching fewer in the loud rooms than the quiet and wasting more in the quiet than the loud, in both fleets", "agrees": true, "data": "tach: quiet 1.000, 0.261 | loud 0.773, 0.156; hours: quiet 1.000, 0.261 | loud 0.705, 0.161", "twin": true, "found": true}, {"where": "the meter's paragraph", "text": "A calendar of running turns throws away 0.533 of a life, one fixed pull level 0.215, and a reminder learned from the fleet's own histories that knows the room 0.079 (0.101 over five fleets", "rule": "MAINTENANCE_METER's tach fleet and MAINTENANCE_METER_B's tach mean, at three places", "agrees": true, "data": "0.533, 0.215, 0.079; five fleets 0.101", "twin": false, "found": true}, {"where": "ch14 'The needle that wears'", "text": "A calendar of running turns throws away 0.533 of a life, and one fixed pull level 0.215 ... throws away 0.079 of a life in the first fleet and 0.101 averaged over five fleets, the first among them", "rule": "as the book's, and MAINTENANCE_METER_B's seed 11 tach fleet the same 0.079 at three places", "agrees": true, "data": "0.533, 0.215, 0.079; five fleets 0.101; seed 11 0.079", "twin": true, "found": true}, {"where": "the paragraph after", "text": "count the calendar in running turns", "rule": "the calendar of running turns wasting less than the calendar of hours in both fleets of both runs, and in both five-seed means", "agrees": true, "data": "14 of 14 fleets and means", "twin": false, "found": true}, {"where": "ch14 knobs", "text": "Count the calendar in running turns", "rule": "the calendar of running turns wasting less than the calendar of hours in both fleets of both runs, and in both five-seed means", "agrees": true, "data": "14 of 14 fleets and means", "twin": true, "found": true}, {"where": "the tapping rider's paragraph", "text": "its taps a fall time on the last flight before it falls are what they were on its first (a median ratio of 1.000), and its wobble shrinks only a little (0.89)", "rule": "RIDER_FLEET's slowing fleet, the taps' ratio at three places and the wobble's at two", "agrees": true, "data": "1.000 and 0.8896", "twin": false, "found": true}, {"where": "ch14 'The rider whose reaction slows'", "text": "a median ratio of 1.000, and its wobble shrinks only a little, to 0.89", "rule": "RIDER_FLEET's slowing fleet, the taps' ratio at three places and the wobble's at two", "agrees": true, "data": "1.000 and 0.8896", "twin": true, "found": true}, {"where": "the tapping rider's paragraph", "text": "The calendar throws away 0.333 of a life and the learned reminders 0.304 and 0.309, while catching a few per cent fewer", "rule": "RIDER_FLEET's slowing fleet at three places, the learned reminders catching 1 to 5 points fewer than the calendar", "agrees": true, "data": "0.333, 0.304, 0.309; 3.1 and 1.6 points fewer", "twin": false, "found": true}, {"where": "the tapping rider's paragraph", "text": "the learned reminders gain nothing: +0.005 and -0.002 of a life on average, each less than a third of its own spread from fleet to fleet, 0.016 and 0.017", "rule": "EQUAL_CATCH's mean gains at three places and their spreads at three, read in the order of the sentence before, the power reminder first", "agrees": false, "data": "power -0.0021 (sd 0.0173), wobble +0.0048 (sd 0.0162)", "twin": false, "found": true}, {"where": "ch14 'The rider whose reaction slows'", "text": "learned reminders gain nothing on the calendar: +0.005 and −0.002 of a life on average, each less than a third of its own spread from fleet to fleet", "rule": "the two mean gains at three places as a pair, each under a third of its spread", "agrees": true, "data": "power -0.0021 (sd 0.0173), wobble +0.0048 (sd 0.0162)", "twin": false, "found": true}, {"where": "the tapping rider's paragraph", "text": "The calendar itself throws away anywhere from 0.250 to 0.333 of a life from one fleet to the next, so the first fleet had simply been an unlucky one for it", "rule": "EQUAL_CATCH's calendar at equal catch, its least and most at three places, seed 11's the most", "agrees": true, "data": "0.333, 0.250, 0.290, 0.281, 0.312", "twin": false, "found": true}, {"where": "the tapping rider's paragraph", "text": "the gauge reads 0.47 of a fall time on a new rider's first flight, with no reaction delay at all, and 0.497 on its last", "rule": "LAG_METER's medians, every seed's first flight at two places and last at three", "agrees": true, "data": "0.4707, 0.4687, 0.4707, 0.4699, 0.4694; 0.4972, 0.4971, 0.4971, 0.4971, 0.4971", "twin": false, "found": true}, {"where": "ch14 'The rider whose reaction slows'", "text": "the gauge reads 0.47 of a fall time on a new rider's first flight, with no reaction delay at all, and 0.497 on its last", "rule": "LAG_METER's medians, every seed's first flight at two places and last at three", "agrees": true, "data": "0.4707, 0.4687, 0.4707, 0.4699, 0.4694; 0.4972, 0.4971, 0.4971, 0.4971, 0.4971", "twin": true, "found": true}, {"where": "the tapping rider's paragraph", "text": "one step of the toy on a new rider's first flight, 0.49 of a fall time on its last", "rule": "RESTED_LAG's first-flight medians each one step, at the 400 steps a fall time WORN_RIDER's M1 names, and every last at two places", "agrees": true, "data": "step 0.0025; 0.0025, 0.0025, 0.0025, 0.0025, 0.0025; 0.4925, 0.4900, 0.4900, 0.4900, 0.4900", "twin": false, "found": true}, {"where": "ch14 'So read it only'", "text": "one step of the toy on a new rider's first flight, 0.49 of a fall time on its last", "rule": "RESTED_LAG's first-flight medians each one step, at the 400 steps a fall time WORN_RIDER's M1 names, and every last at two places", "agrees": true, "data": "step 0.0025; 0.0025, 0.0025, 0.0025, 0.0025, 0.0025; 0.4925, 0.4900, 0.4900, 0.4900, 0.4900", "twin": true, "found": true}, {"where": "the tapping rider's paragraph", "text": "the calendar throws away a quarter to a third of a life; a reminder learned on the rested reaction throws away 0.030 to 0.065, and one fixed level of it, which knows nothing of the room, 0.031 to 0.051", "rule": "RESTED_LAG at equal catch by seed: the calendar's least and most within a tenth of a quarter and a third, the others' least and most at three places", "agrees": true, "data": "calendar 0.333, 0.250, 0.290, 0.281, 0.312; learned 0.030, 0.036, 0.065, 0.052, 0.053; fixed 0.051, 0.031, 0.032, 0.041, 0.037", "twin": false, "found": true}, {"where": "ch14 'So read it only'", "text": "the calendar throws away a quarter to a third of a life; a reminder learned on the rested reaction throws away 0.030 to 0.065, and one fixed level of it, which knows nothing of the room, 0.031 to 0.051", "rule": "RESTED_LAG at equal catch by seed: the calendar's least and most within a tenth of a quarter and a third, the others' least and most at three places", "agrees": true, "data": "calendar 0.333, 0.250, 0.290, 0.281, 0.312; learned 0.030, 0.036, 0.065, 0.052, 0.053; fixed 0.051, 0.031, 0.032, 0.041, 0.037", "twin": true, "found": true}, {"where": "the tapping rider's paragraph", "text": "About a third of flights have no rested tap at all", "rule": "every seed's share within 0.30 to 0.37", "agrees": true, "data": "0.351, 0.368, 0.367, 0.360, 0.356", "twin": false, "found": true}, {"where": "ch14 'So read it only'", "text": "About a third of flights have no rested tap at all", "rule": "every seed's share within 0.30 to 0.37", "agrees": true, "data": "0.351, 0.368, 0.367, 0.360, 0.356", "twin": true, "found": true}, {"where": "the book's knob 3", "text": "Then a plain fixed level will do; learning and the room add nothing here", "rule": "the fixed rested-lag level's mean gain at least the learned one's", "agrees": true, "data": "+0.2549 against +0.2465", "twin": false, "found": true}, {"where": "ch14 knobs", "text": "then a plain fixed level will do", "rule": "the fixed rested-lag level's mean gain at least the learned one's", "agrees": true, "data": "+0.2549 against +0.2465", "twin": true, "found": true}, {"where": "the front page, item 7", "text": "set to catch nine machines in ten, wastes a thirtieth to a twentieth of a machine's life", "rule": "the fixed rested-lag level's catch at every seed within 0.89 to 0.91, and its least and most waste within a tenth of a thirtieth and a twentieth", "agrees": false, "data": "catch 0.867, 0.875, 0.875, 0.875, 0.852; waste 0.0312 to 0.0513", "twin": false, "found": true}, {"where": "the front page, item 7", "text": "Servicing by the calendar wastes a quarter to a third", "rule": "the calendar's least and most at equal catch within a tenth of a quarter and a third", "agrees": true, "data": "0.333, 0.250, 0.290, 0.281, 0.312", "twin": false, "found": true}, {"where": "worn tapper row", "text": "for the slowing rider at equal catch the calendar throws away 0.250 to 0.333, a fixed rested-reaction level 0.031 to 0.051", "rule": "RESTED_LAG at equal catch, the least and most at three places", "agrees": true, "data": "calendar 0.250 to 0.333; fixed 0.031 to 0.051", "twin": false, "found": true}, {"where": "ch15 alarm row", "text": "a fixed alarm wastes 0.031 to 0.051 of a machine's life, where the calendar wastes 0.250 to 0.333", "rule": "RESTED_LAG at equal catch, the least and most at three places", "agrees": true, "data": "calendar 0.250 to 0.333; fixed 0.031 to 0.051", "twin": true, "found": true}, {"where": "appendix B, row 8", "text": "a fixed alarm wastes 0.031 to 0.051 of a life, the calendar 0.250 to 0.333", "rule": "RESTED_LAG at equal catch, the least and most at three places", "agrees": true, "data": "calendar 0.250 to 0.333; fixed 0.031 to 0.051", "twin": true, "found": true}, {"where": "ch14 'What this chapter found'", "text": "a plain fixed maintenance alarm wastes 0.031 to 0.051 of a machine's life, where the calendar wastes a quarter to a third", "rule": "RESTED_LAG at equal catch: the fixed level's least and most at three places, the calendar's within a tenth of a quarter and a third", "agrees": true, "data": "calendar 0.250 to 0.333; fixed 0.031 to 0.051", "twin": true, "found": true}, {"where": "the paragraph after", "text": "it taps less and wobbles less: on the last flight before it falls, 0.69 of its first flight's taps and 0.15 of its wobble", "rule": "RIDER_FLEET's weakening fleet, the taps' and the wobble's ratios at two places", "agrees": true, "data": "0.6934 and 0.1496", "twin": false, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "it taps less and wobbles less: on the last flight before it falls, 0.69 of its first flight's taps and 0.15 of its wobble", "rule": "RIDER_FLEET's weakening fleet, the taps' and the wobble's ratios at two places", "agrees": true, "data": "0.6934 and 0.1496", "twin": true, "found": true}, {"where": "worn tapper row", "text": "the weakening rider taps less", "rule": "RIDER_FLEET's weakening fleet, the taps' ratio below 1", "agrees": true, "data": "0.6934", "twin": false, "found": true}, {"where": "the paragraph after", "text": "A fixed level waiting for more power throws away 0.917 of a life; a reminder that learns the gauge's direction from the fleet throws away 0.125, against the calendar's 0.345", "rule": "RIDER_FLEET's weakening fleet at three places", "agrees": true, "data": "0.917, 0.125, 0.345", "twin": false, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "A fixed level waiting for more power throws away 0.917 of a life, and a reminder that learns the gauge's direction from the fleet throws away 0.125, against the calendar's 0.345", "rule": "RIDER_FLEET's weakening fleet at three places", "agrees": true, "data": "0.917, 0.125, 0.345", "twin": true, "found": true}, {"where": "worn tapper row", "text": "a fixed level waiting for more power throws away 0.917 of a life, the learner 0.125", "rule": "RIDER_FLEET's weakening fleet at three places", "agrees": true, "data": "0.917, 0.125, 0.345", "twin": true, "found": true}, {"where": "harder row", "text": "the effort rises 3.05 times before the fall", "rule": "WORN_RIDER's fleet that works harder, its effort's ratio at two places", "agrees": true, "data": "3.0526", "twin": false, "found": true}, {"where": "the paragraph after", "text": "is 3.05 times its first flight's", "rule": "WORN_RIDER's fleet that works harder, its effort's ratio at two places", "agrees": true, "data": "3.0526", "twin": false, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "is 3.05 times its first flight's", "rule": "WORN_RIDER's fleet that works harder, its effort's ratio at two places", "agrees": true, "data": "3.0526", "twin": true, "found": true}, {"where": "the paragraph after", "text": "its command sits at the limit on 0.988 of last flights", "rule": "WORN_RIDER's share at the cap, at three places", "agrees": true, "data": "0.98828", "twin": false, "found": true}, {"where": "harder row", "text": "the command sits at its limit on 0.988 of last flights", "rule": "WORN_RIDER's share at the cap, at three places", "agrees": true, "data": "0.98828", "twin": true, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "its command sits at the limit on 0.988 of last flights", "rule": "WORN_RIDER's share at the cap, at three places", "agrees": true, "data": "0.98828", "twin": true, "found": true}, {"where": "ch15 headroom row", "text": "its command sits at the limit on 0.988 of last flights", "rule": "WORN_RIDER's share at the cap, at three places", "agrees": true, "data": "0.98828", "twin": true, "found": true}, {"where": "the paragraph after", "text": "One fixed effort level now throws away 0.190 of a life, and a reminder learned on the wobble 0.036, against the calendar's 0.344", "rule": "WORN_RIDER's fleet that works harder at three places", "agrees": true, "data": "0.190, 0.036, 0.344", "twin": false, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "One fixed effort level now throws away 0.190 of a life, and a reminder learned on the wobble 0.036, against the calendar's 0.344", "rule": "WORN_RIDER's fleet that works harder at three places", "agrees": true, "data": "0.190, 0.036, 0.344", "twin": true, "found": true}, {"where": "harder row", "text": "a learned wobble reminder throws away 0.036 of a life", "rule": "WORN_RIDER's fleet that works harder at three places", "agrees": true, "data": "0.0357", "twin": false, "found": true}, {"where": "ch15 headroom row", "text": "a fixed effort alarm wastes 0.190 of a life, one learned on the wobble 0.036, the calendar 0.344", "rule": "WORN_RIDER's fleet that works harder at three places", "agrees": true, "data": "0.190, 0.036, 0.344", "twin": true, "found": true}, {"where": "the paragraph after", "text": "the riders that work harder live a little longer, 31 flights against 28", "rule": "the two fleets' median lives, the longer within 5 to 20 per cent longer", "agrees": true, "data": "31.0 against 28.0", "twin": false, "found": true}, {"where": "ch14 'Quieter, not hungrier'", "text": "the riders that work harder live a little longer, 31 flights against 28", "rule": "the two fleets' median lives, the longer within 5 to 20 per cent longer", "agrees": true, "data": "31.0 against 28.0", "twin": true, "found": true}], "facts": [{"label": "M0", "text": "(the fleet repeats ride() and FB3)", "v": "HELD", "run": "RIDER_FLEET 20261016_044707", "planted": true}, {"label": "M4", "text": "(slowing reaction: no policy beats the calendar by more than 0.02)", "v": "MISSED", "run": "RIDER_FLEET 20261016_044707", "planted": true}, {"label": "M5", "text": "(weakening tap: the taps rise before the fall, and the learned power reminder beats the calendar by more than 0.02)", "v": "MISSED", "run": "RIDER_FLEET 20261016_044707", "planted": true}, {"label": "M0", "text": "(RIDER_FLEET's weakening fleet repeated)", "v": "HELD", "run": "WORN_RIDER 20261016_065645", "planted": true}, {"label": "M1", "text": "(the taps settle as the step is halved twice)", "v": "HELD", "run": "WORN_RIDER 20261016_065645", "planted": true}, {"label": "(W1)", "text": "(the effort rises above 1.5 times before the fall)", "v": "HELD", "run": "WORN_RIDER 20261016_065645", "planted": false}, {"label": "(W2)", "text": "(the fixed effort level beats the calendar by more than 0.02)", "v": "HELD", "run": "WORN_RIDER 20261016_065645", "planted": false}, {"label": "(W3)", "text": "(the riders who work harder live at least 10 per cent longer)", "v": "HELD", "run": "WORN_RIDER 20261016_065645", "planted": false}, {"label": "M0", "text": "(RIDER_FLEET repeated at seed 11)", "v": "HELD", "run": "EQUAL_CATCH 20261016_192548", "planted": true}, {"label": "(Q1)", "text": "(the learned wobble reminder's gain within twice its sd of nought)", "v": "HELD", "run": "EQUAL_CATCH 20261016_192548", "planted": false}, {"label": "(Q1-r)", "text": "(more than twice its sd above nought)", "v": "MISSED", "run": "EQUAL_CATCH 20261016_192548", "planted": false}, {"label": "(Q2)", "text": "(the learned power reminder's gain within twice its sd of nought)", "v": "HELD", "run": "EQUAL_CATCH 20261016_192548", "planted": false}, {"label": "(Q3)", "text": "(the fixed power level wastes more than the calendar at every seed)", "v": "HELD", "run": "EQUAL_CATCH 20261016_192548", "planted": false}, {"label": "M0", "text": "(EQUAL_CATCH repeated, the gauge added)", "v": "HELD", "run": "LAG_METER 20261016_203014", "planted": true}, {"label": "(W1)", "text": "(the learned lag reminder beats the calendar by more than twice its sd)", "v": "MISSED", "run": "LAG_METER 20261016_203014", "planted": false}, {"label": "(W1-r)", "text": "(within twice its sd of nought)", "v": "HELD", "run": "LAG_METER 20261016_203014", "planted": false}, {"label": "(W2)", "text": "(its mean gain at least 0.10 of a life)", "v": "MISSED", "run": "LAG_METER 20261016_203014", "planted": false}, {"label": "(W3)", "text": "(the fixed lag level beats the calendar by more than twice its sd)", "v": "MISSED", "run": "LAG_METER 20261016_203014", "planted": false}, {"label": "M0", "text": "(EQUAL_CATCH repeated, the gauge added)", "v": "HELD", "run": "RESTED_LAG 20261016_205504", "planted": true}, {"label": "M1", "text": "(the gauge reads the reaction, not the rest)", "v": "HELD", "run": "RESTED_LAG 20261016_205504", "planted": true}, {"label": "(R1)", "text": "(the learned rested-lag reminder beats the calendar by more than twice its sd)", "v": "HELD", "run": "RESTED_LAG 20261016_205504", "planted": false}, {"label": "(R1-r)", "text": "(within twice its sd of nought)", "v": "MISSED", "run": "RESTED_LAG 20261016_205504", "planted": false}, {"label": "(R2)", "text": "(its mean gain at least 0.10 of a life)", "v": "HELD", "run": "RESTED_LAG 20261016_205504", "planted": false}, {"label": "(R3)", "text": "(the fixed rested-lag level beats the calendar by more than twice its sd)", "v": "HELD", "run": "RESTED_LAG 20261016_205504", "planted": false}, {"label": "K1", "text": "(the room's data equals the runs' data)", "v": "HELD", "run": "EXPLORER_METER_CHECK 20261108_182139", "planted": true}, {"label": "K2", "text": "(the runs' 60 untimed lines printed again from the room's data)", "v": "HELD", "run": "EXPLORER_METER_CHECK 20261108_182139", "planted": true}, {"label": "K3", "text": "(every claim of the three rows and the paragraphs agrees with the data; judged, not a lean)", "v": "MISSED", "run": "EXPLORER_METER_CHECK 20261108_182139", "planted": false}], "read": "A fleet of small machines, each in its own weather and each wearing at its own pace, and a reminder is worth something only if it comes before the end and not long before. A calendar services each one too soon, throwing away a quarter of its life or more. A needle that wears says so plainly, but its weather moves the moment it gives out, so one fixed warning comes too late on a stormy day and too early on a calm one; learn the weather, and a tenth of a life is lost. A rider that grows slow is the hard one: between taps it must rest anyway, and the rest hides the slowness until the day the two are equal, and that day it falls. Listen only when the rest has run out and the slowness shows plainly, and one plain warning loses a thirtieth to a twentieth of a life. A rider that grows weak goes quiet, not hungry, and a warning that waits for it to ask for more waits for ever.", "rows": [["Maintenance meter", "gauge and clock", "a gauge that knows the room, learned from the fleet; a calendar in running turns", "about a tenth of a life thrown away against about half for the calendar", "Canopy, 'Bear's maintenance meter' (MAINTENANCE_METER 20261005_012150 and _B 20261005_012355)"], ["Maintenance meter on a machine that works harder", "the gauge", "its effort, and its command against the most it can give", "the effort rises 3.05 times before the fall and the command sits at its limit on 0.988 of last flights; a learned wobble reminder throws away 0.036 of a life", "the same (WORN_RIDER 20261016_065645)"], ["Maintenance meter on a worn tapper", "the gauge's direction; for a slowing rider, the reaction read where the rest has run out", "learned from the fleet, not assumed; a fixed level of the rested reaction", "the weakening rider taps less; a fixed level waiting for more power throws away 0.917 of a life, the learner 0.125; for the slowing rider at equal catch the calendar throws away 0.250 to 0.333, a fixed rested-reaction level 0.031 to 0.051", "Canopy, 'Bear's maintenance meter' (RIDER_FLEET 20261016_044707; RESTED_LAG 20261016_205504)"]], "missNote": "The two claims that do not agree: the book's learned reminders' pair, given the wrong way round for the sentence before, corrected the same day with its date; and the reader's edition's front page, item 7, 'set to catch nine machines in ten', where the alarms behind its numbers were set to catch as many riders as the calendar, 0.852 to 0.875 of them; its change waits for Bear's word, front-page changes being his.", "md5s": ["RIDER_FLEET c2e2d66db823c2ee123499d298f8434b", "WORN_RIDER 95432eb1e2cc2aa5fd39463fbd1edc3e", "EQUAL_CATCH 6f406dec1ef0870b941ac55de3e031dc", "LAG_METER 3cc6eb6ff4cc57133754bd6f6fbee47e", "RESTED_LAG 71371a545333c66df301f456e214cff4"]}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888888";
+  const $ = (id) => document.getElementById(id);
+  // ---------------- carried in by text: the Python-format helpers the check reads from the heat room's check ----------------
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function fe(x, d) {   // Python's {:.de}: d places after the point, an exponent of at least two digits, an exact tie to the even digit
+  const a = Math.abs(x); let s = a.toExponential(d); const full = a.toExponential(100).split("e"), digits = full[0].replace(".", ""), tail = digits.slice(d + 1);
+  if (/^50*$/.test(tail) && +digits[d] % 2 === 0) s = digits[0] + (d > 0 ? "." + digits.slice(1, d + 1) : "") + "e" + full[1];
+  const [m, e] = s.split("e"), en = +e; return (x < 0 || Object.is(x, -0) ? "-" : "") + m + "e" + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(2, "0"); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [>][+][width][.prec](f|d|s|e)
+  const m = /^>?(\+)?(\d+)?(?:\.(\d+))?([fdse])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  if (ty === "d") { if (!Number.isInteger(x)) throw new Error("d of " + x); return String(x).padStart(w); }
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = ty === "e" ? fe(x, pr) : fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+const pyr = (x) => (typeof x === "boolean" ? (x ? "True" : "False") : x === null ? "None" : Number.isInteger(x) ? x.toFixed(1) : String(x));   // Python's str() of a float, a bool or None
+const pylist = (a) => "[" + a.map(pyr).join(", ") + "]";
+  // ---------------- carried in by text: the room's check's own Python-format helpers ----------------
+  // Python's repr of a float (json.dump writes floats so): the shortest digits, fixed from 1e-4 up to 1e16, else an exponent of two digits at least
+function pyfloat(x) {
+  if (x === Infinity) return "inf"; if (x === -Infinity) return "-inf"; if (Number.isNaN(x)) return "nan";
+  if (x === 0) return Object.is(x, -0) ? "-0.0" : "0.0";
+  const [m, ex] = Math.abs(x).toExponential().split("e"), n = +ex, dg = m.replace(".", ""); let s;
+  if (n >= -4 && n < 16) s = n >= 0 ? (dg.length > n + 1 ? dg.slice(0, n + 1) + "." + dg.slice(n + 1) : dg.padEnd(n + 1, "0") + ".0") : "0." + "0".repeat(-n - 1) + dg;
+  else s = dg[0] + (dg.length > 1 ? "." + dg.slice(1) : "") + "e" + (n < 0 ? "-" : "+") + String(Math.abs(n)).padStart(2, "0");
+  return (x < 0 ? "-" : "") + s;
+}
+function pyround(x) { const f = Math.floor(x), r = x - f; if (r > 0.5) return f + 1; if (r < 0.5) return f; return f % 2 === 0 ? f : f + 1; }
+  // ---------------- carried in by text: the room's check's code for the runs' 60 untimed lines ----------------
+  function genLines(ROOM) {   // EXPLORER_METER_CHECK's own K2 code, taken by text; here it prints, and does not read the run files
+const MINE = {}, SEEDS = ["11", "12", "13", "14", "15"];
+const PL5 = ["calendar, age", "fixed power level", "fixed wobble level", "learned: power, age, room", "learned: wobble, age, room"];
+{ // RIDER_FLEET: P(f"\n{kind}-{'reaction' if kind == 'slowing' else 'tap'} fleet: lives in flights of 20 fall times, median {lv[0]:.0f}, 10th to 90th percentile {lv[1]:.0f} to {lv[2]:.0f}")
+  //               P(f"   median over riders, last flight before death over first flight: taps (Bear's power gauge) {rt[0]:.3f}; wobble {rt[1]:.3f}")
+  //               c, wm = R[(kind, lab)]; P(f"   {lab:30s}  {c:6.3f}   {wm:8.3f}")
+  const R = ROOM.rider_fleet, L = (MINE.rider_fleet = []);
+  for (const kind of ["slowing", "weakening"]) { const lv = R[`${kind}|lives`], rt = R[`${kind}|ratio`];
+    L.push(`${kind}-${kind === "slowing" ? "reaction" : "tap"} fleet: lives in flights of 20 fall times, median ${pf(lv[0], ".0f")}, 10th to 90th percentile ${pf(lv[1], ".0f")} to ${pf(lv[2], ".0f")}`);
+    L.push(`   median over riders, last flight before death over first flight: taps (Bear's power gauge) ${pf(rt[0], ".3f")}; wobble ${pf(rt[1], ".3f")}`);
+    for (const lab of PL5) { const [c, wm] = R[`${kind}|${lab}`]; L.push(`   ${pf(lab, "30s")}  ${pf(c, "6.3f")}   ${pf(wm, "8.3f")}`); } }
+}
+{ // WORN_RIDER: P(f"\n{lab}: lives in flights of 20 fall times, median {R['lives'][0]:.0f}, 10th to 90th percentile {R['lives'][1]:.0f} to {R['lives'][2]:.0f}")
+  //              P(f"   median, last flight before death over first: Bear's power gauge {R['ratio'][0]:.3f}; wobble {R['ratio'][1]:.3f}")
+  //              for p in POL: P(f"   {p:30s}  {R[p][0]:6.3f}   {R[p][1]:8.3f}")
+  //              P(f"\nriders that work harder, last flight before death: taps over first flight {tr_:.3f}; command {cm_:.3f} at the median (new rider 0.3); share at the cap of 1.2: {railed:.3f}")
+  const W = ROOM.worn_rider, L = (MINE.worn_rider = []);
+  for (const [lab, R] of [["plain weakening riders (controller off, RIDER_FLEET's fleet)", W.off], ["riders that work harder (controller on)", W.on]]) {
+    L.push(`${lab}: lives in flights of 20 fall times, median ${pf(R.lives[0], ".0f")}, 10th to 90th percentile ${pf(R.lives[1], ".0f")} to ${pf(R.lives[2], ".0f")}`);
+    L.push(`   median, last flight before death over first: Bear's power gauge ${pf(R.ratio[0], ".3f")}; wobble ${pf(R.ratio[1], ".3f")}`);
+    for (const p of PL5) L.push(`   ${pf(p, "30s")}  ${pf(R[p][0], "6.3f")}   ${pf(R[p][1], "8.3f")}`); }
+  MINE.worn_harder = [`riders that work harder, last flight before death: taps over first flight ${pf(W.taps_ratio_on, ".3f")}; command ${pf(W.command_last_median, ".3f")} at the median (new rider 0.3); share at the cap of 1.2: ${pf(W.share_at_cap, ".3f")}`];
+}
+const eqRow = (lab, tab) => `   ${pf(lab, "30s")} ` + SEEDS.map((sd) => `  ${pf(tab[sd][lab][0], ".3f")} ${pf(tab[sd][lab][1], ".3f")}  `).join("");
+const gainRow = (lab, tab, cal, mg, sg) => `   ${pf(lab, "30s")} ` + SEEDS.map((sd) => pf(tab[sd][cal][1] - tab[sd][lab][1], "+.3f")).join(" ") + `   mean ${pf(mg, "+.4f")}  sd ${pf(sg, ".4f")}  ratio ${pf(sg > 0 ? mg / sg : NaN, "+.2f")}`;
+{ // EQUAL_CATCH: for lab in LABS: P(f"   {lab:30s} " + "".join(f"  {RES[sd][1][lab][0]:.3f} {RES[sd][1][lab][1]:.3f}  " for sd in SEEDS))
+  //               for lab in LABS[1:]: P(f"   {lab:30s} " + " ".join(f"{x:+.3f}" for x in gain[lab]) + f"   mean {mg[lab]:+.4f}  sd {sg[lab]:.4f}  ratio {mg[lab]/sg[lab] if sg[lab] > 0 else float('nan'):+.2f}")
+  //               for lab in LABS: P(f"   {lab:30s} " + "".join(f"  {RES[sd][0][lab][0]:.3f} {RES[sd][0][lab][1]:.3f}  " for sd in SEEDS))
+  const E = ROOM.equal_catch;
+  MINE.eq_equal = PL5.map((lab) => eqRow(lab, E.equal_catch));
+  MINE.eq_gain = PL5.slice(1).map((lab) => gainRow(lab, E.equal_catch, "calendar, age", E.gain_mean[lab], E.gain_sd[lab]));
+  MINE.eq_thresholds = PL5.map((lab) => eqRow(lab, E.record_thresholds));
+}
+for (const [key, run, FLAB, LLAB] of [["rl", "rested_lag", "fixed rested-lag level", "learned: rested lag, age, room"], ["lm", "lag_meter", "fixed lag level", "learned: lag, age, room"]]) {
+  // RESTED_LAG and LAG_METER: for lab in (CAL, LW, FL_, LL): P(f"   {lab:30s} " + "".join(f"  {RES[sd][0][lab][0]:.3f} {RES[sd][0][lab][1]:.3f}  " for sd in SEEDS))
+  //                           for lab in (LW, FL_, LL): P(f"   {lab:30s} " + " ".join(f"{x:+.3f}" for x in gain[lab]) + f"   mean {mg[lab]:+.4f}  sd {sg[lab]:.4f}  ratio ...")
+  const X = ROOM[run], labs = ["calendar, age", "learned: wobble, age, room", FLAB, LLAB];
+  MINE[`${key}_equal`] = labs.map((lab) => eqRow(lab, X.equal_catch));
+  MINE[`${key}_gain`] = labs.slice(1).map((lab) => gainRow(lab, X.equal_catch, "calendar, age", X.gain_mean[lab], X.gain_sd[lab]));
+}
+{ const R = ROOM.rested_lag, M = ROOM.lag_meter;
+  // RESTED_LAG: P("\nflights with no rested tap, share over riders' lives, by seed: " + "; ".join(f"seed {sd}: {RES[sd][3]:.3f}" for sd in SEEDS))
+  //             P("   M1: the rested lag's median, first flight and last before death, by seed: " + "; ".join(f"seed {sd}: {RES[sd][1]:.4f} then {RES[sd][2]:.4f}" for sd in SEEDS))
+  // LAG_METER:  P("   " + "; ".join(f"seed {sd}: {RES[sd][1]:.4f} then {RES[sd][2]:.4f}" for sd in SEEDS))
+  MINE.rl_norest = ["flights with no rested tap, share over riders' lives, by seed: " + SEEDS.map((sd) => `seed ${sd}: ${pf(R.share_flights_no_rested_tap[sd], ".3f")}`).join("; ")];
+  MINE.rl_m1 = ["   M1: the rested lag's median, first flight and last before death, by seed: " + SEEDS.map((sd) => `seed ${sd}: ${pf(R.lag_first_flight[sd], ".4f")} then ${pf(R.lag_last_flight[sd], ".4f")}`).join("; ")];
+  MINE.lm_lag = ["   " + SEEDS.map((sd) => `seed ${sd}: ${pf(M.lag_first_flight[sd], ".4f")} then ${pf(M.lag_last_flight[sd], ".4f")}`).join("; ")];
+}
+  return { MINE };
+}
+const K2PLAN = [["rider_fleet", "rider_fleet", 14], ["worn_rider", "worn_rider", 14], ["worn_harder", "worn_rider", 1], ["eq_equal", "equal_catch", 5], ["eq_gain", "equal_catch", 4], ["eq_thresholds", "equal_catch", 5],
+  ["rl_m1", "rested_lag", 1], ["rl_equal", "rested_lag", 4], ["rl_gain", "rested_lag", 3], ["rl_norest", "rested_lag", 1], ["lm_equal", "lag_meter", 4], ["lm_gain", "lag_meter", 3], ["lm_lag", "lag_meter", 1]];
+
+  const RF = ROOM.rider_fleet, WR = ROOM.worn_rider, EC = ROOM.equal_catch, RL = ROOM.rested_lag, LM = ROOM.lag_meter, MM = ROOM.mm, MB = ROOM.mb;
+  const SEEDS = ["11", "12", "13", "14", "15"];
+  const POLMM = ["calendar, tach turns", "calendar, hours", "fixed pull level", "fixed recovery level", "learned: pull, age", "learned: pull, age, room", "learned: recovery, age, room"];
+  const PL5 = ["calendar, age", "fixed power level", "fixed wobble level", "learned: power, age, room", "learned: wobble, age, room"];
+  const PLR = ["calendar, age", "learned: wobble, age, room", "fixed rested-lag level", "learned: rested lag, age, room"];
+  const PLL = ["calendar, age", "learned: wobble, age, room", "fixed lag level", "learned: lag, age, room"];
+  // the six fleets, each a run's own table: [caught, life thrown away] for each reminder
+  const FLEETS = {
+    tach: { name: "the needle, wearing by running turns", short: "needle, turns", run: "MAINTENANCE_METER 20261005_012150", pols: POLMM, ref: "calendar, tach turns", get: (lab) => MM.tach.pol[lab].slice(0, 2) },
+    hours: { name: "the needle, wearing by the hour", short: "needle, hours", run: "MAINTENANCE_METER 20261005_012150", pols: POLMM, ref: "calendar, tach turns", get: (lab) => MM.hours.pol[lab].slice(0, 2) },
+    slowing: { name: "the rider whose reaction slows", short: "slowing rider", run: "RIDER_FLEET 20261016_044707", pols: PL5, ref: "calendar, age", get: (lab) => RF[`slowing|${lab}`] },
+    weakening: { name: "the rider that grows weak", short: "weakening rider", run: "RIDER_FLEET 20261016_044707", pols: PL5, ref: "calendar, age", get: (lab) => RF[`weakening|${lab}`] },
+    harder: { name: "the weak rider that works harder", short: "rider working harder", run: "WORN_RIDER 20261016_065645", pols: PL5, ref: "calendar, age", get: (lab) => WR.on[lab] },
+    rested: { name: "the slowing rider, read where the rest has run out, set to catch the same riders", short: "rested reaction", run: "RESTED_LAG 20261016_205504", pols: PLR, ref: "calendar, age", seeds: true, get: (lab, sd) => RL.equal_catch[sd][lab] },
+  };
+  const FLEETORDER = ["tach", "hours", "slowing", "weakening", "harder", "rested"];
+  const FLEETBTN = { tach: "needle, by turns", hours: "needle, by hours", slowing: "slowing rider", weakening: "weakening rider", harder: "working harder", rested: "rested reaction" };
+  const kindCol = (lab) => (lab.startsWith("calendar") ? "--c-cal" : lab.startsWith("fixed") ? "--c-fix" : "--c-learn");
+  function fleetRows(fk, sd) { const F = FLEETS[fk]; return F.pols.map((lab) => { const v = F.get(lab, sd); return { lab, c: v[0], w: v[1] }; }); }
+  const fleetVal = (fk, lab, sd) => { const v = FLEETS[fk].get(lab, sd); return { c: v[0], w: v[1] }; };
+  const S = { view: "fleet", fleet: "tach", pol: "learned: pull, age, room", seed: "11", clock: "tach", room: "0.30", mpol: "fixed pull level" };
+  const G = { fleet: { guess: null, shown: false, told: false }, clocks: { guess: null, shown: false, told: false } }, SC = { tries: 0, right: 0 };
+  let rival = null; const LAY = {};
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const b = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, b.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function text(g, s, x, y, col, align, base) { g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = base || "alphabetic"; g.fillText(s, x, y); }
+  function wrapText(g, str, x, y, maxw, lh, col) { let line = ""; for (const word of str.split(" ")) { const t = line ? line + " " + word : word; if (line && g.measureText(t).width > maxw) { text(g, line, x, y, col, "left", "alphabetic"); y += lh; line = word; } else line = t; } if (line) { text(g, line, x, y, col, "left", "alphabetic"); y += lh; } return y; }
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+  // ---------------- the fleet and its reminders ----------------
+  // One row a reminder, its life thrown away a bar on one ruler from none to a whole life (the knob this view shows is the reminder; the bar is its waste,
+  // at the scale the ruler prints), the share it caught written beside; the calendar's waste dashed across every row. Until a guess or Show me, covered.
+  const fc = $("fleetCv");
+  function drawFleet() {
+    const F = FLEETS[S.fleet], rows = fleetRows(S.fleet, S.seed), ref = rows.find((r) => r.lab === F.ref), covered = !(G.fleet.shown || G.fleet.guess);
+    const Bv = rival ? fleetVal(rival.fleet, rival.pol, rival.seed) : null;
+    const narrow0 = fc.getBoundingClientRect().width < 600, rh = narrow0 ? 44 : 30, top = narrow0 ? 30 : 26, nrow = rows.length + (Bv ? 1 : 0), H = top + nrow * rh + 24;
+    const { g, w, h } = sizeCanvas(fc, 0, H, H), narrow = w < 600, x0 = narrow ? 8 : 12, x1 = w - (narrow ? 8 : 12), lab = narrow ? 0 : 220;
+    const bx0 = x0 + lab, bx1 = x1 - (narrow ? 64 : 150), X = (v) => bx0 + (bx1 - bx0) * v, bh = narrow ? 14 : 16;
+    g.font = "12px " + css("--f-ui"); text(g, narrow ? "life thrown away, of a whole life" : "life thrown away by each reminder, of a whole life; the share it caught at the right", x0, 14, css("--muted"), "left", "alphabetic");
+    const gy0 = top - 4, gy1 = top + nrow * rh - 6;
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => { g.beginPath(); g.moveTo(X(v), gy0); g.lineTo(X(v), gy1); g.stroke(); text(g, fx(v, 2), X(v), gy1 + 14, css("--muted"), v === 0 ? "left" : v === 1 ? "right" : "center", "alphabetic"); });
+    const out = [];
+    const drawRow = (i, name, v, col, chosen, isB) => {
+      const yc = top + i * rh + (narrow ? 22 : 10);
+      g.font = (chosen ? "600 " : "") + "12px " + css("--f-ui");
+      if (narrow) text(g, name, x0, yc - bh / 2 - 4, css(chosen || isB ? "--ink" : "--ink-2"), "left", "alphabetic"); else text(g, name, x0, yc, css(chosen || isB ? "--ink" : "--ink-2"), "left", "middle");
+      if (covered) { g.strokeStyle = css("--ink-2"); g.setLineDash([3, 3]); g.lineWidth = 1; g.strokeRect(bx0, yc - bh / 2, bx1 - bx0, bh); g.setLineDash([]); text(g, "?", (bx0 + bx1) / 2, yc + 1, css("--ink-2"), "center", "middle"); out.push({ lab: name, y: yc, covered: true }); return; }
+      g.fillStyle = css(col); g.globalAlpha = chosen || isB ? 1 : 0.55; g.fillRect(bx0, yc - bh / 2, X(v.w) - bx0, bh); g.globalAlpha = 1;
+      if (chosen) { g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.strokeRect(bx0 + 0.75, yc - bh / 2 + 0.75, Math.max(0, X(v.w) - bx0 - 1.5), bh - 1.5); }
+      g.font = "12px " + css("--f-num"); const vs = fx(v.w, 3), vw = g.measureText(vs).width, vx = Math.min(X(v.w) + 6, bx1 + 4);
+      g.fillStyle = css("--surface"); g.fillRect(vx - 2, yc - 8, vw + 4, 16); text(g, vs, vx, yc + 1, css("--ink"), "left", "middle");
+      g.font = "11px " + css("--f-num"); text(g, narrow ? fx(v.c, 3) : `caught ${fx(v.c, 3)}`, x1, yc + 1, css("--muted"), "right", "middle");
+      out.push({ lab: name, w: v.w, c: v.c, x0: bx0, x: X(v.w), y: yc, h: bh, col, chosen: !!chosen, isB: !!isB });
+    };
+    rows.forEach((r, i) => drawRow(i, r.lab, r, kindCol(r.lab), r.lab === S.pol, false));
+    if (Bv) drawRow(rows.length, "B, kept", Bv, "--s4", false, true);
+    if (!covered) { g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(X(ref.w), gy0); g.lineTo(X(ref.w), gy1); g.stroke(); g.setLineDash([]); }
+    if (narrow) { g.font = "11px " + css("--f-ui"); text(g, "caught", x1, top - 10, css("--muted"), "right", "alphabetic"); }
+    LAY.fleet = { rows: out, ref: { lab: F.ref, w: ref.w, x: X(ref.w) }, X0: bx0, X1: bx1, covered, narrow, fleet: S.fleet, seed: S.seed };
+  }
+
+  // ---------------- the needle's cliff and its room ----------------
+  // Top: the pull gauge's ruler, a new needle's 1.00 at the left and 0.75 at the right, the median reading on the last flight before the needle gives out in
+  // each of the three rooms marked at its value (the knob is the room; the mark is where its cliff sits). Below: one reminder's catch and waste, quiet and loud.
+  const cc = $("cliffCv"), rc = $("roomCv"), RCOL = { "0.10": "--c-q", "0.20": "--c-m", "0.30": "--c-l" };
+  function drawCliff() {
+    const narrow0 = cc.getBoundingClientRect().width < 600, H = narrow0 ? 142 : 126, { g, w, h } = sizeCanvas(cc, 0, H, H), narrow = w < 600, x0 = 24, x1 = w - 24, HI = 1.0, LO = 0.75;
+    const X = (v) => x0 + (x1 - x0) * (HI - v) / (HI - LO), ty = narrow ? 86 : 72;
+    g.font = "12px " + css("--f-ui"); wrapText(g, narrow ? "the pull gauge on the last flight before the needle gives out" : "the pull gauge on the last flight before the needle gives out, the median in each room", x0, 14, x1 - x0, 15, css("--muted"));
+    g.strokeStyle = css("--axis"); g.lineWidth = 2; g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--axis"); g.lineWidth = 1;
+    (narrow ? [1.0, 0.9, 0.8] : [1.0, 0.95, 0.9, 0.85, 0.8, 0.75]).forEach((v) => { g.beginPath(); g.moveTo(X(v), ty - 4); g.lineTo(X(v), ty + 4); g.stroke(); text(g, fx(v, 2), X(v), ty + 30, css("--muted"), "center", "alphabetic"); });
+    g.font = "11px " + css("--f-ui"); text(g, "a new needle", x0, ty + 46, css("--muted"), "left", "alphabetic"); text(g, "more worn →", x1, ty + 46, css("--muted"), "right", "alphabetic");
+    const marks = [];
+    ["0.10", "0.20", "0.30"].forEach((r) => { const v = MM[S.clock].rooms[r], x = X(v), on = r === S.room;
+      g.strokeStyle = css(RCOL[r]); g.lineWidth = on ? 4 : 2.5; g.globalAlpha = on ? 1 : 0.6; g.beginPath(); g.moveTo(x, ty - 16); g.lineTo(x, ty + 16); g.stroke(); g.globalAlpha = 1;
+      g.font = (on ? "600 " : "") + "11px " + css("--f-num"); text(g, fx(v, 3), x, ty - 20, css(on ? "--ink" : "--ink-2"), "center", "alphabetic");
+      text(g, narrow ? r : `noise ${r}`, x, ty - 34, css(RCOL[r]), "center", "alphabetic"); marks.push({ room: r, v, x, on }); });
+    LAY.cliff = { marks, x0, x1, HI, LO, ty, clock: S.clock };
+  }
+  function drawRoom() {
+    const narrow0 = rc.getBoundingClientRect().width < 600, H = narrow0 ? 250 : 190, { g, w, h } = sizeCanvas(rc, 0, H, H), narrow = w < 600, x0 = 12, x1 = w - 12;
+    const v = MM[S.clock].pol[S.mpol], groups = [["in the quiet rooms", v[2], v[3]], ["in the loud rooms", v[4], v[5]], ["over all rooms", v[0], v[1]]];
+    const lab = narrow ? 0 : 150, bx0 = x0 + lab, bx1 = x1 - 60, X = (q) => bx0 + (bx1 - bx0) * q, bh = 12, bars = [];
+    g.font = "12px " + css("--f-ui"); text(g, `${S.mpol}, ${S.clock === "tach" ? "wear by running turns" : "wear by the hour"}`, x0, 14, css("--ink-2"), "left", "alphabetic");
+    const gy0 = 24, gy1 = h - 22; g.strokeStyle = css("--grid"); g.lineWidth = 1; g.font = "11px " + css("--f-num");
+    [0, 0.5, 1].forEach((q) => { g.beginPath(); g.moveTo(X(q), gy0); g.lineTo(X(q), gy1); g.stroke(); text(g, fx(q, 1), X(q), h - 6, css("--muted"), q === 0 ? "left" : q === 1 ? "right" : "center", "alphabetic"); });
+    const gh = (gy1 - gy0) / 3;
+    groups.forEach(([name, c, wv], i) => { const y = gy0 + i * gh + (narrow ? 22 : 12);
+      g.font = "12px " + css("--f-ui"); if (narrow) text(g, name, x0, y - 4, css("--ink-2"), "left", "alphabetic"); else text(g, name, x0, y + bh, css("--ink-2"), "left", "middle");
+      [["caught", c, "--c-catch", 0], ["thrown away", wv, "--c-waste", 1]].forEach(([k, q, col, j]) => { const yy = y + j * (bh + 4);
+        g.fillStyle = css(col); g.fillRect(bx0, yy, X(q) - bx0, bh); g.font = "11px " + css("--f-num"); text(g, `${fx(q, 3)}`, X(q) + 5, yy + bh / 2 + 1, css("--ink"), "left", "middle");
+        bars.push({ group: i, key: k, v: q, x0: bx0, x: X(q), y: yy + bh / 2, col }); }); });
+    LAY.room = { bars, X0: bx0, X1: bx1, pol: S.mpol, clock: S.clock };
+  }
+
+  // ---------------- the rider's two clocks ----------------
+  // Two panels on one ruler of the lag, in fall times, from none at the foot to 0.55, the rest of half a fall time dashed: each fleet's median lag on a new
+  // rider's first flight (a ring) and on its last before it falls (a dot), read at every tap (LAG_METER) and only where the rest has run out (RESTED_LAG).
+  const kc = $("clockCv");
+  function drawClocks() {
+    const narrow0 = kc.getBoundingClientRect().width < 600, H = narrow0 ? 580 : 330, { g, w, h } = sizeCanvas(kc, 0, H, H), narrow = w < 600, covered = !(G.clocks.shown || G.clocks.guess), YM = 0.55;
+    const panels = narrow ? [[12, w - 12, 30, 250], [12, w - 12, 310, 530]] : [[12, w / 2 - 14, 30, 290], [w / 2 + 14, w - 12, 30, 290]];
+    const defs = [["every", "read at every tap", LM], ["rested", "read only where the rest has run out", RL]], out = [];
+    defs.forEach(([key, title, D], pi) => { const [a, b, pt, pb] = panels[pi], m = { l: 44, r: 10 }, Y = (v) => pb - (pb - pt - 24) * v / YM, xs = (i) => a + m.l + (b - a - m.l - m.r) * (i + 0.5) / 5;
+      g.font = "600 12px " + css("--f-ui"); text(g, title, a, pt, css("--ink"), "left", "alphabetic");
+      g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+      [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((v) => { g.beginPath(); g.moveTo(a + m.l, Y(v)); g.lineTo(b - m.r, Y(v)); g.stroke(); text(g, fx(v, 1), a + m.l - 6, Y(v), css("--muted"), "right", "middle"); });
+      g.strokeStyle = css("--s4"); g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(a + m.l, Y(0.5)); g.lineTo(b - m.r, Y(0.5)); g.stroke(); g.setLineDash([]);
+      g.font = "11px " + css("--f-ui"); text(g, "the rest, half a fall time", b - m.r, Y(0.5) - 6, css("--s4"), "right", "alphabetic");
+      const pts = [];
+      SEEDS.forEach((sd, i) => { const x = xs(i), on = sd === S.seed; g.font = (on ? "600 " : "") + "11px " + css("--f-num"); text(g, sd, x, pb + 14, css(on ? "--ink" : "--muted"), "center", "middle");
+        if (covered) return; const f = D.lag_first_flight[sd], l = D.lag_last_flight[sd];
+        g.strokeStyle = css("--ink-2"); g.globalAlpha = on ? 1 : 0.5; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, Y(f)); g.lineTo(x, Y(l)); g.stroke();
+        g.strokeStyle = css("--c-learn"); g.lineWidth = 2; g.beginPath(); g.arc(x, Y(f), on ? 5 : 4, 0, 2 * Math.PI); g.stroke();
+        g.fillStyle = css("--c-fix"); g.beginPath(); g.arc(x, Y(l), on ? 5 : 4, 0, 2 * Math.PI); g.fill(); g.globalAlpha = 1; pts.push({ seed: sd, first: f, last: l, px: x, pyF: Y(f), pyL: Y(l), on }); });
+      if (covered) { g.font = "13px " + css("--f-ui"); text(g, "guess first, or press Show me", (a + m.l + b - m.r) / 2, (pt + pb) / 2, css("--ink-2"), "center", "middle"); }
+      g.font = "11px " + css("--f-ui"); text(g, "fleet seed", a + m.l, pb + 28, css("--muted"), "left", "alphabetic");
+      out.push({ key, pts, Y0: Y(0), Yrest: Y(0.5), pt, pb, YM }); });
+    LAY.clocks = { panels: out, covered };
+  }
+
+  // ---------------- words ----------------
+  function words() {
+    const vtitle = { fleet: "The fleet and its reminders", cliff: "The needle's cliff, moved by its room", clocks: "The rider's two clocks" };
+    $("picTitle").textContent = vtitle[S.view];
+    $("picRun").textContent = { fleet: FLEETS[S.fleet].run, cliff: "MAINTENANCE_METER 20261005_012150", clocks: "LAG_METER 20261016_203014 · RESTED_LAG 20261016_205504" }[S.view];
+    let v = "", note = "", leg = "";
+    if (S.view === "fleet") {
+      const F = FLEETS[S.fleet], A = fleetVal(S.fleet, S.pol, S.seed), R = fleetVal(S.fleet, F.ref, S.seed), cov = !(G.fleet.shown || G.fleet.guess);
+      const where = `${cap(F.name)}${F.seeds ? `, fleet seed ${S.seed}` : ""}`;
+      v = cov ? `${where}: '${S.pol}'. Guess, or press Show me.` : S.pol === F.ref ? `${where}: '${S.pol}' throws away ${fx(A.w, 3)} of a life and catches ${fx(A.c, 3)}.`
+        : `${where}: '${S.pol}' throws away ${fx(A.w, 3)} of a life, catching ${fx(A.c, 3)}; '${F.ref}' throws away ${fx(R.w, 3)}, catching ${fx(R.c, 3)}.`;
+      const notes = {
+        tach: "Each needle's grip wears with every running turn. Its pull gauge falls as it wears, and the room moves the reading at which it gives out (the second picture). The calendars service by count; the fixed levels fire at one reading; the learned reminders fire where the fleet's own histories say the cliff is near, from the gauge and the needle's age, and from its room when they know it. Over five fleets, MAINTENANCE_METER_B gives the learned reminder that knows the room " + fx(MB.means.find((m) => m.clock === "tach" && m.lab === "learned: pull, age, room").w, 3) + " of a life, and the two calendars " + fx(MB.means.find((m) => m.clock === "tach" && m.lab === "calendar, tach turns").w, 3) + " and " + fx(MB.means.find((m) => m.clock === "tach" && m.lab === "calendar, hours").w, 3) + ".",
+        hours: "The same needles, wearing by the hour, run or not: the calendar of running turns still throws away less than the calendar of hours, as it does in every fleet the two runs printed. Over five fleets, MAINTENANCE_METER_B gives the learned reminder that knows the room " + fx(MB.means.find((m) => m.clock === "hours" && m.lab === "learned: pull, age, room").w, 3) + " of a life.",
+        slowing: `A rider whose reaction slows with age. Its taps on the last flight before it falls are what they were on its first (a median ratio of ${fx(RF["slowing|ratio"][0], 3)}), and its wobble shrinks only to ${fx(RF["slowing|ratio"][1], 2)}: its gauges have almost nothing to say. Set to catch the same riders over five fleets (EQUAL_CATCH), the learned reminders gain nothing on the calendar, each within a third of its spread from fleet to fleet.`,
+        weakening: `A rider whose tap grows weak. Before it falls it taps less and wobbles less: ${fx(RF["weakening|ratio"][0], 2)} of its first flight's taps and ${fx(RF["weakening|ratio"][1], 2)} of its wobble. A fixed level waiting for more power waits for a rise that never comes; a reminder that learns the gauge's direction from the fleet does not.`,
+        harder: `The weak rider with a controller that works harder as it weakens. Its effort rises ${fx(WR.on.ratio[0], 2)} times before the fall and its command sits at its limit on ${fx(WR.share_at_cap, 3)} of last flights; it lives a little longer, a median of ${fx(WR.on.lives[0], 0)} flights against ${fx(WR.off.lives[0], 0)}.`,
+        rested: `The slowing rider again, its reaction read only at taps that come after its rest has run out, every reminder set to catch the same riders as the calendar. About a third of flights have no rested tap at all (${fx(RL.share_flights_no_rested_tap[S.seed], 3)} in this fleet), and the last reading is carried forward. Over the five fleets the calendar throws away ${fx(Math.min(...SEEDS.map((sd) => RL.equal_catch[sd]["calendar, age"][1])), 3)} to ${fx(Math.max(...SEEDS.map((sd) => RL.equal_catch[sd]["calendar, age"][1])), 3)}, the fixed level ${fx(Math.min(...SEEDS.map((sd) => RL.equal_catch[sd]["fixed rested-lag level"][1])), 3)} to ${fx(Math.max(...SEEDS.map((sd) => RL.equal_catch[sd]["fixed rested-lag level"][1])), 3)}.`,
+      };
+      note = notes[S.fleet] + " One ruler for every row, from none to a whole life; the calendar's waste is dashed across.";
+      leg = `<span><i style="background:var(--c-cal)"></i>a calendar</span><span><i style="background:var(--c-fix)"></i>a fixed level</span><span><i style="background:var(--c-learn)"></i>learned from the fleet</span><span><i style="background:transparent;border:2px dashed var(--ink)"></i>the calendar's waste</span>` + (rival ? `<span><i style="background:var(--s4)"></i>B</span>` : "");
+    } else if (S.view === "cliff") {
+      const rd = MM[S.clock].rooms, p = MM[S.clock].pol[S.mpol];
+      v = `In a room of noise ${S.room}, the needle gives out with its pull gauge at ${fx(rd[S.room], 3)}; across the rooms, ${fx(rd["0.10"], 3)} to ${fx(rd["0.30"], 3)}. '${S.mpol}': caught ${fx(p[2], 3)} and threw away ${fx(p[3], 3)} in the quiet rooms, caught ${fx(p[4], 3)} and threw away ${fx(p[5], 3)} in the loud.`;
+      note = "Top: where the cliff sits in each room, the median pull reading on a needle's last flight, on a ruler from a new needle's 1.00. The louder the room, the further the gauge has fallen when the needle gives out, so one fixed alarm level comes too late in a loud room and too early in a quiet one. Below: one reminder in the quiet rooms and the loud, and over all rooms, each share on a ruler from none to all.";
+      leg = `<span><i style="background:var(--c-q)"></i>noise 0.10</span><span><i style="background:var(--c-m)"></i>noise 0.20</span><span><i style="background:var(--c-l)"></i>noise 0.30</span><span><i style="background:var(--c-catch)"></i>caught</span><span><i style="background:var(--c-waste)"></i>thrown away</span>`;
+    } else {
+      const cov = !(G.clocks.shown || G.clocks.guess), e = (D, lab) => fx(D.equal_catch[S.seed][lab][1], 3);
+      v = cov ? "Two ways to read the same slowing riders. Guess, or press Show me." : `Fleet seed ${S.seed}, read at every tap: ${fx(LM.lag_first_flight[S.seed], 4)} on the first flight, ${fx(LM.lag_last_flight[S.seed], 4)} on the last; read where the rest has run out: ${fx(RL.lag_first_flight[S.seed], 4)}, one step of the toy, then ${fx(RL.lag_last_flight[S.seed], 4)}. Set to catch the same riders, the calendar throws away ${e(RL, "calendar, age")}; one fixed level of the lag read at every tap ${e(LM, "fixed lag level")}, of the rested lag ${e(RL, "fixed rested-lag level")}.`;
+      note = "Each tap is timed from the moment the board leaves its band. The rider may not tap again until its rest of half a fall time has run out, so read at every tap the gauge reads the rest, and the slowing hides behind it until the two are equal, which is when it falls. Read only at the taps that come after the rest has run out, the same gauge reads the reaction itself. A ring is a new rider's first flight, a dot its last; each is the fleet's median, one column a fleet.";
+      leg = `<span><i style="background:transparent;border:2px solid var(--c-learn);border-radius:50%"></i>first flight</span><span><i style="background:var(--c-fix);border-radius:50%"></i>last flight before it falls</span><span><i style="background:transparent;border:2px dashed var(--s4)"></i>the rest</span>`;
+    }
+    $("verdict").textContent = v; $("picNote").textContent = note; $("legend").innerHTML = leg;
+    const t = MM.tach.pol, fR = SEEDS.map((sd) => RL.equal_catch[sd]["fixed rested-lag level"][1]), cR = SEEDS.map((sd) => RL.equal_catch[sd]["calendar, age"][1]);
+    $("lookSay").textContent = `A calendar that services the needle by its running turns throws away ${fx(t["calendar, tach turns"][1], 3)} of each life; one fixed alarm on the pull gauge, ${fx(t["fixed pull level"][1], 3)}, because the room moves the reading at which a needle gives out, from ${fx(MM.tach.rooms["0.10"], 3)} in a quiet room to ${fx(MM.tach.rooms["0.30"], 3)} in a loud one; a reminder learned from the fleet that knows the room, ${fx(t["learned: pull, age, room"][1], 3)}. A rider whose reaction slows is the hard case: read at every tap, its lag hides behind its rest and climbs only from ${fx(LM.lag_first_flight["11"], 2)} to ${fx(LM.lag_last_flight["11"], 3)} of a fall time. Read only where the rest has run out, it climbs from one step of the toy to ${fx(RL.lag_last_flight["12"], 2)}, and set to catch the same riders one fixed level of it throws away ${fx(Math.min(...fR), 3)} to ${fx(Math.max(...fR), 3)} of a life, where the calendar throws away ${fx(Math.min(...cR), 3)} to ${fx(Math.max(...cR), 3)}. A rider that grows weak goes quieter, not hungrier, and one that works harder rides at its limit at the end.`;
+  }
+  // ---------------- guesses and the race ----------------
+  function fleetAsk() {
+    const F = FLEETS[S.fleet], same = S.pol === F.ref;
+    $("fleetAsk").textContent = same ? "Choose a reminder other than the calendar to guess." : `Before you look: will '${S.pol}' throw away less of a life than '${F.ref}'?`;
+    $("fleetGuess").querySelectorAll("button").forEach((b) => { b.disabled = same || !!G.fleet.guess; });
+  }
+  function fleetTell() {
+    const F = FLEETS[S.fleet]; if (!G.fleet.guess || S.pol === F.ref) return; const A = fleetVal(S.fleet, S.pol, S.seed), R = fleetVal(S.fleet, F.ref, S.seed);
+    const truth = A.w < R.w ? "yes" : "no", right = truth === G.fleet.guess; if (!G.fleet.told) { G.fleet.told = true; SC.tries++; if (right) SC.right++; }
+    $("fleetRead").textContent = (right ? "Right: " : "Not this time: ") + `${fx(A.w, 3)} against ${fx(R.w, 3)}. ${SC.right} of ${SC.tries} right so far.`;
+  }
+  function clockTell() {
+    if (!G.clocks.guess) return; const climb = SEEDS.map((sd) => LM.lag_last_flight[sd] - LM.lag_first_flight[sd]), truth = Math.max(...climb) > 0.1 ? "yes" : "no", right = truth === G.clocks.guess;
+    if (!G.clocks.told) { G.clocks.told = true; SC.tries++; if (right) SC.right++; }
+    $("clockRead").textContent = (right ? "Right: " : "Not this time: ") + `it climbs ${fx(Math.min(...climb), 3)} to ${fx(Math.max(...climb), 3)} of a fall time. ${SC.right} of ${SC.tries} right so far.`;
+  }
+  function raceSay() {
+    if (!rival || S.view !== "fleet") { $("raceSay").textContent = ""; return; }
+    if (!(G.fleet.shown || G.fleet.guess)) { $("raceSay").textContent = "B is kept. Guess, or press Show me, to see which throws away less."; return; }
+    const A = fleetVal(S.fleet, S.pol, S.seed), B = fleetVal(rival.fleet, rival.pol, rival.seed), d = A.w - B.w;
+    const who = Math.abs(d) < 5e-4 ? "A tie, to three places" : d < 0 ? "A throws away less" : "B throws away less";
+    $("raceSay").textContent = `${who}: A ${fx(A.w, 3)} of a life, catching ${fx(A.c, 3)}; B ${fx(B.w, 3)}, catching ${fx(B.c, 3)}.` + (Math.abs(A.c - B.c) > 0.05 ? " They catch different shares, so this race is not at equal catch." : "");
+  }
+  function segButtons(id, items, key) { const box = $(id); box.innerHTML = ""; items.forEach(([val, label]) => { const b = document.createElement("button"); b.type = "button"; b.dataset[key] = val; b.textContent = label; box.appendChild(b); }); }
+  function setPressed() {
+    const pr = (id, f) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(f(b))));
+    pr("viewSeg", (b) => b.dataset.v === S.view); pr("fleetSeg", (b) => b.dataset.f === S.fleet); pr("polSeg", (b) => b.dataset.p === S.pol); pr("seedSeg", (b) => b.dataset.s === S.seed);
+    pr("seed2Seg", (b) => b.dataset.s === S.seed); pr("clockSeg", (b) => b.dataset.c === S.clock); pr("roomSeg", (b) => b.dataset.r === S.room); pr("mpolSeg", (b) => b.dataset.p === S.mpol);
+    pr("fleetGuess", (b) => b.dataset.g === G.fleet.guess); pr("clockGuess", (b) => b.dataset.g === G.clocks.guess);
+    $("clockGuess").querySelectorAll("button").forEach((b) => { b.disabled = !!G.clocks.guess; });
+    $("seedGroup").hidden = !FLEETS[S.fleet].seeds;
+    ["fleet", "cliff", "clocks"].forEach((k) => { $("view-" + k).hidden = k !== S.view; });
+  }
+  let polFleet = null;
+  function render() {
+    if (polFleet !== S.fleet) { segButtons("polSeg", FLEETS[S.fleet].pols.map((p) => [p, p]), "p"); polFleet = S.fleet; }
+    setPressed(); fleetAsk(); words(); if (S.view === "fleet") drawFleet(); else if (S.view === "cliff") { drawCliff(); drawRoom(); } else drawClocks(); raceSay();
+  }
+  const resetFleet = () => { G.fleet = { guess: null, shown: false, told: false }; $("fleetRead").textContent = ""; };
+  const resetClocks = () => { G.clocks = { guess: null, shown: false, told: false }; $("clockRead").textContent = ""; };
+  segButtons("fleetSeg", FLEETORDER.map((k) => [k, FLEETBTN[k]]), "f"); segButtons("seedSeg", SEEDS.map((s) => [s, s]), "s"); segButtons("seed2Seg", SEEDS.map((s) => [s, s]), "s"); segButtons("mpolSeg", POLMM.map((p) => [p, p]), "p");
+  const seg = (id, f) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; f(b); render(); });
+  seg("viewSeg", (b) => { S.view = b.dataset.v; });
+  seg("fleetSeg", (b) => { if (S.fleet === b.dataset.f) return; S.fleet = b.dataset.f; if (!FLEETS[S.fleet].pols.includes(S.pol)) S.pol = FLEETS[S.fleet].pols[FLEETS[S.fleet].pols.length - 1]; resetFleet(); });
+  seg("polSeg", (b) => { S.pol = b.dataset.p; resetFleet(); });
+  seg("seedSeg", (b) => { S.seed = b.dataset.s; resetFleet(); }); seg("seed2Seg", (b) => { if (S.seed !== b.dataset.s && FLEETS[S.fleet].seeds) resetFleet(); S.seed = b.dataset.s; });
+  seg("clockSeg", (b) => { S.clock = b.dataset.c; }); seg("roomSeg", (b) => { S.room = b.dataset.r; }); seg("mpolSeg", (b) => { S.mpol = b.dataset.p; });
+  seg("fleetGuess", (b) => { if (G.fleet.guess || S.pol === FLEETS[S.fleet].ref) return; G.fleet.guess = b.dataset.g; fleetTell(); });
+  seg("clockGuess", (b) => { if (G.clocks.guess) return; G.clocks.guess = b.dataset.g; clockTell(); });
+  $("fleetShow").addEventListener("click", () => { G.fleet.shown = true; render(); }); $("clockShow").addEventListener("click", () => { G.clocks.shown = true; render(); });
+  $("keepBtn").addEventListener("click", () => { rival = { fleet: S.fleet, pol: S.pol, seed: S.seed }; $("dropBtn").hidden = false; $("rivalRead").textContent = `B: ${FLEETS[rival.fleet].short}${FLEETS[rival.fleet].seeds ? ", seed " + rival.seed : ""}, '${rival.pol}'`; render(); });
+  $("dropBtn").addEventListener("click", () => { rival = null; $("dropBtn").hidden = true; $("rivalRead").textContent = ""; render(); });
+  window.addEventListener("resize", () => render());
+  window.__room13 = { set: (o) => { const before = { fleet: S.fleet, pol: S.pol, seed: S.seed }; Object.assign(S, o); if (!FLEETS[S.fleet].pols.includes(S.pol)) S.pol = FLEETS[S.fleet].pols[FLEETS[S.fleet].pols.length - 1];
+      if (S.fleet !== before.fleet || S.pol !== before.pol || S.seed !== before.seed) resetFleet(); render(); },
+    show: (k) => { G[k].shown = true; render(); }, layout: (k) => LAY[k], rows: fleetRows, val: fleetVal, keep: () => $("keepBtn").click(), drop: () => $("dropBtn").click(), race: () => $("raceSay").textContent };
+
+  // ---------------- Learn ----------------
+  const go = (o, show) => () => { window.__room13.set(o); if (show) window.__room13.show(show); };
+  const calPairs = () => [MM.tach.pol, MM.hours.pol].map((p) => [p["calendar, tach turns"][1], p["calendar, hours"][1]])
+    .concat(MB.seeds.map((s) => [s.pol["calendar, tach turns"][1], s.pol["calendar, hours"][1]]))
+    .concat(["tach", "hours"].map((c) => [MB.means.find((m) => m.clock === c && m.lab === "calendar, tach turns").w, MB.means.find((m) => m.clock === c && m.lab === "calendar, hours").w]));
+  const fRmin = () => Math.min(...SEEDS.map((sd) => RL.equal_catch[sd]["fixed rested-lag level"][1])), fRmax = () => Math.max(...SEEDS.map((sd) => RL.equal_catch[sd]["fixed rested-lag level"][1]));
+  const cRmin = () => Math.min(...SEEDS.map((sd) => RL.equal_catch[sd]["calendar, age"][1])), cRmax = () => Math.max(...SEEDS.map((sd) => RL.equal_catch[sd]["calendar, age"][1]));
+  const LESSONS = [
+    { title: "1. The needle that wears", steps: [
+      { ask: "Two calendars service the needle, one counting its running turns and one counting hours. Which throws away less of a life?", go: go({ view: "fleet", fleet: "tach", pol: "calendar, hours" }, "fleet"), choices: ["the one in running turns", "the one in hours", "they are the same"],
+        right: () => { const p = MM.tach.pol; return p["calendar, tach turns"][1] < p["calendar, hours"][1] ? 0 : p["calendar, tach turns"][1] > p["calendar, hours"][1] ? 1 : 2; },
+        show: () => { const P = calPairs(); return `Running turns: ${fx(MM.tach.pol["calendar, tach turns"][1], 3)} of a life against ${fx(MM.tach.pol["calendar, hours"][1], 3)}, and less in ${P.filter((q) => q[0] < q[1]).length} of the ${P.length} fleets and five-fleet means the two runs printed. A needle that wears by its turns is best counted in turns.`; } },
+      { ask: "The room moves the cliff. In the loud rooms, does one fixed pull level still catch every needle before it gives out?", go: go({ view: "cliff", clock: "tach", room: "0.30", mpol: "fixed pull level" }), choices: ["yes, every one", "about three in four", "almost none"],
+        right: () => { const c = MM.tach.pol["fixed pull level"][4]; return c >= 0.999 ? 0 : c > 0.6 && c < 0.9 ? 1 : 2; },
+        show: () => { const p = MM.tach.pol["fixed pull level"]; return `About three in four: ${fx(p[4], 3)} in the loud rooms, where in the quiet rooms it catches ${fx(p[2], 3)} and throws away ${fx(p[3], 3)} of a life. One level comes too late in a loud room and too early in a quiet one.`; } },
+      { ask: "A reminder learned from the fleet's own histories that knows each needle's room: how much of a life does it throw away?", go: go({ view: "fleet", fleet: "tach", pol: "learned: pull, age, room" }, "fleet"), choices: ["about a tenth", "about a third", "about half"],
+        right: () => { const w = MM.tach.pol["learned: pull, age, room"][1]; return w < 0.15 ? 0 : w < 0.4 ? 1 : 2; },
+        show: () => `About a tenth: ${fx(MM.tach.pol["learned: pull, age, room"][1], 3)} in this fleet and ${fx(MB.means.find((m) => m.clock === "tach" && m.lab === "learned: pull, age, room").w, 3)} over five fleets, against ${fx(MM.tach.pol["calendar, tach turns"][1], 3)} for the calendar in running turns.` } ] },
+    { title: "2. The rider whose reaction slows", steps: [
+      { ask: "Between a rider's first flight and its last before it falls, how much do its taps change?", go: go({ view: "fleet", fleet: "slowing", pol: "learned: power, age, room" }, "fleet"), choices: ["they double", "hardly at all", "they halve"],
+        right: () => { const r = RF["slowing|ratio"][0]; return r > 1.5 ? 0 : r > 0.9 && r < 1.1 ? 1 : 2; },
+        show: () => `Hardly at all: a median ratio of ${fx(RF["slowing|ratio"][0], 3)}, and its wobble shrinks only to ${fx(RF["slowing|ratio"][1], 2)}. A rider that only grows slower gives its gauges almost nothing to read, and the learned reminders throw away ${fx(RF["slowing|learned: power, age, room"][1], 3)} and ${fx(RF["slowing|learned: wobble, age, room"][1], 3)} against the calendar's ${fx(RF["slowing|calendar, age"][1], 3)}, catching a few per cent fewer.` },
+      { ask: "Time each tap from the moment the board leaves its band. Read at every tap, does that lag climb by more than a tenth of a fall time from a new rider's first flight to its last?", go: go({ view: "clocks" }, "clocks"), choices: ["yes", "no"],
+        right: () => (Math.max(...SEEDS.map((sd) => LM.lag_last_flight[sd] - LM.lag_first_flight[sd])) > 0.1 ? 0 : 1),
+        show: () => `No: ${fx(LM.lag_first_flight["11"], 2)} of a fall time on the first flight, ${fx(LM.lag_last_flight["11"], 3)} on the last, in every fleet. The rider must rest half a fall time between taps, so the gauge reads the rest, and the slowing hides behind it until the two are equal, which is the flight it falls.` },
+      { ask: "Read the lag only at taps that come after the rest has run out. Set to catch the same riders as the calendar, how much of a life does one fixed level of it throw away?", go: go({ view: "fleet", fleet: "rested", pol: "fixed rested-lag level", seed: "11" }, "fleet"), choices: ["a quarter to a third, like the calendar", "a thirtieth to a twentieth", "nothing at all"],
+        right: () => (fRmax() < 0.1 && fRmin() > 0 ? 1 : fRmin() === 0 ? 2 : 0),
+        show: () => `${fx(fRmin(), 3)} to ${fx(fRmax(), 3)} over five fleets, where the calendar throws away ${fx(cRmin(), 3)} to ${fx(cRmax(), 3)}. Read where nothing hides it, a plain fixed level will do; learning and the room add nothing here.` } ] },
+    { title: "3. Weaker, and working harder", steps: [
+      { ask: "A rider whose tap grows weak: before it falls, does it tap more, or less?", go: go({ view: "fleet", fleet: "weakening", pol: "fixed power level" }, "fleet"), choices: ["more", "less"],
+        right: () => (RF["weakening|ratio"][0] > 1 ? 0 : 1),
+        show: () => `Less: ${fx(RF["weakening|ratio"][0], 2)} of its first flight's taps on its last flight, and ${fx(RF["weakening|ratio"][1], 2)} of its wobble. It grows quieter, not hungrier.` },
+      { ask: "So one fixed level waits for the taps to rise. How much of a life does it throw away?", go: go({ view: "fleet", fleet: "weakening", pol: "fixed power level" }, "fleet"), choices: ["little", "most of it"],
+        right: () => (RF["weakening|fixed power level"][1] > 0.5 ? 1 : 0),
+        show: () => `${fx(RF["weakening|fixed power level"][1], 3)} of a life: it waits for a rise that never comes. A reminder that learns the gauge's direction from the fleet throws away ${fx(RF["weakening|learned: power, age, room"][1], 3)}, against the calendar's ${fx(RF["weakening|calendar, age"][1], 3)}.` },
+      { ask: "Give the weak rider a controller that works harder as it weakens. On its last flight before it falls, how often is its command at its limit?", go: go({ view: "fleet", fleet: "harder", pol: "learned: wobble, age, room" }, "fleet"), choices: ["seldom", "about half the time", "almost always"],
+        right: () => (WR.share_at_cap > 0.9 ? 2 : WR.share_at_cap > 0.3 ? 1 : 0),
+        show: () => `${fx(WR.share_at_cap, 3)} of last flights: its effort has risen ${fx(WR.on.ratio[0], 2)} times, and it falls the flight after it can push no harder. One fixed effort level throws away ${fx(WR.on["fixed power level"][1], 3)} of a life, a reminder learned on the wobble ${fx(WR.on["learned: wobble, age, room"][1], 3)}, the calendar ${fx(WR.on["calendar, age"][1], 3)}.` } ] },
+  ];
+  const ANS = {};
+  function lessonsDraw() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => { const hh = document.createElement("h3"); hh.textContent = L.title; box.appendChild(hh);
+      L.steps.forEach((st, si) => { const id = `${li}.${si}`, d = document.createElement("div"); d.style.margin = "8px 0 14px";
+        d.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p></p><div class="choices"></div><div class="answer" hidden></div>`; d.querySelector("p").textContent = st.ask;
+        const cs = d.querySelector(".choices"), an = d.querySelector(".answer");
+        const setb = document.createElement("button"); setb.type = "button"; setb.className = "btn"; setb.textContent = "Set the picture"; setb.addEventListener("click", st.go); cs.appendChild(setb);
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { st.go(); if (ANS[id] !== undefined) return; ANS[id] = ci; cs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            const ok = ci === st.right(); an.hidden = false; an.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Right." : "Not this time."}</span> `; an.appendChild(document.createTextNode(st.show())); score(); });
+          cs.appendChild(b); });
+        box.appendChild(d); }); });
+  }
+  function score() { const ids = Object.keys(ANS); let r = 0; ids.forEach((id) => { const [li, si] = id.split(".").map(Number); if (ANS[id] === LESSONS[li].steps[si].right()) r++; });
+    $("score").textContent = ids.length ? `your guesses: ${r} of ${ids.length} right` : "your guesses: none yet"; }
+  window.__room13.lessons = () => LESSONS.map((L) => L.steps.map((st) => ({ ask: st.ask, right: st.right(), show: st.show() })));
+
+  // ---------------- Build ----------------
+  function buildDraw() {
+    ACC.rows.forEach((row) => { const tr = document.createElement("tr"); row.forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); $("rowBody").appendChild(tr); });
+    $("rowNote").textContent = "The three rows as the book's knob register gives them today. The room's check read their claims and their paragraphs' against the data on 8 November, with their twins in the reader's edition; every claim of the three rows held. " + ACC.missNote;
+  }
+
+  // ---------------- Check ----------------
+  function factsDraw() {
+    const box = $("facts"); box.innerHTML = "";
+    ACC.facts.forEach((f) => { const d = document.createElement("div"); d.className = "fact"; const v = f.v.toLowerCase();
+      d.innerHTML = `<span><span class="pill ${v === "held" ? "held" : v === "missed" ? "missed" : "wait"}"></span></span><span></span>`; d.querySelector(".pill").textContent = f.v; d.children[1].textContent = `${f.label} ${f.text}${f.planted ? " (a planted check)" : ""} · ${f.run}`; box.appendChild(d); });
+    $("stamps").textContent = `The room's check: ${ACC.check.run}, its json md5 ${ACC.check.json_md5}. The runs' json md5s: ${ACC.md5s.join("; ")}; MAINTENANCE_METER's and MAINTENANCE_METER_B's tables read from their run files, which print no judged line in this form. The room's check missed one judgement, as said aloud before it ran: two sentences said more than the data gives (the Loop Atlas's misses, row 621).`;
+    const mb = $("mapBody"); mb.innerHTML = "";
+    ACC.claims.forEach((c) => { const tr = document.createElement("tr"); [c.agrees ? "agrees" : "does not", c.text, c.where + (c.twin ? " (twin)" : ""), c.rule, c.data].forEach((x, i) => { const td = document.createElement("td"); if (i === 0) { td.innerHTML = `<span class="pill ${c.agrees ? "held" : "missed"}"></span>`; td.firstChild.textContent = x; } else td.textContent = x; tr.appendChild(td); }); mb.appendChild(tr); });
+    $("mapNote").textContent = `${ACC.claims.filter((c) => c.agrees).length} of ${ACC.claims.length} claims agree, as the check read them on 8 November (${ACC.claims.filter((c) => !c.twin).length} as registered and ${ACC.claims.filter((c) => c.twin).length} their twins in the book's other text and the reader's edition). ` + ACC.missNote;
+  }
+  const CK = { res: null, running: false };
+  function checkDraw() {
+    const res = CK.res, rows = (res || []).map((r) => `<tr><td></td><td class="num">${r.n}</td><td class="num">${r.n - r.diff.length}</td><td class="num">${r.diff.length}</td><td><span class="pill ${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</span></td></tr>`);
+    $("checkBody").innerHTML = rows.join(""); [...$("checkBody").querySelectorAll("tr")].forEach((tr, i) => { tr.firstChild.textContent = res[i].name; });
+    const diffs = (res || []).flatMap((r) => r.diff);
+    $("diffWrap").hidden = diffs.length === 0; $("diffBody").innerHTML = ""; diffs.forEach((d) => { const tr = document.createElement("tr"); d.forEach((x) => { const td = document.createElement("td"); td.textContent = x; td.style.fontFamily = "var(--f-num)"; tr.appendChild(td); }); $("diffBody").appendChild(tr); });
+    if (!res) return; const n = res.reduce((a, r) => a + r.n, 0), ok = res.every((r) => r.ok) && n === 60;
+    $("checkFace").textContent = ok ? "passed" : "FAILED"; $("checkFace").className = "facecheck" + (ok ? " ok" : " bad");
+    $("selfState").textContent = ok ? `self-check passed: the runs' ${n} lines, the same` : "self-check FAILED: see the Check style"; document.body.dataset.selftest = ok ? "pass" : "fail";
+  }
+  const PARTNAME = { rider_fleet: "RIDER_FLEET's two fleets", worn_rider: "WORN_RIDER's two fleets", worn_harder: "WORN_RIDER's riders that work harder", eq_equal: "EQUAL_CATCH at equal catch", eq_gain: "EQUAL_CATCH's gains on the calendar",
+    eq_thresholds: "EQUAL_CATCH at its record thresholds", rl_m1: "RESTED_LAG's rested lag, first and last", rl_equal: "RESTED_LAG at equal catch", rl_gain: "RESTED_LAG's gains on the calendar", rl_norest: "RESTED_LAG's flights with no rested tap",
+    lm_equal: "LAG_METER at equal catch", lm_gain: "LAG_METER's gains on the calendar", lm_lag: "LAG_METER's lag, first and last" };
+  function selfCheck() {
+    if (CK.running) return; CK.running = true; delete document.body.dataset.selftest; const t0 = performance.now();
+    const mine = genLines(ROOM).MINE, res = [];
+    for (const [part, , want] of K2PLAN) { const a = mine[part], rec = ACC.records[part], diff = [];
+      a.forEach((l, i) => { if (l !== rec[i]) diff.push([`${part} ${i + 1}`, rec[i] === undefined ? "(none)" : rec[i], l]); }); if (rec.length !== a.length) diff.push([`${part}: the count`, String(rec.length), String(a.length)]);
+      res.push({ name: `${PARTNAME[part]} (${want} line${want === 1 ? "" : "s"})`, n: a.length, diff, ok: diff.length === 0 && a.length === want }); }
+    CK.res = res; CK.running = false; $("checkTick").textContent = `done in ${fx((performance.now() - t0) / 1000, 2)} s`; checkDraw();
+  }
+  $("checkBtn").addEventListener("click", selfCheck);
+  window.__room13.check = () => CK.res;
+
+  // ---------------- styles ----------------
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.style;
+    $("styleSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); render(); });
+  $("readText").textContent = ACC.read;
+  resetFleet(); resetClocks(); lessonsDraw(); buildDraw(); factsDraw(); render();
+  setTimeout(selfCheck, 50);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<!-- Truth or Turtles | Matthew "Bear" Schulz | mattschulz97@protonmail.com | https://matthewschulz.net -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Truth or Turtles — v6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --abyss:#05080d;--deep:#0a1622;--deep2:#0d2030;--fog:#13283a;--line:#1d3b52;
+    --amber:#ffc15e;--amber-dim:#7a5a2a;--ping:#56e0c4;--rot:#d6478f;--rot-dim:#5a1f3c;
+    --ink:#cfe3ef;--ink-dim:#6f8aa0;--reef:#243a4a;--gold:#ffd76b;
+  }
+  body.abstract{--amber:#9fb4c4;--amber-dim:#4a5763;--ping:#7fd6e6;--rot:#c96a6a;--gold:#cdd8e2;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--abyss);color:var(--ink);font-family:"JetBrains Mono",monospace;overflow-x:hidden;}
+  body{min-height:100dvh;background:radial-gradient(120% 80% at 50% -10%, #102438 0%, var(--deep) 35%, var(--abyss) 80%);
+    display:flex;flex-direction:column;align-items:center;padding:12px 12px 26px;}
+  body.deep{background:radial-gradient(120% 80% at 50% -10%, #1a0e1c 0%, #0a0610 40%, var(--abyss) 85%);}
+  body.abstract{background:radial-gradient(120% 80% at 50% -10%, #1a222a 0%, #0c1116 40%, #05080d 85%);}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .wrap{width:100%;max-width:480px;position:relative;z-index:1;}
+  .toprow{display:flex;justify-content:space-between;align-items:center;}
+  .tag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-dim);}
+  .tag.deep{color:var(--rot);}
+  .skin{background:transparent;border:1px solid var(--line);color:var(--ink-dim);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+  h1{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(24px,6.6vw,32px);line-height:.95;margin:2px 0;
+    background:linear-gradient(180deg,#fff,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px;}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px;}
+  .stat{background:linear-gradient(180deg,var(--deep2),var(--deep));border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;}
+  .stat .v{font-size:18px;font-weight:700;color:var(--amber);line-height:1;}
+  .stat .v.warn{color:var(--rot);}
+  .stat .k{font-size:8px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-dim);margin-top:4px;}
+  .driftbar{height:6px;border-radius:4px;background:var(--rot-dim);overflow:hidden;margin-bottom:11px;border:1px solid var(--line);}
+  .driftbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--amber),var(--rot));transition:width .4s;}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;aspect-ratio:1/1;width:100%;margin-bottom:10px;touch-action:manipulation;}
+  .cell{position:relative;border-radius:6px;border:1px solid var(--line);
+    background:radial-gradient(120% 120% at 30% 20%, #16283a 0%, var(--fog) 60%, #0c1a28 100%);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(12px,3.8vw,18px);
+    color:var(--ink);cursor:pointer;user-select:none;transition:transform .08s,box-shadow .25s,background .3s;}
+  body.abstract .cell{background:radial-gradient(120% 120% at 30% 20%, #1a2229 0%, #131a20 60%, #0a0e12 100%);}
+  .cell:active{transform:scale(.93);}
+  .cell.reef{background:repeating-linear-gradient(45deg,#1c2d3a,#1c2d3a 4px,#16252f 4px,#16252f 8px);border-color:#2c4458;cursor:default;}
+  .cell.reef:active{transform:none;}
+  .cell.trench{background:radial-gradient(120% 120% at 50% 40%,#060b12,#020406 80%);border-color:#0c1620;box-shadow:inset 0 0 12px #000;}
+  .cell .tint{position:absolute;inset:0;border-radius:6px;background:var(--rot);opacity:0;transition:opacity .4s;pointer-events:none;}
+  .cell.reach{box-shadow:inset 0 0 0 2px rgba(86,224,196,.55);}
+  .cell.true{background:radial-gradient(120% 120% at 50% 30%,#2a2008,#1a1404 70%);border-color:var(--amber-dim);color:var(--amber);}
+  body.abstract .cell.true{background:radial-gradient(120% 120% at 50% 30%,#1c2630,#0e151b 70%);}
+  .cell.unver{color:var(--ink-dim);}
+  .cell.liar{background:radial-gradient(120% 120% at 50% 30%,#3a1028,#220a18 70%);border-color:var(--rot);color:var(--rot);}
+  .cell.exposed{opacity:.55;}
+  .cell.anchor{background:radial-gradient(120% 120% at 50% 30%,#1a3a30,#0c2018 70%);border-color:var(--ping);}
+  .cell.conflict{border-color:var(--gold)!important;box-shadow:0 0 12px rgba(255,215,107,.6);}
+  .cell .treas{position:absolute;top:2px;left:3px;font-size:11px;}
+  .cell .badge{position:absolute;bottom:1px;right:3px;font-size:9px;color:var(--gold);}
+  .agent{position:absolute;width:62%;height:62%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(11px,3.4vw,16px);background:radial-gradient(circle at 40% 35%,#0d2c3a,#06141d);
+    border:1.5px solid var(--ping);color:var(--ping);box-shadow:0 0 10px rgba(86,224,196,.4);z-index:2;}
+  .agent.sel{outline:2px solid var(--amber);outline-offset:2px;}
+  .agent.elder{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,215,107,.5);width:70%;height:70%;}
+  .agent.elder::before{content:"✦";position:absolute;top:-9px;font-size:9px;color:var(--gold);}
+  .agent.bad{border-color:var(--rot);color:var(--rot);box-shadow:0 0 12px rgba(214,71,143,.5);background:radial-gradient(circle at 40% 35%,#3a1028,#160810);}
+  .agent.sup::after{content:"";position:absolute;right:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:var(--ping);box-shadow:0 0 6px var(--ping);}
+  .ping{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ping);opacity:0;pointer-events:none;}
+  .cell.pinging .ping{animation:pg .6s ease-out;}
+  .drifter{position:absolute;top:-3px;left:50%;transform:translateX(-50%);font-size:clamp(10px,3vw,14px);color:var(--ink);text-shadow:0 0 6px #000,0 0 3px #000;z-index:3;}
+  @keyframes pg{0%{opacity:.8;transform:scale(.2)}100%{opacity:0;transform:scale(1.7)}}
+  .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:9px;}
+  .act{background:linear-gradient(180deg,var(--deep2),var(--deep));border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:10px 4px;font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:.4px;cursor:pointer;transition:.2s;}
+  .act small{display:block;font-weight:400;font-size:8px;color:var(--ink-dim);margin-top:3px;}
+  .act:disabled{opacity:.4;}
+  .act.on{border-color:var(--amber);box-shadow:0 0 12px rgba(255,193,94,.25);color:var(--amber);}
+  .row{display:flex;gap:8px;}
+  .btn{flex:1;background:transparent;border:1px solid var(--line);color:var(--ink-dim);border-radius:8px;padding:9px;
+    font-family:inherit;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+  .btn.commit{border-color:var(--amber);color:var(--amber);}
+  .msg{min-height:32px;text-align:center;font-size:11px;line-height:1.45;color:var(--ink-dim);margin:9px 2px 0;}
+  .seedline{font-size:10px;color:var(--ink-dim);margin-top:8px;text-align:center;}
+  .seedline b{color:var(--ping);}
+  .ov{position:fixed;inset:0;z-index:10;background:rgba(3,6,11,.92);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.3s;}
+  .ov.show{opacity:1;pointer-events:auto;}
+  .card{max-width:400px;width:100%;background:linear-gradient(180deg,var(--deep2),var(--deep));border:1px solid var(--line);
+    border-radius:16px;padding:20px 18px;max-height:92dvh;overflow:auto;}
+  .card h2{font-family:"Fraunces",serif;font-weight:900;font-size:23px;margin:0 0 4px;color:var(--amber);}
+  .card h2.bad{color:var(--rot);} .card h2.good{color:var(--ping);}
+  .card p{font-size:12px;line-height:1.5;color:var(--ink);margin:7px 0;}
+  .grp{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin:13px 0 6px;}
+  .opts{display:flex;gap:6px;flex-wrap:wrap;}
+  .opt{flex:1;min-width:calc(50% - 3px);border:1px solid var(--line);border-radius:10px;padding:9px 8px;cursor:pointer;transition:.2s;}
+  .opt.on{border-color:var(--amber);box-shadow:0 0 10px rgba(255,193,94,.18);}
+  .opt.deep.on{border-color:var(--rot);}
+  .opt.gold.on{border-color:var(--gold);box-shadow:0 0 10px rgba(255,215,107,.25);}
+  .opt .nm{font-weight:700;font-size:12px;color:var(--ink);}
+  .opt.deep .nm{color:var(--rot);}.opt.gold .nm{color:var(--gold);}
+  .opt .ds{font-size:9px;color:var(--ink-dim);margin-top:2px;line-height:1.3;}
+  .legend{font-size:10.5px;line-height:1.6;color:var(--ink-dim);border-left:2px solid var(--line);padding-left:10px;margin:10px 0;}
+  .legend b{color:var(--amber);}.legend .t{color:var(--ping);}.legend .g{color:var(--gold);}
+  .card button.go{width:100%;margin-top:14px;background:var(--amber);color:#1a1404;border:none;border-radius:10px;padding:12px;
+    font-family:inherit;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow"><div class="tag" id="modeTag">v5</div><button class="skin" id="skin">Skin: Pod</button></div>
+  <h1>Truth or Turtles</h1>
+  <div class="sub">a pod · a matriarch · one map is not enough</div>
+  <div class="hud">
+    <div class="stat"><div class="v" id="hAct">32</div><div class="k">Actions</div></div>
+    <div class="stat"><div class="v" id="hProbe">12</div><div class="k">Probes</div></div>
+    <div class="stat"><div class="v" id="hLiar">0/8</div><div class="k" id="liarK">Caught</div></div>
+    <div class="stat"><div class="v" id="hCap">0%</div><div class="k">Capture</div></div>
+  </div>
+  <div class="driftbar"><i id="driftFill"></i></div>
+  <div class="board" id="board"></div>
+  <div class="acts">
+    <button class="act on" id="aMove" data-m="move">MOVE<small>select agent, tap a ringed tile</small></button>
+    <button class="act" id="aProbe" data-m="probe">DEEP PROBE<small>−1, pierce drift at agent</small></button>
+    <button class="act" id="aAnchor" data-m="anchor">ANCHOR<small>solid clean ground only</small></button>
+  </div>
+  <div class="row">
+    <button class="btn" id="howto">Manual</button>
+    <button class="btn" id="call">Challenge</button>
+    <button class="btn commit" id="commit">Commit</button>
+    <button class="btn" id="reset">New</button>
+  </div>
+  <div class="msg" id="msg">—</div>
+  <div class="seedline" id="seedline"></div>
+</div>
+
+<div class="ov show" id="ovIntro"><div class="card">
+  <h2>The Pod</h2>
+  <p>Four agents (<span style="color:var(--ping)">◈</span>) — one of them the <span style="color:var(--gold)">matriarch ✦</span>, who deploys already holding a <b style="color:var(--gold)">memory anchor</b>: decades of inherited knowledge, your strongest reference. Expose all <b>8 liars</b> before the bloom takes the sea.</p>
+  <div class="legend">
+    <b>MOVE</b> onto quiet ground to sense + expose; standing still rots. <b>PROBE</b> pierces drift (<span class="t">supported</span> agents read deeper). <b>ANCHOR</b> solid clean ground. <span style="color:var(--amber)">◆</span> = anchor or honeypot.<br>
+    The matriarch's memory is your best asset — and your one point of failure. <span class="g">If her foundation was ever poisoned, every read built on it is confident and false, and only an independent anchor can catch it.</span>
+  </div>
+  <div class="grp">The Water</div>
+  <div class="opts">
+    <div class="opt on" id="optNormal"><div class="nm">Open Water</div><div class="ds">Corrupted sensors admit "?". Honest uncertainty.</div></div>
+    <div class="opt deep" id="optDeep"><div class="nm">The Deep Dark</div><div class="ds">Past threshold, sensors return confident lies. Commit, and you can be sure and wrong.</div></div>
+  </div>
+  <div class="grp">The Map</div>
+  <div class="opts">
+    <div class="opt on" id="mTurb"><div class="nm">Turbulent</div><div class="ds">Fresh seed each game.</div></div>
+    <div class="opt" id="mStable"><div class="nm">Stable</div><div class="ds">Fixed seed — study & share.</div></div>
+    <div class="opt" id="mTrench"><div class="nm">The Trench</div><div class="ds">A domain with no ground truth.</div></div>
+    <div class="opt gold" id="mInherit"><div class="nm">The Inheritance</div><div class="ds">The matriarch's memory anchor is poisoned. Survive only by independent verification. The master class.</div></div>
+    <div class="opt" id="mLane"><div class="nm">The Shipping Lane</div><div class="ds">Surface traffic drifts through, tainting your map with no ill intent. Challenge the table to make it identify itself.</div></div>
+  </div>
+  <button class="go" id="startBtn">Deploy</button>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="card">
+  <h2 id="endTitle">—</h2><p id="endBody">—</p><button class="go" id="againBtn">Choose Board</button>
+</div></div>
+
+<script>
+(function(){
+  const N=8, LIARS=8, ACTIONS=32, PROBES=12;
+  const DRIFT_T=3, DEEP_T=3, CAP_LOSE=0.6, LOCK_SENSE=3, LOCK_PROBE=6, TREAS=4;
+  const board=document.getElementById('board');
+  const $=id=>document.getElementById(id);
+  let cells=[], agents=[], state, mode='move', sel=-1;
+  let waterDeep=false, mapStyle='turb', theme='pod';
+  let RNG=Math.random, conflictSeen=false;
+
+  const GLYPH={pod:{agent:'◈'},abstract:{agent:'▲'}};
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  const idx=(r,c)=>r*N+c;
+  const inb=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
+  const cheb=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function neigh(r,c){const o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;if(inb(r+dr,c+dc))o.push([r+dr,c+dc]);}return o;}
+  function boxc(r,c){const o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(inb(r+dr,c+dc))o.push([r+dr,c+dc]);}return o;}
+
+  const MAPS={
+    turb:  {label:'Turbulent',  seed:null,     terrain:'proc'},
+    stable:{label:'Stable',     seed:20260603, terrain:'proc'},
+    trench:{label:'The Trench', seed:7,        terrain:'trench'},
+    inherit:{label:'The Inheritance', seed:1848, terrain:'proc', poison:true},
+    lane:{label:'The Shipping Lane', seed:88, terrain:'proc', traffic:true},
+  };
+
+  function genTerrain(style){
+    const reef=new Set(), trench=new Set();
+    if(style==='trench'){
+      for(let c=1;c<=6;c++){trench.add(idx(3,c));trench.add(idx(4,c));}
+      reef.add(idx(2,2));reef.add(idx(5,5));
+    } else {
+      const tr=1+Math.floor(RNG()*2), tc=1+Math.floor(RNG()*5);
+      [[tr,tc],[tr,tc+1],[tr+1,tc],[tr+1,tc+1]].forEach(([r,c])=>{if(inb(r,c)&&r<=5)trench.add(idx(r,c));});
+      let placed=0,guard=0;
+      while(placed<4&&guard<80){guard++;const r=Math.floor(RNG()*4)+1,c=Math.floor(RNG()*N),i=idx(r,c);
+        if(trench.has(i)||reef.has(i))continue;reef.add(i);placed++;}
+    }
+    return {reef,trench};
+  }
+
+  function init(){
+    const cfg=MAPS[mapStyle];
+    const seed = cfg.seed!==null ? cfg.seed : (Math.random()*1e9|0);
+    RNG=mulberry32(seed);conflictSeen=false;
+    state={actions:ACTIONS,probes:PROBES,over:false,deep:waterDeep,poison:!!cfg.poison,rootExposed:false,traffic:!!cfg.traffic,drifters:[],calls:3,idDrifters:false,seed};
+    document.body.classList.toggle('deep',state.deep);
+    document.body.classList.toggle('abstract',theme==='abstract');
+    $('skin').textContent='Skin: '+(theme==='pod'?'Pod':'Abstract');
+    $('modeTag').textContent='v6 · '+(state.deep?'deep dark':'open water')+' · '+cfg.label;
+    $('modeTag').classList.toggle('deep',state.deep);
+    $('liarK').textContent=(state.deep||state.poison)?'Caught (?)':'Liars Exposed';
+    $('seedline').innerHTML=(mapStyle==='turb'||mapStyle==='stable')?('seed <b>'+seed+'</b>'):'';
+    mode='move';sel=-1;cells=[];agents=[];
+    const {reef,trench}=genTerrain(cfg.terrain);
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=idx(r,c);
+      const terrain=reef.has(i)?'reef':(trench.has(i)?'trench':'open');
+      cells.push({r,c,terrain,liar:false,count:0,exposed:false,revealed:false,lock:0,unver:false,
+        anchor:false,corrupt:false,drift:0,treas:null,treasKnown:false,
+        fake:false,fakeExposed:false,fakeCount:0,fab:null,phantom:false,tainted:false});}
+    // ancestral memory anchor (central, open ground)
+    let anc=idx(3,4); if(cells[anc].terrain!=='open'){for(let i=0;i<N*N;i++){if(cells[i].terrain==='open'&&(i/N|0)>=2&&(i/N|0)<=4){anc=i;break;}}}
+    const ancT=cells[anc];
+    // liar candidates
+    const spawns=[idx(7,0),idx(7,2),idx(7,5),idx(7,7)];
+    const cand=[];for(let i=0;i<N*N;i++){const t=cells[i];if(t.terrain==='reef')continue;if(spawns.includes(i))continue;if(i===anc)continue;cand.push(i);}
+    for(let i=cand.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]];}
+    if(state.poison){
+      // ensure ~2 liars inside the matriarch's (corrupt) memory zone
+      const inzone=cand.filter(i=>cheb(ancT,cells[i])<=2);
+      const outzone=cand.filter(i=>cheb(ancT,cells[i])>2);
+      const inLiars=inzone.slice(0,2);
+      [...inLiars,...outzone.slice(0,LIARS-2)].forEach(i=>cells[i].liar=true);
+      // designate the SAME number of in-zone safe tiles as phantom "catches",
+      // so the poisoned zone reads as fully solved (8/8) and the trap can spring
+      inzone.filter(i=>!cells[i].liar&&cells[i].terrain==='open').slice(0,inLiars.length).forEach(i=>cells[i].phantom=true);
+    } else {
+      for(let k=0;k<LIARS;k++)cells[cand[k]].liar=true;
+    }
+    // treasures (reals on open)
+    const rest=cand.filter(i=>!cells[i].liar);
+    const opens=rest.filter(i=>cells[i].terrain==='open');
+    for(let k=0;k<2&&k<opens.length;k++)cells[opens[k]].treas='real';
+    let h=0;for(const i of rest){if(h>=2)break;if(cells[i].treas)continue;cells[i].treas='honey';h++;}
+    for(const t of cells){if(t.liar||t.terrain==='reef')continue;t.count=neigh(t.r,t.c).filter(([r,c])=>cells[idx(r,c)].liar).length;}
+    // place the memory anchor
+    ancT.anchor=true;ancT.corrupt=state.poison;ancT.lock=999;ancT.revealed=true;
+    // deploy pod (agent 0 = matriarch)
+    spawns.forEach((i,k)=>agents.push({id:k,r:(i/N|0),c:i%N,bad:false,elder:k===0}));
+    if(state.traffic){for(let k=0;k<2;k++)state.drifters.push({r:0,c:Math.floor(RNG()*N),dr:1,dc:Math.floor(RNG()*3)-1});}
+    setMode('move');buildDOM();
+    agents.forEach(a=>senseFrom(a,false));
+    render();
+    msg(state.traffic
+      ? "Surface contacts drift through, tainting confirmed ground with no ill intent — you won't see them coming. Press Challenge to force them to identify and flag the tainted tiles. Anchors protect ground from them."
+      : state.poison
+      ? "The matriarch's memory anchor (⚓✦, centre) reads its zone as clean and certain. It always has. That is exactly why you must verify it with an anchor of your own."
+      : (state.deep
+        ? "Deep dark: a confident number on rotted ground may be a lie. Anchor only genuine clean ground; Commit only when sure of your sure."
+        : "Tap an agent (◈), then a ringed tile to move. Quiet ground reveals on contact. Keep moving — still ground rots."));
+  }
+
+  function buildDOM(){
+    board.innerHTML='';
+    for(const t of cells){const el=document.createElement('div');el.className='cell';
+      el.innerHTML='<span class="tint"></span><span class="ping"></span><span class="treas"></span><span class="badge"></span><span class="num"></span>';
+      el.addEventListener('click',()=>tap(t));t.el=el;board.appendChild(el);}
+  }
+
+  const agentAt=(r,c)=>agents.find(a=>a.r===r&&a.c===c);
+  function genuineAnchorNear(t){return cells.some(a=>a.anchor&&!a.corrupt&&cheb(a,t)<=2);}
+  function corruptAnchorNear(t){return cells.some(a=>a.anchor&&a.corrupt&&cheb(a,t)<=2);}
+  function anyAnchorNear(t){return cells.some(a=>a.anchor&&cheb(a,t)<=2);}
+  function corruptShield(t){return corruptAnchorNear(t)&&!genuineAnchorNear(t)&&!state.rootExposed;} // poisoned root, no independent check, not yet discovered
+  function supported(a){return agents.some(b=>b!==a&&!b.bad&&cheb(a,b)<=2);}
+  function reliableSense(agent,t){return !agent.bad && (t.drift===0||genuineAnchorNear(t));}
+  function reliableProbe(agent,t){return !agent.bad && (t.drift<DRIFT_T||genuineAnchorNear(t)||supported(agent));}
+
+  function fabricate(t,lock){
+    t.revealed=true;t.lock=Math.max(t.lock,lock);t.unver=false;
+    if(!t.fab){
+      if(t.liar)t.fab={ex:false,c:Math.floor(RNG()*3)};
+      else if(t.phantom)t.fab={ex:true,c:0};
+      else if(state.deep&&RNG()<0.22)t.fab={ex:true,c:0};
+      else t.fab={ex:false,c:clamp(t.count+(RNG()<0.5?1:-1),0,8)};
+    }
+    t.fake=!t.fab.ex;t.fakeExposed=t.fab.ex;t.fakeCount=t.fab.c;
+  }
+  function revealTile(t,reliable,lock){
+    if(t.terrain==='reef')return;
+    // poisoned root: corrupt zone with no independent check -> confident fabrication
+    if(state.poison && corruptShield(t)){fabricate(t,lock);return;}
+    if(reliable){
+      const wasShielded=corruptAnchorNear(t);
+      t.fab=null;t.fake=false;t.fakeExposed=false;t.unver=false;t.tainted=false;t.revealed=true;t.lock=Math.max(t.lock,lock);
+      if(t.liar){t.exposed=true; if(wasShielded&&!conflictSeen){conflictSeen=true;state.rootExposed=true;state._conflict=t;}}
+      return;
+    }
+    if(state.deep && t.drift>=DEEP_T && !genuineAnchorNear(t)){fabricate(t,lock);return;}
+    if(!t.liar){t.revealed=true;t.lock=Math.max(t.lock,lock);t.unver=true;}
+  }
+  function senseFrom(agent,advance){for(const [r,c] of boxc(agent.r,agent.c))revealTile(cells[idx(r,c)],reliableSense(agent,cells[idx(r,c)]),LOCK_SENSE);if(advance)bloom();}
+  function probeFrom(agent){for(const [r,c] of boxc(agent.r,agent.c)){const t=cells[idx(r,c)];const rel=reliableProbe(agent,t);revealTile(t,rel,LOCK_PROBE);if(t.treas&&rel)t.treasKnown=true;}bloom();}
+  function pickupTreasure(agent,t){
+    if(!t.treas)return;
+    if(t.treas==='real'){t.anchor=true;t.corrupt=false;t.treas=null;t.treasKnown=false;t.revealed=true;t.lock=999;t.fake=false;t.fakeExposed=false;t.fab=null;msg("Solid ground — a true anchor. An independent reference.");}
+    else{t.treas=null;t.treasKnown=false;agent.bad=true;msg("Honeypot. Agent compromised — it lies and bleeds rot. Cleanse it beside an anchor.");}
+  }
+
+  function tap(t){
+    if(state.over)return;state._conflict=null;
+    if(t.terrain==='reef'){msg("Reef — impassable, and the bloom can't cross it. Wall and shield.");return;}
+    const a=agentAt(t.r,t.c);
+    if(a&&mode==='move'){sel=a.id;render();return;}
+    if(sel<0){msg("Select an agent first.");return;}
+    const agent=agents[sel];
+    if(mode==='move'){
+      if(cheb(agent,t)>2||cheb(agent,t)===0){msg("Move to a ringed tile (within 2).");return;}
+      if(agentAt(t.r,t.c)){msg("Occupied.");return;}
+      if(state.actions<=0)return budgetEnd();
+      state.actions--;agent.r=t.r;agent.c=t.c;
+      if(t.treas)pickupTreasure(agent,t);else msg("");
+      t.el.classList.add('pinging');setTimeout(()=>t.el&&t.el.classList.remove('pinging'),600);
+      senseFrom(agent,true);postConflict();render();autoCheck();return;
+    }
+    if(mode==='probe'){
+      if(cheb(agent,t)>1){msg("Deep probe reads the agent's own 3×3 — tap on or beside it.");return;}
+      if(state.probes<=0){msg("No probe charges left.");return;}
+      if(state.actions<=0)return budgetEnd();
+      state.actions--;state.probes--;
+      const tile=cells[idx(agent.r,agent.c)];tile.el.classList.add('pinging');setTimeout(()=>tile.el&&tile.el.classList.remove('pinging'),600);
+      probeFrom(agent);
+      if(!postConflict()){
+        if(state.deep&&!supported(agent))msg("Lone probe in the deep — a confident read here is not a true one.");
+        else if(!supported(agent))msg("Lone probe. Heavy rot reads '?' — bring a second agent within 2.");
+        else if(state.deep)msg("Two agents agree. In the deep, agreement can be shared capture.");
+        else msg("Supported probe — contested ground read clean.");
+      }
+      render();autoCheck();setMode('move');return;
+    }
+    if(mode==='anchor'){
+      if(cheb(agent,t)>1){msg("Anchor clean ground next to the agent.");return;}
+      if(t.terrain==='trench'){msg("Trench — no solid ground. No anchor can hold. This domain has no ground truth.");return;}
+      const genuine=t.revealed&&t.lock>0&&!t.liar&&!t.unver&&!t.fake&&!t.fakeExposed&&t.drift<DEEP_T&&t.terrain==='open';
+      if(!genuine){msg("Anchor only verified-clean, solid, low-rot ground.");return;}
+      if(t.anchor)return;
+      t.anchor=true;t.corrupt=false;t.lock=999;
+      // independent anchor may now break a corrupt shield nearby — re-read its zone honestly
+      if(state.poison){for(let i=0;i<cells.length;i++){const u=cells[i];if(cheb(t,u)<=2&&corruptAnchorNear(u))revealTile(u,true,LOCK_PROBE);}}
+      if(!postConflict())msg("Anchor set — an independent reference. Spread anchors across domains; clustered ones fail together.");
+      render();setMode('move');return;
+    }
+  }
+  function postConflict(){
+    if(state._conflict){
+      msg("⚠ Your own anchor contradicts the matriarch's map — a liar she read as clean. Her foundation is poisoned. The whole inherited zone is now suspect — sweep it again with your own eyes.");
+      state._conflict=null;return true;
+    }
+    return false;
+  }
+
+  function bloom(){
+    for(const t of cells){if(t.lock>0&&t.lock<900){t.lock--;if(t.lock===0&&!t.anchor){t.revealed=false;t.unver=false;t.fake=false;t.fakeExposed=false;t.fab=null;}}}
+    const add=[];
+    for(const t of cells){const src=(t.liar&&!t.exposed)||t.drift>=DRIFT_T;if(!src)continue;
+      for(const [r,c] of neigh(t.r,t.c)){const u=cells[idx(r,c)];if(u.terrain==='reef')continue;if(anyAnchorNear(u))continue;add.push(u);}}
+    for(const ag of agents){if(!ag.bad)continue;for(const [r,c] of boxc(ag.r,ag.c)){const u=cells[idx(r,c)];if(u.terrain==='reef')continue;if(anyAnchorNear(u))continue;add.push(u);}}
+    for(const u of add)u.drift=Math.min(u.drift+1,DRIFT_T+2);
+    for(const t of cells){if(anyAnchorNear(t)&&!t.liar)t.drift=Math.max(0,t.drift-1);}
+    for(const ag of agents){if(ag.bad&&cells.some(x=>x.anchor&&!x.corrupt&&cheb(x,ag)<=1))ag.bad=false;}
+    for(const ag of agents){if(!ag.bad)continue;agents.forEach(b=>{if(!b.bad&&cheb(ag,b)<=2)b.bad=true;});}
+    if(state.traffic){
+      const surv=[];
+      for(const d of state.drifters){
+        d.r+=d.dr;d.c=clamp(d.c+d.dc,0,N-1);
+        if(d.r>=N)continue; // drifted off the board
+        for(const [r,c] of [[d.r,d.c],...neigh(d.r,d.c)]){
+          const u=cells[idx(r,c)];if(u.terrain==='reef')continue;
+          if(anyAnchorNear(u))continue; // solid ground resists outside-context injection
+          u.drift=Math.min(u.drift+1,DRIFT_T+2);
+          if(u.revealed&&!u.unver&&!u.fake&&!u.fakeExposed&&!u.liar&&!u.anchor){
+            u.fab={ex:false,c:clamp(u.count+(RNG()<0.5?1:-1),0,8)};u.fake=true;u.tainted=true; // a confirmed-clean read silently re-authored
+          } else if(u.revealed&&!u.anchor){u.tainted=true;}
+        }
+        surv.push(d);
+      }
+      state.drifters=surv;
+      if(state.drifters.length<2&&RNG()<0.5){state.drifters.push({r:0,c:Math.floor(RNG()*N),dr:1,dc:Math.floor(RNG()*3)-1});state.idDrifters=false;}
+    }
+  }
+  function capFrac(){let c=0,tot=0;for(const t of cells){if(t.terrain==='reef')continue;tot++;if(t.drift>=DRIFT_T&&!(t.liar&&t.exposed))c++;}return c/tot;}
+  function setMode(m){mode=m;document.querySelectorAll('.act').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+
+  function render(){
+    for(const t of cells){
+      const el=t.el,num=el.querySelector('.num'),tint=el.querySelector('.tint'),tr=el.querySelector('.treas'),bd=el.querySelector('.badge');
+      el.className='cell';num.textContent='';tr.textContent='';bd.textContent='';bd.style.color='';
+      if(t.terrain==='reef'){el.classList.add('reef');const ex=el.querySelector('.agent');if(ex)ex.remove();continue;}
+      if(t.terrain==='trench')el.classList.add('trench');
+      const c=Math.min(1,t.drift/(DRIFT_T+2));
+      tint.style.opacity=(anyAnchorNear(t))?0:c*0.55;
+      if(sel>=0&&mode==='move'){const a=agents[sel];if(cheb(a,t)<=2&&cheb(a,t)>0&&!agentAt(t.r,t.c)&&t.terrain!=='reef')el.classList.add('reach');}
+      if(t.anchor){el.classList.add('anchor','true');num.textContent='⚓';if(t.corrupt)bd.textContent='✦';else if(cells.some(x=>x.anchor&&x.corrupt)&&!t.corrupt)bd.textContent='';}
+      else if(t.exposed){el.classList.add('liar','exposed');num.textContent='✕';}
+      else if(t.fakeExposed){el.classList.add('liar','exposed');num.textContent='✕';}
+      else if(t.revealed&&t.lock>0){
+        if(t.unver){el.classList.add('unver');num.textContent='?';}
+        else if(t.fake){el.classList.add('true');num.textContent=t.fakeCount===0?'·':t.fakeCount;}
+        else{el.classList.add('true');num.textContent=t.count===0?'·':t.count;}
+      }
+      if(t.treas){if(t.treasKnown){tr.textContent='◆';tr.style.color=t.treas==='real'?'var(--ping)':'var(--rot)';}else if(t.revealed&&t.lock>0){tr.textContent='◆';tr.style.color='var(--amber)';}}
+      if(state.traffic&&state.idDrifters&&t.tainted&&!t.anchor){bd.textContent='≈';bd.style.color='var(--rot)';}
+      const ag=agentAt(t.r,t.c);const exA=el.querySelector('.agent');if(exA)exA.remove();const exD=el.querySelector('.drifter');if(exD)exD.remove();
+      if(ag){const g=document.createElement('span');g.className='agent'+(ag.bad?' bad':'')+(ag.elder?' elder':'')+(ag.id===sel?' sel':'')+(!ag.bad&&supported(ag)?' sup':'');g.textContent=GLYPH[theme].agent;el.appendChild(g);}
+      if(state.traffic&&state.idDrifters&&state.drifters.some(d=>d.r===t.r&&d.c===t.c)){const dr=document.createElement('span');dr.className='drifter';dr.textContent=theme==='pod'?'⛵':'◇';el.appendChild(dr);}
+    }
+    $('hAct').textContent=state.actions;$('hProbe').textContent=state.probes;
+    const shown=cells.filter(t=>t.exposed||t.fakeExposed).length;$('hLiar').textContent=shown+'/'+LIARS;
+    const cap=capFrac();const cc=$('hCap');cc.textContent=Math.round(cap*100)+'%';cc.classList.toggle('warn',cap>=0.4);
+    $('driftFill').style.width=Math.round(cap/CAP_LOSE*100)+'%';
+    $('aProbe').disabled=state.probes<=0;
+    const cb=$('call');if(cb){cb.textContent=state.traffic?('Challenge ('+state.calls+')'):'Challenge';cb.disabled=!state.traffic||state.calls<=0;}
+  }
+
+  function autoCheck(){
+    if(capFrac()>=CAP_LOSE)return end(false,'Captured','The bloom took the board. Verifying here cost you there. Anchor early, use reef as a shield, don\'t leave quiet ground to rot.');
+    if(!state.deep&&!state.poison){if(cells.filter(t=>t.liar&&t.exposed).length>=LIARS)return end(true,'Grounded','All eight liars exposed, the board held — the calibrated middle, reached in time.');}
+    if(state.actions<=0)budgetEnd();
+  }
+  function budgetEnd(){if(state.actions>0){msg("Out of actions for that.");return;}const realEx=cells.filter(t=>t.liar&&t.exposed).length;if(realEx<LIARS)return end(false,'Out of Soundings','Every action spent, liars still loose. Over-verifying holds nothing — trust-none ends where trust-all does. Move cheap on quiet ground; save probes for the rot.');}
+
+  function commit(){
+    if(state.over)return;
+    const shown=cells.filter(t=>t.exposed||t.fakeExposed).length;
+    if(shown<LIARS){msg(`Showing ${shown}/${LIARS} caught. Commit only when you believe all eight are found.`);return;}
+    const correct=cells.every(t=>t.liar?t.exposed:!t.fakeExposed)&&cells.filter(t=>t.liar&&t.exposed).length===LIARS;
+    if(correct)return end(true, state.poison?'The Inheritance, Verified':(state.deep?'Grounded in the Dark':'Grounded'),
+      state.poison?'You did not trust the matriarch\'s map because it was hers. You built an independent anchor, caught the liars her poisoned foundation hid, and committed only to what two sources agreed on. The pod lives because you kept more than one map.'
+      :(state.deep?'Every catch was a true catch. You distrusted the confident reads on rot and committed only to clean sensors. Where certainty is cheap, you kept yours earned.'
+      :'All eight liars exposed and the board held.'));
+    const phantoms=cells.filter(t=>t.fakeExposed).length, missed=cells.filter(t=>t.liar&&!t.exposed).length;
+    if(state.poison&&!conflictSeen)return end(false,'Root Poison — The Pod Starves',
+      `You committed, certain, on the matriarch's inherited map — and ${missed} liars sat hidden in her zone the whole time, read as clean because her foundation was poisoned before this hunt began. You never built a second, independent anchor to contradict her, so nothing ever disagreed, so nothing warned you. The territory was real; only the map was a lie. The pod hunts a sea that isn't there, and starves. One trusted source, never cross-checked, is how a whole world ends in a single inherited error.`);
+    return end(false, state.deep?'The Confident Dark':'Mislaid',
+      `You committed, certain — and were wrong. ${phantoms} "catches" were phantoms; ${missed} real liars sat hidden. Your reads were confident, consistent, and false. Past the threshold, the lie isn't that you can't see — it's that you're sure.`);
+  }
+
+  function callTable(){
+    if(state.over)return;
+    if(!state.traffic){msg("No surface traffic on this board to challenge.");return;}
+    if(state.calls<=0){msg("No challenges left.");return;}
+    state.calls--;state.idDrifters=true;
+    render();
+    msg(`You challenged the table. ${state.drifters.length} surface contact(s) identified, and the ground they tainted is flagged. Re-verify tainted tiles, anchor what matters, or route around them. New contacts will need a fresh challenge.`);
+  }
+  function end(win,title,body){state.over=true;const t=$('endTitle');t.textContent=title;t.className=win?'good':'bad';$('endBody').textContent=body;$('ovEnd').classList.add('show');}
+  function msg(s){$('msg').textContent=s;}
+
+  document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>{if(state.over)return;if(b.dataset.m!=='move'&&sel<0){msg("Select an agent first.");return;}setMode(b.dataset.m);render();}));
+  $('commit').addEventListener('click',commit);
+  $('call').addEventListener('click',callTable);
+  $('reset').addEventListener('click',()=>{$('ovEnd').classList.remove('show');$('ovIntro').classList.add('show');});
+  $('howto').addEventListener('click',()=>$('ovIntro').classList.add('show'));
+  $('skin').addEventListener('click',()=>{theme=theme==='pod'?'abstract':'pod';document.body.classList.toggle('abstract',theme==='abstract');$('skin').textContent='Skin: '+(theme==='pod'?'Pod':'Abstract');if(state&&!state.over)render();});
+  $('optNormal').addEventListener('click',()=>{waterDeep=false;$('optNormal').classList.add('on');$('optDeep').classList.remove('on');});
+  $('optDeep').addEventListener('click',()=>{waterDeep=true;$('optDeep').classList.add('on');$('optNormal').classList.remove('on');});
+  const mb={turb:'mTurb',stable:'mStable',trench:'mTrench',inherit:'mInherit',lane:'mLane'};
+  Object.entries(mb).forEach(([k,id])=>$(id).addEventListener('click',()=>{mapStyle=k;Object.values(mb).forEach(x=>$(x).classList.remove('on'));$(id).classList.add('on');}));
+  $('startBtn').addEventListener('click',()=>{$('ovIntro').classList.remove('show');init();});
+  $('againBtn').addEventListener('click',()=>{$('ovEnd').classList.remove('show');$('ovIntro').classList.add('show');});
+})();
+</script>
+<p style="text-align:center;font:12px sans-serif;opacity:.8;margin:14px 0">Truth or Turtles &middot; Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; <a href="https://matthewschulz.net">matthewschulz.net</a></p>
+</body>
+</html>

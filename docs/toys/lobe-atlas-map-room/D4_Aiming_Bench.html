@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D4 Aiming Bench</title>
+<style>
+:root{ /* chart paper for a field: cool ground, deep blue for darkness, warm brown for foci, orange for beams; Layout: a header, then knobs on the left and two views on the right, readouts under the views. */
+ --paper:#f2f4f6; --card:#ffffff; --ink:#14181d; --quiet:#5a636d; --dark:#1f5fa8; --light:#a34a00; --rule:#d6dbe1; --accent:#1f5fa8; --beam:#d9822b;
+ --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --body:Georgia,"Times New Roman",serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; color-scheme:light;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --paper:#10151b; --card:#161d25; --ink:#e7ebef; --quiet:#9aa5b1; --dark:#6aa6ea; --light:#f0a35a; --rule:#2a3441; --accent:#6aa6ea; --beam:#e8964a; color-scheme:dark;} }
+:root[data-theme="dark"]{ --paper:#10151b; --card:#161d25; --ink:#e7ebef; --quiet:#9aa5b1; --dark:#6aa6ea; --light:#f0a35a; --rule:#2a3441; --accent:#6aa6ea; --beam:#e8964a; color-scheme:dark;}
+*{box-sizing:border-box} html,body{margin:0} body{background:var(--paper); color:var(--ink); font:16px/1.5 var(--body);}
+header{max-width:1240px; margin:0 auto; padding:28px 20px 6px; display:grid; gap:6px}
+h1{font:600 clamp(28px,3.6vw,40px)/1.1 var(--display); margin:0; text-wrap:balance}
+.lede{max-width:72ch; margin:0}
+main{max-width:1240px; margin:0 auto; padding:12px 20px 36px; display:grid; grid-template-columns:minmax(260px,320px) 1fr; gap:18px; align-items:start}
+.panel{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:16px; display:grid; gap:12px}
+h2{font:600 17px/1.2 var(--display); margin:0}
+.knob{display:grid; gap:4px} .knob label{display:flex; justify-content:space-between; gap:8px; font-size:14.5px}
+.knob output{font:13.5px var(--mono); color:var(--ink); font-variant-numeric:tabular-nums}
+.knob small{color:var(--quiet); font-size:12.5px; line-height:1.35}
+input[type=range]{width:100%; accent-color:var(--accent)}
+input[type=range]:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.presets{display:flex; flex-wrap:wrap; gap:6px}
+button{font:13px var(--mono); padding:6px 9px; border-radius:6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); cursor:pointer}
+button:hover{border-color:var(--accent)}
+.views{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.view{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px; display:grid; gap:6px}
+.view canvas{width:100%; height:auto; display:block; border-radius:6px} #c3d{aspect-ratio:1/1.05} #csky{aspect-ratio:2/1.08}
+select{font:14px var(--mono); padding:5px 6px; border-radius:6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink)}
+#c3d{cursor:grab; touch-action:none} #c3d:active{cursor:grabbing}
+.cap{font-size:13px; color:var(--quiet); margin:0}
+.key{display:flex; flex-wrap:wrap; gap:6px 14px; font:12.5px var(--mono); color:var(--quiet)}
+.key span{display:inline-flex; align-items:center; gap:6px} .sw{width:12px; height:12px; border-radius:3px; display:inline-block}
+.read{grid-column:1 / -1; background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; display:grid; gap:8px}
+table{border-collapse:collapse; width:100%; font:13.5px/1.45 var(--mono); font-variant-numeric:tabular-nums}
+th,td{text-align:left; padding:4px 8px; border-bottom:1px solid var(--rule); vertical-align:top} th{color:var(--quiet); font-weight:500}
+.status{font:12.5px var(--mono); color:var(--quiet)} .warn{color:var(--light)}
+.note{font-size:13.5px; color:var(--quiet); margin:0; max-width:90ch}
+footer{max-width:1240px; margin:0 auto; padding:0 20px 36px; font-size:13px; color:var(--quiet)}
+@media (max-width:900px){ main{grid-template-columns:1fr} .views{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style></head><body>
+<header>
+<h1>D4 Aiming Bench</h1>
+<p class="lede">Four towers stand on the corners of a four-sided die and fire one after another, a set step apart. Where their waves cancel, dark lines run through space; where all four arrive in step, there is an exact focus; far away, the light leaves in beams. Choose the firing order, the step, a nudge on one tower and the wavelength, and watch the skewer swing, the foci move and the beams follow.</p>
+</header>
+<main>
+<section class="panel" aria-label="Knobs">
+<h2>Knobs</h2>
+<div class="knob"><label for="k_o">Firing order <output id="o_o"></output></label><select id="k_o"><option>1234</option><option>1243</option><option>1324</option><option>1342</option><option>1423</option><option>1432</option></select><small>Which tower fires first, second, third and fourth. Each order aims the skewer down one of the die's three lines through opposite edges.</small></div>
+<div class="knob"><label for="k_s">Step between firings, degrees of a beat <output id="o_s"></output></label><input id="k_s" type="range" min="0" max="180" step="5" value="90"><small>90 is a quarter beat; 0 fires all four at once.</small></div>
+<div class="knob"><label for="k_n">Nudge: delay tower 1, degrees <output id="o_n"></output></label><input id="k_n" type="range" min="-20" max="20" step="0.5" value="0"><small>Steers the skewer off the centre, about 0.00164 edges per degree.</small></div>
+<div class="knob"><label for="k_l">Wavelength, in edges <output id="o_l"></output></label><input id="k_l" type="range" min="0.25" max="2.00" step="0.05" value="1.00"><small>Shorter waves give more foci.</small></div>
+<h2>Try</h2>
+<div class="presets">
+<button type="button" data-p='{"o":"1234","s":90,"n":0,"l":1}'>Atlas d4</button>
+<button type="button" data-p='{"o":"1324","s":90,"n":0,"l":1}'>Swap the order</button>
+<button type="button" data-p='{"o":"1234","s":90,"n":5,"l":1}'>Nudge tower 1</button>
+<button type="button" data-p='{"o":"1234","s":90,"n":0,"l":0.5}'>Half the wavelength</button>
+<button type="button" data-p='{"o":"1234","s":0,"n":0,"l":1}'>Fire all at once</button>
+<button type="button" data-p='{"o":"1234","s":0,"n":0,"l":0.25}'>All at once, quarter wave</button>
+</div>
+<p class="status" id="status" role="status">starting</p>
+</section>
+<section class="views" aria-label="Views">
+<div class="view"><h2>The die in 3-D</h2><canvas id="c3d" width="560" height="588" aria-label="The die, its dark lines, foci and beams, drag to turn"></canvas>
+<div class="key"><span><i class="sw" style="background:var(--dark)"></i>dark lines</span><span><i class="sw" style="background:var(--light)"></i>exact foci</span><span><i class="sw" style="background:var(--beam)"></i>far beams</span><span><i class="sw" style="background:var(--ink)"></i>towers and the die</span></div>
+<p class="cap">Drag to turn. Dark lines are shown where they pierce the faces of a 34 by 34 by 34 grid; a skewer that is dark from end to end is drawn as a solid line.</p></div>
+<div class="view"><h2>The far sky</h2><canvas id="csky" width="720" height="388" aria-label="How well the four arrivals agree in every direction far away"></canvas>
+<div class="key"><span><i class="sw" style="background:#000"></i>out of step</span><span><i class="sw" style="background:#fff;border:1px solid var(--rule)"></i>in step</span><span><i class="sw" style="background:var(--beam)"></i>beams</span></div>
+<p class="cap">Every direction far away, as on a world map: up is along the die's y line, the skewer of the order 1, 2, 3, 4; across is the angle round that line. Brightness is how well the four arrivals agree there.</p></div>
+<div class="read" aria-live="polite"><h2>Readings</h2><div id="readings"></div>
+<p class="note">The engine behind this page reproduces the atlas runs' printed readings for the die: the skewer dark to 1e-16 along its line, the foci at wavelengths 0.5, 1 and 2 and when all four fire at once, the far beams at wavelengths 1 and 0.5, each of the six firing orders lighting four foci, and the skewer's steer of 0.00164 edges per degree of nudge (15 of 15 checks agree). Settings outside those are computed live in the same way but were not checked against a registered run. Foci are found by a search from many starting points, so at the shortest waves a few may be missed.</p></div>
+</section>
+</main>
+<footer>A companion to <i>The Lobe Atlas Map Room</i> by Matthew "Bear" Schulz (2026), sections 5.1, 5.5 and 5.6 (runs LA-J059, LA-J060, LA-J070, LA-J072R, LA-J073, LA-J075, LA-J075R, LA-J076). One file; works offline. ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com · written with Claude (Anthropic).</footer>
+<script>
+// D4 Aiming Bench engine: four towers on a four-sided die (edge 1), fired in a chosen order a set step apart, one tower nudged.
+// Lobe Atlas, sections 5.1, 5.5 and 5.6 (runs LA-J059, LA-J060, LA-J070, LA-J072R, LA-J073, LA-J075, LA-J076). Pure functions, no page code.
+// Matthew "Bear" Schulz · ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com · written with Claude (Anthropic)
+"use strict";
+const D4B = (() => {
+  const TAU = 2 * Math.PI, s = 1 / (2 * Math.SQRT2);
+  const N = [[s, s, s], [s, -s, -s], [-s, s, -s], [-s, -s, s]];   // the die's corners; its three lines through opposite edges are the x, y and z axes
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // order: a string such as "1234" giving the firing order; step: degrees of beat between firings; nudge: degrees tower 1 is delayed
+  function makeD4(o) {
+    const K = TAU / o.lam, ph = [0, 0, 0, 0];
+    for (let k = 0; k < 4; k++) ph[k] = (o.step * o.order.indexOf(String(k + 1))) * Math.PI / 180;
+    ph[0] -= o.nudge * Math.PI / 180;
+    const c = ph.map(Math.cos), sn = ph.map(Math.sin);
+    function psi(x, y, z) {
+      let re = 0, im = 0, w = 0;
+      for (let k = 0; k < 4; k++) {
+        const dx = x - N[k][0], dy = y - N[k][1], dz = z - N[k][2], d = Math.sqrt(dx * dx + dy * dy + dz * dz), a = K * d, ca = Math.cos(a), sa = Math.sin(a), inv = 1 / d;
+        re += (c[k] * ca - sn[k] * sa) * inv; im += (sn[k] * ca + c[k] * sa) * inv; w += inv;
+      }
+      return [re, im, w];
+    }
+    function q(x, y, z) { const f = psi(x, y, z); return Math.hypot(f[0], f[1]) / f[2]; }
+    function dists(p) { return N.map(t => Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2])); }
+    // residuals for an exact bright point: exp(i(theta_k - theta_1)) - 1 for k = 2, 3, 4
+    function resid(p) { const d = dists(p), out = []; const th = d.map((v, k) => ph[k] + K * v); for (let k = 1; k < 4; k++) { const a = th[k] - th[0]; out.push(Math.cos(a) - 1, Math.sin(a)); } return out; }
+    return { K, ph, psi, q, dists, resid, lam: o.lam, order: o.order, step: o.step, nudge: o.nudge };
+  }
+  // Is one of the die's three lines through opposite edges dark from end to end?
+  function skewers(D) {
+    const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out = [];
+    for (let a = 0; a < 3; a++) { let m = 0; for (let i = 0; i <= 600; i++) { const t = -3 + 6 * i / 600, P = axes[a].map(v => v * t); m = Math.max(m, D.q(P[0], P[1], P[2])); } out.push({ axis: 'xyz'[a], maxq: m }); }
+    return out;
+  }
+  // Where the dark line nearest the centre crosses the plane through the centre square to an axis (Newton from the centre).
+  function crossing(D, axis) {
+    const u = { x: [1, 2], y: [0, 2], z: [0, 1] }[axis]; let a = 0, b = 0;
+    const at = (a, b) => { const P = [0, 0, 0]; P[u[0]] = a; P[u[1]] = b; return D.psi(P[0], P[1], P[2]); };
+    for (let it = 0; it < 80; it++) {
+      const F = at(a, b), h = 1e-7, A1 = at(a + h, b), A2 = at(a - h, b), B1 = at(a, b + h), B2 = at(a, b - h);
+      const ar = (A1[0] - A2[0]) / (2 * h), ai = (A1[1] - A2[1]) / (2 * h), br = (B1[0] - B2[0]) / (2 * h), bi = (B1[1] - B2[1]) / (2 * h), det = ar * bi - br * ai;
+      if (!(Math.abs(det) > 1e-300)) return null;
+      const sa = (-F[0] * bi + F[1] * br) / det, sb = (-ar * F[1] + ai * F[0]) / det; a += sa; b += sb; if (Math.hypot(sa, sb) < 1e-14) break;
+    }
+    const F = at(a, b); return { a, b, dist: Math.hypot(a, b), res: Math.hypot(F[0], F[1]), coords: 'xyz'[u[0]] + 'xyz'[u[1]] };
+  }
+  // Every dark line, as the faces of a grid that a line pierces (the timing turns once round the face).
+  function darkCloud(D, n, half) {
+    const g = new Float64Array(n * n * n), step = 2 * half / (n - 1), idx = (i, j, k) => (i * n + j) * n + k, X = i => -half + i * step;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const f = D.psi(X(i), X(j), X(k)); g[idx(i, j, k)] = Math.atan2(f[1], f[0]); }
+    const wrap = v => v - TAU * Math.round(v / TAU), pts = [];
+    const face = (a, b, c2, d) => Math.round((wrap(g[b] - g[a]) + wrap(g[c2] - g[b]) + wrap(g[d] - g[c2]) + wrap(g[a] - g[d])) / TAU);
+    const nearTower = p => N.some(t => Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]) < 0.08);
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) for (let k = 0; k < n; k++) {
+      if (face(idx(i, j, k), idx(i + 1, j, k), idx(i + 1, j + 1, k), idx(i, j + 1, k))) { const p = [X(i) + step / 2, X(j) + step / 2, X(k)]; if (!nearTower(p)) pts.push(p); }
+      if (face(idx(i, k, j), idx(i + 1, k, j), idx(i + 1, k, j + 1), idx(i, k, j + 1))) { const p = [X(i) + step / 2, X(k), X(j) + step / 2]; if (!nearTower(p)) pts.push(p); }
+      if (face(idx(k, i, j), idx(k, i + 1, j), idx(k, i + 1, j + 1), idx(k, i, j + 1))) { const p = [X(k), X(i) + step / 2, X(j) + step / 2]; if (!nearTower(p)) pts.push(p); }
+    }
+    return pts;
+  }
+  // Exact bright points: Levenberg-Marquardt on the three agreements, from many starts.
+  function lmFrom(D, p) {
+    const lm = p => {
+      let mu = 1e-3, r = D.resid(p), e = r.reduce((a, v) => a + v * v, 0);
+      for (let it = 0; it < 200 && e > 1e-30; it++) {
+        const J = [0, 1, 2].map(j => { const h = 1e-7, pp = p.slice(), pm = p.slice(); pp[j] += h; pm[j] -= h; const a = D.resid(pp), b = D.resid(pm); return a.map((v, i) => (v - b[i]) / (2 * h)); });
+        const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], g = [0, 0, 0];
+        for (let a = 0; a < 3; a++) { for (let b = 0; b < 3; b++) for (let i = 0; i < 6; i++) A[a][b] += J[a][i] * J[b][i]; for (let i = 0; i < 6; i++) g[a] += J[a][i] * r[i]; }
+        for (let tries = 0; tries < 12; tries++) {
+          const M = A.map((row, a) => row.map((v, b) => v + (a === b ? mu * (1 + A[a][a]) : 0)));
+          const det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+          if (!(Math.abs(det) > 1e-300)) { mu *= 10; continue; }
+          const inv = [[M[1][1] * M[2][2] - M[1][2] * M[2][1], M[0][2] * M[2][1] - M[0][1] * M[2][2], M[0][1] * M[1][2] - M[0][2] * M[1][1]], [M[1][2] * M[2][0] - M[1][0] * M[2][2], M[0][0] * M[2][2] - M[0][2] * M[2][0], M[0][2] * M[1][0] - M[0][0] * M[1][2]], [M[1][0] * M[2][1] - M[1][1] * M[2][0], M[0][1] * M[2][0] - M[0][0] * M[2][1], M[0][0] * M[1][1] - M[0][1] * M[1][0]]].map(row => row.map(v => v / det));
+          const st = inv.map(row => -(row[0] * g[0] + row[1] * g[1] + row[2] * g[2])), pn = p.map((v, j) => v + st[j]), rn = D.resid(pn), en = rn.reduce((a, v) => a + v * v, 0);
+          if (en < e) { p = pn; r = rn; e = en; mu = Math.max(mu / 10, 1e-12); break; } mu *= 10;
+        }
+      }
+      return { p, maxr: Math.max(...r.map(Math.abs)) };
+    };
+    return lm(p);
+  }
+  // keep a found point if it is exact, within 2 edges, clear of the towers and new
+  function keepFocus(D, o, out) { const rad = Math.hypot(...o.p), near = Math.min(...D.dists(o.p)); if (o.maxr < 1e-12 && rad <= 2 && near >= 0.05 && !out.some(f => Math.hypot(f[0] - o.p[0], f[1] - o.p[1], f[2] - o.p[2]) < 1e-5)) out.push(o.p); }
+  function randomStart(R) { let p; do { p = [R() * 4.4 - 2.2, R() * 4.4 - 2.2, R() * 4.4 - 2.2]; } while (Math.hypot(...p) > 2.2); return p; }
+  function foci(D, starts, seed) {
+    const R = rng(seed), out = [], lm = p => lmFrom(D, p);
+    for (let i = 0; i < starts; i++) {
+      keepFocus(D, lm(randomStart(R)), out);
+    }
+    keepFocus(D, lm([1e-3, 1e-3, 1e-3]), out);   // the centre, which an in-step die always lights
+    return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  }
+  // Far beams: maxima of how well the four arrivals agree in each direction far away.
+  function beams(D, degStep) {
+    const af = (th, phh) => { const u = [Math.sin(th) * Math.cos(phh), Math.sin(th) * Math.sin(phh), Math.cos(th)]; let re = 0, im = 0; for (let k = 0; k < 4; k++) { const a = D.ph[k] - D.K * (N[k][0] * u[0] + N[k][1] * u[1] + N[k][2] * u[2]); re += Math.cos(a); im += Math.sin(a); } return Math.hypot(re, im) / 4; };
+    const nt = Math.round(180 / degStep) + 1, np = Math.round(360 / degStep) + 1, A = new Float64Array(nt * np), T = i => i * degStep * Math.PI / 180, P = j => -Math.PI + j * degStep * Math.PI / 180;
+    for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) A[i * np + j] = af(T(i), P(j));
+    const out = [];
+    for (let i = 1; i < nt - 1; i++) for (let j = 0; j < np; j++) {
+      const v = A[i * np + j]; if (v <= 0.5) continue; let top = true;
+      for (let a = -1; a <= 1 && top; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const jj = (j + b + np - 1) % (np - 1); if (A[(i + a) * np + jj] >= v) { top = false; break; } }
+      if (!top) continue;
+      let x = [T(i), P(j)], fx = -af(...x), h = degStep * Math.PI / 180;
+      for (let it = 0; it < 400 && h > 1e-13; it++) { let moved = false; for (const d of [[h, 0], [-h, 0], [0, h], [0, -h]]) { const y = [x[0] + d[0], x[1] + d[1]], fy = -af(...y); if (fy < fx) { x = y; fx = fy; moved = true; } } if (!moved) h /= 2; }
+      const u = [Math.sin(x[0]) * Math.cos(x[1]), Math.sin(x[0]) * Math.sin(x[1]), Math.cos(x[0])];
+      if (!out.some(b => Math.hypot(b.u[0] - u[0], b.u[1] - u[1], b.u[2] - u[2]) < 1e-5)) out.push({ u, agree: -fx });
+    }
+    return out.sort((a, b) => b.agree - a.agree);
+  }
+  return { N, rng, makeD4, skewers, crossing, darkCloud, lmFrom, keepFocus, randomStart, foci, beams };
+})();
+if (typeof module !== 'undefined') module.exports = D4B;
+
+</script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const K = { o: $('k_o'), s: $('k_s'), n: $('k_n'), l: $('k_l') }, O = { o: $('o_o'), s: $('o_s'), n: $('o_n'), l: $('o_l') };
+  const EDGES = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], LINES = { x: 'edges 1-2 and 3-4', y: 'edges 1-3 and 2-4', z: 'edges 1-4 and 2-3' };
+  let st = null, yaw = -0.7, pitch = 0.35, timer = null, job = 0;
+  function knobs(){ return { order: K.o.value, step: +K.s.value, nudge: +K.n.value, lam: +K.l.value }; }
+  function showKnobs(k){ O.o.value = k.order; O.s.value = String(k.step); O.n.value = (k.nudge > 0 ? '+' : '') + k.nudge.toFixed(1); O.l.value = k.lam.toFixed(2); }
+  function sci(v){ return v === 0 ? '0' : v.toExponential(2); }
+  function compute(){
+    const k = knobs(); showKnobs(k); const my = ++job;
+    const D = D4B.makeD4(k), sk = D4B.skewers(D), best = sk.reduce((a, b) => a.maxq <= b.maxq ? a : b);
+    st = { k, D, sk, best, cross: D4B.crossing(D, best.axis), cloud: D4B.darkCloud(D, 34, 1.6), beams: D4B.beams(D, 1), foci: [], done: 0, total: Math.round(3000 * Math.max(1, Math.pow(0.5 / k.lam, 2))), R: D4B.rng(20261119) };
+    D4B.keepFocus(D, D4B.lmFrom(D, [1e-3, 1e-3, 1e-3]), st.foci);
+    draw3d(); drawSky(); readings(); search(my);
+  }
+  function search(my){
+    if (my !== job || !st) return;
+    const t0 = performance.now();
+    while (st.done < st.total && performance.now() - t0 < 30) { D4B.keepFocus(st.D, D4B.lmFrom(st.D, D4B.randomStart(st.R)), st.foci); st.done++; }
+    $('status').textContent = st.done < st.total ? 'searching for foci: ' + st.done.toLocaleString() + ' of ' + st.total.toLocaleString() + ' starts' : 'done: ' + st.total.toLocaleString() + ' starts searched';
+    draw3d(); readings();
+    if (st.done < st.total) setTimeout(() => search(my), 0);
+  }
+  function schedule(){ clearTimeout(timer); showKnobs(knobs()); $('status').textContent = 'computing'; timer = setTimeout(compute, 60); }
+  function readings(){
+    if (!st) return; const rows = [], k = st.k;
+    const ex = st.sk.filter(s => s.maxq < 1e-9);
+    if (ex.length) ex.forEach(s => rows.push(['skewer', 'the ' + s.axis + ' line, through the middles of ' + LINES[s.axis], 'dark from end to end: largest brightness along it ' + sci(s.maxq)]));
+    else rows.push(['skewer', 'none of the three lines through opposite edges is dark from end to end', st.cross && st.cross.res < 1e-9 ? 'the dark line nearest the centre crosses the middle plane square to the ' + st.best.axis + ' line at (' + st.cross.a.toFixed(5) + ', ' + st.cross.b.toFixed(5) + '), ' + st.cross.dist.toFixed(5) + ' edges from the centre' : 'no dark line found through the middle plane near the centre']);
+    // shells: radii within 1e-5 of each other are one shell (points on the lines through two towers scatter by about 1e-6; lesson L18)
+    const rs = st.foci.map(f => Math.hypot(...f)).sort((a, b) => a - b), shells = [];
+    rs.forEach(r => { const last = shells[shells.length - 1]; if (last && r - last.r[last.r.length - 1] < 1e-5) last.r.push(r); else shells.push({ r: [r] }); });
+    rows.push(['exact foci', String(st.foci.length) + (st.done < st.total ? ' so far' : ''), shells.length ? shells.map(sh => sh.r.length + ' at ' + (sh.r.reduce((a, b) => a + b, 0) / sh.r.length).toFixed(6)).join('; ') + ' edges from the centre' : 'none: no place where all four arrive perfectly in step']);
+    const groups = {}; st.beams.forEach(b => { const a = b.agree.toFixed(6); groups[a] = (groups[a] || 0) + 1; });
+    rows.push(['far beams', String(st.beams.length), Object.entries(groups).sort((a, b) => b[0] - a[0]).map(([a, n]) => n + ' at ' + a).join('; ') + (st.beams.length ? ' of perfect agreement' : '')]);
+    rows.push(['dark-line crossings drawn', st.cloud.length.toLocaleString(), 'faces of the grid a dark line passes through']);
+    $('readings').innerHTML = '<table><thead><tr><th>what</th><th>where</th><th>notes</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table>';
+  }
+  function draw3d(){
+    const c = $('c3d'), g = c.getContext('2d'); if (!g) return; const W = c.width, H = c.height;
+    g.fillStyle = css('--card'); g.fillRect(0, 0, W, H); if (!st) return;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W, H) / 4.2;
+    const P = (x, y, z) => { const x1 = cy * x + sy * z, z1 = -sy * x + cy * z, y2 = cp * y - sp * z1, z2 = sp * y + cp * z1; return [W / 2 + S * x1, H / 2 - S * y2, z2]; };
+    const items = [];
+    st.cloud.forEach(p => { const q = P(...p); items.push({ z: q[2], f: () => { g.fillStyle = css('--dark'); g.globalAlpha = 0.65; g.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3); } }); });
+    st.sk.filter(s => s.maxq < 1e-9).forEach(s => { const u = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[s.axis]; const a = P(...u.map(v => -1.9 * v)), b = P(...u.map(v => 1.9 * v)); items.push({ z: (a[2] + b[2]) / 2, f: () => { g.strokeStyle = css('--dark'); g.globalAlpha = 1; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }); });
+    const amax = st.beams.length ? st.beams[0].agree : 1;
+    st.beams.forEach(bm => { const a = P(0, 0, 0), b = P(...bm.u.map(v => 1.9 * v)); items.push({ z: b[2], f: () => { g.strokeStyle = css('--beam'); g.globalAlpha = 0.25 + 0.6 * bm.agree / amax; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }); });
+    EDGES.forEach(([i, j]) => { const a = P(...D4B.N[i]), b = P(...D4B.N[j]); items.push({ z: (a[2] + b[2]) / 2, f: () => { g.strokeStyle = css('--ink'); g.globalAlpha = 1; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }); });
+    st.foci.forEach(f => { const q = P(...f); items.push({ z: q[2] + 0.01, f: () => { g.globalAlpha = 1; g.beginPath(); g.arc(q[0], q[1], 5.5, 0, 2 * Math.PI); g.fillStyle = css('--light'); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke(); } }); });
+    D4B.N.forEach((t, i) => { const q = P(...t); items.push({ z: q[2] + 0.02, f: () => { g.globalAlpha = 1; g.beginPath(); g.arc(q[0], q[1], 6, 0, 2 * Math.PI); g.fillStyle = css('--ink'); g.fill(); g.fillStyle = css('--card'); g.font = 'bold 10px ' + css('--mono'); g.textAlign = 'center'; g.fillText(String(i + 1), q[0], q[1] + 3.5); } }); });
+    items.sort((a, b) => a.z - b.z).forEach(it => it.f()); g.globalAlpha = 1;
+  }
+  function drawSky(){
+    const c = $('csky'), g = c.getContext('2d'); if (!g || !st) return; const W = c.width, H = c.height, pad = { l: 36, r: 8, t: 8, b: 30 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    g.fillStyle = css('--card'); g.fillRect(0, 0, W, H);
+    const nx = 240, ny = 120, img = g.createImageData(nx, ny), D = st.D, N = D4B.N;
+    for (let i = 0; i < ny; i++) for (let j = 0; j < nx; j++) {
+      const th = Math.PI * (i + 0.5) / ny, phh = -Math.PI + 2 * Math.PI * (j + 0.5) / nx, u = [Math.sin(th) * Math.cos(phh), Math.cos(th), Math.sin(th) * Math.sin(phh)];
+      let re = 0, im = 0; for (let k = 0; k < 4; k++) { const a = D.ph[k] - D.K * (N[k][0] * u[0] + N[k][1] * u[1] + N[k][2] * u[2]); re += Math.cos(a); im += Math.sin(a); }
+      const v = Math.round(255 * Math.pow(Math.hypot(re, im) / 4, 1.2)), o = (i * nx + j) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = 255;
+    }
+    const off = document.createElement('canvas'); off.width = nx; off.height = ny; off.getContext('2d').putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, pad.l, pad.t, pw, ph);
+    st.beams.forEach(b => { const th = Math.acos(Math.max(-1, Math.min(1, b.u[1]))), phh = Math.atan2(b.u[2], b.u[0]); const x = pad.l + (phh + Math.PI) / (2 * Math.PI) * pw, y = pad.t + th / Math.PI * ph; g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fillStyle = css('--beam'); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke(); });
+    g.fillStyle = css('--quiet'); g.font = '12px ' + css('--mono'); g.textAlign = 'center'; [-180, -90, 0, 90, 180].forEach(d => g.fillText(String(d), pad.l + (d + 180) / 360 * pw, H - pad.b + 15)); g.fillText('degrees round the die\'s y line (up is along it)', pad.l + pw / 2, H - 4);
+    g.textAlign = 'right'; [['up', 0], ['side', 0.5], ['down', 1]].forEach(([t, f]) => g.fillText(t, pad.l - 4, pad.t + f * ph + 4));
+  }
+  let drag = null;
+  $('c3d').addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; e.target.setPointerCapture(e.pointerId); });
+  $('c3d').addEventListener('pointermove', e => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.45, Math.min(1.45, drag[3] + (e.clientY - drag[1]) * 0.01)); draw3d(); });
+  $('c3d').addEventListener('pointerup', () => { drag = null; });
+  Object.values(K).forEach(el => el.addEventListener('input', schedule));
+  document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { const p = JSON.parse(b.dataset.p); K.o.value = p.o; K.s.value = p.s; K.n.value = p.n; K.l.value = p.l; schedule(); }));
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw3d(); drawSky(); });
+  showKnobs(knobs()); compute();
+})();
+</script>
+</body></html>

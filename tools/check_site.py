@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_site.py — independent checks on the built site: links, Scholar tags, PDF checksums, size, scripts, markers, DOIs."""
+"""check_site.py — independent checks on the built site: links, Scholar tags, PDF and toy checksums, size, scripts, markers, DOIs."""
 import os, re, sys, json, hashlib, glob
 from html.parser import HTMLParser
 SITE, DATA = sys.argv[1], sys.argv[2]
@@ -23,6 +23,22 @@ class P(HTMLParser):
         if s.in_ld: s.ld[-1]+=d
         else: s.text.append(d)
 problems=[]; ext=set(); pages=glob.glob(f"{SITE}/**/*.html",recursive=True)
+# Toys are interactive files published in the papers' Zenodo records, served under toys/ exactly as published. They are the
+# only pages allowed to run scripts, and only while every byte matches Zenodo; their own text and links are the published ones.
+_tm=os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])) if len(sys.argv)>3 else f"{SITE}/..","toy_manifest.json")
+toyman=json.load(open(_tm)) if os.path.exists(_tm) else []
+TOY={os.path.normpath(f"{SITE}/{path}"):(size,chk) for path,size,chk in toyman}
+toy_ok=0; toy_scripts=0; toy_markers=0; toy_names_missing=[]
+for pg in pages:
+    if "/toys/" in pg and not pg.endswith(os.path.normpath(f"{SITE}/toys/index.html")) and os.path.normpath(pg) not in TOY:
+        problems.append(f"file under toys/ that is not a listed toy: {pg}")
+for f,(size,chk) in TOY.items():
+    if not os.path.exists(f): problems.append(f"toy missing {f}"); continue
+    if "md5:"+hashlib.md5(open(f,"rb").read()).hexdigest()==chk and os.path.getsize(f)==size: toy_ok+=1
+    else: problems.append(f"toy differs from Zenodo {f}")
+    # a toy that opens another file by name (as the Loop Atlas tree opens its rooms) needs that file beside it
+    for nm in set(re.findall(r"[\"'/]([A-Za-z0-9_\-]+\.html)[\"']",open(f,encoding="utf-8",errors="replace").read())):
+        if not os.path.exists(os.path.join(os.path.dirname(f),nm)): toy_names_missing.append((os.path.relpath(f,SITE),nm))
 def resolve(page, href):
     href=href.split("#")[0]
     if href.startswith("/"): path=SITE+href
@@ -32,18 +48,21 @@ def resolve(page, href):
 marker=re.compile(r"(TODO|TBD|FIXME|\bDRAFT\b|REVIEW COPY|SCAFFOLD|\[stated\]|handover|working note|\bcrate\b|gmail|let me|I will now|as requested)",re.I)
 ntag=0; links_total=0; marker_hits=[]; nld=0; nkw=0
 for pg in sorted(pages):
-    p=P(); p.feed(open(pg,encoding="utf-8").read())
-    if p.scripts: problems.append(f"script tag in {pg}")
+    p=P(); p.feed(open(pg,encoding="utf-8",errors="replace").read())
+    is_toy=os.path.normpath(pg) in TOY
+    if is_toy: toy_scripts+=p.scripts
+    elif p.scripts: problems.append(f"script tag in {pg}")
     for h in p.links:
         links_total+=1
         if h.startswith("http"):
             ext.add(h)
             m=re.search(r"doi\.org/(10\.5281/zenodo\.\d+)",h)
             if m and m.group(1) in v2c and m.group(1) not in concepts: problems.append(f"version DOI link {m.group(1)} in {pg}")
-        elif h.startswith("mailto:"): problems.append(f"mailto in {pg}")
+        elif h.startswith("mailto:"):
+            if not is_toy: problems.append(f"mailto in {pg}")
         else:
             if not os.path.exists(resolve(pg,h)): problems.append(f"broken link {h} in {pg}")
-    raw=open(pg,encoding="utf-8").read()
+    raw=open(pg,encoding="utf-8",errors="replace").read()
     for d,label in re.findall(r'doi\.org/(10\.5281/zenodo\.\d+)">[^<]*</a><span class="d">([^<]*)</span>',raw):
         if "by the author" in label and d not in concepts: problems.append(f"{d} labelled as the author's own but is not one of the author's records, in {pg}")
         if "by other authors" in label and d in concepts: problems.append(f"{d} labelled as other authors' but is the author's own record, in {pg}")
@@ -52,6 +71,7 @@ for pg in sorted(pages):
         d=f"10.5281/zenodo.{m.group(1)}"
         if d in v2c and d not in concepts: problems.append(f"version DOI in text {d} {pg}")
     for m in marker.finditer(txt):
+        if is_toy: toy_markers+=1; continue
         marker_hits.append((os.path.relpath(pg,SITE), m.group(0), txt[max(0,m.start()-60):m.end()+60].replace("\n"," ")))
     if "/papers/" in pg and not pg.endswith("papers/index.html"):
         ntag+=1
@@ -93,5 +113,10 @@ print("pdfs matching Zenodo md5 and size:",md5_ok,"of",len(man),"| over 5 MB:",b
 print("home links to papers page:", home_to_list, "| paper pages linked from papers page:",len(paper_pages & listed),"of",len(paper_pages),"| unlisted:",sorted(paper_pages-listed))
 rob=open(f"{SITE}/robots.txt").read(); print("robots.txt:",repr(rob))
 sm=open(f"{SITE}/sitemap.xml").read(); print("sitemap urls:",sm.count("<loc>"))
+shelf=P(); shelf.feed(open(f"{SITE}/toys/index.html").read()) if os.path.exists(f"{SITE}/toys/index.html") else None
+on_shelf={resolve(f"{SITE}/toys/index.html",h) for h in shelf.links if not h.startswith("http")} if shelf else set()
+print("toys matching Zenodo md5 and size:",toy_ok,"of",len(TOY),"| on the toy shelf:",len(set(TOY)&on_shelf),"of",len(TOY),"| script tags, all inside toys:",toy_scripts)
+print("names a toy opens that are not beside it:",len(toy_names_missing),toy_names_missing[:8],"| marker words inside published toys (not checked):",toy_markers)
+if set(TOY)-on_shelf: problems.append(f"toys not on the shelf: {sorted(set(TOY)-on_shelf)}")
 print("PROBLEMS:",len(problems)); [print("  ",x) for x in problems]
 print("MARKER HITS:",len(marker_hits)); [print("  ",x) for x in marker_hits]

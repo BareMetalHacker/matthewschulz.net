@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antikythera toy face plates</title>
+<style>
+/* VOICE: a museum bench instrument, quiet and exact.  IDEA: the two bronze faces of the recovered machine, driven live.
+   PICTURE: front and back plates drawn large, the planets as little spheres on their circles, a crank you turn.
+   COLOUR: deep sea ground, bronze faces, verdigris and gold.  TYPE: GFS Didot for titles and Greek, Source Sans 3 for text.
+   LAYOUT: faces first, crank and readouts under them, notes last. */
+:root{color-scheme:dark;--bg:#0d1d1b;--deep:#0a1614;--face:#c99a5c;--ink:#e9e1d2;--mute:#a9b7b0;--verd:#5fb8a6;--gold:#f2c04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"GFS Didot",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .3em}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.band{padding-bottom:8px}header h1{font-size:clamp(32px,4.4vw,48px)}header p{margin:.2em 0;max-width:72ch}
+.faces{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);max-width:1240px;margin:0 auto}
+.plate{background:radial-gradient(circle at 40% 30%,#1c3531,var(--deep));border-radius:18px;padding:10px 10px 6px;box-shadow:0 10px 30px #0008,inset 0 1px 0 #ffffff14}
+.plate h2{font-size:20px;margin:4px 8px 0;color:var(--face)}.plate svg{display:block;width:100%;height:auto}
+@media(max-width:860px){.faces{grid-template-columns:minmax(0,1fr)}}
+svg text{font-family:"Source Sans 3",sans-serif}.gk{font-family:"GFS Didot",Georgia,serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 8px 4px;font-size:14px;color:var(--mute)}
+.xnote{margin:6px 8px 4px;font-size:13.5px;color:var(--mute);max-width:70ch}
+.face{transition:opacity .45s}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<header class="band">
+<h1>Face plates, draft 3: windows and a sight pin</h1>
+<p>Turn the crank. b1, the main drive wheel, turns once a year; the five planets ride it as little spheres on their circles, and every pointer is driven by the trains of the AKYB1 build and scored against the sky. The Moon now swings through the pin and slot. Press <b>See through</b> to fade the faces and watch the bronze and the silk behind them. Draft 3 adds Bear's layered windows: a cover plate over the back that opens one window on each spiral, a star cover over the zodiac with one window at the Sun, and a sight pin at the top of the front.</p>
+</header>
+<section class="band" style="padding-top:8px">
+<div class="faces">
+<div class="plate"><h2>Front: Sun, Moon, planets, zodiac, Egyptian calendar</h2><svg id="front" viewBox="0 0 400 400" role="img" aria-label="Front plate"></svg>
+<div class="legend"><span><i style="background:#f2c04a"></i>Sun (gold, read on the back cover)</span><span><i style="background:#c9cdd2"></i>Mercury</span><span><i style="background:#f3ead8"></i>Venus</span><span><i style="background:#c0533a"></i>Mars</span><span><i style="background:#d9a85b"></i>Jupiter</span><span><i style="background:#8e9a6a"></i>Saturn</span><span>planet colours are conjecture (F5)</span></div><p class="xnote" hidden>Behind the front: b1 (223 teeth), driven at its rim by a1, the crank, with pillars at the rim (F6; positions drawn, not measured). They carry four open decks above b1, five storeys in all, one for each planet, all turning once a year round a still tube in the middle. In each storey silk runs from a ring of pegs on the still tube to an idler on the deck and back to the centre, which gives the planet its pace; a pin and slot there lets it hurry and dawdle; and a last strip, one turn for one, carries the direction out to the crank that holds the little sphere. The line from the centre through the sphere is where the face's pointer reads. Pick one storey to see it alone. Every part is drawn to scale.</p></div>
+<div class="plate"><h2>Back: month spiral and games, eclipse spiral</h2><svg id="back" viewBox="0 0 400 735" role="img" aria-label="Back plate"></svg><p class="xnote" hidden>Behind the back, seen from behind: the wheels of the machine as they would stand, true to size, in eleven planes (AKY:BENCH-2). Only bronze that survives is used, and silk stands in for the wheels nobody has found: b to l, 27 to 57 pegs, for the carrier of the Moon's limp; b to m, one for one, for the month spiral; and a short strip from the month spiral to the games dial, 19 to 20. k1 and k2 ride round on e3. Above, the pin and slot, magnified.</p></div>
+</div>
+</section>
+<style>
+.bench{display:grid;grid-template-columns:240px minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:980px){.bench{grid-template-columns:240px minmax(0,1fr)}}@media(max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}}
+.card{background:#132926;border-radius:14px;padding:14px 16px;box-shadow:inset 0 1px 0 #ffffff12}.card h2{font-size:20px;color:var(--face)}
+#crank{width:100%;max-width:220px;display:block;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
+#crank:focus-visible{outline:3px solid var(--verd);outline-offset:4px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+button,select{max-width:100%;font:inherit;font-size:15px;min-height:44px;padding:0 11px;border-radius:10px;border:1px solid #4a6a62;background:#1b3632;color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--verd)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--verd);outline-offset:2px}
+button.on{background:var(--verd);color:#082019;border-color:var(--verd)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
+label{display:flex;gap:8px;align-items:center;min-height:36px}input[type=range]{width:100%}input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--verd)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.score div{background:#0f221f;border-radius:10px;padding:8px;text-align:center}.score b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.score small{color:var(--mute);font-size:13px}.big{font-family:"GFS Didot",Georgia,serif;font-size:clamp(28px,3.4vw,40px);line-height:1.1}
+</style>
+<section class="band" style="padding-top:0">
+<div class="bench">
+<div class="card">
+<h2>The crank, a1</h2>
+<svg id="crank" viewBox="-110 -110 220 220" tabindex="0" role="slider" aria-label="Crank a1: drag, scroll or use arrow keys"></svg>
+<div class="btns">
+<button data-t="-4021" title="Back one Saros, 223 months">−Saros</button><button data-t="-223" title="Back one year">−year</button><button data-t="-48" title="Back one crank turn">−turn</button><button data-t="-1" title="Back one tooth">−1</button>
+<button data-t="1" title="Forward one tooth">+1</button><button data-t="48" title="Forward one crank turn">+turn</button><button data-t="223" title="Forward one year">+year</button><button data-t="4021" title="Forward one Saros">+Saros</button>
+</div>
+<div class="btns"><button id="play">Play</button><button id="reset">Back to the setting</button><button id="xray" aria-pressed="false" title="Fade the faces and show the bronze wheels and silk ribbons behind them">See through</button></div>
+<label id="storeyL" hidden style="margin-top:6px">Storey <select id="storey"><option value="all">all five planets</option><option>Mercury</option><option>Venus</option><option>Mars</option><option>Jupiter</option><option>Saturn</option></select></label>
+<div class="btns"><button id="win" aria-pressed="false" title="Cover the back plate and open one window on each spiral">Windows</button><button id="stars" aria-pressed="false" title="Cover the zodiac with a starred ring that turns with the Sun">Star cover</button></div>
+<label style="margin-top:6px">Speed <input id="speed" type="range" min="1" max="1500" value="60"></label>
+<p class="mute" style="font-size:13px;margin:.4em 0 0">a1 drives b1 at 223 teeth: one tooth is 1/223 of a year (1.64 days), one crank turn 78.6 days.</p>
+</div>
+<div class="card">
+<div class="big" id="date">6 Jan 2000</div>
+<p class="mute" style="margin:.2em 0 .8em;font-size:14px">Calendar date for reference only (UTC); the machine knows only turns.</p>
+<dl id="read"></dl>
+</div>
+<div class="card">
+<h2>Eclipse caller</h2>
+<label for="caller">Glyphs</label>
+<select id="caller">
+<option value="A">Painted glyphs from one Saros of records</option>
+<option value="B">Painted, faint lunar eclipses marked as possible</option>
+<option value="C">Ribbon re-marked after every new and full moon</option>
+<option value="D" selected>Ribbon re-marked, with possible marks</option>
+</select>
+<p class="mute" style="font-size:14px;margin:.5em 0 0">Score since the setting, against the ruler's catalogue:</p>
+<div class="score" id="score"></div>
+<h2 style="margin-top:14px">The movable ring</h2>
+<label><input type="radio" name="holes" value="365" checked> 365 holes (2006 count)</label>
+<label><input type="radio" name="holes" value="354"> 354 holes (current best count)</label>
+<label><input type="checkbox" id="auto" checked> Slip one hole each time the games dial comes home</label>
+<div class="btns" style="justify-content:flex-start"><button id="slipm">Slip −1 hole</button><button id="slipp">Slip +1 hole</button></div>
+</div>
+</div>
+</section>
+<style>
+.notes{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(14px,2vw,28px)}
+.notes p{margin:.4em 0;max-width:70ch}.notes h2{font-size:22px;color:var(--face)}
+footer{padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:14px;max-width:1240px;margin:0 auto}
+</style>
+<section class="band" style="padding-top:0">
+<div class="notes">
+<div><h2>What drives it</h2>
+<p>b1, the main drive wheel, turns once a year, driven by a1, the contrate input gear, which is the crank. The Moon's train, the eclipse spiral's and the small 54-year dial's are all surviving bronze, meshed as the papers of 2006 and 2008 give them. The pin-and-slot rides on e3 (axes 1.1 mm apart, pin at 9.6 mm), so the Moon speeds and slows, and the Moon comes out at the centre of the front. Three silk strips stand in for lost wheels (AKY:BENCH-2).</p>
+<p>Each planet has a storey of its own on the year wheel. Because the storeys turn round a still tube, its rings give exact paces: Mercury 49:19 then 44:36, Venus 34:42 then 34:44 (the front cover's 289 cycles in 462, F2), Mars 54:38 then 29:88, Jupiter 76:36 then 36:83, Saturn 61:34 then 28:52 (the cover's 427 in 442). A pin on the last ring pushes a slotted disc that turns a little off-centre, so the planet hurries and dawdles; three pins in three round holes bring that turning back to the centre; and a last strip, one for one, carries the direction out. Mercury and Venus turn their cranks on the deck; Mars, Jupiter and Saturn have a long arm, and what stands at its end always points the way the deck points (AKY:BENCH-3).</p>
+<p>No pointer carries a planet to the face. On the machine the middle of the front is open: you look through the storeys and read each little sphere against the zodiac. The pointers on this toy's face are drawn along the same lines. From back to front the storeys run Jupiter, Saturn, Mercury, Mars, Venus, the order that hides the spheres least (AKY:BENCH-3b). The owner turns on the gears' own year, 365.2467 days; the keeper set the pointers on 2000 to 2003.</p></div>
+<div><h2>How well it keeps the sky</h2>
+<p>On ruler v1.2 over 1900 to 2100: the Moon pointer within 1.3 degrees RMS (1.06 over 2002 to 2006) and new moons within 3.9 hours RMS, 8.6 at worst (S28); the planets Mercury 1.7, Venus 1.1, Mars 3.9, Jupiter 0.6, Saturn 1.4 degrees RMS with the front cover's years, every one of the 2,450 stations within ten days (S35; AKY:CATCH-1). The eclipse glyphs: painted 7.0 per cent wrong, ribbon with possible marks 2.4 (S25, S25b).</p>
+<p>Labels are choices for this toy: English zodiac names, Egyptian month names, the ring order of the planets, which games year comes first, Η and Σ for glyph letters, Thoth 1 under the Sun at the setting. The lower small dial (η 8, ιϛ 16, one sector vacant, D10) turns once in 54 years; its empty sector under the pointer at the setting is our choice. The Moon's ball shows its phase on the face, but the machine has no drive for it: q1, its wheel, is free, and the wheel it would need beside it is lost or busy.</p></div>
+<div><h2>Could it be built?</h2>
+<p>On paper, yes. Every wheel keeps the size the fragments give it. The wheels lie flat inside a back plate 170 mm by 315, and the wheels and strips stack in eleven planes with the dials on their own faces; the five storeys in front need 32 more, the Sun and Moon pointers two, and the plates three. At 2 mm a plane that is 96 mm, and the box is given as 100 mm deep (AKY:BENCH-2, BENCH-3, BENCH-3b). What is not drawn: the plates and bearings that hold the arbors, and the three bars that hold the middle ring of Jupiter's, Saturn's and Mars's last strip to the deck in front.</p>
+<p>The four-sector dial is the games dial (D2, D4, D11) and shows each year with its two games. b1 turns with the year; in another reading the crank counts lunar years (AKYB1:S22). The catalogue starts in 1900, so the ribbon callers have nothing to copy in 1900 to 1918.</p></div>
+<div><h2>Windows, stars and a pin</h2>
+<p>Windows, from Bear's idea of 7 Dec (layered windows and sight pins over the gears). A bronze cover hides the back plate. Two windows ride with the pointers, one over each spiral, each cut to the shape of one cell, so you see only this month. The glyphs now sit in the middle of their cell, Η inside the spiral line and Σ outside it, a little smaller on the inner turns, so a neighbour's glyph never shows in the window. The games dial and the lower dial stay open.</p>
+<p>The star cover is a dark ring of stars over the zodiac. It turns with the Sun and has one window, so you read the sign the Sun is in and nothing else. The sight pin is a fixed post at the top of the front, at the spring point; the readout gives the Sun pointer's angle from it. In See through, e5, the Moon wheel, shows the regular pentagon the fragments carry. We draw it as a possible five-position mount, perhaps for a window plate. That is Bear's idea, not evidence: nothing in the fragments says what the pentagon was for.</p></div>
+</div>
+</section>
+<footer>Face Plates, a toy published with <i>The Sky's Leftover, in Bronze and Silk</i>: face plates by the blind builder, build AKYB1; the machine behind them is AKY:BENCH-2's back and AKY:BENCH-3's front. mattschulz97@protonmail.com · https://matthewschulz.net. Matthew "Bear" Schulz, with Claude (Anthropic). Eclipse catalogue and syzygy matching from ruler v1.1; planet scores from ruler v1.2 (PyEphem 4.2.1).</footer>
+<script>
+{
+const D = {"t0":5.7594797708588885,"epoch_ms":946684800000.0,"so":285.6685206650442,"mo":287.39270240375987,"E0":1.7241817387157,"YL":365.246746,"new":{"kmin":-1237,"s":".....s.....s.....s.....s....ss.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s....ss....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s....ss....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....s.....s.....s.....s.....s.....s....ss....s.....s.....s.....s.....s.....s.....s....s.....ss....s.....s.....s.....s...."},"full":{"kmin":-1237,"s":".....u.....p....p.....u.....u.....u.....u.....u....pp.....p....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....p....u.....u.....u.....u.....u.....u....pp....pp....u.....u.....u.....u.....u.....u.....p....p.....u.....u.....u.....u.....u....pp.....p....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....p....u.....u.....u.....u.....u.....u....pp....pp....u.....u.....u.....u.....u.....u.....p....p.....u.....u.....u.....u.....u....pp.....p....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....p....u.....p.....u.....u.....u.....u....pp....pp....u.....u.....u.....u.....u.....u.....p....p.....u.....u.....u.....u.....u....pu.....p....u.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....p....p.....p.....u.....u.....u.....u.....p....pp....u.....u.....u.....u.....u.....u.....p....pp....u.....u.....u.....u.....u.....u.....p....u.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....p....u.....u.....u.....u.....u.....u.....p....pp....u.....u.....u.....u.....u.....u.....p....u.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....u....p.....u.....u.....u.....u.....u.....p....pp....u.....u.....u.....u.....u.....u.....p....up....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....u....p.....u.....u.....u.....u.....u.....p....pp....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....u....p.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....u....p.....up....u.....u.....u.....u.....p.....p....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....u....p.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....u....p.....pp....u.....u.....u.....u.....u.....p....u.....u.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....p.....u....p.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....u....p.....pp....u.....u.....u.....u.....u.....p....u.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....u....p.....p.....u.....u.....u.....u.....p....pp....p.....u.....u.....u.....u.....u.....u....pp....pp....u.....u.....u.....u.....u.....p....p.....p...."},"s0":-80.02961818237414,"moon":{"SID":13.368421052631579,"C":0.11257965541656832,"PIN":9.6,"OFF":1.1,"de":127.0,"off":-148.26596088899421,"keeper_rms":1.0563846489318072},"planets":{"Mercury":{"a":0.3883882353169348,"l0":249.93925978712667,"k":0.3260353610921365,"de":70.47479562425929,"mean":4.152046783625731,"syn":"539/171","keeper_rms":1.6413404259584758},"Venus":{"a":-0.7219275484026295,"l0":1.1194914519393409,"k":0.03702950490770251,"de":100.55682538835185,"mean":1.6255411255411256,"syn":"289/462","keeper_rms":0.8757672521952589},"Mars":{"a":1.4308875377577133,"l0":353.73650901199517,"k":0.19643972210322336,"de":323.4898014856616,"mean":0.5316985645933014,"syn":"783/1672","keeper_rms":1.942126441111589},"Jupiter":{"a":5.188335061594063,"l0":33.97044740773356,"k":0.10349366681929362,"de":13.264242253041033,"mean":0.08433734939759036,"syn":"76/83","keeper_rms":0.21448977702550862},"Saturn":{"a":9.090214034325356,"l0":50.15173242987805,"k":0.10339152117692663,"de":92.31936746745794,"mean":0.033936651583710405,"syn":"427/442","keeper_rms":0.041444199822847604}}};
+const NS = 'http://www.w3.org/2000/svg', $ = s => document.querySelector(s);
+const mod = (a, n) => ((a % n) + n) % n, rad = Math.PI / 180;
+const P = (cx, cy, r, a) => [cx + r * Math.sin(a * rad), cy - r * Math.cos(a * rad)];
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+const txt = (parent, x, y, s, at) => { const t = el('text', Object.assign({ x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, at || {}), parent); t.textContent = s; return t; };
+const DARK = '#3a2a16', GOLD = '#f2c04a', SILVER = '#dfe6ea', VERD = '#5fb8a6', INK2 = '#2a1d0e';
+const ZOD = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const EGY = ['Thoth','Phaophi','Athyr','Choiak','Tybi','Mechir','Phamenoth','Pharmouthi','Pachon','Payni','Epiphi','Mesore'];
+const GAMES = [['Isthmia', 'Olympia'], ['Nemea', 'Naa'], ['Isthmia', 'Pythia'], ['Nemea', 'Halieia']];
+const PL = [['Saturn', 132, '#8e9a6a'], ['Jupiter', 121, '#d9a85b'], ['Mars', 110, '#c0533a'], ['Venus', 86, '#f3ead8'], ['Mercury', 75, '#c9cdd2']];
+const cls = (kind, k) => { const t = D[kind]; const i = k - t.kmin; return (i >= 0 && i < t.s.length) ? t.s[i] : null; };
+const KMIN = D.new.kmin + 1, KMAX = D.new.kmin + D.new.s.length - 2, YL = D.YL, MPY = 235 / 19;
+const yOf = teeth => teeth / 223, mOf = y => D.E0 / 360 + MPY * y;
+const TMIN = Math.ceil((KMIN - D.E0 / 360) / MPY * 223), TMAX = Math.floor((KMAX - D.E0 / 360) / MPY * 223);
+let teeth = 0, manual = 0, holes = 365, auto = true, caller = 'D', playing = false, lastK = null;
+const sunLon = t => D.s0 + 360 * t / YL;
+function moonLon(t) { const M = D.moon, A0 = 360 * M.SID * t / YL, th = -(A0 - 360 * M.C * t / YL), d = M.de * rad;
+  const w = Math.atan2(M.PIN * Math.sin(th * rad) - M.OFF * Math.sin(d), M.PIN * Math.cos(th * rad) - M.OFF * Math.cos(d)) / rad - th; return A0 - w + M.off; }
+const planetLp = (n, t) => { const p = D.planets[n], th = (p.l0 + 360 * p.mean * t / YL) * rad, d = p.de * rad; return Math.atan2(Math.sin(th) - p.k * Math.sin(d), Math.cos(th) - p.k * Math.cos(d)); };
+function moonPin(t) { const M = D.moon, A0 = 360 * M.SID * t / YL, th = -(A0 - 360 * M.C * t / YL), d = M.de * rad;
+  return [th, Math.atan2(M.PIN * Math.sin(th * rad) - M.OFF * Math.sin(d), M.PIN * Math.cos(th * rad) - M.OFF * Math.cos(d)) / rad - th]; }
+function planetLon(n, t) { const p = D.planets[n], ls = sunLon(t) * rad;
+  const lp = planetLp(n, t);
+  return mod(Math.atan2(p.a * Math.sin(lp) + Math.sin(ls), p.a * Math.cos(lp) + Math.cos(ls)) / rad, 360); }
+
+/* ---------- front plate ---------- */
+const F = $('#front');
+el('circle', { cx: 200, cy: 200, r: 198, fill: '#b5874c', stroke: '#e4bf86', 'stroke-opacity': .6 }, F);
+const holeG = el('g', {}, F), ring = el('g', {}, F);
+el('circle', { cx: 200, cy: 200, r: 191, fill: '#a8783f', stroke: DARK, 'stroke-width': .8 }, ring);
+for (let d = 0; d < 365; d++) { const a = d * 360 / 365, long = d % 30 === 0; const [x1, y1] = P(200, 200, 191, a), [x2, y2] = P(200, 200, long ? 176 : 186, a); el('line', { x1, y1, x2, y2, stroke: DARK, 'stroke-width': long ? 1 : .35 }, ring); }
+for (let m = 0; m < 13; m++) { const a = (m < 12 ? m * 30 + 15 : 362.5) * 360 / 365; const [x, y] = P(200, 200, 180, a); txt(ring, x, y, m < 12 ? EGY[m] : '5', { 'font-size': 7, fill: INK2, transform: `rotate(${a} ${x} ${y})` }); }
+el('circle', { cx: 200, cy: 200, r: 168, fill: '#c29355', stroke: DARK, 'stroke-width': .8 }, F);
+el('circle', { cx: 200, cy: 200, r: 143, fill: 'none', stroke: DARK, 'stroke-width': .8 }, F);
+for (let d = 0; d < 360; d += 2) { const [x1, y1] = P(200, 200, 168, d), [x2, y2] = P(200, 200, d % 30 === 0 ? 143 : (d % 10 === 0 ? 160 : 164), d); el('line', { x1, y1, x2, y2, stroke: DARK, 'stroke-width': d % 30 === 0 ? 1 : .35 }, F); }
+ZOD.forEach((z, i) => { const a = i * 30 + 15; const [x, y] = P(200, 200, 152, a); txt(F, x, y, z, { 'font-size': 8, fill: INK2, transform: `rotate(${a} ${x} ${y})` }); });
+const defs = el('defs', {}, F), gr = el('radialGradient', { id: 'fg', cx: '45%', cy: '40%' }, defs);
+el('stop', { offset: '0%', 'stop-color': '#d6aa6c' }, gr); el('stop', { offset: '100%', 'stop-color': '#9c6e38' }, gr);
+el('circle', { cx: 200, cy: 200, r: 142, fill: 'url(#fg)' }, F);
+PL.forEach(([n, r]) => el('circle', { cx: 200, cy: 200, r, fill: 'none', stroke: '#6b4a22', 'stroke-width': .7, 'stroke-dasharray': '1.5 2' }, F));
+el('circle', { cx: 200, cy: 200, r: 98, fill: 'none', stroke: '#8a6a20', 'stroke-width': .9 }, F);
+const moonPtr = el('g', {}, F), sunPtr = el('g', {}, F), plG = {};
+el('line', { x1: 200, y1: 200, x2: 200, y2: 60, stroke: '#e8eef0', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, moonPtr);
+el('circle', { cx: 200, cy: 152, r: 11, fill: '#1b1b1b', stroke: '#e8eef0', 'stroke-width': 1 }, moonPtr);
+const lit = el('path', { fill: SILVER }, moonPtr);
+el('line', { x1: 200, y1: 200, x2: 200, y2: 34, stroke: GOLD, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, sunPtr);
+el('circle', { cx: 200, cy: 102, r: 7, fill: GOLD, stroke: '#7a5a10', 'stroke-width': 1 }, sunPtr);
+PL.forEach(([n, r, c]) => { const g = el('g', {}, F); el('line', { x1: 200, y1: 200 - r + 5, x2: 200, y2: 200 - r - 5, stroke: '#5a3c18', 'stroke-width': .8 }, g);
+  el('circle', { cx: 200, cy: 200 - r, r: 4.4, fill: c, stroke: '#3a2a16', 'stroke-width': .8 }, g); plG[n] = g; });
+el('circle', { cx: 200, cy: 200, r: 6, fill: '#5a4020', stroke: '#e4bf86' }, F);
+function drawHoles() { holeG.innerHTML = ''; for (let i = 0; i < holes; i++) { const [x, y] = P(200, 200, 195, i * 360 / holes); el('circle', { cx: x, cy: y, r: .9, fill: '#5a3c18' }, holeG); } }
+function phasePath(e) { const R = 11, cx = 200, cy = 152, rx = Math.abs(Math.cos(e * rad)) * R, wax = e < 180, cres = (e < 90 || e > 270);
+  return `M${cx},${cy - R} A${R},${R} 0 0 ${wax ? 1 : 0} ${cx},${cy + R} A${rx},${R} 0 0 ${wax ? (cres ? 0 : 1) : (cres ? 1 : 0)} ${cx},${cy - R} Z`; }
+
+/* ---------- back plate ---------- */
+const B = $('#back');
+el('rect', { x: 2, y: 2, width: 396, height: 731, rx: 14, fill: '#b5874c', stroke: '#e4bf86', 'stroke-opacity': .5 }, B);
+function spiral(o) { const pts = []; for (let i = 0; i <= 1600; i++) { const s = i / 1600 * o.n; const [x, y] = P(o.cx, o.cy, o.r0 + (o.r1 - o.r0) * s / o.n, 360 * o.t * s / o.n); pts.push(x.toFixed(1) + ',' + y.toFixed(1)); }
+  el('polyline', { points: pts.join(' '), fill: 'none', stroke: DARK, 'stroke-width': 1.1 }, B); const half = (o.r1 - o.r0) / o.t / 2 - 1;
+  for (let s = 0; s < o.n; s++) { const a = 360 * o.t * s / o.n, r = o.r0 + (o.r1 - o.r0) * s / o.n; const [x1, y1] = P(o.cx, o.cy, r - half, a), [x2, y2] = P(o.cx, o.cy, r + half, a); el('line', { x1, y1, x2, y2, stroke: DARK, 'stroke-width': .35 }, B); } }
+const U = { cx: 200, cy: 190, r0: 82, r1: 172, t: 5, n: 235 }, L = { cx: 200, cy: 548, r0: 76, r1: 172, t: 4, n: 223 };
+spiral(U); spiral(L);
+txt(B, 200, 14, 'month spiral: 235 months in 5 turns (Corinthian calendar)', { 'font-size': 8, fill: INK2 });
+txt(B, 200, 372, 'eclipse spiral: 223 months in 4 turns', { 'font-size': 8, fill: INK2 });
+const BL = {"b": [0.0, 0.0], "g": [0.0, -86.377], "o": [0.0, 65.964], "e": [15.411, -7.036], "c": [1.756, 24.753], "d": [16.327, 31.404], "f": [14.106, -70.185], "i": [-16.529, -82.89], "h": [-12.933, -98.9], "x": [-15.569, 66.468], "m": [5.425, 50.136], "l": [-43.865, 19.034]};   // AKY:BENCH-2, mm from b, seen from the front
+const SC = 2.35, YB = 345.015, bp = k => [200 - SC * BL[k][0], YB - SC * BL[k][1]], GX = bp('x'), IX = bp('i');
+el('circle', { cx: GX[0], cy: GX[1], r: 34, fill: '#c29355', stroke: DARK, 'stroke-width': .8 }, B); el('circle', { cx: GX[0], cy: GX[1], r: 19, fill: '#b98a4e', stroke: DARK, 'stroke-width': .5 }, B);
+GAMES.forEach((gm, i) => { const a0 = i * 90; const [x1, y1] = P(...GX, 34, a0); el('line', { x1: GX[0], y1: GX[1], x2: x1, y2: y1, stroke: DARK, 'stroke-width': .5 }, B);
+  const [xi, yi] = P(...GX, 12.5, a0 + 45); txt(B, xi, yi, 'yr ' + (i + 1), { 'font-size': 4.2, fill: INK2 });
+  gm.forEach((g, j) => { const a = a0 + 23 + 44 * j; const [x, y] = P(...GX, 26.5, a); txt(B, x, y, g, { 'font-size': 4.6, fill: INK2, transform: `rotate(${a > 90 && a < 270 ? a + 180 : a} ${x} ${y})` }); }); });
+const gamesP = el('line', { x1: GX[0], y1: GX[1], x2: GX[0], y2: GX[1] - 32, stroke: '#3b1f0a', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, B);
+const gamesHub = el('circle', { cx: GX[0], cy: GX[1], r: 2, fill: '#3b1f0a' }, B); txt(B, GX[0] - 4, GX[1] + 42, 'games dial, 4 years', { 'font-size': 5.4, fill: INK2 });
+txt(B, 160, 186, 'nothing survives', { 'font-size': 5.2, fill: '#4a3418' }); txt(B, 160, 193, 'of this side', { 'font-size': 5.2, fill: '#4a3418' });
+el('circle', { cx: IX[0], cy: IX[1], r: 25, fill: '#b28650', stroke: DARK, 'stroke-width': .8 }, B);
+['η', 'ιϛ', ''].forEach((s, i) => { const [x1, y1] = P(...IX, 25, i * 120); el('line', { x1: IX[0], y1: IX[1], x2: x1, y2: y1, stroke: DARK, 'stroke-width': .5 }, B); const [x, y] = P(...IX, 15, i * 120 + 60); if (s) txt(B, x, y, s, { 'font-size': 8, fill: INK2, class: 'gk' }); });
+const lowP = el('line', { x1: IX[0], y1: IX[1], x2: IX[0], y2: IX[1] - 23, stroke: '#3b1f0a', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, B), lowHub = el('circle', { cx: IX[0], cy: IX[1], r: 1.8, fill: '#3b1f0a' }, B);
+txt(B, IX[0] - 8, IX[1] + 33, '54-year dial', { 'font-size': 5.4, fill: INK2 });
+const glyphG = el('g', {}, B);
+const uPtr = el('line', { stroke: '#3b1f0a', 'stroke-width': 2, 'stroke-linecap': 'round' }, B), uDot = el('circle', { r: 4, fill: VERD, stroke: '#0b2a24' }, B);
+const lPtr = el('line', { stroke: '#3b1f0a', 'stroke-width': 2, 'stroke-linecap': 'round' }, B), lDot = el('circle', { r: 4, fill: VERD, stroke: '#0b2a24' }, B);
+
+/* ---------- crank ---------- */
+const C = $('#crank'), cg = el('g', {}, C);
+{ const pts = []; for (let i = 0; i < 48; i++) for (const [da, r] of [[-2.4, 88], [-1.3, 100], [1.3, 100], [2.4, 88]]) { const [x, y] = P(0, 0, r, i * 7.5 + da); pts.push(x.toFixed(1) + ',' + y.toFixed(1)); }
+  el('polygon', { points: pts.join(' '), fill: '#b98a4e', stroke: '#e4bf86', 'stroke-width': .8 }, cg); el('circle', { cx: 0, cy: 0, r: 70, fill: '#a5763d' }, cg);
+  el('circle', { cx: 0, cy: 0, r: 12, fill: '#5a4020' }, cg); el('line', { x1: 0, y1: 0, x2: 0, y2: -66, stroke: '#3b1f0a', 'stroke-width': 4, 'stroke-linecap': 'round' }, cg);
+  el('circle', { cx: 0, cy: -66, r: 9, fill: '#6b4a22', stroke: '#e4bf86' }, cg); }
+el('path', { d: 'M0,-108 l-6,0 l6,9 l6,-9 z', fill: VERD }, C);
+
+/* ---------- see-through: the bronze and the silk ---------- */
+const BRZ = '#c18a45', BRZE = '#f0cf98', HOLE = '#10221f', WOOD = '#8b6a44';
+const SILK = { Mercury: '#e6e9ee', Venus: '#fbf3df', Mars: '#f2b7a6', Jupiter: '#f6dcae', Saturn: '#dfe7c4', train: '#f3e7c9' };
+const cyc = r => `M${r},0A${r},${r} 0 1 0 ${-r},0A${r},${r} 0 1 0 ${r},0Z`;
+function teethPath(n, r, depth) { let d = ''; const rt = r + depth / 2, rr = r - depth / 2;
+  for (let i = 0; i < n; i++) { const a0 = 360 * i / n, w = 360 / n;
+    [[0, rr], [0.2, rt], [0.5, rt], [0.7, rr]].forEach(([f, q], j) => { const [x, y] = P(0, 0, q, a0 + f * w); d += (i === 0 && j === 0 ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2); }); }
+  return d + 'Z'; }
+function gear(parent, cx, cy, n, r, opt) { opt = opt || {}; const g = el('g', { transform: `translate(${cx.toFixed(2)} ${cy.toFixed(2)})` }, parent), rot = el('g', {}, g);
+  const depth = Math.max(1, Math.min(3.2, 2 * Math.PI * r / n * 0.85));
+  if (opt.spokes) { const ri = r - depth - Math.max(2.5, r * 0.07);
+    el('path', { d: teethPath(n, r, depth) + cyc(ri), 'fill-rule': 'evenodd', fill: opt.fill || BRZ, 'fill-opacity': opt.op || 0.92, stroke: BRZE, 'stroke-width': .35, 'stroke-opacity': .7 }, rot);
+    for (let k = 0; k < opt.spokes; k++) { const [x, y] = P(0, 0, ri + 1, k * 360 / opt.spokes); el('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: opt.fill || BRZ, 'stroke-width': Math.max(2, r * 0.07), 'stroke-opacity': opt.op || 0.92 }, rot); }
+    el('circle', { r: Math.max(3, r * 0.1), fill: opt.fill || BRZ, stroke: BRZE, 'stroke-width': .35 }, rot); }
+  else { el('path', { d: teethPath(n, r, depth), fill: opt.fill || BRZ, 'fill-opacity': opt.op || 0.95, stroke: BRZE, 'stroke-width': .35, 'stroke-opacity': .8 }, rot);
+    const [x, y] = P(0, 0, r * 0.62, 0); el('circle', { cx: x, cy: y, r: Math.max(.9, r * 0.09), fill: HOLE }, rot); }
+  el('circle', { r: Math.max(1, r * 0.05), fill: HOLE }, g);
+  return rot; }
+function drum(parent, cx, cy, r, pegs, fill) { const g = el('g', { transform: `translate(${cx.toFixed(2)} ${cy.toFixed(2)})` }, parent), rot = el('g', {}, g);
+  el('circle', { r, fill: fill || WOOD, stroke: '#3a2a16', 'stroke-width': .5 }, rot);
+  const np = Math.min(pegs, 48); for (let k = 0; k < np; k++) { const [x, y] = P(0, 0, r - .9, k * 360 / np); el('circle', { cx: x, cy: y, r: .45, fill: '#e9dcc0' }, rot); }
+  el('line', { x1: 0, y1: 0, x2: 0, y2: -r, stroke: '#2a1d0e', 'stroke-width': .7 }, rot); return rot; }
+function belt(parent, c1, r1, c2, r2, crossed, colour) {             // two silk strands; returns a function(phi1 degrees of drum 1, frame) that moves the silk
+  const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), u = [dx / d, dy / d], nn = [-u[1], u[0]], strands = [];
+  for (const sgn of [1, -1]) { const c = (crossed ? r1 + r2 : r1 - r2) / d, s2 = Math.sqrt(Math.max(0, 1 - c * c));
+    const w = [u[0] * c + sgn * nn[0] * s2, u[1] * c + sgn * nn[1] * s2];
+    const A = [c1[0] + r1 * w[0], c1[1] + r1 * w[1]], B = crossed ? [c2[0] - r2 * w[0], c2[1] - r2 * w[1]] : [c2[0] + r2 * w[0], c2[1] + r2 * w[1]];
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), v = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], k = r1 * (-w[1] * v[0] + w[0] * v[1]);
+    el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: '#00000055', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, parent);
+    strands.push([el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: colour, 'stroke-width': 1.5, 'stroke-dasharray': '2.6 1.4', 'stroke-linecap': 'butt' }, parent), k]); }
+  return phi => strands.forEach(([ln, k]) => ln.setAttribute('stroke-dashoffset', (-phi * rad * k).toFixed(2))); }
+const label = (parent, x, y, s, anchor) => txt(parent, x, y, s, { 'font-size': 5.6, fill: '#f6ead2', 'text-anchor': anchor || 'middle', 'paint-order': 'stroke', stroke: '#0a1614', 'stroke-width': 1.6 });
+const X = { rots: [] }, spin = (rot, fn) => X.rots.push([rot, fn]);
+
+/* front: b1 and a1, the still tube, and five storeys, one a planet (AKY:BENCH-3), drawn to scale */
+const xrayF = el('g', { style: 'display:none' }), MM = 150 / 64.9, pegR = n => 1.2 * n / (2 * Math.PI) * MM;
+const b1F = gear(xrayF, 200, 200, 223, 150, { spokes: 4, op: .42 }); spin(b1F, q => q.sun);
+for (let k = 0; k < 8; k++) { const [x, y] = P(0, 0, 57.5 * MM, k * 45 + 22.5); el('circle', { cx: x, cy: y, r: 4.6, fill: '#a87a3c', stroke: BRZE, 'stroke-width': .5 }, b1F); el('circle', { cx: x, cy: y, r: 1.4, fill: HOLE }, b1F); }
+const A1 = []; { el('rect', { x: 352, y: 196, width: 46, height: 8, fill: '#8a6430', stroke: BRZE, 'stroke-width': .5 }, xrayF); el('rect', { x: 348, y: 168.6, width: 7, height: 62.8, rx: 1, fill: BRZ, stroke: BRZE, 'stroke-width': .5 }, xrayF);
+  for (let i = 0; i < 12; i++) A1.push(el('line', { x1: 345, x2: 355, stroke: '#3a2a16', 'stroke-width': .9 }, xrayF)); label(xrayF, 362, 242, 'a1 48, the crank,'); label(xrayF, 362, 249, 'seen edge-on'); }   // a1 stands upright at the rim, in front of b1 and beside the storeys
+label(xrayF, 200, 18, 'b1 223, the year wheel, turns once a year');
+function silkLoop(parent, colour, crossed) { const A = [], bk = []; for (let i = 0; i < 2; i++) { bk.push(el('line', { stroke: '#00000055', 'stroke-width': 2.1, 'stroke-linecap': 'round' }, parent)); A.push(el('line', { stroke: colour, 'stroke-width': 1.25, 'stroke-dasharray': '2.6 1.4' }, parent)); }
+  return (c1, r1, c2, r2, phi) => { const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), u = [dx / d, dy / d], nn = [-u[1], u[0]];
+    [1, -1].forEach((sg, i) => { const c = (crossed ? r1 + r2 : r1 - r2) / d, q = Math.sqrt(Math.max(0, 1 - c * c)), w = [u[0] * c + sg * nn[0] * q, u[1] * c + sg * nn[1] * q], p1 = [c1[0] + r1 * w[0], c1[1] + r1 * w[1]], p2 = crossed ? [c2[0] - r2 * w[0], c2[1] - r2 * w[1]] : [c2[0] + r2 * w[0], c2[1] + r2 * w[1]];
+      const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), v = [(p2[0] - p1[0]) / L, (p2[1] - p1[1]) / L], k = r1 * (-w[1] * v[0] + w[0] * v[1]);
+      [bk[i], A[i]].forEach(ln => { ln.setAttribute('x1', p1[0]); ln.setAttribute('y1', p1[1]); ln.setAttribute('x2', p2[0]); ln.setAttribute('y2', p2[1]); }); A[i].setAttribute('stroke-dashoffset', (-phi * rad * k).toFixed(2)); }); }; }
+/* each storey, back to front: pace strips [pegs, pegs, crossed]; D: the idler's post on the deck, mm; the pin on the last ring pushes a slotted disc (radius F) on a still off-centre collar;
+   three pins of a plate on the centre stand in round holes of that disc; one: pegs of the strip that carries the direction */
+const ST = {"Mercury": {"s": 37.2, "pace": [[49, 19, 1], [44, 36, 0]], "D": 17.333, "one": 36, "pin": 17.5, "P": 18.5, "F": 25.91}, "Venus": {"s": 30.0, "pace": [[34, 42, 1], [34, 44, 0]], "D": 17.294, "one": 36, "pin": 7.0, "P": 9.0, "F": 10.96}, "Mars": {"s": 21.385, "pace": [[54, 38, 0], [29, 88, 0]], "D": 24.68, "one": 36, "pin": 10.5, "P": 11.5, "F": 15.26}, "Jupiter": {"s": 8.211, "pace": [[76, 36, 0], [36, 83, 0]], "D": 25.076, "one": 54, "pin": 8.0, "P": 9.0, "F": 11.53}, "Saturn": {"s": 5.016, "pace": [[61, 34, 0], [28, 52, 0]], "D": 20.485, "one": 36, "pin": 8.0, "P": 9.0, "F": 11.53}}, ORDER = ["Jupiter", "Saturn", "Mercury", "Mars", "Venus"];
+const plX = el('g', {}, xrayF), hubX = {}; let storey = 'all';
+const ringAt = (parent, r, pegs, fill) => { const g = el('g', {}, parent), rot = drum(g, 0, 0, r, pegs, fill); return (c, a) => { g.setAttribute('transform', `translate(${c[0].toFixed(2)} ${c[1].toFixed(2)})`); rot.setAttribute('transform', `rotate(${mod(a, 360).toFixed(2)})`); }; };
+const turnAt = (parent) => { const g = el('g', {}, parent); return [g, (c, a) => g.setAttribute('transform', `translate(${c[0].toFixed(2)} ${c[1].toFixed(2)}) rotate(${mod(a, 360).toFixed(3)})`)]; };
+ORDER.forEach(n => { const [, ring, c] = PL.find(q => q[0] === n), p = D.planets[n], T = ST[n], inner = n === 'Mercury' || n === 'Venus', bead = n === 'Jupiter' || n === 'Saturn', g = el('g', {}, plX), S = SILK[n], off = Math.abs(p.k) * T.pin;
+  const bars = [0, 1].map(() => el('line', { stroke: '#8a6430', 'stroke-width': 3 * MM, 'stroke-opacity': .55 }, g));
+  const still = ringAt(g, pegR(T.pace[0][0]), T.pace[0][0], '#6e5536'), l1 = silkLoop(g, S, T.pace[0][2]), i1 = ringAt(g, pegR(T.pace[0][1]), T.pace[0][1], '#8b6a44'), i2 = ringAt(g, pegR(T.pace[1][0]), T.pace[1][0], '#8b6a44'), last = ringAt(g, pegR(T.pace[1][1]), T.pace[1][1], '#a07c50'), l2 = silkLoop(g, S, T.pace[1][2]);
+  const [dg, disc] = turnAt(g); el('circle', { r: T.F * MM, fill: '#e2b878', 'fill-opacity': .34, stroke: BRZE, 'stroke-width': .5 }, dg);
+  { const [x1, y1] = P(0, 0, (T.pin - off - .6) * MM, 0), [x2, y2] = P(0, 0, (T.pin + off + .6) * MM, 0); el('line', { x1, y1, x2, y2, stroke: HOLE, 'stroke-width': 1.2 * MM, 'stroke-linecap': 'round' }, dg); }
+  for (const k of [60, 180, 300]) { const [x, y] = P(0, 0, T.P * MM, k); el('circle', { cx: x, cy: y, r: (off + .5) * MM, fill: HOLE, 'fill-opacity': .75, stroke: '#f0cf98', 'stroke-width': .4 }, dg); }
+  const pinM = el('circle', { r: 1.5, fill: '#fff6dc', stroke: '#3a2a16', 'stroke-width': .4 }, g), [pg, plate] = turnAt(g);
+  for (const k of [60, 180, 300]) { const [x, y] = P(0, 0, T.P * MM, k); el('line', { x1: 0, y1: 0, x2: x, y2: y, stroke: '#cf9a56', 'stroke-width': 1.6, 'stroke-opacity': .85 }, pg); el('circle', { cx: x, cy: y, r: 1.4, fill: '#f0cf98', stroke: '#3a2a16', 'stroke-width': .4 }, pg); }
+  const arm = el('line', { stroke: '#dfe6ea', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-opacity': inner ? 0 : .9 }, g), near = ringAt(g, pegR(T.one), T.one, '#a07c50'), end = ringAt(g, pegR(T.one), T.one, '#a07c50'), carry = silkLoop(g, S, 0);
+  const crank = el('line', { stroke: '#f0cf98', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-opacity': bead ? 0 : 1 }, g), ray = el('line', { stroke: c, 'stroke-width': .5, 'stroke-opacity': .7, 'stroke-dasharray': '1 2' }, g);
+  const ball = el('circle', { r: bead ? 3 : 3.8, fill: c, stroke: '#1d140a', 'stroke-width': .7 }, g); hubX[n] = { p, T, ring, inner, g, bars, still, l1, i1, i2, last, l2, disc, pinM, plate, arm, near, end, carry, crank, ray, ball, off }; });
+el('circle', { cx: 200, cy: 200, r: 4.5 * MM, fill: '#6e5536', stroke: '#f0cf98', 'stroke-width': .7 }, xrayF); el('circle', { cx: 200, cy: 200, r: 2 * MM, fill: HOLE }, xrayF); label(xrayF, 200, 217, 'still tube');
+const strip = (th, n1, n2, beta, x) => beta + (x ? -1 : 1) * (th - beta) * n1 / n2;
+
+/* back: the machine of AKY:BENCH-2, 24 wheels behind b1 and three silk strips, in a true standing layout seen from behind */
+const xrayB = el('g', { style: 'display:none' }), WN = {"b2": 64, "b3": 32, "c1": 38, "c2": 48, "d1": 24, "d2": 127, "e1": 32, "e2": 32, "e3": 223, "e4": 188, "e5": 50, "e6": 50, "f1": 53, "f2": 30, "g1": 54, "g2": 20, "h1": 60, "h2": 15, "i1": 60, "k1": 50, "k2": 50, "l2": 53, "m2": 15, "o1": 57}, WR = {"b2": 15.03, "b3": 8.094, "c1": 9.785, "c2": 10.848, "d1": 5.169, "d2": 31.11, "e1": 8.847, "e2": 7.341, "e3": 52.132, "e4": 49.672, "e5": 12.885, "e6": 13.365, "f1": 13.491, "f2": 7.781, "g1": 13.693, "g2": 4.455, "h1": 13.548, "h2": 3.441, "i1": 12.968, "k1": 12.981, "k2": 13.462, "l2": 12.624, "m2": 3.882, "o1": 12.849}, rr = n => n * .32;
+const RT = { b: 1, c: -32 / 19, d: 64 / 19, e2: -254 / 19, e3: -477 / 4237, f: 1692 / 4237, g: -940 / 4237, h: 940 / 12711, i: -235 / 12711, l: 9 / 19, m: 1, o: -5 / 19, x: -1 / 4 };
+const angX = (k, q) => -360 * RT[k] * q.y, G2 = (w, ax, opt) => gear(xrayB, ...bp(ax), WN[w], WR[w] * SC, opt), LT = '#d29a55', pegB = n => 1.5 * n / (2 * Math.PI) * SC;
+const silkG = el('g', {}, xrayB), tie = (a, na, b, nb) => { const d1 = drum(silkG, ...bp(a), pegB(na), na), d2 = drum(silkG, ...bp(b), pegB(nb), nb), bl = belt(silkG, bp(a), pegB(na), bp(b), pegB(nb), false, SILK.train); spin(d1, q => angX(a, q)); spin(d2, q => angX(b, q)); return q => bl(angX(a, q)); };
+spin(G2('c1', 'c', { fill: LT }), q => angX('c', q)); spin(G2('b2', 'b', { op: .9 }), q => angX('b', q)); spin(G2('f2', 'f', { fill: LT }), q => angX('f', q)); spin(G2('g1', 'g'), q => angX('g', q)); spin(G2('m2', 'm', { fill: LT }), q => angX('m', q)); spin(G2('o1', 'o'), q => angX('o', q));
+spin(G2('c2', 'c'), q => angX('c', q)); spin(G2('d1', 'd', { fill: LT }), q => angX('d', q)); spin(G2('h1', 'h'), q => angX('h', q)); spin(G2('g2', 'g', { fill: LT }), q => angX('g', q)); spin(G2('i1', 'i'), q => angX('i', q)); spin(G2('h2', 'h', { fill: LT }), q => angX('h', q));
+xrayB.appendChild(silkG); const ties = [tie('b', 27, 'l', 57), tie('b', 30, 'm', 30), tie('o', 19, 'x', 20)];
+{ const [bx, by] = bp('b'); el('rect', { x: 14, y: by - 5, width: bx - 14, height: 10, rx: 3, fill: '#6e5536', 'fill-opacity': .8, stroke: '#f0cf98', 'stroke-width': .5 }, xrayB); el('circle', { cx: bx, cy: by, r: 4.5 * SC, fill: '#6e5536', stroke: '#f0cf98', 'stroke-width': .6 }, xrayB); }
+spin(G2('b3', 'b', { fill: LT }), q => -q.moon); spin(G2('e1', 'e', { fill: LT }), q => q.moon); spin(G2('d2', 'd', { spokes: 4, op: .6 }), q => angX('d', q)); spin(G2('e2', 'e', { fill: LT }), q => angX('e2', q));
+const Ec = bp('e'), e5X = G2('e5', 'e', { fill: '#b98a4e' }), e6X = G2('e6', 'e', { fill: '#dcc7a0' }); spin(e5X, q => angX('e2', q)); spin(e6X, q => q.moon);
+const kG = el('g', {}, xrayB), k1X = gear(kG, 0, 0, 50, WR.k1 * SC, { op: .8 }), k2X = gear(kG, 0, 0, 50, WR.k2 * SC, { fill: '#e2b878', op: .75 });
+spin(G2('e3', 'e', { spokes: 4, op: .4 }), q => angX('e3', q)); spin(G2('l2', 'l', { op: .9 }), q => angX('l', q)); spin(G2('e4', 'e', { spokes: 4, op: .35, fill: '#b07a3a' }), q => angX('e3', q)); spin(G2('f1', 'f', { op: .85 }), q => angX('f', q));
+const labB = el('g', {}, xrayB);
+[['e', -62, 70, 'e3 223 and e4 188'], ['d', -46, -48, 'd2 127, d1 24'], ['b', 62, 26, 'b, the front\'s centre: b2 64, b3 32'], ['c', 34, 0, 'c1 38, c2 48'], ['l', 14, 22, 'l2 53 turns e3'], ['f', -46, 4, 'f1 53, f2 30'], ['g', -22, 42, 'g1 54, g2 20'], ['h', 10, 40, 'h1 60, h2 15'], ['i', 30, -36, 'i1 60, 54-year dial'], ['o', -56, -26, 'o1 57, month spiral'], ['m', -34, 2, 'm2 15'], ['x', 20, 14, 'games dial']]
+  .forEach(([k, dx, dy, s]) => { const [x, y] = bp(k); label(labB, x + dx, y + dy, s); });
+label(labB, (bp('b')[0] + bp('l')[0]) / 2 + 4, (bp('b')[1] + bp('l')[1]) / 2 - 15, 'silk 27:57'); label(labB, (bp('b')[0] + bp('m')[0]) / 2 + 24, (bp('b')[1] + bp('m')[1]) / 2 - 18, 'silk 30:30'); label(labB, bp('x')[0] + 12, bp('x')[1] - 14, 'silk 19:20');
+label(labB, 62, bp('b')[1] + 14, 'the still tube\'s bracket');
+const kLab = label(labB, 0, 0, 'k1, k2 ride e3');
+/* the pin and slot, magnified, seen riding the carrier */
+const PS = { cx: 200, cy: 84, sc: 4.2 }, psG = el('g', {}, xrayB);
+el('rect', { x: 108, y: 18, width: 184, height: 132, rx: 12, fill: '#0b1917', 'fill-opacity': .72 }, psG);
+label(psG, 200, 27, 'the pin and slot on e3, magnified');
+const ps1 = el('circle', { cx: PS.cx, cy: PS.cy, r: 46, fill: BRZ, 'fill-opacity': .55, stroke: BRZE, 'stroke-width': .6 }, psG);
+const c2c = P(PS.cx, PS.cy, D.moon.OFF * PS.sc, D.moon.de);
+const ps2 = el('g', { transform: `translate(${c2c[0].toFixed(2)} ${c2c[1].toFixed(2)})` }, psG), ps2r = el('g', {}, ps2);
+el('circle', { r: 51, fill: '#e2b878', 'fill-opacity': .32, stroke: BRZE, 'stroke-width': .6 }, ps2r);
+el('rect', { x: -2.2, y: -50, width: 4.4, height: 21, rx: 2.2, fill: HOLE, stroke: '#f0cf98', 'stroke-width': .5 }, ps2r);
+el('circle', { r: 2, fill: '#3a2a16' }, ps2); el('circle', { cx: PS.cx, cy: PS.cy, r: 2, fill: '#3a2a16' }, psG);
+const pin = el('circle', { r: 2.6, fill: '#f6ead2', stroke: '#3a2a16', 'stroke-width': .6 }, psG), pinRay = el('line', { stroke: '#f6ead2', 'stroke-width': .5, 'stroke-dasharray': '1.5 1.5' }, psG);
+label(psG, 200, 145, 'axes 1.1 mm apart, pin 9.6 mm out');
+const psRead = label(psG, 200, 138, '');
+X.update = q => {
+  X.rots.forEach(([r, f]) => r.setAttribute('transform', `rotate(${mod(f(q), 360).toFixed(3)})`));
+  const th3 = angX('e3', q), [kx, ky] = P(...Ec, (WR.e5 + WR.k1) * SC, th3); kG.setAttribute('transform', `translate(${kx.toFixed(2)} ${ky.toFixed(2)})`);
+  k1X.setAttribute('transform', `rotate(${mod(2 * th3 - angX('e2', q), 360).toFixed(3)})`); k2X.setAttribute('transform', `rotate(${mod(2 * th3 - q.moon, 360).toFixed(3)})`);
+  kLab.setAttribute('x', kx); kLab.setAttribute('y', ky); ties.forEach(f => f(q));
+  const M = D.moon, th = q.th, w = q.w; const [px, py] = P(PS.cx, PS.cy, M.PIN * PS.sc, th);
+  pin.setAttribute('cx', px); pin.setAttribute('cy', py); pinRay.setAttribute('x1', PS.cx); pinRay.setAttribute('y1', PS.cy); pinRay.setAttribute('x2', px); pinRay.setAttribute('y2', py);
+  ps2r.setAttribute('transform', `rotate(${mod(th + w, 360).toFixed(3)})`); psRead.textContent = `slot ${w >= 0 ? 'leads' : 'lags'} the pin by ${Math.abs(w).toFixed(2)} degrees`;
+  for (const n in hubX) { const h = hubX[n], p = h.p, T = h.T, O = [200, 200], deck = q.sunU, fl = p.a < 0 ? 180 : 0, lp = q.lp[n] + fl, a = Math.abs(p.a), post = deck + 180, I = P(200, 200, T.D * MM, post), q1 = T.pace[0], q2 = T.pace[1];
+    const set = (ln, u, v) => { ln.setAttribute('x1', u[0]); ln.setAttribute('y1', u[1]); ln.setAttribute('x2', v[0]); ln.setAttribute('y2', v[1]); };
+    const thI = strip(0, q1[0], q1[1], post, q1[2]), th = strip(thI, q2[0], q2[1], post + 180, q2[2]);
+    h.still(O, 0); h.l1(O, pegR(q1[0]), I, pegR(q1[1]), 0 - deck); h.i1(I, thI); h.i2(I, thI); h.l2(I, pegR(q2[0]), O, pegR(q2[1]), thI - deck); h.last(O, th);
+    const k = p.k * T.pin, dc = (lp - p.de - fl) * rad, x = -k * Math.cos(dc) + Math.sqrt(T.pin * T.pin - k * k * Math.sin(dc) ** 2), C = P(200, 200, k * MM, p.de + fl), pn = P(...C, x * MM, lp);   // the disc's axis, and the pin where its slot says it is
+    h.disc(C, lp); h.plate(O, lp); h.pinM.setAttribute('cx', pn[0]); h.pinM.setAttribute('cy', pn[1]); h.g.dataset.pin = mod(Math.atan2(pn[0] - 200, 200 - pn[1]) / rad - th, 360).toFixed(4);   // the pin must stay where it was set on its ring
+    const hub = h.inner ? P(200, 200, T.s * MM, deck) : P(200, 200, a * T.s * MM, lp), tip = h.inner ? P(...hub, a * T.s * MM, lp) : P(...hub, T.s * MM, deck);
+    set(h.bars[0], I, P(200, 200, 57.5 * MM, post)); if (h.inner) set(h.bars[1], hub, P(200, 200, 57.5 * MM, deck));
+    h.near(O, h.inner ? lp : deck); h.end(hub, h.inner ? lp : deck); h.carry(O, pegR(T.one), hub, pegR(T.one), h.inner ? lp - deck : deck - lp);
+    set(h.arm, O, hub); set(h.crank, hub, tip); set(h.ray, O, P(200, 200, h.ring, q.pl[n])); h.ball.setAttribute('cx', tip[0]); h.ball.setAttribute('cy', tip[1]); h.tip = tip;
+    const on = storey === 'all' || storey === n; h.g.setAttribute('opacity', on ? (storey === 'all' ? .9 : 1) : .07); }
+  A1.forEach((ln, i) => { const al = (i * 30 - 7.5 * q.teeth) * rad, y = 200 + 31.4 * Math.sin(al); ln.setAttribute('y1', y); ln.setAttribute('y2', y); ln.setAttribute('stroke-opacity', Math.cos(al) > 0 ? .9 : 0); }); };
+
+/* ---------- faces into their own layers, the see-through between face and pointers ---------- */
+{ const keepF = new Set([moonPtr, sunPtr, ...Object.values(plG), F.lastElementChild]), faceF = el('g', { class: 'face' });
+  [...F.childNodes].forEach(nd => { if (!keepF.has(nd)) faceF.appendChild(nd); }); F.insertBefore(faceF, F.firstChild); F.insertBefore(xrayF, faceF.nextSibling);
+  const keepB = new Set([gamesP, gamesHub, lowP, lowHub, uPtr, uDot, lPtr, lDot]), faceB = el('g', { class: 'face' });
+  [...B.childNodes].forEach(nd => { if (!keepB.has(nd)) faceB.appendChild(nd); }); B.insertBefore(faceB, B.firstChild); B.insertBefore(xrayB, faceB.nextSibling);
+  X.faces = [faceF, faceB]; }
+let xray = false;
+/* ---------- draft 3: Bear's layered windows, the star cover, the sight pin, e5's pentagon ---------- */
+const W3 = { win: false, stars: false, cells: [null, null] };
+/* back cover: one window on each spiral, riding with its pointer; the games dial and the lower dial stay open */
+const winDefs = el('defs', {}, B), winMask = el('mask', { id: 'winMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 400, height: 735 }, winDefs);
+el('rect', { x: 0, y: 0, width: 400, height: 735, fill: '#fff' }, winMask);
+el('circle', { cx: GX[0], cy: GX[1], r: 35, fill: '#000' }, winMask); el('circle', { cx: IX[0], cy: IX[1], r: 26, fill: '#000' }, winMask);
+const holeU = el('path', { fill: '#000' }, winMask), holeL = el('path', { fill: '#000' }, winMask);
+const coverB = el('g', { style: 'display:none' });
+el('rect', { x: 6, y: 4, width: 388, height: 725, rx: 12, fill: '#9c6e38', stroke: '#e4bf86', 'stroke-opacity': .5, mask: 'url(#winMask)' }, coverB);
+const rimU = el('path', { fill: 'none', stroke: '#f0cf98', 'stroke-width': .8 }, coverB), rimL = el('path', { fill: 'none', stroke: '#f0cf98', 'stroke-width': .8 }, coverB);
+txt(coverB, 200, 372, 'cover plate: one window on each spiral (Bear\'s layered windows)', { 'font-size': 7, fill: '#f6ead2' });
+txt(coverB, 200, 14, 'month spiral: 235 months in 5 turns (Corinthian calendar)', { 'font-size': 8, fill: '#f6ead2' });
+B.insertBefore(coverB, xrayB.nextSibling);
+const cellAt = (o, s) => { const j = Math.floor(s), h = 0.48 * (o.r1 - o.r0) / o.t, pts = [];   // the window is the cell: start to end, 0.96 of the pitch tall
+  for (let i = 0; i <= 12; i++) { const ss = j + i / 12; pts.push(P(o.cx, o.cy, o.r0 + (o.r1 - o.r0) * ss / o.n + h, 360 * o.t * ss / o.n)); }
+  for (let i = 12; i >= 0; i--) { const ss = j + i / 12; pts.push(P(o.cx, o.cy, o.r0 + (o.r1 - o.r0) * ss / o.n - h, 360 * o.t * ss / o.n)); }
+  return { d: 'M' + pts.map(([x, y]) => x.toFixed(2) + ',' + y.toFixed(2)).join('L') + 'Z', cell: j }; };
+/* front: a star cover over the zodiac band, turning with the Sun, with one window at the Sun */
+const starsF = el('g', { style: 'display:none' }), starRot = el('g', {}, starsF);
+const sect = (r1, r2, a1, a2) => { const [x1, y1] = P(200, 200, r2, a1), [x2, y2] = P(200, 200, r2, a2), [x3, y3] = P(200, 200, r1, a2), [x4, y4] = P(200, 200, r1, a1);
+  return `M${x1.toFixed(2)},${y1.toFixed(2)}A${r2},${r2} 0 1 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r1},${r1} 0 1 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`; };
+el('path', { d: sect(142.5, 168.5, 15, 345), fill: '#13233a', stroke: '#e4bf86', 'stroke-width': .6 }, starRot);
+{ let s = 20251215; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < 110; i++) { const a = 18 + 324 * rnd(), r = 146 + 19 * rnd(), [x, y] = P(200, 200, r, a); el('circle', { cx: x.toFixed(2), cy: y.toFixed(2), r: (0.35 + 0.8 * rnd() * rnd()).toFixed(2), fill: '#f3e7c9' }, starRot); } }
+F.insertBefore(starsF, xrayF.nextSibling);
+/* the sight pin: a fixed post at the top of the front, at the spring point */
+el('line', { x1: 200, y1: 14, x2: 200, y2: 2, stroke: '#e8eef0', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, F);
+el('circle', { cx: 200, cy: 4, r: 2.6, fill: '#e8eef0', stroke: '#3a2a16', 'stroke-width': .6 }, F);
+/* e5's pentagon, drawn as a possible five-position mount (Bear's idea, not evidence) */
+{ const pr = WR.e5 * SC * 0.55, pts = []; for (let k = 0; k < 5; k++) { const [x, y] = P(0, 0, pr, k * 72); pts.push(x.toFixed(2) + ',' + y.toFixed(2)); }
+  el('polygon', { points: pts.join(' '), fill: 'none', stroke: '#3a2a16', 'stroke-width': .7 }, e5X); }
+label(labB, Ec[0] - 2, Ec[1] + 46, 'e5\'s pentagon: a five-position mount? (Bear\'s idea)');
+
+/* ---------- state to picture ---------- */
+function callFor(kind, k) { const rib = caller === 'C' || caller === 'D', poss = caller === 'B' || caller === 'D';
+  const c = rib ? cls(kind, k - 223) : cls(kind, mod(k, 223) - 223); if (c === null) return false; return kind === 'new' ? c === 's' : (c === 'u' || (poss && c === 'p')); }
+function tally(m) { const s = { hit: 0, miss: 0, fals: 0, maybe: 0, real: 0 };
+  const range = (lo, hi, kind) => { for (let k = lo; k <= hi; k++) { const c = cls(kind, k); if (c === null) continue; const x = callFor(kind, k);
+    if (kind === 'new') { if (c === 's') { s.real++; x ? s.hit++ : s.miss++; } else if (x) s.fals++; }
+    else { if (c === 'u') { s.real++; x ? s.hit++ : s.miss++; } else if (c === 'p') { if (x) s.maybe++; } else if (x) s.fals++; } } };
+  if (m >= 0) { range(0, Math.floor(m), 'new'); range(0, Math.floor(m - .5), 'full'); } else { range(Math.ceil(m), -1, 'new'); range(Math.ceil(m - .5), -1, 'full'); }
+  return s; }
+function drawGlyphs(m) { glyphG.innerHTML = ''; const rib = caller === 'C' || caller === 'D', poss = caller === 'B' || caller === 'D', kn = Math.floor(m), kf = Math.floor(m - .5);
+  for (let j = 0; j < 223; j++) { const kN = rib ? kn - mod(kn - j, 223) : j - 223, kF = rib ? kf - mod(kf - j, 223) : j - 223, cn = cls('new', kN), cf = cls('full', kF);
+    const put = (s, dr, op) => { const ss = j + .5, a = 360 * L.t * ss / L.n, r0 = L.r0 + (L.r1 - L.r0) * ss / L.n, fs = Math.min(8, 0.6 * 2 * Math.PI * r0 * L.t / L.n); const [x, y] = P(L.cx, L.cy, r0 + dr, a); txt(glyphG, x, y, s, { 'font-size': fs.toFixed(2), fill: '#1d0f04', opacity: op, class: 'gk', 'data-j': j }); };
+    if (cn === 's') put('Η', -5, 1); if (cf === 'u') put('Σ', 5, 1); else if (cf === 'p' && poss) put('Σ', 5, .45); } }
+const phaseName = e => ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full moon', 'waning gibbous', 'last quarter', 'waning crescent'][Math.floor(mod(e + 22.5, 360) / 45)];
+const fmt = ms => { const d = new Date(ms); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const civilName = d => d < 360 ? `${EGY[Math.floor(d / 30)]} ${d % 30 + 1}` : `extra day ${d - 359}`;
+const sign = l => ZOD[Math.floor(mod(l, 360) / 30)];
+function render() {
+  const y = yOf(teeth), m = mOf(y), t = D.t0 + y * YL;
+  const sun = sunLon(t), moon = moonLon(t), e = mod(moon - sun, 360);
+  sunPtr.setAttribute('transform', `rotate(${mod(sun, 360)} 200 200)`); moonPtr.setAttribute('transform', `rotate(${mod(moon, 360)} 200 200)`); lit.setAttribute('d', phasePath(e));
+  const pl = {}; PL.forEach(([n]) => { const l = planetLon(n, t), l2 = planetLon(n, t + 0.5), l1 = planetLon(n, t - 0.5); pl[n] = [l, mod(l2 - l1 + 180, 360) - 180 < 0]; plG[n].setAttribute('transform', `rotate(${l} 200 200)`); });
+  const slips = (auto ? Math.floor(y / 4) : 0) + manual, sun0 = sunLon(D.t0), ringA = sun0 - slips * 360 / holes;
+  ring.setAttribute('transform', `rotate(${mod(ringA, 360)} 200 200)`);
+  const ringDay = Math.floor(mod(sun - ringA, 360) / 360 * 365), civil = mod(Math.floor(t - D.t0 + 1e-9), 365); let err = ringDay - civil; if (err > 182) err -= 365; if (err < -182) err += 365;
+  const s235 = mod(m, 235), s223 = mod(m, 223);
+  const up = (o, s, ptr, dot) => { const a = 360 * o.t * s / o.n, r = o.r0 + (o.r1 - o.r0) * s / o.n; const [x, y2] = P(o.cx, o.cy, r, a), [xe, ye] = P(o.cx, o.cy, o.r1 + 4, a);
+    ptr.setAttribute('x1', o.cx); ptr.setAttribute('y1', o.cy); ptr.setAttribute('x2', xe); ptr.setAttribute('y2', ye); dot.setAttribute('cx', x); dot.setAttribute('cy', y2); };
+  up(U, s235, uPtr, uDot); up(L, s223, lPtr, lDot); gamesP.setAttribute('transform', `rotate(${mod(90 * y, 360)} ${GX[0]} ${GX[1]})`); const s669 = mod(m, 669); lowP.setAttribute('transform', `rotate(${mod(240 + 360 * s669 / 669, 360)} ${IX[0]} ${IX[1]})`);
+  if (W3.win) { const cu = cellAt(U, s235), cl = cellAt(L, s223);
+    [[holeU, rimU, cu], [holeL, rimL, cl]].forEach(([h, rim, c]) => { h.setAttribute('d', c.d); rim.setAttribute('d', c.d); });
+    W3.cells = [cu.cell, cl.cell]; }
+  if (W3.stars) starRot.setAttribute('transform', `rotate(${mod(sun, 360).toFixed(3)} 200 200)`);
+  const k = Math.floor(m); if (k !== lastK) { drawGlyphs(m); lastK = k; }
+  if (xray) { const [th, w0] = moonPin(t), lp = {}, pd = {}; PL.forEach(([n]) => { lp[n] = planetLp(n, t) / rad; pd[n] = pl[n][0]; });
+    X.update({ y, teeth, sun: mod(sun, 360), sunU: sun, moon: mod(moon, 360), th, w: mod(w0 + 180, 360) - 180, lp, pl: pd }); }
+  cg.setAttribute('transform', `rotate(${mod(teeth * 7.5, 360)})`); C.setAttribute('aria-valuenow', Math.round(teeth));
+  $('#date').textContent = fmt(D.epoch_ms + t * 864e5);
+  const yr = Math.floor(mod(y / 4, 1) * 4), turns = Math.trunc(teeth / 48), rest = teeth - 48 * turns;
+  const rows = [['Crank', `${turns} turns ${rest >= 0 ? '+' : '−'} ${Math.abs(rest).toFixed(1)} teeth`], ['Sun in', sign(sun)], ['Sight pin', `Sun pointer ${mod(sun, 360).toFixed(1)}° clockwise from the pin`], ['Moon', `${phaseName(e)}, in ${sign(moon)}`]];
+  PL.slice().reverse().forEach(([n]) => rows.push([n, `in ${sign(pl[n][0])}${pl[n][1] ? ', moving backward' : ''}`]));
+  rows.push(['Month spiral', `month ${Math.floor(s235) + 1} of 235`], ['Eclipse spiral', `cell ${Math.floor(s223) + 1} of 223`], ['54-year dial', `add ${[0, 8, 16][Math.floor(mod(m, 669) / 223)]} hours to a glyph's hour`], ['Games', `year ${yr + 1}: ${GAMES[yr].join(' and ')}`],
+    ['Ring date', `${civilName(ringDay)} (count says ${civilName(civil)}, ${err === 0 ? 'in step' : (err > 0 ? '+' : '') + err + ' d'})`]);
+  $('#read').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const s = tally(m), errs = s.miss + s.fals;
+  $('#score').innerHTML = [['hits', s.hit], ['misses', s.miss], ['false calls', s.fals], ['maybes', s.maybe], ['real eclipses', s.real], ['wrong', s.real ? (100 * errs / s.real).toFixed(1) + '%' : '–']]
+    .map(([a, b]) => `<div><b>${b}</b><small>${a}</small></div>`).join(''); }
+function setTeeth(v) { teeth = Math.max(TMIN, Math.min(TMAX, v)); render(); }
+
+/* ---------- controls ---------- */
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => setTeeth(Math.round(teeth) + Number(b.dataset.t))));
+$('#reset').addEventListener('click', () => setTeeth(0));
+$('#xray').addEventListener('click', () => { xray = !xray; const b = $('#xray'); b.classList.toggle('on', xray); b.setAttribute('aria-pressed', xray); b.textContent = xray ? 'Faces back' : 'See through';
+  X.faces.forEach(f => f.style.opacity = xray ? 0.16 : 1); xrayF.style.display = xrayB.style.display = xray ? '' : 'none'; document.querySelectorAll('.xnote').forEach(nd => nd.hidden = !xray); $('#storeyL').hidden = !xray; render(); });
+$('#storey').addEventListener('change', ev => { storey = ev.target.value; render(); });
+$('#win').addEventListener('click', () => { W3.win = !W3.win; const b = $('#win'); b.classList.toggle('on', W3.win); b.setAttribute('aria-pressed', W3.win); coverB.style.display = W3.win ? '' : 'none'; render(); });
+$('#stars').addEventListener('click', () => { W3.stars = !W3.stars; const b = $('#stars'); b.classList.toggle('on', W3.stars); b.setAttribute('aria-pressed', W3.stars); starsF.style.display = W3.stars ? '' : 'none'; render(); });
+$('#caller').addEventListener('change', ev => { caller = ev.target.value; lastK = null; render(); });
+document.querySelectorAll('[name=holes]').forEach(r => r.addEventListener('change', ev => { holes = Number(ev.target.value); drawHoles(); render(); }));
+$('#auto').addEventListener('change', ev => { auto = ev.target.checked; render(); });
+$('#slipm').addEventListener('click', () => { manual--; render(); }); $('#slipp').addEventListener('click', () => { manual++; render(); });
+let drag = null; const ang = ev => { const r = C.getBoundingClientRect(); return Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) / rad; };
+C.addEventListener('pointerdown', ev => { drag = ang(ev); C.setPointerCapture(ev.pointerId); C.style.cursor = 'grabbing'; });
+C.addEventListener('pointermove', ev => { if (drag === null) return; const a = ang(ev); let d = a - drag; if (d > 180) d -= 360; if (d < -180) d += 360; drag = a; setTeeth(teeth + d / 7.5); });
+C.addEventListener('pointerup', () => { drag = null; C.style.cursor = 'grab'; });
+C.addEventListener('wheel', ev => { ev.preventDefault(); setTeeth(Math.round(teeth) + (ev.deltaY > 0 ? 1 : -1)); }, { passive: false });
+C.addEventListener('keydown', ev => { const st = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 48, PageDown: -48 }[ev.key]; if (st) { ev.preventDefault(); setTeeth(Math.round(teeth) + st); } });
+let last = null;
+function tick(ts) { if (!playing) { last = null; return; } if (last !== null) setTeeth(teeth + Number($('#speed').value) * (ts - last) / 1000); last = ts;
+  if (teeth >= TMAX) { playing = false; $('#play').textContent = 'Play'; $('#play').classList.remove('on'); return; } requestAnimationFrame(tick); }
+$('#play').addEventListener('click', () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; $('#play').classList.toggle('on', playing); if (playing) requestAnimationFrame(tick); });
+drawHoles(); render();
+}
+</script>
+</body>
+</html>

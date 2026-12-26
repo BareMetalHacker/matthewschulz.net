@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kissing Booth · And Jalad at Tanagra</title>
+<meta name="author" content="Matthew &quot;Bear&quot; Schulz, with Claude (Anthropic)">
+<style>
+  :root { --ink:#191919; --ink2:#5c5c5c; --grid:#e7e7e7; --axis:#c2c2c2; --blue:#257de0; --orange:#f47230; --pale:#eaf2fc; --edge:#8fb8ea; --panel:#f6f6f4; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); background:#fff; font-family: Georgia, "DejaVu Serif", "Times New Roman", serif; line-height:1.5; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 22px 18px 40px; }
+  h1 { font-size: 1.7rem; margin: 0 0 2px; }
+  .sub { color: var(--ink2); margin: 0 0 14px; }
+  p { margin: 0 0 10px; }
+  .panel { background: var(--panel); border-radius: 10px; padding: 14px 16px; margin-top: 16px; }
+  .panel h2 { font-size: 1.05rem; margin: 0 0 6px; }
+  svg text { font-family: "DejaVu Sans", Arial, sans-serif; }
+  .circ { cursor: pointer; }
+  .result { font-size: 0.95rem; min-height: 3.2em; margin-top: 6px; }
+  .mono { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 0.85rem; }
+  .ctl { display:flex; gap: 14px; flex-wrap: wrap; align-items: end; margin: 6px 0 10px; }
+  .ctl label { font-size: 0.9rem; display:block; }
+  select, button { font: inherit; font-size: 0.9rem; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--axis); background: #fff; }
+  button { cursor: pointer; } button:hover { border-color: var(--blue); } button:disabled { color: #aaa; cursor: default; border-color: var(--grid); }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  .summary { font-size: 0.95rem; margin-top: 8px; min-height: 3em; }
+  .note { font-size: 0.85rem; color: var(--ink2); }
+  .tip { position: fixed; pointer-events:none; background: #fff; border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; font-size: 0.82rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); display:none; }
+  details { margin-top: 12px; font-size: 0.9rem; }
+  footer { margin-top: 22px; font-size: 0.8rem; color: var(--ink2); border-top: 1px solid var(--grid); padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Kissing Booth</h1>
+  <p class="sub">A toy from <i>And Jalad at Tanagra: How a Stranger Comes to Belong in a Village of Learning Minds</i> (Sections S1 and S7)</p>
+  <p>Stand a circle on every fraction, sized by its bottom number: the fraction p/q gets a circle of radius 1/(2q&sup2;). These are Ford circles. Two of them never overlap. They either stand apart or touch, and they touch, they <b>kiss</b>, exactly when their fractions are neighbours: when the two cross-products differ by one. Between two kissing circles sits their <b>child</b>, the fraction you get by adding the tops and adding the bottoms, and the child kisses both parents. Click two circles.</p>
+
+  <div class="panel">
+    <h2>The booth</h2>
+    <svg id="booth" viewBox="0 0 1000 300" width="100%" role="img" aria-label="Ford circles on the line from 0 to 1"></svg>
+    <div class="result" id="result">Pick two circles.</div>
+    <button id="toRoad" disabled>Send a stranger from the first to the second</button>
+  </div>
+
+  <div class="panel">
+    <h2>The stranger's road</h2>
+    <p>Every fraction is also a rhythm: 2/5 is a festival that comes round twice in every five turns. A village keeps one rhythm as its custom. A stranger arrives with its home village's tempo, and each week it nudges its own tempo toward the new village's beat, a little at a time (its learning rate). On the way it gets caught for a while on the songs in between. This road runs the very rule of the paper's Card B1, live in this page: the circle map with a pull of 0.9, and a song counted as held while the stranger's tempo sits on that song's step. Run the paper's own 200 strangers, or send new ones.</p>
+    <div class="ctl">
+      <div><label>Home village</label><select id="home"></select></div>
+      <div><label>New village</label><select id="vill"></select></div>
+      <div><label>Learning rate</label><select id="eta"><option value="0.0005">0.0005</option><option value="0.001" selected>0.001 (the paper's)</option><option value="0.002">0.002</option><option value="0.004">0.004</option><option value="0.008">0.008</option></select></div>
+      <div><button id="paper">Run the paper's 200 strangers</button></div>
+      <div><button id="fresh">Send 200 new strangers</button></div>
+    </div>
+    <div class="summary" id="summary">Choose a road and press a button.</div>
+    <div class="two">
+      <div><svg id="bars" viewBox="0 0 480 300" width="100%" role="img" aria-label="Years held on each song"></svg></div>
+      <div><svg id="track" viewBox="0 0 480 300" width="100%" role="img" aria-label="One stranger's tempo over its life"></svg></div>
+    </div>
+    <p class="note">Left: the years an average stranger is held on each song from arrival until it keeps the new village's custom, or until the end of a 30-year life. Right: one stranger's rhythm over its life (its turns per week, averaged over a window of weeks that the home song, the village's song and their child all divide), flat wherever a song holds it.</p>
+  </div>
+
+  <details>
+    <summary>How this toy was checked</summary>
+    <p>The road's code was checked against the paper's Python, run on the same 200 starting phases: every stranger's clock and every week held matched. With the paper's strangers, this page reproduces Card B1's printout: from 1/3, 1/3 held 68,985 weeks and 3/8 held 13,468; from 1/2, 1/2 held 61,002 and 3/7 held 17,155. New strangers start from random phases drawn by your browser, so their numbers wander a little from run to run. Roads other than the paper's two are this toy's own: the rule is the same, but the paper made no claim about them. One thing to know when you try them: a stranger is born with its home village's tempo, but the pull moves each song's step a little toward 1/2. A stranger from 1/3 is first held on its own song about a year after it arrives, and a stranger whose home song lies above 1/2 and who travels upward may never be held on its home song at all. And one more: like Card B1, the toy counts only songs of at most 8 beats. Between two neighbouring songs the simplest song is always their child, so on a road between neighbours the child is often the only counted song in between, and the bars show you exactly which songs were counted. The paper ran the real race too (Card B1d): with every song up to 21 beats named, the child still won by three to one on both of its roads.</p>
+  </details>
+
+  <footer>
+    From <i>And Jalad at Tanagra: How a Stranger Comes to Belong in a Village of Learning Minds</i>, by Matthew "Bear" Schulz, with Claude (Anthropic). Independent Researcher, Belmont, CA · ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com · CC BY 4.0. A preprint without peer review, built with Claude (Anthropic) assistance for algorithm and program development. The road is Card B1's rule (<code>aj_beat.py</code>); the page is built by <code>aj_toy_kissing_booth.py</code> and its road checked by <code>toy_road_check.js</code>. This page runs on its own, with nothing loaded from outside.
+  </footer>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+var TABLE = {"K": 0.9, "lo": 0.04, "step": 1e-05, "n": 92001, "runs": [{"p": 1, "q": 8, "i0": 14635, "i1": 14793}, {"p": 1, "q": 7, "i0": 15730, "i1": 15962}, {"p": 1, "q": 6, "i0": 17289, "i1": 17649}, {"p": 1, "q": 5, "i0": 19615, "i1": 20213}, {"p": 1, "q": 4, "i0": 23310, "i1": 24402}, {"p": 2, "q": 7, "i0": 26652, "i1": 26897}, {"p": 1, "q": 3, "i0": 29758, "i1": 32044}, {"p": 3, "q": 8, "i0": 34518, "i1": 34684}, {"p": 2, "q": 5, "i0": 36348, "i1": 36974}, {"p": 3, "q": 7, "i0": 38870, "i1": 39114}, {"p": 1, "q": 2, "i0": 42967, "i1": 49033}, {"p": 4, "q": 7, "i0": 52886, "i1": 53130}, {"p": 3, "q": 5, "i0": 55026, "i1": 55652}, {"p": 5, "q": 8, "i0": 57316, "i1": 57482}, {"p": 2, "q": 3, "i0": 59956, "i1": 62242}, {"p": 5, "q": 7, "i0": 65103, "i1": 65348}, {"p": 3, "q": 4, "i0": 67598, "i1": 68690}, {"p": 4, "q": 5, "i0": 71787, "i1": 72385}, {"p": 5, "q": 6, "i0": 74351, "i1": 74711}, {"p": 6, "q": 7, "i0": 76038, "i1": 76270}, {"p": 7, "q": 8, "i0": 77207, "i1": 77365}]};
+var PAPER = [{"home": [1, 3], "th0": [0.9073422905121464, 0.6760191709525246, 0.6704845353897602, 0.4157892302507542, 0.42226200239813383, 0.93138579565357, 0.613368741147437, 0.5065520588202963, 0.36801644524762245, 0.8596118595286529, 0.7642386545959433, 0.2404175869586992, 0.46476592912108416, 0.08679816329834589, 0.5484373918730118, 0.9888890233865881, 0.9500763588858318, 0.02701233339251552, 0.9353712843881701, 0.43411815014510324, 0.7840114069955277, 0.9456282383240902, 0.8163602966690946, 0.056054116875430604, 0.8006425236798984, 0.07257288817287666, 0.12584919704899622, 0.008059215525324293, 0.5900121170656527, 0.03170561572789965, 0.9954064468034918, 0.29418129045943675, 0.47215202973760584, 0.9400461286807744, 0.46936035160890455, 0.744468360112867, 0.23466272023664392, 0.9230499602438887, 0.06996706343735748, 0.5850244411783291, 0.9061712106716941, 0.6847924180099585, 0.16359597028479234, 0.04719615358293805, 0.5869114604837165, 0.6433323245321783, 0.6945664109349099, 0.06452309819092628, 0.28462305761321816, 0.004463997242387663, 0.48066074825519145, 0.8232786726249083, 0.15587044159080632, 0.899687932349502, 0.24372037120403767, 0.06184312691088145, 0.1909987950857026, 0.5809883332966105, 0.6517352241227092, 0.6611415388314871, 0.8139326434444963, 0.7202748671566696, 0.1477661711835042, 0.9689511404438073, 0.6620574926051677, 0.16168593777035511, 0.08613865823054889, 0.907467936923866, 0.9273380104642327, 0.9451236357437501, 0.6418249888426283, 0.47408200559609703, 0.07790929930503265, 0.44449726607417317, 0.6779730740645975, 0.07507482271672339, 0.1602901749672132, 0.4339625873551993, 0.7017355584052661, 0.657273925641151, 0.7071835078787418, 0.9857069908904557, 0.781405186760279, 0.01338266639672081, 0.11998558815942728, 0.46981035299477114, 0.11872455866452858, 0.7100098515263079, 0.49721163723301853, 0.14648755493663412, 0.7915185089525392, 0.8329158231871392, 0.37964514736970223, 0.436554186214266, 0.22743312644113578, 0.5662174154543489, 0.1779636799113874, 0.37396246012835266, 0.0432986708437344, 0.460880583445741, 0.20509051790625699, 0.6314784473365407, 0.03393867150703889, 0.2509070172076875, 0.9347436839726003, 0.5556679725927032, 0.8806500378856633, 0.14119589700940616, 0.9352724386520596, 0.11128774001759245, 0.5558072041917036, 0.9246391429524167, 0.3262089246867941, 0.3849828492678713, 0.4802734775392611, 0.9326860985167125, 0.13782685101822856, 0.30895198462878026, 0.8762354070131094, 0.5489172398237574, 0.9410985435527437, 0.433742320112802, 0.5874652528470942, 0.6603782236230625, 0.5787463931630266, 0.7308597822083375, 0.5072396695760157, 0.26598015224308114, 0.7626093160015791, 0.5528345809475924, 0.6060334933972471, 0.4183248580020633, 0.55076187102161, 0.7721209150763683, 0.173964377091676, 0.48068976448871314, 0.9786857836353942, 0.4125345218495412, 0.39306776421831124, 0.27824088478418507, 0.9937940891039293, 0.4041742541260477, 0.912256848935304, 0.6036977481688003, 0.09756374144374735, 0.7502584112798708, 0.24225403078064733, 0.06429971674063417, 0.18570780482413496, 0.780484808661843, 0.9509053200350391, 0.06204307264529152, 0.13412861917467833, 0.5102451912095987, 0.5832587598911048, 0.97855375528176, 0.4665508092864532, 0.9318554940881204, 0.3338346842953712, 0.15176662358282955, 0.18591651846759227, 0.5157628347497966, 0.824155120807459, 0.42302341032262847, 0.6696266855474943, 0.3486830787842645, 0.9572797589206947, 0.7920114790104421, 0.3323141903000445, 0.4647047212353851, 0.9341179521338255, 0.7759895800527502, 0.9459364288560633, 0.8521597009300639, 0.17471462245856884, 0.5164473842731445, 0.06935741919106375, 0.005392885143923221, 0.5575125346148911, 0.42690306360124475, 0.6701227264026326, 0.035375981247264154, 0.4357131898724055, 0.11383467837741179, 0.31964215312778477, 0.13579098236652032, 0.33067931313903465, 0.5317212198543855, 0.9604200717900699, 0.3873332650330086, 0.6702255678666423, 0.043747240125279974, 0.2942208736346247, 0.7852908807655111, 0.5472445781940305, 0.29268236600580555, 0.13987665098144453, 0.9668272269868173, 0.42399496908630663, 0.44028280244070805]}, {"home": [1, 2], "th0": [0.1515542188129969, 0.6226409419538723, 0.5984265953250054, 0.7955424122337719, 0.31905958701675374, 0.9630280434895522, 0.8215416903710286, 0.8428339855381797, 0.03892699664940025, 0.6035632385731619, 0.68048656022729, 0.5168002565289876, 0.021182556714102185, 0.16740313741729396, 0.0003018659961083747, 0.010974489687594291, 0.7801468772356971, 0.37120258417148, 0.1944480748971814, 0.10898758090542571, 0.3476122303108231, 0.15354633400655504, 0.9946146665755036, 0.6539059502856923, 0.577291002343425, 0.1852807853995838, 0.8973990917446877, 0.37576541534227637, 0.799117772873726, 0.002711856787058653, 0.7881176141097652, 0.29737135284145955, 0.6784026038451804, 0.07740060451031416, 0.9540361441688161, 0.5462484930522417, 0.9761619987768096, 0.6252891978084034, 0.33998899560182616, 0.6080342011805836, 0.49621508010623905, 0.5778074944792385, 0.05500552681147197, 0.6281993802537581, 0.15241813163204077, 0.611557587036259, 0.440572615014036, 0.4345322083241674, 0.9517044826727168, 0.03177815966393749, 0.13883655963440367, 0.536028948249636, 0.89600840908075, 0.4688130503732604, 0.36937889113594646, 0.0725273322202935, 0.3195596087665197, 0.45821118571763075, 0.023730997231321105, 0.2480813676190884, 0.5476919100153426, 0.6754178224175698, 0.988736346836312, 0.4241275566140208, 0.49815554596809286, 0.3160207205332638, 0.3767984779619138, 0.9581127637659194, 0.4010815571118831, 0.037471880856786766, 0.6546421320950921, 0.7379804306301762, 0.3821417998338159, 0.9197207618853831, 0.1890678089277108, 0.5988300910826911, 0.23360547063373893, 0.6192853124481219, 0.9779645882843955, 0.8055482428121111, 0.6776433788785701, 0.20054746941654866, 0.04256257262895358, 0.3489337778834708, 0.5038007137630113, 0.19629441159544037, 0.4976666119958997, 0.25283216110685325, 0.9946632477736516, 0.0045007044575531285, 0.19264683718774211, 0.558930729059316, 0.05579268214882227, 0.1390421416488219, 0.510339004397701, 0.5658875418305244, 0.6219269642049189, 0.42599285264762055, 0.7760500352495054, 0.5604813999940215, 0.7591336049685975, 0.7035658829989445, 0.4280784599282016, 0.8140236465225491, 0.36760152434799387, 0.306652684811745, 0.5732859237815727, 0.8321488702355305, 0.1277644142490647, 0.3996689271124364, 0.11699404780545108, 0.21974912394044288, 0.8260398253867584, 0.07117858198619154, 0.054712976327105034, 0.12164899398785778, 0.3720557780409126, 0.4640145775776483, 0.18449445785606278, 0.428429716628258, 0.6613113328168869, 0.7123731038244833, 0.22875773012856848, 0.6847551359487976, 0.6759824473181514, 0.6269216022512275, 0.23457479187051933, 0.6134803558398585, 0.704007974742926, 0.3049278518086834, 0.12481725621294315, 0.6519532363540596, 0.5409677183126042, 0.7096618123920173, 0.04640930094561735, 0.7695798191551984, 0.3293958806446605, 0.7550833758498641, 0.7024532025946538, 0.14824627740011087, 0.7602951796671725, 0.9802067091377901, 0.43578833379974313, 0.5076901793889288, 0.8546610635403611, 0.34594973327453904, 0.018619091825023304, 0.9089116595103595, 0.2911533139152488, 0.9721000148623353, 0.34361436139926127, 0.4617812630245577, 0.5676930957709231, 0.00741793454915296, 0.34331404400042886, 0.5237567924482188, 0.5299762634653866, 0.13169284588183683, 0.19704242079263512, 0.5460786534554426, 0.7036844261573189, 0.8696665424606681, 0.9396703185139973, 0.6485103377474403, 0.803843209378181, 0.7512942550673558, 0.24965896211485217, 0.09457345954403273, 0.7682114069791225, 0.13369997882847062, 0.2436812591206391, 0.4813466350526814, 0.5844819818382693, 0.6839503889060122, 0.6555985559647856, 0.5347101771626258, 0.7758241210212683, 0.5970623194926922, 0.09288754662542087, 0.04002937456776945, 0.2450301580561176, 0.3556478276374371, 0.31705169712694126, 0.29116792126632207, 0.8431039919359614, 0.4930951918151325, 0.43594975680181103, 0.7065294950291584, 0.8072548571505744, 0.1686864594189278, 0.12513209162823158, 0.31450752029281137, 0.3324228981484323, 0.5448429903937984, 0.9873047898061662, 0.6394099925706092, 0.5039700413251643, 0.6805205268879849, 0.7429187029635791, 0.90697865987996]}];
+// BEGIN CORE (checked against aj_beat.py by toy_road_check.js)
+var LIFE = 1560, SUS = 26, TOL = 0.25;
+function rint(x) { var f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return (f % 2 === 0) ? f : f + 1; }
+function makeLabeler(T) {
+  var lab = new Int16Array(T.n); lab.fill(-1);
+  T.runs.forEach(function (r, j) { for (var i = r.i0; i <= r.i1; i++) lab[i] = j; });
+  return function (om) { var i = rint((om - T.lo) / T.step); if (i < 0) i = 0; if (i > T.n - 1) i = T.n - 1; return lab[i]; };
+}
+function simulateOne(home, th0, K, r, eta) {
+  var th = th0, om = home, phi = new Float64Array(LIFE + 1), oms = new Float64Array(LIFE + 1);
+  phi[0] = th; oms[0] = om;
+  for (var t = 1; t <= LIFE; t++) {
+    var nw = th + om - K / (2 * Math.PI) * Math.sin(2 * Math.PI * th);
+    if (eta) om = om + eta * (r - (nw - th));
+    th = nw; phi[t] = th - t * r; oms[t] = om;
+  }
+  return { phi: phi, oms: oms };
+}
+function customClock(phi) {
+  for (var n = 0; n <= LIFE - SUS; n++) {
+    var p = phi[n], ok = true;
+    for (var m = n; m <= n + SUS; m++) { if (!(Math.abs(phi[m] - p) < TOL)) { ok = false; break; } }
+    if (ok) return n + SUS;
+  }
+  return Infinity;
+}
+function heldWeeks(oms, clock, labeler) {
+  var end = isFinite(clock) ? clock : LIFE, h = {};
+  for (var t = 0; t <= end; t++) { var j = labeler(oms[t]); if (j >= 0) h[j] = (h[j] || 0) + 1; }
+  return h;
+}
+// END CORE
+var LABEL = makeLabeler(TABLE);
+function $(id) { return document.getElementById(id); }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function name(p, q) { return p + "/" + q; }
+function kisses(a, b) { return Math.abs(a[0] * b[1] - a[1] * b[0]) === 1; }
+
+// ---- the booth ----
+var MAXQ = 8, X0 = 30, X1 = 970, BASE = 286, SC = X1 - X0;
+var fr = [];
+for (var q = 1; q <= MAXQ; q++) for (var p = 0; p <= q; p++) if (gcd(p, q) === 1) fr.push([p, q]);
+var sel = [];
+function drawBooth() {
+  var s = '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + BASE + '" y2="' + BASE + '" stroke="#c2c2c2"/>';
+  s += '<defs><clipPath id="cl"><rect x="0" y="0" width="1000" height="' + BASE + '"/></clipPath></defs><g clip-path="url(#cl)">';
+  var child = (sel.length === 2 && kisses(sel[0], sel[1])) ? [sel[0][0] + sel[1][0], sel[0][1] + sel[1][1]] : null;
+  fr.slice().sort(function (a, b) { return a[1] - b[1]; }).forEach(function (f) {
+    var r = SC / (2 * f[1] * f[1]), cx = X0 + SC * f[0] / f[1], cy = BASE - r;
+    var isA = sel[0] && sel[0][0] === f[0] && sel[0][1] === f[1], isB = sel[1] && sel[1][0] === f[0] && sel[1][1] === f[1];
+    var fill = isA ? "#fbd1bd" : (isB ? "#bcd6f6" : "#eaf2fc"), stroke = isA ? "#f47230" : (isB ? "#257de0" : "#8fb8ea");
+    s += '<circle class="circ" data-p="' + f[0] + '" data-q="' + f[1] + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isA || isB ? 2.5 : 1) + '"/>';
+  });
+  if (child) {
+    var r2 = SC / (2 * child[1] * child[1]), cx2 = X0 + SC * child[0] / child[1];
+    s += '<circle cx="' + cx2 + '" cy="' + (BASE - r2) + '" r="' + r2 + '" fill="#1f8a4c" fill-opacity="0.35" stroke="#1f8a4c" stroke-width="2.5" pointer-events="none"/>';
+  }
+  s += '</g>';
+  fr.forEach(function (f) { if (f[1] <= 5) s += '<text x="' + (X0 + SC * f[0] / f[1]) + '" y="' + (BASE + 12) + '" font-size="10" fill="#5c5c5c" text-anchor="middle">' + name(f[0], f[1]) + '</text>'; });
+  if (child) s += '<text x="' + (X0 + SC * child[0] / child[1]) + '" y="' + (BASE + 12) + '" font-size="10" fill="#1f8a4c" text-anchor="middle" font-weight="bold">' + name(child[0], child[1]) + '</text>';
+  $("booth").innerHTML = s;
+  Array.prototype.forEach.call(document.querySelectorAll(".circ"), function (c) {
+    c.addEventListener("click", function () { pick([+c.getAttribute("data-p"), +c.getAttribute("data-q")]); });
+  });
+}
+function pick(f) {
+  if (sel.length === 2) sel = [];
+  if (sel.length === 1 && sel[0][0] === f[0] && sel[0][1] === f[1]) return;
+  sel.push(f); drawBooth(); explain();
+}
+function explain() {
+  var R = $("result"), btn = $("toRoad");
+  if (sel.length < 2) { R.innerHTML = "First circle: <b>" + name(sel[0][0], sel[0][1]) + "</b>. Pick a second."; btn.disabled = true; return; }
+  var a = sel[0], b = sel[1], x = a[0] * b[1], y = a[1] * b[0], d = Math.abs(x - y);
+  var h = "<b>" + name(a[0], a[1]) + "</b> and <b>" + name(b[0], b[1]) + "</b>: " + a[0] + " × " + b[1] + " = " + x + " and " + a[1] + " × " + b[0] + " = " + y + ", which differ by " + d + ". ";
+  if (d === 1) {
+    var c = [a[0] + b[0], a[1] + b[1]];
+    h += "<b>They kiss.</b> Their child is (" + a[0] + " + " + b[0] + ")/(" + a[1] + " + " + b[1] + ") = <b style='color:#1f8a4c'>" + name(c[0], c[1]) + "</b>, drawn in green. It kisses " +
+      name(a[0], a[1]) + " (|" + c[0] + " × " + a[1] + " − " + c[1] + " × " + a[0] + "| = " + Math.abs(c[0] * a[1] - c[1] * a[0]) + ") and " +
+      name(b[0], b[1]) + " (|" + c[0] + " × " + b[1] + " − " + c[1] + " × " + b[0] + "| = " + Math.abs(c[0] * b[1] - c[1] * b[0]) + ").";
+  } else { h += "<b>They do not kiss.</b> Something smaller stands between them."; }
+  R.innerHTML = h;
+  btn.disabled = !(onRoad(a) && onRoad(b));
+}
+
+// ---- the road ----
+var SONGS = TABLE.runs.map(function (r) { return [r.p, r.q]; });
+function onRoad(f) { return SONGS.some(function (s) { return s[0] === f[0] && s[1] === f[1]; }); }
+function fillSelect(id, val) {
+  var el = $(id), h = "";
+  SONGS.forEach(function (s) { var v = name(s[0], s[1]); h += '<option value="' + v + '"' + (v === val ? " selected" : "") + ">" + v + "</option>"; });
+  el.innerHTML = h;
+}
+function parse(v) { var a = v.split("/"); return [+a[0], +a[1]]; }
+function paperCase() {
+  var h = $("home").value, v = $("vill").value, e = +$("eta").value;
+  if (v !== "2/5" || e !== 0.001) return null;
+  return PAPER.filter(function (c) { return name(c.home[0], c.home[1]) === h; })[0] || null;
+}
+function updateButtons() { $("paper").disabled = !paperCase(); }
+function run(th0s) {
+  var H = parse($("home").value), Vl = parse($("vill").value), eta = +$("eta").value;
+  var home = H[0] / H[1], r = Vl[0] / Vl[1], lo = Math.min(home, r), hi = Math.max(home, r);
+  var tot = {}, kept = 0, weeks = 0, inBetween = 0, first = null;
+  th0s.forEach(function (th0, k) {
+    var sim = simulateOne(home, th0, 0.9, r, eta), clk = customClock(sim.phi), h = heldWeeks(sim.oms, clk, LABEL);
+    if (isFinite(clk)) kept++;
+    weeks += (isFinite(clk) ? clk : LIFE) + 1;
+    Object.keys(h).forEach(function (j) { tot[j] = (tot[j] || 0) + h[j]; var s = SONGS[j], x = s[0] / s[1]; if (x > lo + 1e-12 && x < hi - 1e-12) inBetween += h[j]; });
+    if (k === 0) first = sim;
+  });
+  var mid = [H[0] + Vl[0], H[1] + Vl[1]], g = gcd(mid[0], mid[1]); mid = [mid[0] / g, mid[1] / g];
+  var isKiss = kisses(H, Vl), best = null;
+  Object.keys(tot).forEach(function (j) { var s = SONGS[j], x = s[0] / s[1]; if (x > lo + 1e-12 && x < hi - 1e-12 && (best === null || tot[j] > tot[best])) best = j; });
+  var bestName = best === null ? null : name(SONGS[best][0], SONGS[best][1]);
+  var nBetween = SONGS.filter(function (s) { var x = s[0] / s[1]; return x > lo + 1e-12 && x < hi - 1e-12; }).length;
+  var msg = "From " + name(H[0], H[1]) + " to " + name(Vl[0], Vl[1]) + " at learning rate " + eta + ", " + th0s.length + " strangers: " + kept + " kept the new village's custom within a life. ";
+  if (bestName) {
+    msg += "The longest stop between home and village is <b>" + bestName + "</b>, " + (tot[best] / th0s.length / 52).toFixed(1) + " years for an average stranger";
+    msg += (isKiss ? (bestName === name(mid[0], mid[1]) ? ": the child of home and village, whose circle kisses both." : "; the child of home and village is " + name(mid[0], mid[1]) + ".") : ". (Home and village do not kiss, so they have no single child.)");
+    if (nBetween === 1) msg += " It was the only song of at most 8 beats between home and village.";
+  } else { msg += "No song between home and village held the strangers."; }
+  msg += " Songs between home and village held " + (100 * inBetween / weeks).toFixed(1) + " per cent of the weeks.";
+  if (paperCase() && th0s === paperCase().th0) msg += " <span class='mono'>(Card B1's printout, for this road: " + (H[1] === 3 ? "1/3 68,985 weeks, 3/8 13,468" : "1/2 61,002 weeks, 3/7 17,155") + ". This run: " +
+    Object.keys(tot).map(function (j) { return name(SONGS[j][0], SONGS[j][1]) + " " + tot[j].toLocaleString("en-GB"); }).join(", ") + ".)</span>";
+  $("summary").innerHTML = msg;
+  drawBars(tot, th0s.length, lo, hi, isKiss ? mid : null);
+  // read the rhythm over a window every key period divides (the paper's first data rule): home, village and their child
+  var lcm = function (m, n) { return m / gcd(m, n) * n; }, win = lcm(lcm(H[1], Vl[1]), mid[1]);
+  if (win > 260) win = 104;
+  drawTrack(first, lo, hi, r, win);
+}
+function drawBars(tot, n, lo, hi, mid) {
+  var rows = SONGS.map(function (s, j) { return { s: s, j: j, x: s[0] / s[1], w: tot[j] || 0 }; }).filter(function (o) { return o.x >= lo - 1e-12 && o.x <= hi + 1e-12; });
+  rows.sort(function (a, b) { return a.x - b.x; });
+  var W = 480, H = 300, L = 54, R = 40, T = 16, B = 30, mx = 0;
+  rows.forEach(function (o) { mx = Math.max(mx, o.w / n / 52); });
+  mx = Math.max(1, Math.ceil(mx));
+  var bh = Math.min(26, (H - T - B) / rows.length - 6), s = "";
+  for (var g = 0; g <= mx; g += Math.max(1, Math.round(mx / 5))) { var gx = L + (W - L - R) * g / mx; s += '<line x1="' + gx + '" x2="' + gx + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#e7e7e7"/><text x="' + gx + '" y="' + (H - B + 14) + '" font-size="10.5" fill="#5c5c5c" text-anchor="middle">' + g + '</text>'; }
+  s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 3) + '" font-size="11" fill="#5c5c5c" text-anchor="middle">years held (average stranger)</text>';
+  rows.forEach(function (o, i) {
+    var y = T + i * (bh + 6) + 3, yrs = o.w / n / 52, end = Math.abs(o.x - lo) < 1e-12 || Math.abs(o.x - hi) < 1e-12;
+    var isMid = mid && o.s[0] === mid[0] && o.s[1] === mid[1], col = end ? "#c2c2c2" : (isMid ? "#1f8a4c" : "#257de0");
+    s += '<text x="' + (L - 8) + '" y="' + (y + bh / 2 + 4) + '" font-size="11.5" fill="#191919" text-anchor="end"' + (isMid ? ' font-weight="bold"' : "") + '>' + name(o.s[0], o.s[1]) + '</text>';
+    var bw = (W - L - R) * yrs / mx;
+    s += '<rect class="bar" x="' + L + '" y="' + y + '" width="' + Math.max(bw, yrs > 0 ? 2 : 0) + '" height="' + bh + '" rx="3" fill="' + col + '" data-t="' + name(o.s[0], o.s[1]) + ": " + o.w.toLocaleString("en-GB") + " weeks over " + n + " strangers (" + yrs.toFixed(2) + " years each)" + (end ? " · home or village" : (isMid ? " · the child" : "")) + '"/>';
+    s += '<text x="' + (L + bw + 5) + '" y="' + (y + bh / 2 + 4) + '" font-size="10.5" fill="#191919">' + yrs.toFixed(1) + '</text>';
+  });
+  $("bars").innerHTML = s; hover("#bars .bar");
+}
+function drawTrack(sim, lo, hi, r, w) {
+  // the stranger's rhythm: its turns per week averaged over the last w weeks, from its phase (th = phi + t r)
+  var W = 480, H = 300, L = 54, R = 40, T = 14, B = 34, s = "", rho = [];
+  for (var t = w; t <= LIFE; t++) rho.push([t, ((sim.phi[t] + t * r) - (sim.phi[t - w] + (t - w) * r)) / w]);
+  var a = Math.min(lo, hi), b = Math.max(lo, hi);
+  rho.forEach(function (q) { a = Math.min(a, q[1]); b = Math.max(b, q[1]); });
+  var pad = Math.max(0.004, (b - a) * 0.08); a -= pad; b += pad;
+  var x = function (t) { return L + (W - L - R) * t / LIFE; }, y = function (v) { return T + (H - T - B) * (1 - (v - a) / (b - a)); };
+  SONGS.forEach(function (sg) {
+    var v = sg[0] / sg[1]; if (v < a || v > b) return;
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#8fb8ea" stroke-dasharray="4,3"/>';
+    s += '<text x="' + (W - R + 4) + '" y="' + (y(v) + 4) + '" font-size="10.5" fill="#257de0">' + name(sg[0], sg[1]) + '</text>';
+  });
+  var d = "";
+  rho.forEach(function (q, i) { if (i % 2 === 0) d += (d ? "L" : "M") + x(q[0]).toFixed(1) + "," + y(q[1]).toFixed(1); });
+  s += '<path d="' + d + '" fill="none" stroke="#f47230" stroke-width="2"/>';
+  for (var yr = 0; yr <= 30; yr += 5) s += '<text x="' + x(yr * 52) + '" y="' + (H - B + 14) + '" font-size="10.5" fill="#5c5c5c" text-anchor="middle">' + yr + '</text>';
+  s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 3) + '" font-size="11" fill="#5c5c5c" text-anchor="middle">years since arrival (the first stranger)</text>';
+  s += '<text transform="translate(14,' + ((T + H - B) / 2) + ') rotate(-90)" font-size="11" fill="#5c5c5c" text-anchor="middle">its rhythm (turns per week)</text>';
+  $("track").innerHTML = s;
+}
+function hover(sel) {
+  Array.prototype.forEach.call(document.querySelectorAll(sel), function (c) {
+    c.addEventListener("mousemove", function (ev) { var t = $("tip"); t.textContent = c.getAttribute("data-t"); t.style.display = "block"; t.style.left = (ev.clientX + 12) + "px"; t.style.top = (ev.clientY + 12) + "px"; });
+    c.addEventListener("mouseleave", function () { $("tip").style.display = "none"; });
+  });
+}
+fillSelect("home", "1/3"); fillSelect("vill", "2/5");
+["home", "vill", "eta"].forEach(function (id) { $(id).addEventListener("change", updateButtons); });
+$("paper").addEventListener("click", function () { var c = paperCase(); if (c) run(c.th0); });
+$("fresh").addEventListener("click", function () { var t = []; for (var i = 0; i < 200; i++) t.push(Math.random()); run(t); });
+$("toRoad").addEventListener("click", function () { fillSelect("home", name(sel[0][0], sel[0][1])); fillSelect("vill", name(sel[1][0], sel[1][1])); updateButtons(); $("fresh").click(); $("summary").scrollIntoView({ behavior: "smooth", block: "center" }); });
+sel = [[1, 3], [2, 5]]; drawBooth(); explain(); updateButtons();
+setTimeout(function () { run(PAPER[0].th0); }, 30);
+</script>
+</body>
+</html>

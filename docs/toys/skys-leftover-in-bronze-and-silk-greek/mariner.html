@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το ημερολόγιο του ναυτικού</title>
+<style>
+/* VOICE: the same shipwreck workshop as the toy's first page, now facing the sea.
+   IDEA: Bear's music box made crankable: a ring of holes turning under a fixed window, flags riding the ring.
+   COLOUR and TYPE: sea-teal plate, bronze pin, silver holes in groups of five, coral for a closed sea; Marcellus over Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1314);--ink:light-dark(#10201f,#e4eeec);--mute:light-dark(#4d5f5d,#9fb3b0);
+--plate:#0f3b3d;--plate2:#16494b;--bronze:#c99047;--silver:#ece7dc;--coral:#e0573a;--sea:#7fd1b9;--wheat:#d9c27a;--line:light-dark(#d5dedc,#22383a)}
+*{box-sizing:border-box;min-width:0}select{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}
+header h1{font-size:clamp(30px,4.2vw,46px)}header p{margin:.5em 0 0;max-width:72ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.disk{aspect-ratio:1;width:100%;max-width:520px;margin:0 auto;display:block}
+.panel{display:grid;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+button[aria-pressed=true]{background:var(--plate);color:var(--silver);border-color:var(--plate)}
+input[type=range]{width:100%;accent-color:var(--bronze);height:44px}
+input[type=number],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card b{display:block;font-size:20px;font-weight:600}
+.big{font-family:Marcellus,Georgia,serif;font-size:30px}
+.ok{color:var(--sea)}.warn{color:var(--bronze)}.bad{color:var(--coral)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.notes p{margin:.3em 0 0}
+footer{border-top:1px solid var(--line)}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="small"><a href="index.html">← Πίσω στον δίσκο του ουρανού και στη λωρίδα σφαλμάτων</a></p>
+<h1>Το ημερολόγιο του ναυτικού: ένας δίσκος με παράθυρο που λέει στο πλοίο πότε να σαλπάρει</h1>
+<p>Ένας δακτύλιος με οπές γυρίζει κάτω από ένα σταθερό παράθυρο, μία οπή την ημέρα, μετρημένες σε πεντάδες, ώστε να διαβάζεις την ημερομηνία με μια ματιά. Σημαίες πάνω στον δακτύλιο: πλους, αβέβαιος πλους, κλειστή θάλασσα, θερισμός, όργωμα. Άφησε τον δακτύλιο ανέγγιχτο για χρόνια και δες τις οπές να απομακρύνονται από τις εποχές, ώσπου ο πείρος να μη χωράει πια στο παράθυρό του.</p>
+<p class="small">Παιχνίδι, έκδοση 3, σελίδα του ναυτικού, 6 Δεκ. 2026 · Ουρανός: PyEphem 4.2.1 · Εκτελέσεις AKY:GATE-0, AKY:POLE-0, AKY:MARINER-0, AKY:PORT-0 · Matthew «Bear» Schulz, με τον Claude (Anthropic) · mattschulz97@protonmail.com · <a href="https://matthewschulz.net">matthewschulz.net</a></p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+<svg id="ring" class="disk" viewBox="0 0 400 400" role="img" aria-label="Δίσκος του ημερολογίου: ένας δακτύλιος με οπές σε πεντάδες που γυρίζει κάτω από ένα σταθερό παράθυρο στην κορυφή, με σημαίες των εποχών πάνω του"></svg>
+<div class="panel">
+<div><div class="small">Η πραγματική εποχή (ημέρες μετά την εαρινή ισημερία)</div><div id="dlab" class="big">–</div></div>
+<input id="day" type="range" min="0" max="364" step="1" value="70" aria-label="Ημέρα του έτους των εποχών">
+<div><div class="small">Δακτύλιος</div><div class="row" role="group" aria-label="Διάλεξε δακτύλιο">
+<button id="r365" aria-pressed="true">365 οπές</button><button id="r355" aria-pressed="false">355 οπές</button></div></div>
+<label class="small" for="yrs">Χρόνια από την τελευταία φορά που ο ρυθμιστής έστησε τον δακτύλιο: <span id="ylab">0</span></label>
+<input id="yrs" type="range" min="0" max="40" step="1" value="0">
+<label class="small" for="win">Πλάτος παραθύρου (± ημέρες που ο πείρος μπορεί να ξεφεύγει και να χωράει ακόμη): <span id="wlab">3</span></label>
+<input id="win" type="range" min="1" max="7" step="1" value="3">
+<div class="read">
+<div class="card"><span class="small">Το παράθυρο δείχνει</span><b id="rday">–</b><span id="grp" class="small"></span></div>
+<div class="card"><span class="small">Ο δακτύλιος έχει μετατοπιστεί</span><b id="drift">–</b><span id="fit" class="small"></span></div>
+<div class="card"><span class="small">Ο δακτύλιος λέει</span><b id="rsays">–</b></div>
+<div class="card"><span class="small">Ο ουρανός λέει</span><b id="ssays">–</b></div>
+</div>
+<p id="ringnote" class="small" style="margin:0"></p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+<svg id="sky" class="disk" viewBox="0 0 400 400" role="img" aria-label="Νυχτερινό ρολόι: η Μεγάλη Άρκτος γυρίζει γύρω από τον βόρειο ουράνιο πόλο, πάνω από τον ορίζοντα στις 36 μοίρες βόρεια"></svg>
+<div class="panel">
+<h2 style="font-size:28px">Η Άρκτος ως δείκτης του νυχτερινού ρολογιού</h2>
+<p class="small" style="margin:0">Με το βλέμμα στον βορρά, στις 36° Β. Η Άρκτος κάνει έναν γύρο την ημέρα γύρω από τον πόλο, 15° την ώρα, σαν δείκτης που δείχνει την ώρα της νύχτας. Το 200 π.Χ. κανένα λαμπρό αστέρι δεν καθόταν στον πόλο και κανένα από τα επτά αστέρια της Άρκτου δεν έδυε ποτέ· η μετάπτωση έχει κατεβάσει από τότε δύο από αυτά κάτω από αυτόν τον ορίζοντα.</p>
+<div class="row" role="group" aria-label="Διάλεξε χρονολογία"><button id="e200" aria-pressed="true">200 π.Χ.</button><button id="e2026" aria-pressed="false">2026 μ.Χ.</button></div>
+<label class="small" for="hour">Τοπική ηλιακή ώρα: <span id="hlab">–</span></label>
+<input id="hour" type="range" min="18" max="30" step="0.25" value="21">
+<div class="read">
+<div class="card"><span class="small">Ο δείκτης του Ντούμπε (από την κατακόρυφο, προς τα αριστερά)</span><b id="hand">–</b></div>
+<div class="card"><span class="small">Αστέρια κάτω από τον ορίζοντα τώρα</span><b id="below">–</b></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div class="card" style="padding:18px">
+<h2 style="font-size:26px">Δέξου τον κυματισμό, ρύθμισε ξανά στο λιμάνι</h2>
+<p class="small">Βάλε τον δείκτη της Σελήνης πάνω στην πραγματική Σελήνη την ώρα της αναχώρησης και ύστερα σάλπαρε. Το σφάλμα του δείκτη μετά το ταξίδι, RMS σε όλες τις ημέρες αναχώρησης του 2000–2010 (AKY:PORT-0).</p>
+<div class="row" role="group" aria-label="Διάλεξε κατασκευή"><button data-b="A" aria-pressed="false">A · χωρίς γρανάζια κυματισμού</button><button data-b="C" aria-pressed="true">C · ένα γρανάζι κυματισμού</button><button data-b="F" aria-pressed="false">F · έξι γρανάζια</button></div>
+<label class="small" for="pdays">Ταξίδι σε ημέρες: <span id="pdl">2</span></label>
+<input id="pdays" type="range" min="0" max="5" step="1" value="1">
+<div class="read" style="margin-top:8px">
+<div class="card"><span class="small">Με επαναρύθμιση στο λιμάνι</span><b id="pr">–</b></div>
+<div class="card"><span class="small">Χωρίς επαναρύθμιση</span><b id="pn">–</b></div>
+</div>
+<p id="pv" class="small" style="margin:.6em 0 0"></p>
+</div>
+<div class="card" style="padding:18px">
+<h2 style="font-size:26px">Το δρομόμετρο με το ψωμί</h2>
+<p class="small">Ρίξε μια κόρα ψωμί στην πλώρη και μέτρα ώσπου να περάσει την πρύμνη. Η ταχύτητα είναι το μήκος της γάστρας διά το μέτρημα. Το σφάλμα θέσης προκύπτει από 2.000 προσομοιωμένα ταξίδια με συστηματικό σφάλμα μετρήματος 5% και σφάλμα πορείας 5° ανά βάρδια, χωρίς ρεύματα (AKY:MARINER-0· τα ρεύματα είναι η ανοιχτή δοκιμή AKY:DR-1).</p>
+<div class="row"><label class="small" for="hull">Μήκος γάστρας (m)</label><input id="hull" type="number" min="5" max="60" value="20" style="width:100px">
+<label class="small" for="cnt">Μέτρημα (s)</label><input id="cnt" type="number" min="2" max="40" step="0.5" value="7.8" style="width:100px"></div>
+<div class="read" style="margin-top:8px">
+<div class="card"><span class="small">Ταχύτητα</span><b id="spd">–</b></div>
+<div class="card"><span class="small">Ταξίδι, με 5 κόμβους</span><select id="bdays" aria-label="Διάρκεια ταξιδιού, με 5 κόμβους"></select></div>
+<div class="card"><span class="small">Σφάλμα θέσης του δρομομέτρου με ψωμί (RMS / 95%)</span><b id="ble">–</b></div>
+<div class="card"><span class="small">Το καλύτερο σεληνιακό ρολόι (κατασκευή F)</span><b id="mcf">–</b></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:28px">Τι υπάρχει στον χαλκό και τι είναι δικό μας</h2>
+<div class="notes" style="margin-top:14px">
+<div><b>Ο δακτύλιος με τις οπές · μετρημένος στον χαλκό</b><p>Ένας δακτύλιος με οπές για πείρο ασφάλισης βρίσκεται κάτω από τον δακτύλιο του ημερολογίου: 365 στην ανάγνωση του 2006, περίπου 355 ή 354 στη νέα ανάλυση του 2024. Ασφάλεια ρύθμισης, που δεν έχει αποδειχθεί ότι ήταν πύλη του πλου. Το 355 και το 365 χωρίζονται και τα δύο ακριβώς σε πεντάδες (71 και 73)· το 354 όχι.</p></div>
+<div><b>Οι σημαίες · διαβασμένες σε κείμενα, όχι πάνω στη μηχανή</b><p>Οι ημερομηνίες του πλου από τον Βεγέτιο· ο θερισμός, το όργωμα και οι πενήντα ημέρες του πλου από τον Ησίοδο. Οι ημέρες μετά την ισημερία είναι κατά προσέγγιση, μετατρεμμένες με την ισημερία στις 21 Μαρτίου (Ιουλιανό ημερολόγιο). Το αστρικό ημερολόγιο της μηχανής συνδεόταν με γράμματα-δείκτες πάνω στην κλίμακα του ζωδιακού της.</p></div>
+<div><b>Το ρολόι της Άρκτου · διαβασμένο στον Άρατο, όχι πάνω στη μηχανή</b><p>Ο Άρατος λέει ότι οι Αχαιοί κατεύθυναν τα πλοία τους με τη Μεγάλη Άρκτο και οι Φοίνικες με τη Μικρή Άρκτο. Οι θέσεις των αστεριών εδώ έχουν υπολογιστεί για το 200 π.Χ. και το 2026 μ.Χ. (AKY:POLE-0, AKY:MARINER-0).</p></div>
+<div><b>Επαναρύθμιση στο λιμάνι και δρομόμετρο με ψωμί · δυνατότητα</b><p>Και τα δύο μετριούνται με βάση τον ουρανό του χάρακα. Το δρομόμετρο με χρονομέτρηση ενός πλωτού αντικειμένου (το «δρομόμετρο του Ολλανδού») καταγράφεται πρώτη φορά το 1623· τίποτα εδώ δεν ισχυρίζεται ότι οι κατασκευαστές χρησιμοποίησαν κάποιο από τα δύο.</p></div>
+</div>
+</div></section>
+<footer class="band"><div class="wrap small">Matthew «Bear» Schulz, με τον Claude (Anthropic) · mattschulz97@protonmail.com · <a href="https://matthewschulz.net">matthewschulz.net</a> · Το παιχνίδι της ολονομίας του κενού, έκδοση 3, σελίδα του ναυτικού, 6 Δεκεμβρίου 2026 · Ελληνική έκδοση, 23 Δεκεμβρίου 2026 · CC BY 4.0</div></footer>
+
+<script type="application/json" id="toydata">{"made":"2026-12-06; v2 2026-12-21, true 200 BC (AKY:YEAR0-1)","lat_deg":36.0,"stars":{"200 BC":[{"name":"Dubhe","pole_dist":18.313,"ra_deg":121.044},{"name":"Merak","pole_dist":23.61,"ra_deg":124.328},{"name":"Phecda","pole_dist":24.782,"ra_deg":143.443},{"name":"Megrez","pole_dist":21.093,"ra_deg":150.217},{"name":"Alioth","pole_dist":21.856,"ra_deg":164.923},{"name":"Mizar","pole_dist":23.005,"ra_deg":175.95},{"name":"Alkaid","pole_dist":28.911,"ra_deg":183.513},{"name":"Kochab","pole_dist":7.738,"ra_deg":242.533},{"name":"Polaris","pole_dist":12.859,"ra_deg":347.216}],"AD 2026":[{"name":"Dubhe","pole_dist":28.392,"ra_deg":166.335},{"name":"Merak","pole_dist":33.76,"ra_deg":165.855},{"name":"Phecda","pole_dist":36.452,"ra_deg":178.803},{"name":"Megrez","pole_dist":33.114,"ra_deg":184.181},{"name":"Alioth","pole_dist":34.183,"ra_deg":193.797},{"name":"Mizar","pole_dist":35.212,"ra_deg":201.247},{"name":"Alkaid","pole_dist":40.818,"ra_deg":207.145},{"name":"Kochab","pole_dist":15.953,"ra_deg":222.664},{"name":"Polaris","pole_dist":0.627,"ra_deg":46.669}]},"sun_ra_by_day":{"200 BC":[0.006,0.895,1.784,2.673,3.561,4.45,5.338,6.227,7.115,8.004,8.893,9.783,10.673,11.564,12.455,13.346,14.239,15.132,16.026,16.921,17.817,18.714,19.613,20.512,21.413,22.316,23.22,24.125,25.032,25.941,26.852,27.765,28.68,29.597,30.516,31.437,32.36,33.286,34.214,35.144,36.076,37.011,37.948,38.888,39.829,40.774,41.721,42.67,43.622,44.577,45.534,46.493,47.455,48.42,49.388,50.358,51.331,52.306,53.284,54.265,55.249,56.236,57.225,58.217,59.211,60.208,61.208,62.21,63.214,64.221,65.231,66.242,67.256,68.272,69.289,70.309,71.331,72.354,73.38,74.407,75.435,76.465,77.497,78.53,79.564,80.599,81.636,82.674,83.712,84.752,85.793,86.834,87.876,88.919,89.962,91.005,92.049,93.092,94.136,95.179,96.222,97.265,98.308,99.349,100.39,101.43,102.47,103.508,104.545,105.581,106.616,107.649,108.681,109.711,110.74,111.768,112.793,113.818,114.84,115.861,116.879,117.896,118.911,119.924,120.935,121.944,122.95,123.954,124.956,125.956,126.954,127.949,128.941,129.932,130.919,131.905,132.888,133.868,134.846,135.821,136.794,137.764,138.733,139.698,140.662,141.623,142.582,143.539,144.494,145.447,146.397,147.346,148.292,149.237,150.18,151.121,152.06,152.998,153.933,154.867,155.8,156.73,157.66,158.587,159.514,160.439,161.362,162.285,163.206,164.126,165.045,165.964,166.881,167.798,168.714,169.63,170.545,171.46,172.375,173.29,174.205,175.119,176.034,176.949,177.865,178.78,179.696,180.613,181.53,182.448,183.366,184.286,185.206,186.127,187.049,187.972,188.896,189.822,190.749,191.677,192.607,193.539,194.472,195.407,196.344,197.284,198.225,199.169,200.115,201.063,202.014,202.967,203.923,204.881,205.842,206.806,207.773,208.743,209.715,210.691,211.669,212.651,213.635,214.623,215.613,216.607,217.604,218.604,219.608,220.614,221.625,222.638,223.655,224.675,225.699,226.726,227.757,228.791,229.828,230.869,231.914,232.961,234.013,235.067,236.125,237.186,238.25,239.317,240.387,241.46,242.536,243.615,244.696,245.78,246.866,247.954,249.045,250.138,251.233,252.33,253.429,254.53,255.632,256.736,257.841,258.948,260.055,261.164,262.274,263.385,264.496,265.608,266.72,267.833,268.945,270.057,271.169,272.281,273.392,274.502,275.612,276.72,277.827,278.932,280.036,281.139,282.239,283.338,284.435,285.529,286.622,287.712,288.8,289.885,290.968,292.048,293.125,294.199,295.271,296.339,297.405,298.467,299.526,300.582,301.635,302.684,303.73,304.772,305.811,306.846,307.877,308.904,309.928,310.948,311.964,312.977,313.986,314.991,315.992,316.99,317.984,318.974,319.961,320.945,321.925,322.901,323.874,324.844,325.81,326.773,327.733,328.69,329.644,330.595,331.542,332.487,333.429,334.368,335.304,336.237,337.168,338.095,339.021,339.943,340.864,341.782,342.697,343.611,344.522,345.432,346.34,347.245,348.149,349.052,349.953,350.853,351.751,352.648,353.544,354.439,355.333,356.226,357.118,358.01,358.901,359.791],"AD 2026":[0.004,0.915,1.827,2.738,3.648,4.558,5.469,6.379,7.289,8.199,9.109,10.02,10.931,11.843,12.755,13.667,14.581,15.495,16.411,17.327,18.244,19.163,20.082,21.003,21.926,22.85,23.775,24.702,25.63,26.56,27.492,28.425,29.36,30.297,31.236,32.177,33.119,34.064,35.01,35.958,36.909,37.862,38.817,39.774,40.734,41.695,42.659,43.626,44.595,45.566,46.54,47.516,48.495,49.476,50.46,51.446,52.435,53.426,54.419,55.415,56.412,57.412,58.415,59.419,60.425,61.434,62.444,63.457,64.471,65.487,66.506,67.525,68.547,69.57,70.595,71.622,72.65,73.679,74.71,75.743,76.776,77.811,78.846,79.883,80.921,81.959,82.998,84.037,85.077,86.118,87.158,88.199,89.239,90.279,91.319,92.359,93.398,94.437,95.475,96.513,97.549,98.585,99.62,100.654,101.687,102.718,103.748,104.777,105.805,106.831,107.856,108.879,109.901,110.92,111.938,112.954,113.968,114.98,115.99,116.997,118.002,119.005,120.006,121.004,121.999,122.993,123.983,124.971,125.957,126.94,127.92,128.898,129.874,130.847,131.817,132.785,133.75,134.714,135.674,136.632,137.588,138.541,139.492,140.441,141.387,142.331,143.273,144.213,145.15,146.084,147.017,147.948,148.876,149.802,150.726,151.649,152.569,153.487,154.404,155.319,156.232,157.144,158.054,158.963,159.871,160.777,161.682,162.587,163.49,164.392,165.293,166.194,167.094,167.993,168.892,169.79,170.687,171.585,172.481,173.378,174.275,175.171,176.067,176.964,177.86,178.757,179.654,180.552,181.45,182.349,183.248,184.148,185.049,185.951,186.855,187.759,188.665,189.572,190.48,191.39,192.302,193.216,194.131,195.048,195.967,196.888,197.811,198.736,199.664,200.593,201.525,202.459,203.396,204.335,205.277,206.221,207.168,208.118,209.071,210.026,210.985,211.947,212.911,213.879,214.851,215.825,216.803,217.785,218.77,219.758,220.75,221.745,222.744,223.747,224.753,225.762,226.775,227.792,228.812,229.836,230.863,231.893,232.927,233.964,235.005,236.049,237.096,238.146,239.2,240.257,241.317,242.381,243.447,244.516,245.589,246.664,247.742,248.823,249.907,250.993,252.081,253.172,254.265,255.361,256.458,257.557,258.657,259.759,260.863,261.967,263.073,264.18,265.287,266.396,267.504,268.613,269.723,270.832,271.942,273.051,274.16,275.269,276.378,277.485,278.592,279.699,280.804,281.908,283.011,284.112,285.212,286.31,287.407,288.501,289.594,290.684,291.772,292.858,293.941,295.021,296.099,297.174,298.246,299.315,300.381,301.444,302.504,303.561,304.614,305.664,306.712,307.755,308.796,309.833,310.867,311.898,312.926,313.95,314.97,315.988,317.002,318.013,319.02,320.024,321.025,322.022,323.016,324.007,324.995,325.979,326.96,327.938,328.912,329.884,330.853,331.818,332.781,333.741,334.698,335.653,336.605,337.554,338.502,339.446,340.389,341.329,342.267,343.204,344.138,345.07,346.001,346.93,347.857,348.782,349.706,350.629,351.55,352.469,353.388,354.305,355.221,356.136,357.05,357.964,358.876,359.788]},"equinox_200BC_ut":"-200/3/24 11:02:54","equinox_2026_ut":"2026/3/20 14:45:53","flags":[{"label":"Safe sailing begins (Vegetius: 27 May)","day":67,"kind":"sail"},{"label":"Doubtful sailing from Arcturus' rising (Vegetius: 14 Sept)","day":177,"kind":"doubt"},{"label":"Seas closed (Vegetius: 11 Nov)","day":235,"kind":"closed"},{"label":"Seas reopen, risky (Vegetius: 10 March)","day":354,"kind":"doubt"},{"label":"Hesiod's sailing season opens (summer solstice + 50 days runs to here)","day":93,"kind":"sail"},{"label":"Hesiod's 50 days end","day":143,"kind":"doubt"},{"label":"Harvest at the Pleiades' dawn rising (Hesiod; early May)","day":47,"kind":"farm"},{"label":"Plough at the Pleiades' setting (Hesiod; early November)","day":231,"kind":"farm"}],"rings":{"365":{"holes":365,"slip_vs_seasons":0.2422},"355":{"holes":355,"slip_vs_seasons":10.2422,"slip_vs_12_moons":-0.6329}},"port":{"A":{"no_reset":4.554,"days":[1,2,3,5,7,14],"reset":[1.047,2.079,3.082,4.944,6.535,9.044]},"C":{"no_reset":1.037,"days":[1,2,3,5,7,14],"reset":[0.277,0.544,0.795,1.22,1.514,1.78]},"F":{"no_reset":0.092,"days":[1,2,3,5,7,14],"reset":[0.032,0.061,0.085,0.115,0.12,0.146]}},"breadlog":[{"days":1,"dist_nmi":120,"rms_nmi":8.2,"p95_nmi":14.8},{"days":2,"dist_nmi":240,"rms_nmi":14.4,"p95_nmi":26.5},{"days":3,"dist_nmi":360,"rms_nmi":20.3,"p95_nmi":37.9},{"days":7,"dist_nmi":840,"rms_nmi":46.1,"p95_nmi":89.5},{"days":10,"dist_nmi":1200,"rms_nmi":63.0,"p95_nmi":119.2},{"days":14,"dist_nmi":1680,"rms_nmi":87.3,"p95_nmi":169.6},{"days":21,"dist_nmi":2520,"rms_nmi":132.8,"p95_nmi":259.0}],"moonclock_F_nmi":121.4}</script>
+<script>
+{
+const GRN=(x,n)=>(n===undefined?String(x):x.toFixed(n)).replace('.',',');const STAR={Alkaid:'Αλκαΐντ',Mizar:'Μιζάρ',Alioth:'Αλιώθ',Megrez:'Μεγκρέζ',Phecda:'Φέκντα',Merak:'Μεράκ',Dubhe:'Ντούμπε',Polaris:'Πολικός',Kochab:'Κοχάμπ'},SN=n=>STAR[n]||n;const $=id=>document.getElementById(id), rad=a=>a*Math.PI/180, deg=a=>a*180/Math.PI, mod=(a,n)=>((a%n)+n)%n;
+let D=null, N=365, ERA='200 BC', BUILD='C';
+const COL={sail:'var(--sea)',doubt:'var(--bronze)',closed:'var(--coral)',farm:'var(--wheat)'};
+function seaState(day){day=mod(day,365);if(day>=67&&day<177)return['Ασφαλής πλους','ok'];if(day>=235&&day<354)return['Κλειστή θάλασσα','bad'];return['Αβέβαιος πλους','warn']}
+function ringDrift(){const y=+$('yrs').value,r=D.rings[String(N)];return y*r.slip_vs_seasons}
+function drawRing(){
+  const d=+$('day').value,drift=ringDrift(),rd=mod(d+drift,N),w=+$('win').value;
+  let s='<circle cx="200" cy="200" r="196" fill="var(--plate)"/>';
+  const rot=-rd/N*360;
+  s+=`<g transform="rotate(${rot.toFixed(3)} 200 200)">`;
+  for(let k=0;k<N;k++){const a=rad(k/N*360-90),g=Math.floor(k/5)%2,r=168;
+    s+=`<circle cx="${(200+r*Math.cos(a)).toFixed(1)}" cy="${(200+r*Math.sin(a)).toFixed(1)}" r="1.9" fill="var(--silver)" fill-opacity="${g?0.95:0.4}"/>`}
+  D.flags.forEach(f=>{const a2=rad((f.day%N)/N*360-90);
+    s+=`<line x1="${(200+150*Math.cos(a2)).toFixed(1)}" y1="${(200+150*Math.sin(a2)).toFixed(1)}" x2="${(200+128*Math.cos(a2)).toFixed(1)}" y2="${(200+128*Math.sin(a2)).toFixed(1)}" stroke="${COL[f.kind]}" stroke-width="4" stroke-linecap="round"/>`});
+  s+='</g>';
+  s+=`<path d="M184 6 h32 v40 h-32z" fill="none" stroke="var(--bronze)" stroke-width="2.5"/><circle cx="200" cy="32" r="4.5" fill="var(--bronze)"/>`;
+  s+='<circle cx="200" cy="200" r="104" fill="#08292a" stroke="var(--plate2)" stroke-width="2"/>';
+  const [st,cls]=seaState(rd);s+=`<text x="200" y="196" text-anchor="middle" font-family="Marcellus,serif" font-size="22" fill="${cls==='ok'?'var(--sea)':cls==='bad'?'var(--coral)':'var(--bronze)'}">${st}</text><text x="200" y="222" text-anchor="middle" font-size="13" fill="var(--silver)" fill-opacity=".8">η σημαία του δακτυλίου στο παράθυρο</text>`;
+  $('ring').innerHTML=s;
+  $('dlab').textContent=`Ημέρα ${d}`;$('ylab').textContent=$('yrs').value;$('wlab').textContent=w;
+  const rdi=Math.floor(rd);$('rday').textContent=`Οπή ${rdi+1} από ${N}`;$('grp').textContent=`πεντάδα αρ. ${Math.floor(rdi/5)+1} από ${Math.ceil(N/5)}, οπή ${rdi%5+1} στην πεντάδα της`;
+  const dd=mod(drift+N/2,N)-N/2;$('drift').textContent=`${dd>=0?'+':''}${GRN(dd,1)} ημέρες`;
+  const fits=Math.abs(dd)<=w;$('fit').innerHTML=fits?'<span class="ok">Ο πείρος χωράει ακόμη: συνέχισε να ταξιδεύεις με οδηγό τον δακτύλιο</span>':'<span class="bad">Το κλειδί δεν χωράει πια στην κλειδαριά: ρύθμισε ξανά τον δακτύλιο</span>';
+  const [a1,c1]=seaState(rd),[a2,c2]=seaState(d);$('rsays').innerHTML=`<span class="${c1}">${a1}</span>`;$('ssays').innerHTML=`<span class="${c2}">${a2}</span>`;
+  const r=D.rings[String(N)],yrs=w/Math.abs(r.slip_vs_seasons);
+  $('ringnote').textContent=N===365?`Ένας δακτύλιος 365 οπών κερδίζει ${GRN(r.slip_vs_seasons)} ημέρες τον χρόνο έναντι των εποχών, οπότε ένα παράθυρο ±${w} ${w===1?'ημέρας':'ημερών'} κρατά ${GRN(yrs,1)} χρόνια ανάμεσα σε δύο ρυθμίσεις (AKY:GATE-0).`:`Ένας δακτύλιος 355 οπών κερδίζει ${GRN(r.slip_vs_seasons)} ημέρες τον χρόνο έναντι των εποχών, οπότε ένα παράθυρο ±${w} ${w===1?'ημέρας':'ημερών'} κρατά ${GRN(yrs,2)} χρόνια: ένα ημερολόγιο εποχών πάνω του αποτυγχάνει μέσα σε εβδομάδες. Σε σύγκριση με δώδεκα σεληνιακούς μήνες γλιστρά μόνο ${GRN(Math.abs(r.slip_vs_12_moons))} ημέρες τον χρόνο: είναι δακτύλιος του σεληνιακού έτους, όχι των εποχών.`;
+}
+function alt(poleDist,H){const dec=rad(90-poleDist),phi=rad(D.lat_deg);return deg(Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(rad(H))))}
+function drawSky(){
+  const day=+$('day').value,h=+$('hour').value,lst=D.sun_ra_by_day[ERA][day]+(h-12)*15,K=4.6;
+  let s='<circle cx="200" cy="200" r="196" fill="var(--plate)"/>';
+  const hy=200+D.lat_deg*K;s+=`<rect x="4" y="${hy.toFixed(1)}" width="392" height="${(396-hy).toFixed(1)}" fill="#08292a"/><line x1="4" x2="396" y1="${hy.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--bronze)" stroke-width="1.5"/><text x="12" y="${(hy+18).toFixed(1)}" font-size="12" fill="var(--silver)" fill-opacity=".7">βόρειος ορίζοντας, 36° Β</text>`;
+  [10,20,30].forEach(r=>{s+=`<circle cx="200" cy="200" r="${r*K}" fill="none" stroke="var(--silver)" stroke-opacity=".12"/>`});
+  s+='<circle cx="200" cy="200" r="3" fill="none" stroke="var(--silver)"/><text x="208" y="196" font-size="11" fill="var(--silver)" fill-opacity=".7">πόλος</text>';
+  const P={},below=[];
+  D.stars[ERA].forEach(st=>{const H=lst-st.ra_deg,r=st.pole_dist*K;const x=200-r*Math.sin(rad(H)),y=200-r*Math.cos(rad(H));P[st.name]=[x,y];
+    if(alt(st.pole_dist,H)<0)below.push(st.name)});
+  const chain=['Alkaid','Mizar','Alioth','Megrez','Phecda','Merak','Dubhe','Megrez'];
+  let p='';chain.forEach((n,i)=>{p+=(i?'L':'M')+P[n][0].toFixed(1)+' '+P[n][1].toFixed(1)});
+  s+=`<path d="${p}" fill="none" stroke="var(--silver)" stroke-opacity=".45" stroke-width="1.2"/>`;
+  D.stars[ERA].forEach(st=>{const [x,y]=P[st.name],b=below.includes(st.name),big=st.name==='Dubhe'||st.name==='Polaris'||st.name==='Kochab';
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big?5:4}" fill="${b?'none':(st.name==='Polaris'||st.name==='Kochab'?'var(--bronze)':'var(--silver)')}" stroke="${b?'var(--coral)':'none'}" stroke-width="1.5"/>`;
+    if(big)s+=`<text x="${(x+8).toFixed(1)}" y="${(y-6).toFixed(1)}" font-size="11" fill="var(--silver)" fill-opacity=".8">${SN(st.name)}</text>`});
+  $('sky').innerHTML=s;
+  const hh=mod(h,24),hm=Math.floor(hh),mm=Math.round((hh-hm)*60);$('hlab').textContent=`${String(hm).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  const du=D.stars[ERA].find(st=>st.name==='Dubhe');$('hand').textContent=`${mod(lst-du.ra_deg,360).toFixed(0)}°`;
+  $('below').innerHTML=below.length?`<span class="bad">${below.map(SN).join(', ')}</span>`:'<span class="ok">κανένα</span>';
+}
+function drawPort(){const i=+$('pdays').value,p=D.port[BUILD],d=p.days[i],r=p.reset[i],n=p.no_reset;
+  $('pdl').textContent=d;$('pr').textContent=`${GRN(r,3)}°`;$('pn').textContent=`${GRN(n,3)}°`;
+  $('pv').innerHTML=r<n?`<span class="ok">Η επαναρύθμιση βοηθά σε ταξίδι ${d===1?'μίας ημέρας':d+' ημερών'}.</span> Καμία κατασκευή δεν κερδίζει πια μετά τις 5 ημέρες.`:`<span class="bad">Η επαναρύθμιση δεν βοηθά πια σε ταξίδι ${d===1?'μίας ημέρας':d+' ημερών'}:</span> το ξαναστήσιμο σε τυχαίο σημείο του κυματισμού μπορεί να διπλασιάσει το σφάλμα, μόλις το ταξίδι ξεπεράσει περίπου το ένα έκτο του μηνιαίου ρυθμού του κυματισμού που απομένει.`;}
+function drawBread(){const L=+$('hull').value,c=+$('cnt').value;if(!(L>0&&c>0))return;const kn=L/c*3600/1852;$('spd').textContent=`${GRN(kn,1)} κόμβοι`;
+  const row=D.breadlog.find(b=>b.days===+$('bdays').value);$('ble').textContent=`${GRN(row.rms_nmi)} / ${GRN(row.p95_nmi)} ν.μ.`;
+  const win=row.rms_nmi<D.moonclock_F_nmi;$('mcf').innerHTML=`${GRN(D.moonclock_F_nmi)} ν.μ. <span class="small ${win?'ok':'bad'}">${win?'καλύτερο το δρομόμετρο με ψωμί':'καλύτερο το σεληνιακό ρολόι'}</span>`;}
+function press(group,btn){[...group.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+Promise.resolve(JSON.parse(document.getElementById('toydata').textContent)).then(j=>{D=j;
+  $('bdays').innerHTML=D.breadlog.map(b=>`<option value="${b.days}"${b.days===2?' selected':''}>${b.days} ${b.days>1?'ημέρες':'ημέρα'} (${GRN(b.dist_nmi)} ν.μ.)</option>`).join('');
+  drawRing();drawSky();drawPort();drawBread();
+}).catch(()=>{$('dlab').textContent='Το αρχείο δεδομένων δεν φορτώθηκε.'});
+['day','yrs','win'].forEach(id=>$(id).addEventListener('input',()=>{if(!D)return;drawRing();if(id==='day')drawSky()}));
+$('hour').addEventListener('input',()=>{if(D)drawSky()});
+$('r365').addEventListener('click',e=>{N=365;press(e.target.parentNode,e.target);if(D)drawRing()});
+$('r355').addEventListener('click',e=>{N=355;press(e.target.parentNode,e.target);if(D)drawRing()});
+$('e200').addEventListener('click',e=>{ERA='200 BC';press(e.target.parentNode,e.target);if(D)drawSky()});
+$('e2026').addEventListener('click',e=>{ERA='AD 2026';press(e.target.parentNode,e.target);if(D)drawSky()});
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',e=>{BUILD=e.currentTarget.dataset.b;press(e.currentTarget.parentNode,e.currentTarget);if(D)drawPort()}));
+$('pdays').addEventListener('input',()=>{if(D)drawPort()});
+['hull','cnt','bdays'].forEach(id=>$(id).addEventListener('input',()=>{if(D)drawBread()}));
+}
+</script>
+</body>
+</html>

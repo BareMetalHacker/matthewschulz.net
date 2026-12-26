@@ -1,0 +1,353 @@
+<title>Skater Loop Engine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: a rink strip on top (the thing itself, two skaters racing), knobs beside it, two maps under it, then what the toy measured, the cousins
+   table, and the page's self-check against the run of record. (6 November 2026, session K: the rival, the race and the self-check added.) */
+:root{
+  --ice:#eaf1f4; --panel:#f7fafb; --ink:#14283a; --mute:#566b7a; --line:#c3d2da;
+  --blade:#b4431f; --rival:#6b4bb3; --push:#1c6b8c; --good:#2f6e3d; --warn:#9a5b00; --bad:#b3261e;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ice:#0f1c26; --panel:#162733; --ink:#e3eef3; --mute:#9db2bf; --line:#2c4352;
+  --blade:#f08a5d; --rival:#b39cf0; --push:#6cc3e6; --good:#7fcf92; --warn:#e8b25a; --bad:#f2867c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ice:#0f1c26; --panel:#162733; --ink:#e3eef3; --mute:#9db2bf; --line:#2c4352;
+  --blade:#f08a5d; --rival:#b39cf0; --push:#6cc3e6; --good:#7fcf92; --warn:#e8b25a; --bad:#f2867c; color-scheme:dark}
+body{background:var(--ice);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:28px 48px;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,5vw,3rem);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:1.05rem;margin:4px 0 0}
+p{margin:0;max-width:65ch}
+.lede{font-size:1.08rem}
+.tag{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.toy{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:8px 12px;font-size:.92rem;max-width:75ch}
+.toy b{letter-spacing:.08em;margin-right:.5em}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.knob{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline}
+.knob label{font-weight:700}
+.knob output{font-variant-numeric:tabular-nums;color:var(--mute)}
+.knob input{grid-column:1/-1;width:100%;accent-color:var(--blade)}
+.knob.b input{accent-color:var(--rival)}
+.knob select{grid-column:1/-1;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 6px;max-width:100%}
+.knob input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--push);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--ink);border-radius:4px;padding:6px 12px;cursor:pointer}
+button:hover{background:var(--ice)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+button.primary{background:var(--blade);border-color:var(--blade);color:#fff}
+.read2{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:2px 12px;align-items:baseline}
+.read2 span{font-size:.82rem;color:var(--mute)}
+.read2 b{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums;line-height:1.15}
+.read2 b.who{font-family:var(--body);font-size:.95rem}
+#status,#gapRead{font-weight:700}
+#raceRead{min-height:1.5em}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:620px){.maps{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums}
+td.ok{color:var(--good);font-weight:700} td.no{color:var(--bad);font-weight:700}
+.note{font-size:.9rem;color:var(--mute)}
+.key{display:inline-block;width:.9em;height:.25em;vertical-align:middle;margin-right:.3em}
+</style>
+<div class="wrap">
+  <header class="col">
+    <span class="tag">Loop Atlas · toy model</span>
+    <h1>A skater who never pushes off</h1>
+    <p class="lede">A blade glides freely along its length and refuses to slide sideways. Sweep both feet out with toes out, then in with toes in, and that one rule turns sideways leg work into forward travel. Two knobs, worked together, make an engine. Race your skater against a rival on knobs of its own, and see what each knob is worth.</p>
+    <div class="toy"><b>TOY MODEL</b>A 70 kg skater on one rule of the ice: the blade glides along its length and cannot slide sideways, so the foot's sideways speed is the forward speed times the tangent of the toe angle. The legs have no length limit except the warning shown, the blades have no mass, the ice never chips, and one number stands for the drag of ice and air. The engine is LOOP_ATLAS_SKATER.py's; its run of record is checked again at the foot of this page.</div>
+  </header>
+
+  <section class="stage">
+    <div class="col">
+      <canvas id="rink" width="900" height="360" aria-label="Top view of two skaters on the ice, yours above and the rival below, each leaving two carved blade tracks"></canvas>
+      <p class="note"><span class="key" style="background:var(--blade)"></span>A, yours · <span class="key" style="background:var(--rival)"></span>B, the rival · <span class="key" style="background:var(--push)"></span>leg push on each foot · marks on the ice 1 metre apart · seen from above, travelling to the right; the view zooms out to keep both skaters in it</p>
+      <div class="read2" aria-live="off">
+        <span></span><span>speed, m/s</span><span>distance, m</span><span>leg power, W (a swizzle's average)</span>
+        <b class="who" style="color:var(--blade)">A, yours</b><b id="rSpeed">0.0</b><b id="rDist">0</b><b id="rPow">0</b>
+        <b class="who" style="color:var(--rival)">B, the rival</b><b id="bSpeed">0.0</b><b id="bDist">0</b><b id="bPow">0</b>
+      </div>
+      <p id="gapRead"></p>
+      <p id="status" aria-live="polite"></p>
+    </div>
+    <div class="col">
+      <h2>The race</h2>
+      <div class="knob"><label for="match">Match</label><select id="match"></select></div>
+      <div class="knob"><label>Race</label><div class="btns" id="modeSeg" style="grid-column:1/-1"><button type="button" data-m="time" aria-pressed="true">Same time</button><button type="button" data-m="work" aria-pressed="false">Same leg work</button></div></div>
+      <div class="knob"><label>Your call before the start</label><div class="btns" id="callSeg" style="grid-column:1/-1"><button type="button" data-c="A" aria-pressed="false">A wins</button><button type="button" data-c="B" aria-pressed="false">B wins</button><button type="button" data-c="tie" aria-pressed="false">a tie</button></div></div>
+      <div class="btns">
+        <button id="bRace" type="button" class="primary">Race from a standstill</button>
+        <button id="bPause" type="button">Pause</button>
+        <button id="bReset" type="button">Stand still again</button>
+      </div>
+      <p id="raceRead" aria-live="polite"></p>
+      <p class="note" id="modeNote"></p>
+      <h3 style="color:var(--blade)">A, your knobs</h3>
+      <div class="knob"><label for="kToe">Toe swing</label><output id="oToe"></output><input id="kToe" type="range" min="0" max="35" step="1" value="15"></div>
+      <div class="knob"><label for="kPush">Leg push</label><output id="oPush"></output><input id="kPush" type="range" min="0" max="200" step="5" value="100"></div>
+      <div class="knob"><label for="kGap">Timing gap between toes and push</label><output id="oGap"></output><input id="kGap" type="range" min="0" max="180" step="5" value="0"></div>
+      <div class="knob"><label for="kRate">Swizzles per second</label><output id="oRate"></output><input id="kRate" type="range" min="0.4" max="2" step="0.1" value="1"></div>
+      <h3 style="color:var(--rival)">B, the rival's knobs</h3>
+      <div class="knob b"><label for="jToe">Toe swing</label><output id="pToe"></output><input id="jToe" type="range" min="0" max="35" step="1" value="15"></div>
+      <div class="knob b"><label for="jPush">Leg push</label><output id="pPush"></output><input id="jPush" type="range" min="0" max="200" step="5" value="100"></div>
+      <div class="knob b"><label for="jGap">Timing gap between toes and push</label><output id="pGap"></output><input id="jGap" type="range" min="0" max="180" step="5" value="45"></div>
+      <div class="knob b"><label for="jRate">Swizzles per second</label><output id="pRate"></output><input id="jRate" type="range" min="0.4" max="2" step="0.1" value="1"></div>
+      <h3>The ice, the same for both</h3>
+      <div class="knob"><label for="kDrag">Drag of ice and air</label><output id="oDrag"></output><input id="kDrag" type="range" min="0" max="10" step="0.5" value="3"></div>
+      <p class="note">Try the gap at 90: the legs work and the toes swing, and nothing happens. At 180 the skater goes backward. Set either knob to zero and the engine is dead.</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>The same swizzle on two maps</h2>
+    <p>On the left map the two knobs are push and toe angle. They pay most when they move in step, so the path is a line. On the right map the knobs are where the foot is and toe angle. There the same motion is an open loop, a quarter cycle apart. It is one stroke seen through two pairs of knobs. The rival's stroke is drawn beside yours.</p>
+    <div class="maps">
+      <div class="col"><canvas id="map1" width="440" height="300" aria-label="Map of leg push against toe angle, for both skaters"></canvas><p class="note">Leg push (up) against toe angle (across)</p></div>
+      <div class="col"><canvas id="map2" width="440" height="300" aria-label="Map of foot position against toe angle, for both skaters"></canvas><p class="note">Foot distance from centre (up) against toe angle (across)</p></div>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>What the toy measured</h2>
+    <p>A 70 kg skater, toes swinging 15 degrees, each leg pushing up to 100 newtons, ten swizzles from a standstill.</p>
+    <div class="scroll"><table>
+      <tr><th>Setting</th><th>Speed after ten swizzles</th><th>What it shows</th></tr>
+      <tr><td>Toes and push in step</td><td>3.10 m/s forward</td><td>the engine at its best</td></tr>
+      <tr><td>Gap of 90 degrees</td><td>0.01 m/s</td><td>both knobs busy, no work done</td></tr>
+      <tr><td>Gap of 180 degrees</td><td>3.10 m/s backward</td><td>the same stroke run the other way undoes it</td></tr>
+      <tr><td>Toes swing, legs limp</td><td>0.00</td><td>one knob is not a loop</td></tr>
+      <tr><td>Legs push, toes straight</td><td>0.00</td><td>one knob is not a loop</td></tr>
+      <tr><td>Half or double the rhythm, same ten seconds</td><td>3.10 m/s each time</td><td>rhythm changes how wide the feet sweep, not the speed gained</td></tr>
+    </table></div>
+  </section>
+
+  <section class="col">
+    <h2>The same engine in other places</h2>
+    <p>Each of these has a part that slips one way and grips the other, and a body that works two knobs against it. Written from recall and not checked against sources.</p>
+    <div class="scroll"><table>
+      <tr><th>Who</th><th>The part that grips one way</th><th>The two knobs</th></tr>
+      <tr><td>Skater, roller skier</td><td>blade or wheel</td><td>toe angle, leg sweep</td></tr>
+      <tr><td>Car parking sideways</td><td>tyre</td><td>steer, drive</td></tr>
+      <tr><td>Sailboat tacking upwind</td><td>keel</td><td>heading, sail angle</td></tr>
+      <tr><td>Snake on land or in water</td><td>belly scales, or the body's broad side</td><td>bend here, bend next door</td></tr>
+      <tr><td>Fish tail, sculling oar</td><td>the flat of the fin or blade</td><td>sweep, blade angle</td></tr>
+      <tr><td>Bird or insect wing</td><td>the flat of the wing</td><td>flap, wing twist</td></tr>
+      <tr><td>Rectifier in a power supply</td><td>diode or timed switch</td><td>voltage swing, switch state</td></tr>
+      <tr><td>Motor with two windings</td><td>the rotor's magnet</td><td>two currents a quarter cycle apart</td></tr>
+    </table></div>
+    <p class="note">This is a toy. The legs have no length limit except the warning shown, the blades have no mass, and the ice never chips.</p>
+  </section>
+
+  <section class="col">
+    <h2>Self-check: this page against the run of record</h2>
+    <p>Before you trust a race, the page runs the skater's own script again, line for line in JavaScript (LOOP_ATLAS_SKATER.py, carried below), and prints every number of its run of record (run_LOOP_ATLAS_SKATER_20261002.txt, md5 5624c5eda9dcac12d6172eb06a2613ac, carried below word for word) beside the page's own, to the digits the run printed. Then it steps the animated skater the way the rink does, sixty frames a second, for ten swizzles, and sets her speed beside the run's.</p>
+    <p id="selfState" style="font-weight:700">self-check: running…</p>
+    <div class="scroll"><table id="selfTable"><tr><th>Line of the run</th><th>The run printed</th><th>This page</th><th></th></tr></table></div>
+  </section>
+</div>
+<script type="text/plain" id="run-record">TOY MODEL. 70 kg skater, toes swing 15 degrees, each leg pushes up to 100 N, one swizzle per second, start at rest.
+
+A. Timing gap between toes and push (10 swizzles)
+gap deg  speed m/s  distance m  leg work J  foot sweep m
+      0      3.095       16.58       441.7         0.257
+     45      2.196       11.55       220.8         0.175
+     90      0.011       -0.25         0.0         0.002
+    135     -2.181      -11.90       220.8         0.180
+    180     -3.095      -16.58       441.7         0.257
+
+B. One knob only (10 swizzles)
+toes swing, legs limp:   speed 0.000
+legs push, toes straight: speed 0.000
+
+C. Faster? same push and toes, 10 seconds of skating
+0.5 swizzles per second: speed 3.095 m/s, foot sweep 0.503 m
+1.0 swizzles per second: speed 3.095 m/s, foot sweep 0.257 m
+2.0 swizzles per second: speed 3.095 m/s, foot sweep 0.130 m
+
+D. Toe angle sweep (10 swizzles, gap 0)
+toes  5 deg: speed 1.016 m/s, foot sweep 0.028 m
+toes 10 deg: speed 2.043 m/s, foot sweep 0.112 m
+toes 15 deg: speed 3.095 m/s, foot sweep 0.257 m
+toes 25 deg: speed 5.327 m/s, foot sweep 0.758 m
+toes 35 deg: speed 7.854 m/s, foot sweep 1.638 m
+
+E. Long run to steady speed (120 swizzles), then the same skater on perfect ice (no drag, 10 swizzles)
+with drag: 8.828 m/s   no drag after 10: 3.806 m/s
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KA={toe:$('kToe'),push:$('kPush'),gap:$('kGap'),rate:$('kRate')},KB={toe:$('jToe'),push:$('jPush'),gap:$('jGap'),rate:$('jRate')},KD=$('kDrag');
+const M=70,W0=0.22,REACH=0.75,RACE_T=20,DT=1/60,TIE=0.05;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let A,B,paused=reduce,col={};
+const RS={mode:'time',on:false,done:false,t:0,tank:null,call:null,tries:0,right:0};
+function fresh(){return{th:0,v:0,x:0,w:0,work:0,tot:0,pow:0,lapT:0,trail:[],lap:[],dry:null,phi:0,push:0};}
+function reset(){A=fresh();B=fresh();}
+function vals(K){return{PHI:+K.toe.value*Math.PI/180,F:+K.push.value,g:+K.gap.value*Math.PI/180,rate:+K.rate.value,c:+KD.value};}
+function labels(){
+  [[KA,'o'],[KB,'p']].forEach(([K,o])=>{$(o+'Toe').textContent=K.toe.value+' degrees';$(o+'Push').textContent=K.push.value+' newtons';
+    $(o+'Gap').textContent=K.gap.value+' degrees';$(o+'Rate').textContent=(+K.rate.value).toFixed(1);});
+  $('oDrag').textContent=(+KD.value).toFixed(1);
+}
+function colors(){const cs=getComputedStyle(document.documentElement);
+  ['ice','panel','ink','mute','line','blade','rival','push','good','warn','bad'].forEach(k=>col[k]=cs.getPropertyValue('--'+k).trim());}
+// one frame of one skater: the page's stepping, eight small steps a frame, as before the rival was added
+function step(S,p,dt){
+  if(S.dry!==null)return;
+  const n=8,h=dt/n;
+  for(let i=0;i<n;i++){
+    S.th+=2*Math.PI*p.rate*h;
+    const phi=p.PHI*Math.sin(S.th-p.g),push=p.F*Math.sin(S.th);
+    const wd=S.v*Math.tan(phi);
+    S.v+=(2*push*Math.tan(phi)-p.c*S.v)/M*h;S.x+=S.v*h;S.w+=wd*h;
+    S.work+=2*push*wd*h;S.tot+=2*push*wd*h;S.lapT+=h;S.phi=phi;S.push=push;
+  }
+  if(S.lapT>=1/p.rate){S.pow=S.work/S.lapT;S.work=0;S.lapT=0;}
+  S.trail.push([S.x,S.w]);if(S.trail.length>1200)S.trail.shift();
+  S.lap.push([S.phi,S.push,S.w]);const keep=Math.round(60/p.rate)+2;while(S.lap.length>keep)S.lap.shift();
+}
+// the same race run silently, to size the tank for the same-work race: the thriftier skater's leg work in the race's time
+function workIn(K,T){const S=fresh(),p=vals(K);for(let f=0;f<Math.round(T/DT);f++)step(S,p,DT);return S.tot;}
+function frameStep(){
+  const pa=vals(KA),pb=vals(KB);step(A,pa,DT);step(B,pb,DT);
+  if(RS.on){RS.t+=DT;
+    if(RS.mode==='work'&&RS.tank!==null){[A,B].forEach(S=>{if(S.dry===null&&S.tot>=RS.tank){S.dry=RS.t;S.v=0;S.push=0;}});}
+    if(RS.t>=RACE_T-1e-9||(RS.mode==='work'&&A.dry!==null&&B.dry!==null))finish();}
+}
+function winner(){const d=A.x-B.x;return Math.abs(d)<TIE?'tie':d>0?'A':'B';}
+function finish(){
+  RS.on=false;RS.done=true;paused=true;$('bPause').textContent='Skate on';
+  const w=winner(),d=Math.abs(A.x-B.x),per=S=>S.tot>1?`${(S.x/(S.tot/1000)).toFixed(1)} m a kilojoule of leg work`:'no leg work done';
+  let say=(w==='tie'?`A tie: ${A.x.toFixed(2)} m and ${B.x.toFixed(2)} m, ${(d*1000).toFixed(0)} mm apart.`:`${w==='A'?'A, yours,':'B, the rival,'} wins by ${d.toFixed(2)} m: ${A.x.toFixed(2)} m against ${B.x.toFixed(2)} m.`);
+  say+=` A: ${per(A)}${A.dry!==null?`, its tank dry at ${A.dry.toFixed(1)} s`:''}; B: ${per(B)}${B.dry!==null?`, its tank dry at ${B.dry.toFixed(1)} s`:''}.`;
+  if(RS.call){const right=RS.call===w;RS.tries++;if(right)RS.right++;say=(right?'Your call was right. ':'Not this time. ')+say+` ${RS.right} of ${RS.tries} calls right.`;RS.call=null;pressCall();}
+  $('raceRead').textContent=say;
+}
+function startRace(){
+  reset();RS.t=0;RS.done=false;RS.tank=null;
+  if(RS.mode==='work'){const a=workIn(KA,RACE_T),b=workIn(KB,RACE_T),t=Math.min(a,b);
+    if(!(t>1)){$('raceRead').textContent='No tank to race on: one of the two does no leg work in '+RACE_T+' seconds (a dead knob, or a gap of 90 degrees).';return;}
+    RS.tank=t;}
+  RS.on=true;paused=false;$('bPause').textContent='Pause';
+  $('raceRead').textContent=RS.mode==='time'?`Racing: ${RACE_T} seconds each, from a standstill.`:`Racing: one tank of leg work each, ${(RS.tank/1000).toFixed(2)} kJ, what the thriftier of the two does in ${RACE_T} seconds; each stops where its tank runs dry.`;
+  if(reduce){while(RS.on)frameStep();}
+}
+function pressCall(){$('callSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===RS.call)));}
+const PRESETS=[
+  ['late','In step and an eighth late: the same stroke, B\'s toes 45 degrees behind its push',{toe:15,push:100,gap:0,rate:1},{toe:15,push:100,gap:45,rate:1}],
+  ['rhythm','Slow feet and fast feet: the same stroke at one and two swizzles a second',{toe:15,push:100,gap:0,rate:1},{toe:15,push:100,gap:0,rate:2}],
+  ['wide','Wide toes and soft legs against narrow toes and strong legs: 30 degrees and 50 newtons, 15 and 100',{toe:30,push:50,gap:0,rate:1},{toe:15,push:100,gap:0,rate:1}],
+  ['back','Forward and backward: a gap of 0 against a gap of 180',{toe:15,push:100,gap:0,rate:1},{toe:15,push:100,gap:180,rate:1}],
+  ['twins','Twins: the same settings',{toe:15,push:100,gap:0,rate:1},{toe:15,push:100,gap:0,rate:1}]];
+function setK(K,v){K.toe.value=v.toe;K.push.value=v.push;K.gap.value=v.gap;K.rate.value=v.rate;}
+function applyPreset(id){const p=PRESETS.find(q=>q[0]===id);if(!p)return;setK(KA,p[2]);setK(KB,p[3]);KD.value=3;labels();changed(true,true);}
+// a knob moved: the skaters skate on with the new setting, as before the rival was added, but a race under way is called off and a call waiting is cleared;
+// a new match, a new race or 'stand still again' puts both back at the start
+function changed(keep,restart){if(!keep)$('match').value='custom';const was=RS.on;RS.on=false;RS.done=false;A.dry=null;B.dry=null;if(RS.call){RS.call=null;pressCall();}
+  $('raceRead').textContent=was?'The race is called off: a knob moved.':'';if(restart){reset();if(reduce){for(let i=0;i<240;i++)frameStep();}}}
+function modeNote(){$('modeNote').textContent=RS.mode==='time'?`Same time: ${RACE_T} seconds each from a standstill; the farther wins.`:`Same leg work: each gets the leg work the thriftier of the two does in ${RACE_T} seconds, and stops where it runs dry; the farther wins. Coasting on after the tank is empty is not counted.`;}
+function sc(){const d=Math.abs(A.x-B.x);return Math.min(90,0.78*900/(d+1.5));}
+function drawRink(){
+  const c=$('rink'),g=c.getContext('2d'),Wd=c.width,H=c.height,s=sc(),mid=(A.x+B.x)/2,cx=Wd*0.5,lanes=[[A,H*0.27,col.blade,'A'],[B,H*0.73,col.rival,'B']];
+  g.clearRect(0,0,Wd,H);
+  g.strokeStyle=col.line;g.lineWidth=1;g.setLineDash([6,6]);g.beginPath();g.moveTo(0,H/2);g.lineTo(Wd,H/2);g.stroke();g.setLineDash([]);
+  g.fillStyle=col.mute;g.font='13px sans-serif';
+  const every=s>=40?5:s>=12?10:s>=4?50:100,tick=s>=12?1:every/5;
+  const first=Math.floor((mid-cx/s)/tick)*tick;
+  for(let m=first;m<mid+(Wd-cx)/s+tick;m+=tick){const X=cx+(m-mid)*s;g.beginPath();g.moveTo(X,H-22);g.lineTo(X,H-10);g.stroke();if(Math.abs(m/every-Math.round(m/every))<1e-6)g.fillText(Math.round(m)+' m',X+4,H-10);}
+  lanes.forEach(([S,cy,bc,who])=>{
+    g.strokeStyle=bc;g.lineWidth=2;
+    [1,-1].forEach(sd=>{g.beginPath();S.trail.forEach((p,i)=>{const X=cx+(p[0]-mid)*s,Y=cy-sd*(W0+p[1])*s;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();});
+    const X0=cx+(S.x-mid)*s,phi=S.phi||0;
+    [1,-1].forEach(sd=>{const Y=cy-sd*(W0+S.w)*s,dx=Math.cos(phi)*Math.max(8,s*0.29),dy=-sd*Math.sin(phi)*Math.max(8,s*0.29);
+      g.strokeStyle=bc;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(X0-dx,Y-dy);g.lineTo(X0+dx,Y+dy);g.stroke();
+      const L=(S.push||0)*0.3;if(Math.abs(L)>2){g.strokeStyle=col.push;g.fillStyle=col.push;g.lineWidth=3;g.beginPath();g.moveTo(X0,Y);g.lineTo(X0,Y-sd*L);g.stroke();
+        g.beginPath();g.moveTo(X0,Y-sd*L-sd*Math.sign(L)*8);g.lineTo(X0-6,Y-sd*L);g.lineTo(X0+6,Y-sd*L);g.fill();}
+      g.strokeStyle=col.ink;g.lineWidth=2;g.lineCap='butt';g.beginPath();g.moveTo(X0,cy);g.lineTo(X0,Y);g.stroke();});
+    g.fillStyle=bc;g.beginPath();g.arc(X0,cy,11,0,7);g.fill();g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(who,X0,cy+1);
+    g.textAlign='left';g.textBaseline='alphabetic';
+    if(S.dry!==null){g.fillStyle=col.mute;g.font='12px sans-serif';g.fillText('tank dry at '+S.dry.toFixed(1)+' s',X0+16,cy-14);}
+  });
+  if(RS.on||RS.done){g.fillStyle=col.ink;g.font='13px sans-serif';g.fillText(`race: ${Math.min(RS.t,RACE_T).toFixed(1)} of ${RACE_T} s`,10,18);}
+}
+function drawMap(id,ix,iy,ymax){
+  const c=$(id),g=c.getContext('2d'),Wd=c.width,H=c.height,xm=36*Math.PI/180;
+  g.clearRect(0,0,Wd,H);g.strokeStyle=col.line;g.lineWidth=1;
+  g.beginPath();g.moveTo(Wd/2,12);g.lineTo(Wd/2,H-12);g.moveTo(12,H/2);g.lineTo(Wd-12,H/2);g.stroke();
+  g.fillStyle=col.mute;g.font='13px sans-serif';g.fillText('toes in',14,H/2-6);g.fillText('toes out',Wd-70,H/2-6);
+  const P=p=>[Wd/2+p[ix]/xm*(Wd/2-20),H/2-p[iy]/ymax*(H/2-20)];
+  [[B,col.rival],[A,col.blade]].forEach(([S,cc])=>{
+    g.strokeStyle=cc;g.lineWidth=2.5;g.beginPath();S.lap.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();
+    if(S.lap.length){const q=P(S.lap[S.lap.length-1]);g.fillStyle=cc;g.beginPath();g.arc(q[0],q[1],5,0,7);g.fill();}});
+}
+function readout(){
+  $('rSpeed').textContent=A.v.toFixed(1);$('rDist').textContent=A.x.toFixed(0);$('rPow').textContent=A.pow.toFixed(0);
+  $('bSpeed').textContent=B.v.toFixed(1);$('bDist').textContent=B.x.toFixed(0);$('bPow').textContent=B.pow.toFixed(0);
+  const d=A.x-B.x,gr=$('gapRead');
+  gr.textContent=Math.abs(d)<TIE?'Level, within 5 cm.':`${d>0?'A, yours,':'B, the rival,'} is ${Math.abs(d).toFixed(1)} m ahead.`;gr.style.color=Math.abs(d)<TIE?col.mute:d>0?col.blade:col.rival;
+  const st=$('status'),reach=Math.abs(A.w)+W0;
+  if(reach>REACH){st.textContent='Your skater\'s feet are sweeping wider than legs can reach. A real skater would quicken the rhythm or ease the toes.';st.style.color=col.warn;}
+  else if(Math.abs(A.pow)<1&&Math.abs(A.v)<0.2&&A.x!==0||(+KA.toe.value===0||+KA.push.value===0)){st.textContent='No work is getting through to your skater. One knob alone, or two knobs a quarter cycle apart, give nothing.';st.style.color=col.mute;}
+  else if(A.v<-0.2){st.textContent='Your skater is going backward: the push arrives while the toes point the other way.';st.style.color=col.push;}
+  else{st.textContent='Push and toe angle arrive together, so your skater\'s leg work becomes forward speed.';st.style.color=col.good;}
+}
+let last=0,f=0,acc=0;
+function frame(t){
+  if(!(f++%45))colors();
+  const dt=Math.min(0.05,(t-last)/1000||0);last=t;
+  if(!paused){acc+=dt;let k=0;while(acc>=DT&&k<4){frameStep();acc-=DT;k++;}if(acc>DT)acc=0;}
+  let wm=0.05;[A,B].forEach(S=>S.lap.forEach(p=>{wm=Math.max(wm,Math.abs(p[2]));}));
+  drawRink();drawMap('map1',0,1,210);drawMap('map2',0,2,wm*1.15);readout();
+  requestAnimationFrame(frame);
+}
+[...Object.values(KA),...Object.values(KB),KD].forEach(k=>{k.addEventListener('input',()=>{labels();changed(false);});});
+$('match').innerHTML=PRESETS.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')+'<option value="custom">Your own settings</option>';
+$('match').addEventListener('change',e=>applyPreset(e.target.value));
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RS.mode=b.dataset.m;$('modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));modeNote();changed(true,true);});
+$('callSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||RS.on)return;RS.call=b.dataset.c;pressCall();$('raceRead').textContent='Your call is in: start the race.';});
+$('bRace').addEventListener('click',startRace);
+$('bPause').addEventListener('click',e=>{if(RS.done&&!RS.on){RS.done=false;A.dry=null;B.dry=null;}paused=!paused;e.target.textContent=paused?'Skate on':'Pause';});
+$('bReset').addEventListener('click',()=>changed(true,true));
+
+// ---------------- the self-check: LOOP_ATLAS_SKATER.py's run(), line for line ----------------
+function run({PHI_deg=15,F=100,gap_deg=0,laps=10,rate=1,M=70,c=3,n=4000,v0=0}={}){
+  const PHI=PHI_deg*(Math.PI/180),g=gap_deg*(Math.PI/180),dt=1/(rate*n);let v=v0,x=0,w=0,work=0,wmin=0,wmax=0;
+  for(let k=0;k<Math.trunc(laps*n);k++){const th=2*Math.PI*(k+0.5)/n,phi=PHI*Math.sin(th-g),push=F*Math.sin(th),a=(2*push*Math.tan(phi)-c*v)/M,wd=v*Math.tan(phi);
+    work+=2*push*wd*dt;v+=a*dt;x+=v*dt;w+=wd*dt;wmin=Math.min(wmin,w);wmax=Math.max(wmax,w);}
+  return[v,x,work,wmax-wmin];}
+function selfCheck(){
+  const rec=$('run-record').textContent,rows=[];let m;
+  const reA=/^\s*(\d+)\s+(-?\d+\.\d{3})\s+(-?\d+\.\d{2})\s+(-?\d+\.\d)\s+(-?\d+\.\d{3})$/gm;
+  while((m=reA.exec(rec))){const r=run({gap_deg:+m[1]});rows.push([`A. gap ${m[1]} degrees`,`${m[2]} m/s, ${m[3]} m, ${m[4]} J, ${m[5]} m`,`${r[0].toFixed(3)} m/s, ${r[1].toFixed(2)} m, ${r[2].toFixed(1)} J, ${r[3].toFixed(3)} m`]);}
+  [[/toes swing, legs limp:\s+speed (-?\d+\.\d{3})/,{F:0},'B. toes swing, legs limp'],[/legs push, toes straight: speed (-?\d+\.\d{3})/,{PHI_deg:0},'B. legs push, toes straight']].forEach(([re,a,l])=>{const q=rec.match(re),r=run(a);rows.push([l,`${q[1]} m/s`,`${r[0].toFixed(3)} m/s`]);});
+  const reC=/^(\d\.\d) swizzles per second: speed (-?\d+\.\d{3}) m\/s, foot sweep (\d+\.\d{3}) m$/gm;
+  while((m=reC.exec(rec))){const rt=+m[1],r=run({rate:rt,laps:10*rt});rows.push([`C. ${m[1]} swizzles a second, 10 s`,`${m[2]} m/s, sweep ${m[3]} m`,`${r[0].toFixed(3)} m/s, sweep ${r[3].toFixed(3)} m`]);}
+  const reD=/^toes\s+(\d+) deg: speed (-?\d+\.\d{3}) m\/s, foot sweep (\d+\.\d{3}) m$/gm;
+  while((m=reD.exec(rec))){const r=run({PHI_deg:+m[1]});rows.push([`D. toes ${m[1]} degrees`,`${m[2]} m/s, sweep ${m[3]} m`,`${r[0].toFixed(3)} m/s, sweep ${r[3].toFixed(3)} m`]);}
+  const qE=rec.match(/with drag: (\d+\.\d{3}) m\/s\s+no drag after 10: (\d+\.\d{3}) m\/s/);
+  rows.push(['E. 120 swizzles with drag; 10 on perfect ice',`${qE[1]} m/s; ${qE[2]} m/s`,`${run({laps:120})[0].toFixed(3)} m/s; ${run({c:0})[0].toFixed(3)} m/s`]);
+  let pass=rows.filter(r=>r[1]===r[2]).length;
+  // the animated skater, stepped as the rink steps her (sixty frames a second, eight small steps a frame), for ten swizzles
+  const S=fresh(),p={PHI:15*Math.PI/180,F:100,g:0,rate:1,c:3};for(let i=0;i<600;i++)step(S,p,DT);
+  const v10=+rec.match(/^\s*0\s+(-?\d+\.\d{3})/m)[1],live=Math.abs(S.v-v10)<=0.01*Math.abs(v10);
+  const tb=$('selfTable');
+  rows.forEach(r=>{const tr=document.createElement('tr'),ok=r[1]===r[2];tr.innerHTML=`<td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="${ok?'ok':'no'}">${ok?'the same':'DIFFERS'}</td>`;tb.appendChild(tr);});
+  const tr=document.createElement('tr');tr.innerHTML=`<td>The rink's own stepping, ten swizzles from a standstill (within 1 per cent of A's first line)</td><td class="num">${v10.toFixed(3)} m/s</td><td class="num">${S.v.toFixed(4)} m/s</td><td class="${live?'ok':'no'}">${live?'within 1 per cent':'OUTSIDE 1 per cent'}</td>`;tb.appendChild(tr);
+  const all=pass===rows.length&&live;$('selfState').textContent=all?`self-check: all ${rows.length} lines of the run the same, and the rink's stepping within 1 per cent`:`self-check: ${rows.length-pass} of ${rows.length} lines differ${live?'':', and the rink\'s stepping is outside 1 per cent'}`;
+  $('selfState').style.color=all?col.good:col.bad;window.__skaterCheck={rows,pass,live};
+}
+window.__skater={state:()=>({A:{x:A.x,v:A.v,tot:A.tot,dry:A.dry},B:{x:B.x,v:B.v,tot:B.tot,dry:B.dry},RS:{...RS}}),preset:applyPreset,race:startRace};
+reset();labels();colors();modeNote();applyPreset('late');$('bPause').textContent=paused?'Skate on':'Pause';
+requestAnimationFrame(frame);
+setTimeout(selfCheck,60);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>
