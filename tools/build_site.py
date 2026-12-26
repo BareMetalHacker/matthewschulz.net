@@ -305,6 +305,37 @@ def toys_html(p):
     return ('<h2>Toys you can open</h2><p>Interactive toys published with this paper, to open in your browser, exactly as they are on Zenodo.</p>'
             f'<ul class="list">{"".join(items)}</ul><p class="meta">Every toy, filed by paper, family and keyword, is on <a href="../../toys/">the toy shelf</a>.</p>')
 
+# ---------- summaries (tools/summaries/<page name>.md): each paper told in our own words, from a whole read of its latest version ----------
+# The file's first line names the record and version it summarises; a summary of an older version is still shown, and says so.
+SUMDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "summaries")
+def md_inline(t):
+    t = html.escape(t, quote=False)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
+    return re.sub(r"\[([^\]]+)\]\(([^)\s\"]+)\)", r'<a href="\2">\1</a>', t)
+SUMMARY, STALE = {}, []
+for _fn in sorted(os.listdir(SUMDIR)) if os.path.isdir(SUMDIR) else []:
+    if not _fn.endswith(".md"): continue
+    _t = open(os.path.join(SUMDIR, _fn), encoding="utf-8").read()
+    _m = re.match(r"<!-- summarises record (\d+), version (\d+), read whole on (\d{4}-\d\d-\d\d) -->\n", _t)
+    assert _m, f"{_fn}: first line must name the record, version and date of the read"
+    _p = next((q for q in papers if q["slug"] == _fn[:-3]), None)
+    assert _p, f"{_fn}: no paper on the site has this page name"
+    SUMMARY[_p["slug"]] = (int(_m.group(1)), int(_m.group(2)), [x.strip() for x in _t[_m.end():].split("\n\n") if x.strip()])
+    if int(_m.group(1)) != int(_p["recid"]): STALE.append(_p["slug"])
+def summary_html(p):
+    if p["slug"] not in SUMMARY: return ""
+    rec, ver, paras = SUMMARY[p["slug"]]
+    note = (f"Our summary of version {ver}, written after reading it whole." if rec == int(p["recid"]) else
+            f"Our summary of version {ver}, written after reading it whole; a newer version has been published since.")
+    return ('<h2>What this paper does</h2><div class="summary">' + "".join(f"<p>{md_inline(x)}</p>" for x in paras)
+            + f'<p class="meta">{note} The abstract below is the paper\'s own.</p></div>')
+def summary_lead(p):
+    """The summary's first sentence, for the page's description in search results."""
+    if p["slug"] not in SUMMARY: return None
+    first = re.sub(r"\*+", "", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", SUMMARY[p["slug"]][2][0]))
+    return re.split(r"(?<=[.!?])\s", first, maxsplit=1)[0]
+
 os.makedirs(SITE, exist_ok=True)
 open(f"{SITE}/style.css", "w").write(CSS)
 manifest = []
@@ -358,7 +389,7 @@ for p in papers:
     actions = f'<div class="actions">{pdf_html}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
     frame, short, pline = PLAIN[p["concept"]]
     plain_sentence = f"{frame} {pline}."
-    desc = plain_sentence + " " + (LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"], limit=300))
+    desc = plain_sentence + " " + (summary_lead(p) or LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"], limit=300))
     if len(desc) > 300:
         desc = desc[:299].rsplit(" ", 1)[0].rstrip(",;:—–- ") + "…"
     page = head(f"{short} — {pline} — {AUTHOR_DISPLAY}", desc, url, "\n".join(tags) + "\n", root="../../") + f"""<main>
@@ -370,6 +401,7 @@ for p in papers:
 <p><span class="status">Preprint · not peer reviewed</span></p>
 {actions}
 {box}
+{summary_html(p)}
 <h2>Abstract</h2>
 <div class="abstract"{la(p)}>{p['abstract']}</div>
 {keywords_html(p)}
@@ -610,4 +642,5 @@ json.dump([dict(slug=p["slug"], n=p["n"], concept=p["concept"], title=p["title"]
           open(f"{SITE}/../site_index.json", "w"), indent=1)
 json.dump(manifest, open(f"{SITE}/../pdf_manifest.json", "w"), indent=1)
 json.dump(toy_manifest, open(f"{SITE}/../toy_manifest.json", "w"), indent=1)
+print("summaries", len(SUMMARY), "| summaries of an older version:", STALE)
 print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas, "| toys %d from %d papers" % _toys)

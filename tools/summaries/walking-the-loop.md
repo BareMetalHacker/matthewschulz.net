@@ -1,0 +1,8 @@
+<!-- summarises record 21448987, version 1, read whole on 2026-12-26 -->
+This is the shortest door into the whole body of work: a three-page primer that explains holonomy with no equations at all, for anyone who meets the loop-walking instrument from a field with its own words for its parts.
+
+**One idea.** Carry something that points, an arrow or a compass, all the way round a closed loop and back to where you began, and it can come home turned. On a flat table it never does. On a globe it does: walk up from the equator to the North Pole, down again a quarter of the way round the world, and back along the equator, never twisting the arrow, and it comes home pointing east instead of north. That 90 degrees is the holonomy of the loop, and it measures the curvature the loop enclosed, not the loop's shape. A circle and a square that enclose the same curvature turn the arrow the same amount.
+
+**A second channel, in whole numbers.** Count how many times the loop went round a point: zero, once, twice, never one and a half. That count, the winding number, is the reason the instrument reads structure rather than size. A measurement can drift and blur, but noise cannot make a loop go round one and a half times, so a signal that lives in a winding number holds still.
+
+**One question, many worlds.** A loop walk carries a pointer round a loop drawn through any data that has a direction at each place, from the drift of stars across the sky to the creep of the ground between GPS stations, the grains of a crystal or the backbone of a molecule. The primer's own example is a ring of GPS stations round a fault junction: while the rock quietly stores strain, the pointer comes home turned. That is a pressure gauge on the rock, not a forecast of the next earthquake.
