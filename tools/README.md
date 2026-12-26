@@ -34,4 +34,9 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
   They are the only pages allowed to run scripts; `check_site.py` refuses a script anywhere else, and refuses
   any file under `toys/` that is not a listed toy matching Zenodo. Each toy is listed on its paper's page
   and filed on the shelf under its paper, that paper's family and its shared keywords, which link into the atlas.
+- A paper's summary in our own words lives in `tools/summaries/<page name>.md`, written only after the
+  paper's latest version has been read whole. Its first line names the record, version and date of that
+  read; paragraphs are separated by blank lines, with **bold**, *italic* and [links](url). The page shows
+  it above the abstract as "What this paper does", its first sentence becomes the page's description, and
+  a summary of an older version still shows but says that a newer version has been published.
 - Sets are always walked in sorted order, so the same data builds the same bytes whatever Python's hash seed.
