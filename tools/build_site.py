@@ -94,7 +94,9 @@ for n, r in enumerate(rows, 1):
     if n not in SHOWN or n == ERRATUM_N: continue
     h = recs[int(r["id"])]; m = h["metadata"]
     papers.append(dict(n=n, recid=r["id"], concept=h["conceptdoi"], title=m["title"].strip(),
-        first=vers[n]["first_pubdate"], latest=m["publication_date"], nver=vers[n]["nver"],
+        # a newer version that keeps an older publication date than the first version's is dated by when it was made
+        first=vers[n]["first_pubdate"], latest=(m["publication_date"] if m["publication_date"] >= vers[n]["first_pubdate"] else h["created"][:10]),
+        nver=vers[n]["nver"],
         abstract=sanitise(m.get("description", "")), abstract_plain=plain(m.get("description", "")),
         keywords=m.get("keywords", []), related=m.get("related_identifiers", []),
         zenodo_url=f"https://doi.org/{h['conceptdoi']}", bundle=n in BUNDLE_N,
