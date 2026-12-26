@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiral winding codec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#05060d;
+    --cav:#0a0d1c;
+    --panel:#0e1326;
+    --hair:#222a45;
+    --hairf:#171d33;
+    --fg:#eef0f8;
+    --mut:#8590b0;
+    --mut2:#525d82;
+    --pos:#41e0d0;     /* antinode + */
+    --neg:#f061a6;     /* antinode - */
+    --gold:#f3b13c;
+    --violet:#9b8bf6;
+    --pass:#39d39a;
+    --fail:#fb6f6f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 600px at 82% -6%, rgba(155,139,246,.10), transparent 60%),
+      radial-gradient(800px 600px at 5% 0%, rgba(65,224,208,.06), transparent 55%),
+      var(--void);
+    color:var(--fg);font-family:"Sora",system-ui,sans-serif;line-height:1.55;
+    -webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,40px);
+  }
+  .wrap{max-width:1100px;margin:0 auto}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--pos);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--pos);opacity:.7}
+  h1{font-size:clamp(30px,5.2vw,50px);font-weight:700;line-height:1.04;margin:0 0 14px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--pos)}
+  .lede{max-width:66ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0 0 6px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .note{margin:16px 0 0;padding:11px 14px;border-left:2px solid var(--violet);background:linear-gradient(90deg,rgba(155,139,246,.08),transparent);font-size:13.5px;color:#c9d0e6;max-width:74ch;border-radius:0 6px 6px 0}
+  .note b{color:var(--violet);font-weight:600}
+
+  .deck{display:grid;gap:18px;margin-top:28px}
+  .panel{background:linear-gradient(180deg,var(--panel),#0b0f20);border:1px solid var(--hair);border-radius:14px;padding:18px;box-shadow:0 18px 40px -26px rgba(0,0,0,.85)}
+  .ptitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+  .ptitle h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2)}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 14px;max-width:82ch}
+
+  /* alphabet grid */
+  .alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+  .glyph{background:var(--cav);border:1px solid var(--hair);border-radius:10px;padding:6px 6px 4px;cursor:pointer;transition:border-color .15s,transform .05s;text-align:center}
+  .glyph:hover{border-color:var(--violet)}
+  .glyph[aria-pressed=true]{border-color:var(--pos);box-shadow:0 0 0 1px var(--pos) inset}
+  .glyph canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:6px}
+  .glyph .lab{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut);margin-top:3px}
+  .glyph:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+  .row{display:grid;gap:18px}
+  @media(min-width:820px){.row{grid-template-columns:320px 1fr}}
+  .bigcav{width:100%;max-width:320px;aspect-ratio:1/1;border-radius:50%;display:block;margin:0 auto;background:#04060f;border:1px solid var(--hair)}
+  .cavcap{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
+  .cavcap b{color:var(--pos)}
+
+  .ctl{margin:0 0 13px}
+  .ctl label{display:block;font-size:11.5px;color:var(--mut);margin:0 0 5px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em}
+  .ctl .v{color:var(--fg)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--pos),var(--violet));outline:none;margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);box-shadow:0 0 0 1px var(--hair);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--void);cursor:pointer}
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(155,139,246,.5)}
+  .seg{display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;background:transparent;border:0;color:var(--mut);padding:7px 4px;font-family:"JetBrains Mono",monospace;font-size:11px;cursor:pointer;letter-spacing:.03em}
+  .seg button[aria-pressed=true]{background:rgba(155,139,246,.16);color:var(--fg)}
+  .seg button:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  .btn{width:100%;background:var(--pos);color:#03201d;border:0;border-radius:9px;padding:11px;font-family:"Sora";font-weight:600;font-size:13.5px;cursor:pointer;margin-top:4px}
+  .btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid rgba(65,224,208,.4);outline-offset:2px}
+
+  .readout{display:grid;gap:9px;margin-top:4px}
+  .ro{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--hairf);padding-bottom:7px;font-size:12.5px}
+  .ro .k{color:var(--mut);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.03em}
+  .ro .val{font-family:"JetBrains Mono",monospace;font-weight:500}
+  .recv{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.04em;word-break:break-word}
+  .recv .ok{color:var(--pos)} .recv .bad{color:var(--fail)}
+
+  .plot{width:100%;aspect-ratio:16/10;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut);margin-top:8px}
+  .legend .ln{width:18px;height:3px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:middle}
+
+  footer{margin-top:26px;color:var(--mut2);font-size:12px;max-width:82ch;line-height:1.65}
+  footer b{color:var(--mut)}
+  .inl{color:var(--violet);font-weight:600}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Chiral winding codec · cavity-mode language</p>
+  <h1>The pattern <em>is</em> the symbol</h1>
+  <p class="lede">A resonance cavity has a fixed, orthogonal set of normal modes — nodal figures indexed by <strong>(m, n)</strong>: m angular folds, n radial rings. Drive the two degenerate m-modes 90° apart and the pattern <strong>rotates</strong>: that handedness is a <strong>chirality bit</strong>, doubling every m≠0 into ±. That set of chiral ideograms is the language. You speak by lighting a mode; the receiver reads <em>which ideogram</em> by projection, and reads the <em>winding sign</em> by a loop integral of the phase — the same residue read as the crystal memory.</p>
+  <p class="note"><b>What's real, what's a sketch.</b> Encoding data in acoustic winding charge is a demonstrated modality (acoustic-OAM multiplexing; the word "Berkly" was sent on charges −4…+4). It does not beat Shannon — winding is one orthogonal basis among many (the OAM-as-a-subset-of-MIMO lesson). The "mommy–daughter speaker over a cavity that loads a daughter's memory" is the honest bounded version: a phased driver paints a chiral field, a daughter reads the winding charge — same architecture, same walls. This rig makes the language visible and the walls measurable.</p>
+
+  <div class="deck">
+
+    <!-- ALPHABET -->
+    <div class="panel">
+      <div class="ptitle"><h2>The alphabet</h2><span class="tag">the cavity's chiral ideograms</span></div>
+      <p class="psub">Every tile is one normal mode of the cavity. Top sign = chirality (rotation sense). Pick one to load it into the speaker below. m=0 modes have no winding (no chirality) — they're the fragile, amplitude-only letters.</p>
+      <div class="alpha" id="alpha"></div>
+    </div>
+
+    <!-- SPEAKER -->
+    <div class="panel">
+      <div class="ptitle"><h2>The speaker</h2><span class="tag">live chiral standing wave</span></div>
+      <div class="row">
+        <div>
+          <canvas id="cav" class="bigcav" aria-label="live cavity field"></canvas>
+          <div class="cavcap">symbol <b id="symLab">(m=1, n=1, +)</b> · winding read by loop integral: <b id="windRead">+1</b></div>
+        </div>
+        <div>
+          <p class="psub" style="margin-top:0">The phase winds <span class="mono" id="mTxt">+1</span>× around the rim — count the times a single color (say teal) sweeps past as you circle the edge. A local dent in the medium cannot change that count; only a perturbation that itself winds all the way around can. That is the whole point of a topological letter.</p>
+          <div class="ctl"><label>m — angular winding (chirality = sign) = <span class="v mono" id="mVal">+1</span></label><input id="m" type="range" min="-4" max="4" step="1" value="1"></div>
+          <div class="ctl"><label>n — radial rings = <span class="v mono" id="nVal">1</span></label><input id="n" type="range" min="1" max="4" step="1" value="1"></div>
+          <div class="readout">
+            <div class="ro"><span class="k">alphabet size (this cavity)</span><span class="val" id="roAlpha">—</span></div>
+            <div class="ro"><span class="k">bits per symbol</span><span class="val" id="roBits">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHANNEL + DECODE -->
+    <div class="panel">
+      <div class="ptitle"><h2>Channel &amp; decode</h2><span class="tag">winding read vs point-phase read</span></div>
+      <p class="psub">Send a random message; the channel adds noise; two channel-matched codes try to read it back. <span style="color:var(--pos)">Winding</span> carries the symbol in the phase turn and reads it by a loop integral (a global, averaged read). <span style="color:var(--gold)">Amplitude</span> carries it in the mode's level and reads the averaged magnitude — a fair local letter, same bits, same ring. Turn up local noise: the winding letter holds while the amplitude letter crowds and fails. Then flip on the <span class="inl">winding-scale swirl</span> — a smooth turn baked into the medium — and it inverts: the winding letter collapses (a forged turn) while the amplitude letter, blind to phase, sails through. Two codes, opposite enemies. That is J6 as a communication property.</p>
+      <div class="row">
+        <div>
+          <div class="ctl"><label>local phase noise σ = <span class="v mono" id="sigVal">0.6</span> rad</label><input id="sig" type="range" min="0" max="200" value="60"></div>
+          <div class="ctl">
+            <label>winding-scale (common-mode) swirl</label>
+            <div class="seg" id="cm" role="group" aria-label="common-mode swirl">
+              <button data-v="0" aria-pressed="true">off</button>
+              <button data-v="1" aria-pressed="false">on</button>
+            </div>
+          </div>
+          <button class="btn" id="send">Send 200 symbols</button>
+          <div class="readout" style="margin-top:13px">
+            <div class="ro"><span class="k">winding decoder · SER</span><span class="val" id="roSerW">—</span></div>
+            <div class="ro"><span class="k">amplitude decoder · SER</span><span class="val" id="roSerP">—</span></div>
+          </div>
+          <div class="recv" id="recv" style="margin-top:12px"></div>
+        </div>
+        <div>
+          <canvas id="plot" class="plot" aria-label="symbol error rate versus local noise"></canvas>
+          <div class="legend">
+            <span><span class="ln" style="background:var(--pos)"></span>winding (topological)</span>
+            <span><span class="ln" style="background:var(--gold)"></span>amplitude (channel-matched local)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <b>Honest reading.</b> The cavity-mode alphabet, the chirality bit, and the winding-residue read are all real and standard; the codec re-implements demonstrated acoustic-OAM communication, so the value here is the made-visible <span class="inl">language</span> and the measured <span class="inl">walls</span>, not novelty. Walls that bind: the alphabet is finite (set by how many modes the cavity resolves before they alias — a Nyquist limit), each mode is Shannon-limited in SNR, real cavities leak crosstalk between modes (the subset-of-MIMO ceiling), and winding cannot be resolved beyond ~half the angular samples. The genuine carry-over from our own work: the winding letters are <span class="inl">topologically protected against local noise but defeated by winding-scale noise</span> — under the common-mode swirl the winding decoder inverts from best to worst, exactly the Test-A result. So a chiral codec buys robustness against the right enemy (local dents) and nothing against the wrong one (a coherent swirl) — and never buys meaning, which still rides a layer the cavity never carries.
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const POS=[65,224,208], NEG=[240,97,166];
+
+  // radial profile: n rings, zero at center (vortex core) and rim
+  function radial(r,n){ return Math.sin(n*Math.PI*r) * (1-r*0.15); }
+  // complex field value at (r,theta) for mode (m,n): radial * e^{i m theta}
+  function fieldRe(r,th,m,n,phase){ return radial(r,n)*Math.cos(m*th - phase); }
+
+  function paint(cv,m,n,phase,px){
+    const ctx=cv.getContext("2d"); const W=px,H=px;
+    if(cv.width!==W){cv.width=W;cv.height=H;}
+    const img=ctx.createImageData(W,H); const d=img.data; const cx=W/2,cy=H/2,R=W/2-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const dx=(x-cx)/R, dy=(y-cy)/R, r=Math.hypot(dx,dy); const i=(y*W+x)*4;
+      if(r>1){ d[i+3]=0; continue; }
+      const th=Math.atan2(dy,dx); const v=fieldRe(r,th,m,n,phase);
+      const a=Math.min(1,Math.abs(v)); const c=v>=0?POS:NEG;
+      // glow: blend toward color by amplitude over dark cavity
+      d[i]=c[0]*a; d[i+1]=c[1]*a; d[i+2]=c[2]*a*1.0+8; d[i+3]=255*(0.25+0.75*a);
+    }
+    ctx.putImageData(img,0,0);
+  }
+
+  // ---------- alphabet ----------
+  const M=4, NR=4;
+  function buildAlphabet(){
+    const host=$("alpha"); host.innerHTML="";
+    const syms=[];
+    for(let n=1;n<=NR;n++) for(let m=-M;m<=M;m++) syms.push({m,n});
+    syms.sort((a,b)=> a.n-b.n || a.m-b.m);
+    for(const s of syms){
+      const b=document.createElement("button"); b.className="glyph"; b.setAttribute("aria-pressed","false");
+      const cv=document.createElement("canvas"); cv.width=64;cv.height=64;
+      paint(cv,s.m,s.n,0,64);
+      const lab=document.createElement("div"); lab.className="lab";
+      const sign=s.m>0?"+":s.m<0?"−":"·";
+      lab.textContent=`${sign} m${Math.abs(s.m)} n${s.n}`;
+      b.appendChild(cv); b.appendChild(lab);
+      b.addEventListener("click",()=>{ select(s.m,s.n); });
+      b._s=s; host.appendChild(b);
+    }
+    // alphabet size: m in [-M,M] (2M+1 angular) x n (NR) ; chirality already in sign of m
+    const size=(2*M+1)*NR;
+    $("roAlpha").textContent=`${size} symbols (m∈[−${M},${M}] × n∈[1,${NR}])`;
+    $("roBits").textContent=`${Math.log2(size).toFixed(2)} bits`;
+  }
+  function markSelected(m,n){ document.querySelectorAll(".glyph").forEach(g=>g.setAttribute("aria-pressed", (g._s.m===m&&g._s.n===n)?"true":"false")); }
+
+  // ---------- current symbol + animation ----------
+  let cur={m:1,n:1}, t=0, raf=null;
+  function select(m,n){
+    cur={m,n}; $("m").value=m; $("n").value=n; $("mVal").textContent=(m>0?"+":"")+m; $("nVal").textContent=n;
+    const sign=m>0?"+":m<0?"−":"·"; $("symLab").textContent=`(m=${m}, n=${n}, ${sign})`;
+    $("mTxt").textContent=(m>0?"+":"")+m; $("windRead").textContent=(m>0?"+":"")+m;
+    markSelected(m,n);
+  }
+  function animate(){
+    const cv=$("cav"); const px=Math.min(320,Math.round(cv.getBoundingClientRect().width));
+    paint(cv,cur.m,cur.n, reduce?0:t, px);
+    if(!reduce){ t += 0.04*Math.sign(cur.m||1); raf=requestAnimationFrame(animate); }
+  }
+
+  // ---------- channel + decoders ----------
+  function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  const K=64, LEV=2*M+1;
+  // complex AWGN std sigma per sample; optional common-mode swirl = a smooth ±1 phase ramp
+  function chan(amp,m,sigma,cm){
+    const re=new Float64Array(K), im=new Float64Array(K); const dir=Math.random()<0.5?1:-1;
+    for(let k=0;k<K;k++){ const th=2*Math.PI*k/K; const ph=m*th + (cm?dir*th:0);
+      re[k]=amp*Math.cos(ph)+sigma*gauss()/Math.SQRT2; im[k]=amp*Math.sin(ph)+sigma*gauss()/Math.SQRT2; }
+    return {re,im};
+  }
+  // winding code: symbol = m, read by loop integral over the whole ring (global, averaged)
+  function decodeWinding(f){
+    let total=0, prev=Math.atan2(f.im[0],f.re[0]);
+    for(let k=1;k<=K;k++){ const kk=k%K; const a=Math.atan2(f.im[kk],f.re[kk]); let d=a-prev;
+      while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; total+=d; prev=a; }
+    return Math.round(total/(2*Math.PI));
+  }
+  // amplitude code (channel-matched local letter): symbol = level, read by mean |psi| over the ring
+  function levAmp(l){ return (l+1)/LEV; }
+  function decodeAmp(f){ let s=0; for(let k=0;k<K;k++) s+=Math.hypot(f.re[k],f.im[k]); const mag=s/K;
+    return Math.max(0,Math.min(LEV-1,Math.round(mag*LEV-1))); }
+  function cmOn(){ return document.querySelector('#cm button[aria-pressed=true]').dataset.v==="1"; }
+
+  function runSweep(){
+    const sigmas=[]; for(let i=0;i<=18;i++) sigmas.push(i*0.06);
+    const cm=cmOn(); const w=[],a=[]; const T=160;
+    for(const s of sigmas){
+      let ew=0,ea=0;
+      for(let t=0;t<T;t++){
+        const m=Math.floor(Math.random()*LEV)-M; if(decodeWinding(chan(1,m,s,cm))!==m) ew++;
+        const l=Math.floor(Math.random()*LEV); if(decodeAmp(chan(levAmp(l),0,s,cm))!==l) ea++;
+      }
+      w.push(ew/T); a.push(ea/T);
+    }
+    return {sigmas,w,a,cm};
+  }
+
+  function send(){
+    const cm=cmOn(); const sigma=+$("sig").value/100; const N=200; let ew=0,ea=0; const shown=[];
+    for(let i=0;i<N;i++){
+      const m=Math.floor(Math.random()*LEV)-M;
+      const dw=decodeWinding(chan(1,m,sigma,cm)); if(dw!==m) ew++;
+      const l=Math.floor(Math.random()*LEV); if(decodeAmp(chan(levAmp(l),0,sigma,cm))!==l) ea++;
+      if(i<28) shown.push({m,dw});
+    }
+    $("roSerW").textContent=(ew/N).toFixed(3);
+    $("roSerP").textContent=(ea/N).toFixed(3);
+    $("recv").innerHTML="winding read: "+shown.map(s=>`<span class="${s.dw===s.m?'ok':'bad'}">${s.dw>=0?'+':''}${s.dw}</span>`).join(" ");
+    drawPlot();
+  }
+
+  // ---------- SER vs noise plot ----------
+  let plotData=null;
+  function drawPlot(){
+    const r=runSweep(); plotData=r;
+    const cv=$("plot"); const dpr=Math.min(window.devicePixelRatio||1,2);
+    const rect=cv.getBoundingClientRect(); cv.width=Math.round(rect.width*dpr); cv.height=Math.round(rect.height*dpr);
+    const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W=rect.width,H=rect.height, pad={l:38,r:14,t:12,b:26};
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle="#171d33"; ctx.fillStyle="#8590b0"; ctx.font='10px "JetBrains Mono",monospace'; ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){const yy=pad.t+(H-pad.t-pad.b)*g/4; ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke(); ctx.fillText((1-g/4).toFixed(2),6,yy+3);}
+    ctx.textAlign="center"; ctx.fillText("local phase noise  σ (rad)",(pad.l+W-pad.r)/2,H-6); ctx.textAlign="left";
+    const xmax=plotData.sigmas[plotData.sigmas.length-1];
+    const line=(arr,col)=>{ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();arr.forEach((y,i)=>{const xx=pad.l+(W-pad.l-pad.r)*plotData.sigmas[i]/xmax;const yy=pad.t+(H-pad.t-pad.b)*(1-y);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();
+      ctx.fillStyle=col;arr.forEach((y,i)=>{const xx=pad.l+(W-pad.l-pad.r)*plotData.sigmas[i]/xmax;const yy=pad.t+(H-pad.t-pad.b)*(1-y);ctx.beginPath();ctx.arc(xx,yy,2,0,7);ctx.fill();});};
+    line(plotData.a,"#f3b13c"); line(plotData.w,"#41e0d0");
+    if(plotData.cm){ ctx.fillStyle="#fb6f6f"; ctx.font='11px "JetBrains Mono",monospace'; ctx.fillText("⟳ winding-scale swirl ON", pad.l+8, pad.t+14); }
+  }
+
+  // ---------- wiring ----------
+  $("m").addEventListener("input",e=>select(+e.target.value,cur.n));
+  $("n").addEventListener("input",e=>select(cur.m,+e.target.value));
+  $("sig").addEventListener("input",e=>$("sigVal").textContent=(+e.target.value/100).toFixed(2));
+  document.querySelectorAll('#cm button').forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll('#cm button').forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");}));
+  $("send").addEventListener("click",send);
+  let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(plotData)drawPlot();},150);});
+
+  buildAlphabet(); select(1,1); animate(); drawPlot();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

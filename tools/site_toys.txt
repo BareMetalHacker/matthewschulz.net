@@ -42,3 +42,35 @@
 10.5281/zenodo.20351050	convergence_demo.html	convergence_demo.html
 10.5281/zenodo.20587337	skyrmion_cell_demo.html	skyrmion_cell_demo.html
 10.5281/zenodo.22106204	WaveWall_v5_SiteClassAndCoupling_Dashboard (2).html	WaveWall_v5_SiteClassAndCoupling_Dashboard.html
+10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/receipts_from_disk/run_waterfall_map_20260821_200450/WATERFALL_MAP_20260821_200450.html	WATERFALL_MAP_20260821_200450.html
+10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/supplements/BLOCK_EXPLORER_20260819_224258.html	BLOCK_EXPLORER_20260819_224258.html
+10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/supplements/LIGHTNING_MAP_20260819_224304.html	LIGHTNING_MAP_20260819_224304.html
+10.5281/zenodo.21798310	TowerCoordinateFree_supplement_v3.4_2026-08-22.zip::DEPOSIT/04_interactive/tree_of_primes_1M.html	tree_of_primes_1M.html
+10.5281/zenodo.21798310	TowerCoordinateFree_supplement_v3.4_2026-08-22.zip::DEPOSIT/04_interactive/loop_walk_bench.html	loop_walk_bench.html
+10.5281/zenodo.23068382	LATCH_ATLAS_DEPOSIT_2026-09-30_tools.zip::LATCH_ATLAS_DEPOSIT_2026-09-30/tools/B1-closure-check-v2.html	B1-closure-check-v2.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/handshake-mesh.html	handshake-mesh.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/conjugate-handshake.html	conjugate-handshake.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/intent-translator.html	intent-translator.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/eigenmode-dictionary.html	eigenmode-dictionary.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/kinetic-rosetta.html	kinetic-rosetta.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/degradation-ladder_IS_transmission-fidelity-sim.html	degradation-ladder_IS_transmission-fidelity-sim.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/chiral-winding-codec.html	chiral-winding-codec.html
+10.5281/zenodo.21857701	MemoryBySubtraction_2026-08-07_crate (5).zip::05_tools/active-listening-anchor.html	active-listening-anchor.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/map-matriarch-v1.html	map-matriarch-v1.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/semantic-level-b-coding.html	semantic-level-b-coding.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/handshake-mesh.html	handshake-mesh.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/test-a-j6-crossover.html	test-a-j6-crossover.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/resonant-signal-app.html	resonant-signal-app.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/decoupling-animated.html	decoupling-animated.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/conjugate-handshake.html	conjugate-handshake.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/intent-translator.html	intent-translator.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/eigenmode-dictionary.html	eigenmode-dictionary.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/map-matriarch-v2.html	map-matriarch-v2.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/tumor-detection-sim.html	tumor-detection-sim.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/kinetic-rosetta.html	kinetic-rosetta.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/resonant-codex.html	resonant-codex.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/breathing-membrane-3D.html	breathing-membrane-3D.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/degradation-ladder_IS_transmission-fidelity-sim.html	degradation-ladder_IS_transmission-fidelity-sim.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/chiral-winding-codec.html	chiral-winding-codec.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/universal-channel.html	universal-channel.html
+10.5281/zenodo.21786539	the-remote-piloted-vessel_crate_v2.zip::toys/active-listening-anchor.html	active-listening-anchor.html

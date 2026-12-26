@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Resonant Signal · silent optical messenger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:600&family=Noto+Sans+SC:wght@600&family=Noto+Sans+JP:wght@600&family=Noto+Sans+Devanagari:wght@600&family=Noto+Sans+Arabic:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{--void:#04090b;--panel:#0a1418;--panel2:#0d1c20;--hair:#1d3940;--hairf:#13282d;--fg:#eaf4f2;--mut:#83a9a6;--mut2:#4e6e6c;--teal:#34e0c2;--gold:#f3b13e;--violet:#9fb6ff;--red:#fb6f6f;--green:#39d39a}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:radial-gradient(900px 600px at 80% -10%,rgba(52,224,194,.10),transparent 60%),var(--void);color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;padding:clamp(14px,3vw,34px)}
+  .wrap{max-width:560px;margin:0 auto}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+  h1{font-family:"Cormorant Garamond",serif;font-size:clamp(28px,7vw,42px);font-weight:600;margin:0 0 6px}h1 em{font-style:italic;color:var(--gold)}
+  .lede{color:var(--mut);font-size:14px;margin:0 0 18px}.lede em{color:var(--teal);font-style:normal}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;background:#081316;border:1px solid var(--hair);color:var(--mut);border-radius:11px;padding:12px;font-family:"Space Grotesk";font-size:15px;font-weight:600;cursor:pointer}
+  .tabs button[aria-pressed=true]{background:rgba(52,224,194,.16);border-color:var(--teal);color:var(--fg)}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:18px;padding:18px;box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
+  .hide{display:none}
+  .codecanvas{width:100%;max-width:380px;aspect-ratio:1;display:block;margin:0 auto;border-radius:50%;background:#020708;box-shadow:0 0 60px -14px rgba(52,224,194,.45)}
+  .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .pick button{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:10px;padding:10px 4px;font-size:12.5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center}
+  .pick button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+  .pick button .em{font-size:18px}
+  .rowc{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .tog{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .tog[data-on=true]{border-color:var(--red);color:var(--red)}.tog .k{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .vidwrap{position:relative;width:100%;aspect-ratio:1;max-width:380px;margin:0 auto;border-radius:18px;overflow:hidden;background:#020708;border:1px solid var(--hair)}
+  #vid{width:100%;height:100%;object-fit:cover;transform:scaleX(1)}
+  .reticle{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .reticle .ring{width:70%;aspect-ratio:1;border:2px dashed rgba(52,224,194,.6);border-radius:50%}
+  .lock{position:absolute;top:10px;left:10px;font-family:"JetBrains Mono",monospace;font-size:11px;padding:5px 9px;border-radius:8px;background:rgba(4,9,11,.7);color:var(--mut)}
+  .lock.on{color:var(--green);box-shadow:0 0 0 1px rgba(57,211,154,.4)}
+  .result{margin-top:16px;text-align:center;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .result .word{font-size:clamp(30px,9vw,52px);font-weight:700;line-height:1.1}
+  .result .word.zh{font-family:"Noto Sans SC"}.result .word.ja{font-family:"Noto Sans JP"}.result .word.hi{font-family:"Noto Sans Devanagari"}.result .word.ar{font-family:"Noto Sans Arabic";direction:rtl}
+  .result .em{font-size:40px}.result .meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut2)}
+  .result .crit{color:var(--red);font-weight:700;letter-spacing:.1em;font-size:13px;font-family:"JetBrains Mono",monospace}
+  .sel{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+  select{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:9px;padding:8px 10px;font-family:"Space Grotesk";font-size:13px}
+  .btn{background:linear-gradient(180deg,rgba(52,224,194,.2),rgba(52,224,194,.07));border:1px solid var(--teal);color:var(--teal);border-radius:11px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .note{font-size:12px;color:var(--mut2);margin-top:14px;line-height:1.6}.note b{color:var(--mut)}
+  footer{margin-top:20px;color:var(--mut2);font-size:11.5px;line-height:1.6}footer .inl{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Resonant Signal · v0</p>
+  <h1>Speak in <em>light</em></h1>
+  <p class="lede">One phone shows a chiral glyph; another phone's camera reads it. The <em>intent</em> crosses as light and re-renders in the reader's own language — silent, and language-agnostic. QR's robust core, wearing the chiral pattern.</p>
+
+  <div class="tabs">
+    <button id="tSend" aria-pressed="true">◉ Send</button>
+    <button id="tScan" aria-pressed="false">⌖ Scan</button>
+  </div>
+
+  <!-- SEND -->
+  <div class="panel" id="sendPanel">
+    <canvas id="code" class="codecanvas" width="380" height="380" aria-label="signal code"></canvas>
+    <div class="pick" id="pick"></div>
+    <div class="rowc">
+      <button class="tog" id="urg" data-on="false" aria-pressed="false"><span class="k">urgent flag</span> off</button>
+      <span class="mono" style="font-size:11px;color:var(--mut2)" id="payload"></span>
+    </div>
+    <p class="note"><b>Show this to another phone running Scan.</b> Hold it steady and filling their frame. The bright outer ring carries the message; the turning center is for human eyes.</p>
+  </div>
+
+  <!-- SCAN -->
+  <div class="panel hide" id="scanPanel">
+    <div class="vidwrap"><video id="vid" playsinline muted></video><div class="reticle"><div class="ring"></div></div><div class="lock" id="lock">searching…</div></div>
+    <div class="sel"><span>read it in</span>
+      <select id="lang"></select>
+    </div>
+    <div class="result" id="result"><div class="meta">point at a Send code…</div></div>
+    <div class="rowc"><button class="btn" id="startcam">enable camera</button><button class="tog" id="demo"><span class="k">no camera?</span> run demo</button></div>
+    <p class="note" id="scanNote"><b>Tip:</b> works best on a real phone — save this file and open it there, or host it, so the camera can run. Center the other phone's glyph in the dashed ring.</p>
+  </div>
+
+  <footer>
+    <span class="inl">How it works.</span> The outer ring is a rotation-tolerant color code (a red key sector for orientation, then 12 sectors carrying the intent three times over for a majority vote) — verified to decode exactly when upright. The decoder finds the bright finder ring, integrates each sector's colour, and recovers the intent, which is then drawn in whatever language you pick. The chiral centre is the human, silent, beautiful layer; the ring is the machine layer underneath. It does not beat a QR code on raw bits — it trades some capacity for being legible to a person and language-free at the same time. A real production version would want a proper computer-vision finder (like QR's corner squares) for steep angles and motion; this is an honest v0 of the idea you described.
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";const $=id=>document.getElementById(id);
+  // ---- eigenmode engine for the chiral centre ----
+  function jacobi(M){const n=M.length;const A=M.map(r=>r.slice());const V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+    for(let sw=0;sw<90;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-15)break;
+      for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-13)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]);const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+        for(let kk=0;kk<n;kk++){const kp=A[kk][p],kq=A[kk][q];A[kk][p]=c*kp-s*kq;A[kk][q]=s*kp+c*kq;}
+        for(let kk=0;kk<n;kk++){const pk=A[p][kk],qk=A[q][kk];A[p][kk]=c*pk-s*qk;A[q][kk]=s*pk+c*qk;}
+        for(let kk=0;kk<n;kk++){const vp=V[kk][p],vq=V[kk][q];V[kk][p]=c*vp-s*vq;V[kk][q]=s*vp+c*vq;}}}
+    const ev=[];for(let i=0;i<n;i++)ev.push({val:A[i][i],vec:V.map(r=>r[i])});ev.sort((a,b)=>a.val-b.val);return ev;}
+  function buildG(N){const idx={},cells=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){idx[i+","+j]=cells.length;cells.push([i,j]);}
+    const n=cells.length;const L=Array.from({length:n},()=>new Array(n).fill(0));
+    cells.forEach(([i,j],a)=>{let d=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([di,dj])=>{const kk=(i+di)+","+(j+dj);if(idx[kk]!==undefined){d++;L[a][idx[kk]]=-1;}});L[a][a]=d;});
+    return {N,cells,ev:jacobi(L)};}
+  const G=buildG(7);const pairs=[];G.ev.forEach((e,i)=>{const g=pairs.find(p=>Math.abs(p.v-e.val)<1e-4);g?g.idx.push(i):pairs.push({v:e.val,idx:[i]});});
+  const chiralPairs=pairs.filter(p=>p.idx.length>=2);
+
+  // ---- intents + multilingual render ----
+  const INTENTS=[
+    {key:"Greeting",em:"👋",f:{en:"Hello",es:"Hola",zh:"你好",ja:"こんにちは",hi:"नमस्ते",ar:"مرحبا",sw:"Jambo"}},
+    {key:"Thanks",  em:"🙏",f:{en:"Thanks",es:"Gracias",zh:"谢谢",ja:"ありがとう",hi:"धन्यवाद",ar:"شكرا",sw:"Asante"}},
+    {key:"Help",    em:"🆘",f:{en:"Help",es:"Ayuda",zh:"救命",ja:"助けて",hi:"मदद",ar:"النجدة",sw:"Saidia"}},
+    {key:"Danger",  em:"⚠️",f:{en:"Danger",es:"Peligro",zh:"危险",ja:"危険",hi:"ख़तरा",ar:"خطر",sw:"Hatari"}},
+    {key:"Yes",     em:"✅",f:{en:"Yes",es:"Sí",zh:"是",ja:"はい",hi:"हाँ",ar:"نعم",sw:"Ndiyo"}},
+    {key:"No",      em:"❌",f:{en:"No",es:"No",zh:"不",ja:"いいえ",hi:"नहीं",ar:"لا",sw:"Hapana"}},
+    {key:"Follow me",em:"👣",f:{en:"Follow me",es:"Sígueme",zh:"跟我来",ja:"ついて来て",hi:"मेरे पीछे आओ",ar:"اتبعني",sw:"Nifuate"}},
+    {key:"Who are you?",em:"❓",f:{en:"Who are you?",es:"¿Quién eres?",zh:"你是谁",ja:"誰ですか",hi:"आप कौन",ar:"من أنت",sw:"Wewe ni nani"}},
+  ];
+  const LANGS=[["en","English"],["es","Español"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"],["ar","العربية"],["sw","Kiswahili"]];
+  const TEAL=[52,224,194],GOLD=[243,177,62],RED=[230,70,70],WHITE=[235,240,238],BG=[6,12,12];
+  const SLOTS=13;
+
+  // ---- SEND ----
+  const S={intent:0,urg:false};
+  // build picker
+  const pk=$("pick");INTENTS.forEach((it,i)=>{const b=document.createElement("button");b.setAttribute("aria-pressed",i===0);b.innerHTML=`<span class="em">${it.em}</span><span>${it.key}</span>`;
+    b.addEventListener("click",()=>{S.intent=i;[...pk.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));updatePayload();});pk.appendChild(b);});
+  $("urg").addEventListener("click",()=>{S.urg=!S.urg;$("urg").dataset.on=S.urg;$("urg").setAttribute("aria-pressed",S.urg);$("urg").lastChild.textContent=S.urg?" on":" off";updatePayload();});
+  function encodeSectors(intent,urg){const p=(intent<<1)|(urg?1:0);const bits=[];for(let i=3;i>=0;i--)bits.push((p>>i)&1);const sc=[];for(let s=0;s<12;s++)sc.push(bits[s%4]?GOLD:TEAL);return sc;}
+  function updatePayload(){$("payload").textContent="payload "+((S.intent<<1)|(S.urg?1:0)).toString(2).padStart(4,"0");}
+  const codeCv=$("code");const cctx=codeCv.getContext("2d");let phase=0;
+  function col(v){const a=Math.min(1,Math.abs(v)),g=Math.pow(a,.6);return v>=0?[8+(243-8)*g|0,14+(177-14)*g|0,14+(62-14)*g|0]:[4+(52-4)*g|0,14+(224-14)*g|0,16+(194-16)*g|0];}
+  function drawCode(){const D=codeCv.width,c=D/2,Rr=D/2-2;const img=cctx.createImageData(D,D);const d=img.data;
+    const sc=encodeSectors(S.intent,S.urg);
+    const pair=chiralPairs[S.intent%chiralPairs.length];const va=G.ev[pair.idx[0]].vec,vb=G.ev[pair.idx[1]].vec;let mx=1e-6;va.forEach((x,i)=>{const v=Math.abs(x)+Math.abs(vb[i]);if(v>mx)mx=v;});
+    for(let y=0;y<D;y++)for(let x=0;x<D;x++){const o=(y*D+x)*4;const dx=x-c,dy=y-c;const r=Math.hypot(dx,dy)/Rr;let a=Math.atan2(dy,dx);if(a<0)a+=2*Math.PI;
+      let cc=BG;
+      if(r<0.42){ // chiral centre (sample grid mode, rotating)
+        const gx=Math.max(0,Math.min(6,(0.5+0.5*(r/0.42)*Math.cos(a+phase))*6))|0;const gy=Math.max(0,Math.min(6,(0.5+0.5*(r/0.42)*Math.sin(a+phase))*6))|0;
+        const idx=gy*7+gx;const val=(Math.cos(phase)*va[idx]+Math.sin(phase)*vb[idx])/mx;cc=col(val);
+      } else if(r>=0.46&&r<0.52){cc=WHITE;}
+      else if(r>=0.56&&r<0.80){const slot=Math.floor(a/(2*Math.PI)*SLOTS);cc=slot===0?RED:sc[slot-1];}
+      d[o]=cc[0];d[o+1]=cc[1];d[o+2]=cc[2];d[o+3]=255;}
+    cctx.putImageData(img,0,0);}
+  updatePayload();
+
+  // ---- SCAN / decode ----
+  const vid=$("vid");let stream=null,scanCanvas=document.createElement("canvas"),sctx=scanCanvas.getContext("2d");
+  let lang="en";const langSel=$("lang");LANGS.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=n;langSel.appendChild(o);});
+  langSel.addEventListener("change",e=>{lang=e.target.value;});
+  let lastDecode=-1,stable=0;
+  function classify(c){const cand=[["T",TEAL],["G",GOLD],["R",RED]];let b="?",bd=1e9;cand.forEach(([k,v])=>{const d=(c[0]-v[0])**2+(c[1]-v[1])**2+(c[2]-v[2])**2;if(d<bd){bd=d;b=k;}});return {c:b,d:bd};}
+  function decodeFrame(srcCanvas){const W=srcCanvas.width,H=srcCanvas.height;const sx=sctx;
+    const side=Math.min(W,H);scanCanvas.width=side;scanCanvas.height=side;sx.drawImage(srcCanvas,(W-side)/2,(H-side)/2,side,side,0,0,side,side);
+    const im=sx.getImageData(0,0,side,side).data;const c=side/2;
+    // find finder ring radius: scan radial mean brightness, look for bright peak in 0.35..0.6 of radius
+    let bestR=0.49,bestB=-1;for(let rf=0.40;rf<=0.58;rf+=0.01){let s=0,n=0;for(let t=0;t<48;t++){const a=t/48*2*Math.PI;const x=(c+rf*c*Math.cos(a))|0,y=(c+rf*c*Math.sin(a))|0;const o=(y*side+x)*4;s+=(im[o]+im[o+1]+im[o+2]);n++;}const b=s/n;if(b>bestB){bestB=b;bestR=rf;}}
+    if(bestB<300)return null; // no bright ring -> nothing centred
+    const dataR=Math.min(0.78,bestR*0.68/0.49);
+    // integrate annulus into fine bins
+    const NB=SLOTS*8;const sum=Array.from({length:NB},()=>[0,0,0,0]);
+    const r0=dataR*0.86,r1=dataR*1.04;
+    for(let t=0;t<NB*6;t++){const a=t/(NB*6)*2*Math.PI;for(const rr of [r0,(r0+r1)/2,r1]){const x=(c+rr*c*Math.cos(a))|0,y=(c+rr*c*Math.sin(a))|0;if(x<0||y<0||x>=side||y>=side)continue;const o=(y*side+x)*4;const bi=Math.floor(a/(2*Math.PI)*NB)%NB;sum[bi][0]+=im[o];sum[bi][1]+=im[o+1];sum[bi][2]+=im[o+2];sum[bi][3]++;}}
+    const avg=sum.map(s=>s[3]?[s[0]/s[3],s[1]/s[3],s[2]/s[3]]:[1e3,1e3,1e3]);
+    let key=-1,bd=1e9;avg.forEach((cc,i)=>{const d=(cc[0]-RED[0])**2+(cc[1]-RED[1])**2+(cc[2]-RED[2])**2;if(d<bd){bd=d;key=i;}});
+    if(bd>3500)return null; // no red key found -> not our code
+    const keyAng=(key+0.5)/NB*2*Math.PI;
+    const win=a=>{let r=0,g=0,b=0,n=0;const hw=0.6*Math.PI/SLOTS;for(let i=0;i<NB;i++){if(!sum[i][3])continue;const ang=(i+0.5)/NB*2*Math.PI;let dd=Math.abs(ang-a);dd=Math.min(dd,2*Math.PI-dd);if(dd<=hw){r+=avg[i][0];g+=avg[i][1];b+=avg[i][2];n++;}}return n?[r/n,g/n,b/n]:[0,0,0];};
+    const vote=[0,0,0,0],cnt=[0,0,0,0];for(let s=1;s<=12;s++){const cl=classify(win(keyAng+s/SLOTS*2*Math.PI));const bi=(s-1)%4;cnt[bi]++;if(cl.c==="G")vote[bi]++;}
+    const bits=vote.map((v,i)=>v>cnt[i]/2?1:0);const p=(bits[0]<<3)|(bits[1]<<2)|(bits[2]<<1)|bits[3];return {intent:p>>1,urg:p&1};
+  }
+  function showResult(dec){const it=INTENTS[dec.intent];if(!it)return;const cls=["zh","ja","hi","ar"].includes(lang)?lang:"";
+    $("result").innerHTML=`${dec.urg?'<div class="crit">⚠ URGENT</div>':''}<div class="word ${cls}">${it.f[lang]||it.f.en}</div><div class="em">${it.em}</div><div class="meta">${it.key} · payload ${((dec.intent<<1)|dec.urg).toString(2).padStart(4,"0")}</div>`;}
+  function tryDecode(srcCanvas){let dec=null;try{dec=decodeFrame(srcCanvas);}catch(e){}
+    if(dec){if(dec.intent===lastDecode)stable++;else{stable=0;lastDecode=dec.intent;}
+      if(stable>=2){$("lock").textContent="locked ✓";$("lock").classList.add("on");showResult(dec);}else{$("lock").textContent="reading…";$("lock").classList.remove("on");}}
+    else{$("lock").textContent="searching…";$("lock").classList.remove("on");stable=0;}}
+
+  // camera loop
+  let camOn=false;
+  async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});vid.srcObject=stream;await vid.play();camOn=true;$("startcam").textContent="camera on";loopCam();}
+    catch(e){$("scanNote").innerHTML="<b>Camera unavailable here</b> (the preview sandbox blocks it). Save this file and open it on your phone, or tap <b>run demo</b> to see the decode pipeline.";}}
+  const frameCv=document.createElement("canvas");const fctx=frameCv.getContext("2d");
+  function loopCam(){if(camOn&&vid.videoWidth){frameCv.width=vid.videoWidth;frameCv.height=vid.videoHeight;fctx.drawImage(vid,0,0);tryDecode(frameCv);}requestAnimationFrame(loopCam);}
+  $("startcam").addEventListener("click",startCam);
+  // demo: render a random Send code into a canvas and decode it (proves the pipeline without a camera)
+  $("demo").addEventListener("click",()=>{const di=Math.floor(Math.random()*INTENTS.length),du=Math.random()<0.4?1:0;
+    const dc=document.createElement("canvas");dc.width=dc.height=380;const x=dc.getContext("2d");const D=380,c=D/2,Rr=D/2-2;const img=x.createImageData(D,D);const d=img.data;const sc=encodeSectors(di,du);
+    for(let yy=0;yy<D;yy++)for(let xx=0;xx<D;xx++){const o=(yy*D+xx)*4;const dx=xx-c,dy=yy-c;const r=Math.hypot(dx,dy)/Rr;let a=Math.atan2(dy,dx);if(a<0)a+=2*Math.PI;let cc=BG;
+      if(r>=0.46&&r<0.52)cc=WHITE;else if(r>=0.56&&r<0.80){const slot=Math.floor(a/(2*Math.PI)*SLOTS);cc=slot===0?RED:sc[slot-1];}d[o]=cc[0];d[o+1]=cc[1];d[o+2]=cc[2];d[o+3]=255;}
+    x.putImageData(img,0,0);lastDecode=-1;stable=2;const dec=decodeFrame(dc);if(dec){showResult(dec);$("lock").textContent="demo decoded ✓";$("lock").classList.add("on");}});
+
+  // tabs
+  function setTab(send){$("tSend").setAttribute("aria-pressed",send);$("tScan").setAttribute("aria-pressed",!send);$("sendPanel").classList.toggle("hide",!send);$("scanPanel").classList.toggle("hide",send);}
+  $("tSend").addEventListener("click",()=>setTab(true));
+  $("tScan").addEventListener("click",()=>setTab(false));
+
+  function frame(){phase+=0.04;try{drawCode();}catch(e){}requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

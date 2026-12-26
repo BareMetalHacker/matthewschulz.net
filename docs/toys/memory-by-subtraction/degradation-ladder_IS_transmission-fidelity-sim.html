@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Degradation Ladder — fidelity vs noise floor, phase-locked vs not</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Cormorant+Garamond:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+  :root{ --bg:#0a0e0f; --panel:#111819; --ink:#e8efee; --mut:#7d9694; --teal:#34e0c2; --gold:#f3b13e; --rose:#e0608a; --gray:#5b6f6d; --line:#1d2829; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;padding:22px;}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-weight:700;font-size:clamp(20px,3.4vw,30px);margin:0 0 2px;letter-spacing:-.01em}
+  .sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(15px,2.2vw,19px);color:var(--mut);margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px}
+  .ctrls{display:grid;gap:13px;margin-top:4px}
+  .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+  label{font-size:13px;color:var(--mut)}
+  .val{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--teal);min-width:74px;text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:var(--line);border-radius:3px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--teal);cursor:pointer;border:2px solid var(--bg)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--teal);cursor:pointer;border:2px solid var(--bg)}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+  .mode{border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .mode .nm{font-size:12px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:7px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .mode .stat{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--mut);margin-top:5px;line-height:1.55}
+  .up{color:var(--teal);font-weight:700}.down{color:var(--rose);font-weight:700}
+  .note{font-size:12.5px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .note b{color:var(--ink)}
+  .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--gold)}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 10px;font-weight:500}
+  .flag{background:rgba(224,96,138,.1);border:1px solid rgba(224,96,138,.35);border-radius:8px;padding:7px 10px;font-size:12px;margin-top:9px;color:#f0b8cc}
+</style>
+</head>
+<body>
+<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#12181a;border-bottom:2px solid #34e0c2;padding:16px 22px 14px;color:#e8efee;line-height:1.55">
+<div style="font-size:10.5px;letter-spacing:.12em;color:#f3b13e;font-weight:700">MEMORY BY SUBTRACTION &nbsp;&middot;&nbsp; REFERENCE IMPLEMENTATION</div>
+<div style="font-size:19px;font-weight:700;margin:5px 0 2px">Degradation Ladder Is Transmission Fidelity Sim</div>
+<div style="font-size:11.5px;color:#34e0c2;letter-spacing:.04em;margin-bottom:9px">SUPPORTING · Section 8, the fidelity map</div>
+<div style="font-size:13px;max-width:900px">The fallback ladder made interactive: coherent N, non-coherent &radic;N, a two-symbol emergency mode, and a single sensor. &sect;8's fidelity map asks <i>how many classes does this location still resolve</i> &mdash; this is that question with a slider on it.</div>
+<div style="font-size:11px;color:#7d9694;margin-top:11px;border-top:1px solid #1d2829;padding-top:9px;max-width:900px">
+<b style="color:#a9c2bf">Provenance.</b> Built for the Matriarch&ndash;Daughter Array communications work and reproduced <b>unmodified below this banner</b>,
+because a reference implementation retouched for a paper is no longer a reference. Where the tool's own text refers to undersea or in-body
+applications, that is its origin &mdash; not a claim of this paper. What <i>Memory by Subtraction</i> cites are its numbers.
+</div></div>
+
+<div class="wrap">
+  <h1>The Degradation Ladder</h1>
+  <p class="sub">A harsh channel, a sensor swarm, and the honest question: what does phase-lock buy you — and what does each backup mode cost when the noise floor climbs?</p>
+
+  <div class="grid">
+    <div class="card">
+      <canvas id="cv" width="660" height="440" aria-label="Symbol error rate versus noise floor"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Knobs</h3>
+      <div class="ctrls">
+        <div class="row"><label>Array size N</label><input id="N" type="range" min="1" max="256" value="64"/><span class="val" id="Nv"></span></div>
+        <div class="row"><label>Phase jitter σφ</label><input id="J" type="range" min="0" max="300" value="20"/><span class="val" id="Jv"></span></div>
+        <div class="row"><label>Vocabulary (bits)</label><input id="B" type="range" min="1" max="10" value="3"/><span class="val" id="Bv"></span></div>
+        <div class="row"><label>Noise floor</label><input id="F" type="range" min="-100" max="350" value="50"/><span class="val" id="Fv"></span></div>
+      </div>
+
+      <div class="modes" id="modes"></div>
+      <div id="crossflag"></div>
+
+      <div class="note">
+        <b>Reading it.</b> The vertical line is your operating noise floor; each curve is a comms mode's symbol-error rate. A mode is <span class="up">UP</span> while its curve sits below 10⁻³.
+        <ul style="margin:8px 0 0;padding-left:18px">
+          <li><span class="tag">COHERENT (teal)</span> — phase-locked array, full <b>N×</b> gain. Digs deepest below the floor; collapses as jitter σφ rises.</li>
+          <li><span class="tag">BACKUP (gold)</span> — non-phase-locked, non-coherent combining, <b>√N</b> gain. Half the dB margin, but immune to jitter — the mode that still works when lock is lost.</li>
+          <li><span class="tag">EMERGENCY (rose)</span> — same array, but <b>2 symbols (handedness only)</b>. Lowest rate, maximum margin: survives the harshest floor of all.</li>
+          <li><span class="tag">SINGLE (gray)</span> — one sensor, no array. The thing you're beating.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>What each backup buys, and what it costs</h3>
+    <div class="note" style="border:0;margin:0;padding:0">
+      The same inverse law runs under radio astronomy, GPS, sonar, and deep-space telemetry: array gain shifts the whole fidelity curve left by a fixed margin, and smaller vocabularies trade rate for survival. The ladder is the redundancy story —
+      <b>coherent</b> (most margin, +10·log₁₀N dB, <i>costs</i> phase known to a fraction of a wavelength — the metrology wall), then <b>non-coherent backup</b> (+5·log₁₀N dB, <i>costs</i> nothing but you halve the margin), then <b>shrink the vocabulary</b> toward a single chiral sign bit (<i>costs</i> data rate, buys the deepest survival). Graceful degradation is just walking down this ladder as the floor rises.
+      <div class="flag" style="background:rgba(243,177,62,.08);border-color:rgba(243,177,62,.3);color:#f3d29a">
+        <b>Honest fences.</b> This is a teaching model. The √N is the low-SNR non-coherent-combining approximation; real gain sits between √N and N by regime. Symbol error uses textbook M-PSK; real high-vocabulary links use coded 2-D constellations, so read “bits” as <i>rate</i>, not literal PSK at 1024 points. And chirality/handedness does <b>not</b> beat Shannon — its robustness is to rotation and common-mode error, which is why it lives at the small-vocabulary, high-margin end, not as free SNR.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var els={N:document.getElementById('N'),J:document.getElementById('J'),B:document.getElementById('B'),F:document.getElementById('F'),
+           Nv:document.getElementById('Nv'),Jv:document.getElementById('Jv'),Bv:document.getElementById('Bv'),Fv:document.getElementById('Fv'),
+           modes:document.getElementById('modes'),crossflag:document.getElementById('crossflag')};
+
+  function erf(x){var s=x<0?-1:1,z=Math.abs(x),t=1/(1+0.3275911*z);
+    var poly=((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t;
+    return s*(1-poly*Math.exp(-z*z));}
+  function Q(x){return 0.5*(1-erf(x/Math.SQRT2));}
+  function cohGain(N,sp){return 1+(N-1)*Math.exp(-sp*sp);}
+  function incGain(N){return Math.sqrt(N);}
+  function SER(g,M){if(g<=0)return (M-1)/M; if(M<=2)return Q(Math.sqrt(2*g)); return Math.min(1,2*Q(Math.sqrt(2*g)*Math.sin(Math.PI/M)));}
+
+  var NF_MIN=-10, NF_MAX=35, SER_FLOOR=1e-6, THRESH=1e-3;
+
+  function readState(){
+    var N=+els.N.value, sp=(+els.J.value)/100, bits=+els.B.value, M=Math.pow(2,bits), nf=(+els.F.value)/10;
+    return {N:N, sp:sp, bits:bits, M:M, nf:nf};
+  }
+  function gainFor(mode,s){
+    if(mode==='single')return 1;
+    if(mode==='inc')return incGain(s.N);
+    return cohGain(s.N,s.sp); // coh & emer
+  }
+  function Mfor(mode,s){ return mode==='emer'?2:s.M; }
+
+  function serAt(mode,s,nf){
+    var g1=Math.pow(10,-nf/10);
+    return SER(g1*gainFor(mode,s), Mfor(mode,s));
+  }
+
+  var MODES=[
+    {key:'coh', name:'COHERENT', col:'#34e0c2'},
+    {key:'inc', name:'BACKUP √N', col:'#f3b13e'},
+    {key:'emer',name:'EMERGENCY', col:'#e0608a'},
+    {key:'single',name:'SINGLE', col:'#5b6f6d'}
+  ];
+
+  function x2px(nf,W,padL,padR){return padL+(nf-NF_MIN)/(NF_MAX-NF_MIN)*(W-padL-padR);}
+  function y2px(ser,H,padT,padB){
+    var lo=Math.log10(SER_FLOOR), hi=0; // log10(1)=0
+    var v=Math.log10(Math.max(SER_FLOOR,Math.min(1,ser)));
+    return padT+(1-(v-lo)/(hi-lo))*(H-padT-padB);
+  }
+
+  function draw(){
+    var s=readState();
+    var W=cv.width,H=cv.height,padL=52,padR=14,padT=14,padB=40;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0c1213';ctx.fillRect(padL,padT,W-padL-padR,H-padT-padB);
+
+    // grid: y decades
+    ctx.font='10px "JetBrains Mono", monospace';ctx.textBaseline='middle';
+    for(var d=0;d>=-6;d--){
+      var y=y2px(Math.pow(10,d),H,padT,padB);
+      ctx.strokeStyle='#16201f';ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+      ctx.fillStyle='#5b6f6d';ctx.textAlign='right';ctx.fillText('10'+(d===0?'⁰':String(d).replace('-','⁻').replace(/\d/g,function(c){return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c];})),padL-6,y);
+    }
+    // threshold line
+    var yt=y2px(THRESH,H,padT,padB);
+    ctx.strokeStyle='rgba(232,239,238,.25)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(padL,yt);ctx.lineTo(W-padR,yt);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#7d9694';ctx.textAlign='left';ctx.fillText('link threshold 10⁻³',padL+6,yt-8);
+
+    // x ticks
+    ctx.textAlign='center';ctx.textBaseline='top';
+    for(var nf=NF_MIN;nf<=NF_MAX;nf+=5){
+      var x=x2px(nf,W,padL,padR);
+      ctx.strokeStyle='#16201f';ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();
+      ctx.fillStyle='#5b6f6d';ctx.fillText(nf+'',x,H-padB+6);
+    }
+    ctx.fillStyle='#7d9694';ctx.fillText('noise floor (dB)  →  harsher',(padL+W-padR)/2,H-padB+22);
+
+    // operating-point vertical
+    var xop=x2px(s.nf,W,padL,padR);
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(xop,padT);ctx.lineTo(xop,H-padB);ctx.stroke();
+
+    // curves
+    var STEPS=180;
+    MODES.forEach(function(m){
+      ctx.strokeStyle=m.col;ctx.lineWidth=(m.key==='single')?1.2:2;ctx.beginPath();
+      for(var i=0;i<=STEPS;i++){
+        var nf=NF_MIN+(NF_MAX-NF_MIN)*i/STEPS;
+        var ser=serAt(m.key,s,nf);
+        var x=x2px(nf,W,padL,padR),y=y2px(ser,H,padT,padB);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      // operating dot
+      var so=serAt(m.key,s,s.nf);
+      ctx.fillStyle=m.col;ctx.beginPath();ctx.arc(xop,y2px(so,H,padT,padB),3.5,0,Math.PI*2);ctx.fill();
+    });
+    ctx.lineWidth=1;
+
+    // readouts
+    renderModes(s);
+  }
+
+  function dB(x){return (10*Math.log10(x)).toFixed(1);}
+  function renderModes(s){
+    var html='';
+    MODES.forEach(function(m){
+      var g=gainFor(m.key,s), M=Mfor(m.key,s);
+      var ser=serAt(m.key,s,s.nf);
+      var up=ser<THRESH;
+      // link edge: highest noise floor still UP
+      var edge=NF_MIN-1;
+      for(var nf=NF_MIN;nf<=NF_MAX;nf+=0.25){ if(serAt(m.key,s,nf)<THRESH) edge=nf; }
+      var edgeTxt=(edge<NF_MIN)?'never':('≤ '+edge.toFixed(1)+' dB');
+      html+='<div class="mode"><div class="nm"><span class="dot" style="background:'+m.col+'"></span>'+m.name+
+        (m.key==='emer'?' (2 sym)':(m.key==='single'?'':' · '+M+' sym'))+'</div>'+
+        '<div class="stat">gain '+dB(g)+' dB · SER '+ser.toExponential(1)+
+        ' · <span class="'+(up?'up':'down')+'">'+(up?'LINK UP':'LINK DOWN')+'</span><br>holds to '+edgeTxt+'</div></div>';
+    });
+    els.modes.innerHTML=html;
+
+    // crossover flag: failed coherence below backup?
+    var cg=cohGain(s.N,s.sp), ig=incGain(s.N);
+    if(cg<ig && s.N>1){
+      els.crossflag.innerHTML='<div class="flag"><b>Lock lost.</b> At σφ='+s.sp.toFixed(2)+', the phase-locked sum ('+dB(cg)+' dB) has fallen <b>below</b> the non-coherent backup ('+dB(ig)+' dB). Stop chasing coherence you can\'t hold — fall back to BACKUP.</div>';
+    } else { els.crossflag.innerHTML=''; }
+  }
+
+  function syncLabels(){
+    var s=readState();
+    els.Nv.textContent=s.N;
+    els.Jv.textContent=s.sp.toFixed(2)+' rad';
+    els.Bv.textContent=s.bits+' b ('+s.M+')';
+    els.Fv.textContent=s.nf.toFixed(1)+' dB';
+  }
+  function update(){ try{ syncLabels(); draw(); }catch(e){ console.error(e); } }
+  ['N','J','B','F'].forEach(function(k){ els[k].addEventListener('input',update); });
+  update();
+})();
+</script>
+</body>
+</html>

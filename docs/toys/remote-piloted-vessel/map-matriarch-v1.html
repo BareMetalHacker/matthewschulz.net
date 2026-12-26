@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Map and the Matriarch</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#fbfaf6; --ink:#1d1b16; --muted:#7a756a;
+    --teal:#0f766e; --amber:#b45309; --line:#e0dccf; --red:#a03224;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Iowan Old Style',serif;line-height:1.5;padding:22px 16px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 2px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  canvas{width:100%;height:230px;display:block;border:1px solid var(--line);border-radius:8px;background:#fdfcf9}
+  .readouts{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px}
+  .ro{flex:1;min-width:120px}
+  .ro .v{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:700}
+  .ro .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  @media(max-width:560px){.ctrls{grid-template-columns:1fr}}
+  label.row{display:block;font-size:13px}
+  label.row b{font-family:ui-monospace,Menlo,monospace;color:var(--teal)}
+  input[type=range]{width:100%;accent-color:var(--teal);margin-top:4px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:4px}
+  .seg button{border:0;background:transparent;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--teal);color:#fff}
+  .seg.amber button.on{background:var(--amber)}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+  .actions button{font:inherit;font-size:13px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
+    padding:8px 15px;border-radius:7px;cursor:pointer}
+  .actions button.ghost{background:transparent;color:var(--ink)}
+  .actions button.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .verdict{font-size:14.5px;border-left:3px solid var(--teal);padding:8px 0 8px 13px;margin-top:6px;min-height:42px}
+  .verdict.bad{border-color:var(--red)}
+  .verdict.warn{border-color:var(--amber)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+  .note b{color:var(--ink)}
+  .tag{font-family:ui-monospace,monospace;font-size:11px;background:#eceadf;border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Map &amp; the Matriarch</h1>
+  <p class="sub">A clan holds a map of <span class="mono">28</span> waypoints. Each generation it drifts, and the community votes to repair it. Watch what decides survival — it is never the story, only the math under it. <span class="tag">pedagogical · established dynamics</span></p>
+
+  <div class="card">
+    <canvas id="cv" width="720" height="230"></canvas>
+    <div class="readouts">
+      <div class="ro"><div class="v" id="fid">100%</div><div class="k">fidelity to the true map</div></div>
+      <div class="ro"><div class="v" id="genN">0</div><div class="k">generations elapsed</div></div>
+      <div class="ro"><div class="v" id="recon">yes</div><div class="k">reconstructable now?</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctrls">
+      <label class="row">drift rate &mu; = <b id="muL">6%</b>
+        <input type="range" id="mu" min="0" max="20" value="6"></label>
+      <label class="row">knowledge-holders K = <b id="kL">7</b>
+        <input type="range" id="k" min="1" max="15" value="7"></label>
+      <div class="row">how losses fall
+        <div class="seg" id="mode">
+          <button data-v="indep" class="on">independent</button>
+          <button data-v="common">common-mode</button>
+        </div>
+      </div>
+      <div class="row">durable archive (the stone)
+        <div class="seg amber" id="arch">
+          <button data-v="off" class="on">off</button>
+          <button data-v="on">on</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="run">Run</button>
+      <button id="step" class="ghost">Step</button>
+      <button id="reset" class="ghost">Reset</button>
+      <button id="kill" class="danger">Kill a holder</button>
+    </div>
+    <p class="note"><b>Independent</b>: each holder forgets different waypoints, so majority vote heals the drift. <b>Common-mode</b>: every holder drifts the <i>same</i> way (one teacher's gap, one shared bias) — the vote ratifies the error. <b>K=1</b> is the lone matriarch: no vote exists, and one death erases the map. The <b>stone</b> re-anchors to the original regardless — Paper&nbsp;A's C-ref, the tsunami stone, the written text.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var L=28, A=5;
+  var trueMap=[], holders=[], hist=[], gen=0, timer=null;
+  var mode='indep', archive='off';
+  var rnd=function(n){return Math.floor(Math.random()*n);};
+  function freshMap(){var m=[];for(var i=0;i<L;i++)m.push(rnd(A));return m;}
+  function copy(a){return a.slice();}
+
+  function reset(){
+    stop();
+    trueMap=freshMap();
+    var K=+document.getElementById('k').value;
+    holders=[];for(var h=0;h<K;h++)holders.push(copy(trueMap));
+    gen=0;hist=[1];
+    draw();update();
+  }
+  function consensus(){
+    var c=[];
+    for(var i=0;i<L;i++){
+      var tally={},best=holders[0][i],bestN=0;
+      for(var h=0;h<holders.length;h++){var s=holders[h][i];tally[s]=(tally[s]||0)+1;if(tally[s]>bestN){bestN=tally[s];best=s;}}
+      c.push(best);
+    }
+    return c;
+  }
+  function fidelity(c){var n=0;for(var i=0;i<L;i++)if(c[i]===trueMap[i])n++;return n/L;}
+
+  function step(){
+    var mu=(+document.getElementById('mu').value)/100;
+    var K=+document.getElementById('k').value;
+    // resize holder pool to K (new generation size)
+    while(holders.length<K)holders.push(copy(holders[holders.length-1]||trueMap));
+    while(holders.length>K)holders.pop();
+    // DRIFT
+    if(mode==='common'){
+      // one shared drift event applied identically to every holder
+      for(var i=0;i<L;i++){
+        if(Math.random()<mu){var ns=rnd(A);for(var h=0;h<holders.length;h++)holders[h][i]=ns;}
+      }
+    } else {
+      for(var h2=0;h2<holders.length;h2++)
+        for(var i2=0;i2<L;i2++)
+          if(Math.random()<mu)holders[h2][i2]=rnd(A);
+    }
+    // CONSOLIDATE: next generation learns the pooled consensus
+    var c=consensus();
+    // ARCHIVE re-anchor
+    if(archive==='on'){
+      for(var i3=0;i3<L;i3++) if(Math.random()<0.5) c[i3]=trueMap[i3];
+    }
+    for(var h3=0;h3<holders.length;h3++)holders[h3]=copy(c);
+    gen++;
+    hist.push(fidelity(c));
+    if(hist.length>240)hist.shift();
+    draw();update();
+  }
+
+  function killHolder(){
+    if(holders.length===0)return;
+    var h=rnd(holders.length);
+    holders[h]=freshMap(); // a carrier lost to noise / a death replaced by an untaught successor
+    // immediate re-consolidation effect shown next step; reflect now:
+    var c=consensus();hist.push(fidelity(c));if(hist.length>240)hist.shift();gen++;draw();update();
+  }
+
+  function update(){
+    var c=consensus(), f=fidelity(c);
+    document.getElementById('fid').textContent=Math.round(f*100)+'%';
+    document.getElementById('genN').textContent=gen;
+    var K=+document.getElementById('k').value;
+    var recon = (mode==='indep'&&K>=3)||archive==='on'||f>0.95;
+    document.getElementById('recon').textContent = f>0.97?'yes':(recon&&f>0.6?'partial':'no');
+    // verdict
+    var v=document.getElementById('verdict'); v.className='verdict';
+    var t;
+    if(archive==='on'){ t="The stone holds. Re-anchoring to the original beats any drift — but you had to keep an incorruptible reference. This is the crystal, not the clan."; }
+    else if(K===1){ v.className='verdict bad'; t="One matriarch, no vote. Drift accumulates unchecked, and the moment she is lost the map is gone — there is no second witness to triangulate from."; }
+    else if(mode==='common'){ v.className='verdict bad'; t="Common-mode. Every holder drifts the same way, so the majority ratifies the shared error. K helps you not at all — the vote is confidently wrong. Same poetry, dead."; }
+    else { t="Independent + redundant. Each holder forgets different waypoints; majority vote repairs the drift faster than it lands. The metaphor pays rent — because the errors are orthogonal."; if(f<0.85){v.className='verdict warn';t="Independent, but drift is outrunning the vote — raise K or lower μ. Redundancy buys fidelity only above a threshold.";} }
+    v.textContent=t;
+  }
+
+  function draw(){
+    var cv=document.getElementById('cv'),x=cv.getContext('2d');
+    var W=cv.width,H=cv.height,pad=30;
+    x.clearRect(0,0,W,H);
+    // gridlines
+    x.strokeStyle='#e8e4d8';x.lineWidth=1;x.fillStyle='#9a9486';x.font='11px ui-monospace,monospace';
+    for(var g=0;g<=4;g++){var yy=pad+(H-2*pad)*g/4;x.beginPath();x.moveTo(pad,yy);x.lineTo(W-8,yy);x.stroke();
+      x.fillText((100-g*25)+'%',2,yy+3);}
+    // fidelity threshold band (chance level)
+    var chance=1/A;var cy=pad+(H-2*pad)*(1-chance);
+    x.strokeStyle='#d9b38c';x.setLineDash([4,4]);x.beginPath();x.moveTo(pad,cy);x.lineTo(W-8,cy);x.stroke();x.setLineDash([]);
+    x.fillStyle='#b45309';x.fillText('chance',W-58,cy-4);
+    // line
+    if(hist.length>1){
+      x.beginPath();
+      for(var i=0;i<hist.length;i++){
+        var px=pad+(W-pad-8)*(i/(Math.max(hist.length-1,1)))-pad*(i/(Math.max(hist.length-1,1)))+pad*0;
+        px=pad+(W-pad-8)*i/(hist.length-1>0?hist.length-1:1);
+        var py=pad+(H-2*pad)*(1-hist[i]);
+        if(i===0)x.moveTo(px,py);else x.lineTo(px,py);
+      }
+      x.strokeStyle=(mode==='common'&&archive==='off')?'#a03224':(archive==='on'?'#b45309':'#0f766e');
+      x.lineWidth=2.5;x.stroke();
+    }
+  }
+
+  function run(){ if(timer){stop();return;} document.getElementById('run').textContent='Pause';
+    timer=setInterval(step,160); }
+  function stop(){ if(timer){clearInterval(timer);timer=null;} document.getElementById('run').textContent='Run'; }
+
+  // wire controls
+  document.getElementById('mu').addEventListener('input',function(){document.getElementById('muL').textContent=this.value+'%';});
+  document.getElementById('k').addEventListener('input',function(){document.getElementById('kL').textContent=this.value;update();});
+  document.querySelectorAll('#mode button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#mode button').forEach(function(z){z.classList.remove('on');});this.classList.add('on');mode=this.dataset.v;update();});});
+  document.querySelectorAll('#arch button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#arch button').forEach(function(z){z.classList.remove('on');});this.classList.add('on');archive=this.dataset.v;update();});});
+  document.getElementById('run').addEventListener('click',run);
+  document.getElementById('step').addEventListener('click',function(){stop();step();});
+  document.getElementById('reset').addEventListener('click',reset);
+  document.getElementById('kill').addEventListener('click',function(){stop();killHolder();});
+
+  reset();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

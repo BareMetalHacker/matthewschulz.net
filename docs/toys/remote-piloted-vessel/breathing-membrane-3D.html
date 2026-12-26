@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Breathing Membrane — phase becomes height</title>
+<style>
+  :root{--bg:#14161a;--ink:#e7e3da;--dim:#9a958b;--line:#3a3f47;--teal:#1d9e75;--blue:#378add;--amber:#d8a24f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:14px}
+  h1{font-size:16px;margin:0 0 2px}.sub{color:var(--dim);font-size:12px;margin-bottom:12px}
+  .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  canvas{background:#101216;border-radius:12px;border:1px solid var(--line)}
+  .panel{flex:1;min-width:250px;max-width:360px}.grp{margin-bottom:13px}
+  .lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#1c2026;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--dim)}button.on{background:var(--teal);border-color:var(--teal);color:#08120d;font-weight:600}
+  button.chir.on{background:var(--blue);border-color:var(--blue);color:#04121f}
+  input[type=range]{width:100%;accent-color:var(--teal)}
+  .read{background:#1c2026;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5}
+  .read b{color:#5dcaa5}.k{color:var(--dim)}
+</style>
+</head>
+<body>
+<h1>3D Breathing Membrane — the phase offset becomes height</h1>
+<div class="sub">(b): the angular phase you add around the rim lifts into real up/down lobes = saddle curvature. Odd modes can't close → a residual.</div>
+<div class="wrap">
+  <canvas id="c" width="400" height="360"></canvas>
+  <div class="panel">
+    <div class="grp"><div class="lbl">Angular mode m (lobes)</div><div class="row" id="modes"></div></div>
+    <div class="grp"><div class="lbl">Chirality</div><div class="row" id="chir">
+      <button class="chir" data-t="stand">Standing</button>
+      <button class="chir" data-t="cw">↻ CW</button>
+      <button class="chir" data-t="ccw">↺ CCW</button></div></div>
+    <div class="grp"><div class="lbl">Height amplitude</div><input type="range" id="amp" min="0" max="100" value="55"></div>
+    <div class="grp"><div class="lbl">Tilt</div><input type="range" id="tilt" min="15" max="80" value="58"></div>
+    <div class="grp"><div class="row"><button id="play" class="on">⏸ Pause</button></div></div>
+    <div class="read" id="readout"></div>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const CX=200,CY=185,R=120;
+let m=3,type='stand',amp=55,tilt=58,playing=true,t=0;
+const modeVals=[0,1,2,3,5,7],mc=document.getElementById('modes');
+modeVals.forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.m=v;
+ if(v===3)b.classList.add('on');b.onclick=()=>{m=v;[...mc.children].forEach(c=>c.classList.toggle('on',+c.dataset.m===m));};mc.appendChild(b);});
+const cb=document.getElementById('chir');[...cb.children].forEach(b=>{if(b.dataset.t==='stand')b.classList.add('on');
+ b.onclick=()=>{type=b.dataset.t;[...cb.children].forEach(c=>c.classList.toggle('on',c.dataset.t===type));};});
+document.getElementById('amp').oninput=e=>amp=+e.target.value;
+document.getElementById('tilt').oninput=e=>tilt=+e.target.value;
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ Pause':'▶ Play';e.target.classList.toggle('on',playing);};
+
+function height(r,th){
+  const prof=r/R; let pat;
+  if(m===0)pat=Math.cos(t);
+  else if(type==='stand')pat=Math.cos(m*th)*Math.cos(t);
+  else if(type==='cw')pat=Math.cos(m*th-t);
+  else pat=Math.cos(m*th+t);
+  return amp/100*70*prof*pat;
+}
+function proj(r,th){
+  const X=r*Math.cos(th),Y=r*Math.sin(th),Z=height(r,th);
+  const tr=tilt*Math.PI/180;
+  const sx=CX+X, sy=CY+Y*Math.cos(tr)-Z*Math.sin(tr);
+  const depth=Y*Math.sin(tr)+Z*Math.cos(tr);
+  return [sx,sy,Z,depth];
+}
+function col(Z){return Z>3?'#1d9e75':Z<-3?'#378add':'#6b6f76';}
+function draw(){
+  x.clearRect(0,0,400,360);
+  const rings=10,spokes=48,quads=[];
+  for(let i=0;i<rings;i++)for(let j=0;j<spokes;j++){
+    const r1=R*(i+1)/rings,r2=R*(i+2)/rings,th1=2*Math.PI*j/spokes,th2=2*Math.PI*(j+1)/spokes;
+    if(i+2>rings+0){}
+    const a=proj(r1,th1),b=proj(r2,th1),c=proj(r2,th2),d=proj(r1,th2);
+    const zc=(a[2]+b[2]+c[2]+d[2])/4, dep=(a[3]+b[3]+c[3]+d[3])/4;
+    quads.push({pts:[a,b,c,d],z:zc,dep});
+  }
+  quads.sort((p,q)=>p.dep-q.dep);
+  quads.forEach(q=>{
+    x.beginPath();x.moveTo(q.pts[0][0],q.pts[0][1]);
+    for(let k=1;k<4;k++)x.lineTo(q.pts[k][0],q.pts[k][1]);
+    x.closePath();
+    const c=col(q.z);
+    x.fillStyle=c+'22';x.fill();
+    x.strokeStyle=c;x.lineWidth=1;x.stroke();
+  });
+  // rim highlight
+  x.beginPath();
+  for(let j=0;j<=spokes;j++){const p=proj(R,2*Math.PI*j/spokes);j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}
+  x.strokeStyle=(type==='stand'||m===0)?'#1d9e75':'#378add';x.lineWidth=2;x.stroke();
+}
+function info(){
+  const L=(m===0||type==='stand')?0:(type==='cw'?-m:m);
+  const par=m===0?'piston (no lobes)':(m%2===0?'EVEN — up/down lobes alternate & close cleanly':'ODD — lobes can\u2019t close \u2192 a residual seam (signal)');
+  document.getElementById('readout').innerHTML=
+   `<div><span class="k">mode</span> <b>m=${m}</b> · ${type==='stand'?'standing':'traveling ('+type.toUpperCase()+')'}</div>`+
+   `<div><span class="k">angular momentum</span> <b>${L}</b></div>`+
+   `<div><span class="k">curvature</span> ${m>=2?'<b>saddle lobes</b> (alternating + up / \u2212 down = real ±curvature)':'\u2014'}</div>`+
+   `<div><span class="k">parity</span> ${par}</div>`+
+   `<div style="margin-top:6px" class="k"><b style="color:var(--teal)">green</b>=up(+) · <b style="color:var(--blue)">blue</b>=down(\u2212) · grey=flat(0). The phase-around-rim IS the height.</div>`;
+}
+let last=performance.now();
+function loop(now){const dt=(now-last)/1000;last=now;if(playing)t+=dt*1.4;draw();info();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!-- Matthew "Bear" Schulz · mattschulz97@protonmail.com · https://matthewschulz.net · ORCID 0009-0000-0956-5743 · CC BY 4.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Resonant Codex · chiral ideogram machine language</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#04090b;--panel:#0a1418;--panel2:#0d1c20;--hair:#1d3940;--hairf:#13282d;
+    --fg:#eaf4f2;--mut:#83a9a6;--mut2:#4e6e6c;
+    --teal:#34e0c2;--gold:#f3b13e;--rose:#f08a6b;--violet:#9fb6ff;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:radial-gradient(1100px 700px at 78% -10%,rgba(52,224,194,.10),transparent 60%),radial-gradient(800px 500px at 10% 110%,rgba(243,177,62,.07),transparent 55%),var(--void);
+    color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:clamp(16px,3vw,42px)}
+  .wrap{max-width:1080px;margin:0 auto}
+  .mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--teal);opacity:.7}
+  h1{font-family:"Cormorant Garamond",serif;font-size:clamp(34px,6.5vw,68px);font-weight:600;line-height:1;margin:0 0 8px;letter-spacing:.01em}
+  h1 em{font-style:italic;color:var(--gold)}
+  .sub{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut2);margin:0 0 18px}
+  .lede{max-width:70ch;color:var(--mut);font-size:clamp(14.5px,1.6vw,16.5px);margin:0}
+  .lede strong{color:var(--fg);font-weight:600}.lede em{color:var(--teal);font-style:normal}
+  .deck{display:grid;gap:18px;margin-top:30px}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--hair);border-radius:16px;padding:20px;box-shadow:0 22px 50px -30px rgba(0,0,0,.9)}
+  .ptitle{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+  .ptitle h2{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0}
+  .ptitle .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut2);margin-left:auto}
+  .psub{color:var(--mut);font-size:12.5px;margin:0 0 16px;max-width:84ch}
+  .studio{display:grid;gap:22px}
+  @media(min-width:780px){.studio{grid-template-columns:340px 1fr}}
+  .glyphwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .glyph{width:300px;max-width:78vw;aspect-ratio:1;border-radius:50%;background:#020708;
+    box-shadow:0 0 0 1px var(--hair),0 0 60px -10px rgba(52,224,194,.35),inset 0 0 40px -20px #000;image-rendering:auto}
+  .glyphcap{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut);letter-spacing:.04em;text-align:center}
+  .reading{font-family:"Cormorant Garamond",serif;font-size:21px;color:var(--gold);text-align:center;min-height:28px}
+  .reading .uncoined{color:var(--mut2);font-style:italic;font-size:17px}
+  .controls{display:grid;gap:15px;align-content:start}
+  .band{border:1px solid var(--hairf);border-radius:11px;padding:13px 14px;background:rgba(255,255,255,.012)}
+  .band .bh{display:flex;align-items:baseline;gap:8px;margin:0 0 9px}
+  .band .bh .nm{font-weight:600;font-size:13.5px} .band .bh .role{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut2)}
+  .band .bh .val{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--teal)}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .modes{display:flex;gap:5px;flex-wrap:wrap}
+  .modes button{flex:1;min-width:34px;background:#081316;border:1px solid var(--hair);color:var(--mut);border-radius:7px;padding:7px 0;font-family:"JetBrains Mono",monospace;font-size:12.5px;cursor:pointer;transition:.15s}
+  .modes button[aria-pressed=true]{background:rgba(52,224,194,.16);border-color:var(--teal);color:var(--fg)}
+  .modes button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .rowbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tog{background:#081316;border:1px solid var(--hair);color:var(--fg);border-radius:9px;padding:9px 14px;font-family:"Space Grotesk";font-size:13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .tog:hover{border-color:var(--teal)} .tog:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .tog .k{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--mut)}
+  .tog[data-on=true]{border-color:var(--gold);color:var(--gold)}
+  .strike{background:linear-gradient(180deg,rgba(243,177,62,.2),rgba(243,177,62,.08));border:1px solid var(--gold);color:var(--gold)}
+  .phrase{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:64px;border:1px dashed var(--hairf);border-radius:11px;padding:10px;margin-top:4px}
+  .phrase canvas{width:54px;height:54px;border-radius:50%;background:#020708;box-shadow:0 0 0 1px var(--hairf)}
+  .phrase .empty{color:var(--mut2);font-size:12.5px;font-family:"JetBrains Mono",monospace}
+  .lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .lexcard{border:1px solid var(--hairf);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:.15s;background:rgba(255,255,255,.01)}
+  .lexcard:hover{border-color:var(--teal);transform:translateY(-2px)}
+  .lexcard canvas{width:88px;height:88px;border-radius:50%;background:#020708;box-shadow:0 0 0 1px var(--hairf);margin-bottom:8px}
+  .lexcard .word{font-family:"Cormorant Garamond",serif;font-size:19px;color:var(--gold)}
+  .lexcard .gloss{font-size:11.5px;color:var(--mut)} .lexcard .code{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--mut2);margin-top:3px}
+  .key{display:grid;gap:9px;font-size:13px;color:var(--mut)}
+  .key .kr{display:flex;gap:12px;align-items:baseline} .key .kr .lbl{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--teal);min-width:120px}
+  .key b{color:var(--fg);font-weight:600}
+  footer{margin-top:28px;color:var(--mut2);font-size:12px;max-width:84ch;line-height:1.7}
+  footer b{color:var(--mut)} footer .inl{color:var(--teal);font-weight:600}
+  @media(prefers-reduced-motion:reduce){.glyph{}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Chiral ideogram machine language · v0</p>
+  <h1>The <em>Resonant</em> Codex</h1>
+  <p class="sub">glyphs that are standing waves · a script you can ring</p>
+  <p class="lede">A writing system where each character is a <strong>chiral standing-wave pattern</strong> in a circular cavity — a real Chladni figure, not a drawing. The figure has <em>three concentric registers</em>, so a single glyph says three things at once: an inner <strong>operation</strong>, a middle <strong>subject</strong>, an outer <strong>modifier</strong>. Its <strong>handedness</strong> — which way the pattern turns — is a fourth bit. And because every register is a vibrational mode, every glyph has a <strong>voice</strong>: strike it and hear its bell. This is the "ideogram instead of bits, all in one picture" idea, built. Compose one below.</p>
+
+  <div class="deck">
+    <!-- STUDIO -->
+    <div class="panel">
+      <div class="ptitle"><h2>The scriptorium</h2><span class="tag">compose · ring · inscribe</span></div>
+      <div class="studio">
+        <div class="glyphwrap">
+          <canvas id="glyph" class="glyph" width="300" height="300" aria-label="composed glyph"></canvas>
+          <div class="reading" id="reading"></div>
+          <div class="glyphcap" id="cap"></div>
+        </div>
+        <div class="controls">
+          <div class="band">
+            <div class="bh"><span class="dot" style="background:var(--gold)"></span><span class="nm">Core</span><span class="role">operation</span><span class="val" id="vCore">m = 1</span></div>
+            <div class="modes" id="mCore" role="group" aria-label="core mode"></div>
+          </div>
+          <div class="band">
+            <div class="bh"><span class="dot" style="background:var(--teal)"></span><span class="nm">Mantle</span><span class="role">subject</span><span class="val" id="vMant">m = 2</span></div>
+            <div class="modes" id="mMant" role="group" aria-label="mantle mode"></div>
+          </div>
+          <div class="band">
+            <div class="bh"><span class="dot" style="background:var(--violet)"></span><span class="nm">Rim</span><span class="role">modifier</span><span class="val" id="vRim">m = 3</span></div>
+            <div class="modes" id="mRim" role="group" aria-label="rim mode"></div>
+          </div>
+          <div class="rowbtns">
+            <button class="tog" id="chir" data-on="true" aria-pressed="true"><span class="k">turn</span> <span id="chirGl">⟳ right-handed</span></button>
+            <button class="tog" id="anim" data-on="true" aria-pressed="true"><span class="k">motion</span> on</button>
+          </div>
+          <div class="rowbtns">
+            <button class="tog strike" id="strike">◉ strike the bell</button>
+            <button class="tog" id="snd" data-on="false" aria-pressed="false"><span class="k">auto-ring</span> off</button>
+          </div>
+          <div class="rowbtns">
+            <button class="tog" id="add">⊕ inscribe to phrase</button>
+            <button class="tog" id="clr"><span class="k">clear</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="phrase" id="phrase"><span class="empty">your inscribed phrase appears here — a line of resonant glyphs</span></div>
+    </div>
+
+    <!-- LEXICON -->
+    <div class="panel">
+      <div class="ptitle"><h2>A starter lexicon</h2><span class="tag">tap to load · coin your own</span></div>
+      <p class="psub">Five words to seed the language — each a fixed (core, mantle, rim, hand) assignment given a meaning. A script is only a script once meanings are agreed; these are a first treaty. Tap one to load it into the scriptorium.</p>
+      <div class="lex" id="lex"></div>
+    </div>
+
+    <!-- THE STANDARD -->
+    <div class="panel">
+      <div class="ptitle"><h2>The standard</h2><span class="tag">how a glyph means</span></div>
+      <div class="key">
+        <div class="kr"><span class="lbl">core · operation</span><span>Inner disk. Azimuthal mode <b>m</b> = number of petals = the <b>verb</b>: 0 hold · 1 send · 2 query · 3 bind · 4 split · 5 seal.</span></div>
+        <div class="kr"><span class="lbl">mantle · subject</span><span>Middle ring. <b>m</b> names <b>what is acted on</b>: 0 self · 1 vessel · 2 memory · 3 field · 4 swarm · 5 channel.</span></div>
+        <div class="kr"><span class="lbl">rim · modifier</span><span>Outer ring. <b>m</b> is the <b>adverb / route</b>: 0 now · 1 near · 2 along · 3 deep · 4 wide · 5 far.</span></div>
+        <div class="kr"><span class="lbl">hand · polarity</span><span>Direction of turn. <b>⟳ right</b> = command / assertion. <b>⟲ left</b> = query / negation. The same petals, mirrored intent.</span></div>
+        <div class="kr"><span class="lbl">voice · the bell</span><span>The three modes set three partials. Higher modes ring brighter and more inharmonic — the glyph's pitch <b>is</b> its content. A reader who can't see can still hear which word it is.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>What this is, plainly.</b> The figures are genuine circular-membrane eigenmodes — <span class="inl">J<sub>m</sub>(k<sub>m,1</sub>·r)·cos(mθ − ωt)</span>, the Bessel/Chladli patterns, with handedness set by the sign of the rotation, exactly as a real driven cavity would paint them. The bell partials track the mode eigenfrequencies (∝ the Bessel zeros), which is why they ring slightly inharmonic, like real bells and plates. So this is a <span class="inl">constructed notation grounded in real physics</span> — a script, the way an alphabet or a musical staff is a script. There is one honest wall worth naming, and it's a friendly one: a cavity only holds finitely many cleanly-distinguishable modes before noise blurs them together, so the usable alphabet is bounded by cavity size, Q, and SNR — the same channel that gives the glyphs their voice also caps how many words can be told apart. That's not a flaw to fix; it's the grain of the material, the way a brush has a finest line. Build inside it. <span class="inl">Coin words. Ring them. See if the language holds.</span>
+  </footer>
+</div>
+
+<script>
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  // ---- real membrane modes ----
+  function Jm(m,x){let s=0;const N=48;for(let i=0;i<=N;i++){const t=Math.PI*i/N;const w=(i===0||i===N)?0.5:1;s+=w*Math.cos(m*t-x*Math.sin(t));}return s*(1/N);}
+  const zcache={};
+  function zero(m,n){const key=m+","+n;if(zcache[key])return zcache[key];let prev=Jm(m,1e-4),x=0.05,found=0,lo=0,hi=0;
+    while(x<60){const cur=Jm(m,x);if((prev<0)!==(cur<0)){found++;if(found===n){lo=x-0.05;hi=x;break;}}prev=cur;x+=0.05;}
+    for(let i=0;i<36;i++){const mid=(lo+hi)/2;((Jm(m,lo)<0)!==(Jm(m,mid)<0))?hi=mid:lo=mid;}
+    return zcache[key]=(lo+hi)/2;}
+
+  // band geometry (fractions of radius): core 0-.40, mantle .40-.72, rim .72-1
+  const BANDS=[{r0:0,r1:.40},{r0:.40,r1:.72},{r0:.72,r1:1.0}];
+  const VERBS=["hold","send","query","bind","split","seal"];
+  const SUBJ =["self","vessel","memory","field","swarm","channel"];
+  const MODR =["now","near","along","deep","wide","far"];
+
+  // build a radial-amplitude LUT (256) for a band's mode (first radial mode)
+  function lut(m){const z=zero(m,1),a=new Float32Array(256);let mx=1e-6;
+    for(let s=0;s<256;s++){const u=s/255;const v=Jm(m,z*u);a[s]=v;if(Math.abs(v)>mx)mx=Math.abs(v);}
+    for(let s=0;s<256;s++)a[s]/=mx;return a;}
+
+  // colour map: signed field -> luminous teal/gold on near-black
+  function col(v){ // v in [-1,1]
+    const a=Math.min(1,Math.abs(v)); const g=Math.pow(a,.7);
+    let r,gr,b;
+    if(v>=0){ r=8+ (243-8)*g; gr=14+(177-14)*g; b=14+(62-14)*g; }    // gold
+    else    { r=4+ (52-4)*g;  gr=14+(224-14)*g; b=16+(194-16)*g; }   // teal
+    return [r|0,gr|0,b|0];
+  }
+
+  // ---- generic glyph renderer (used for main + thumbnails) ----
+  function makePixels(D,spec){ // precompute per-pixel band amplitude, m, theta inside disk
+    const R=D/2-2,c=D/2; const N=D*D;
+    const A=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),IN=new Uint8Array(N);
+    const luts=[lut(spec[0]),lut(spec[1]),lut(spec[2])];
+    for(let y=0;y<D;y++)for(let x=0;x<D;x++){const i=y*D+x;const dx=x-c+.5,dy=y-c+.5;const r=Math.sqrt(dx*dx+dy*dy)/R;
+      if(r>1){IN[i]=0;continue;} IN[i]=1; let bi=0;for(let b=0;b<3;b++){if(r>=BANDS[b].r0&&r<=BANDS[b].r1){bi=b;break;}}
+      const u=(r-BANDS[bi].r0)/(BANDS[bi].r1-BANDS[bi].r0); const s=Math.max(0,Math.min(255,(u*255)|0));
+      A[i]=luts[bi][s]; M[i]=spec[bi]; T[i]=Math.atan2(dy,dx);
+    }
+    return {A,M,T,IN,D};
+  }
+  function paint(ctx,px,dir,phase){const {A,M,T,IN,D}=px;const img=ctx.createImageData(D,D);const d=img.data;
+    for(let i=0;i<IN.length;i++){const o=i*4; if(!IN[i]){d[o]=2;d[o+1]=7;d[o+2]=8;d[o+3]=255;continue;}
+      const v=A[i]*Math.cos(M[i]*T[i]-dir*phase); const c=col(v); d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}
+    ctx.putImageData(img,0,0);}
+  function renderStatic(canvas,spec){const ctx=canvas.getContext("2d");const D=canvas.width;const px=makePixels(D,spec);paint(ctx,px,spec[3]||1,0.7);}
+
+  // ---- state ----
+  const S={spec:[1,2,3],dir:1,anim:true,sound:false};
+  const glyph=$("glyph"); const gctx=glyph.getContext("2d");
+  let px=makePixels(glyph.width,S.spec); let phase=0;
+
+  function rebuild(){px=makePixels(glyph.width,S.spec);updateReading();}
+  // mode button rows
+  function mkRow(host,bandIdx,labelEl,names){for(let m=0;m<6;m++){const b=document.createElement("button");b.textContent=m;b.setAttribute("aria-pressed",S.spec[bandIdx]===m);
+    b.addEventListener("click",()=>{S.spec[bandIdx]=m;[...host.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===m));labelEl.textContent="m = "+m;rebuild();if(S.sound)ring();});host.appendChild(b);} }
+  mkRow($("mCore"),0,$("vCore"),VERBS); mkRow($("mMant"),1,$("vMant"),SUBJ); mkRow($("mRim"),2,$("vRim"),MODR);
+
+  function setRowPressed(){[["mCore",0],["mMant",1],["mRim",2]].forEach(([id,bi])=>{[...$(id).children].forEach((c,j)=>c.setAttribute("aria-pressed",j===S.spec[bi]));});
+    $("vCore").textContent="m = "+S.spec[0];$("vMant").textContent="m = "+S.spec[1];$("vRim").textContent="m = "+S.spec[2];}
+
+  function updateReading(){
+    const [a,b,c]=S.spec; const hand=S.dir>0?"⟳":"⟲"; const intent=S.dir>0?"":"  ¿?";
+    const phrase=`${S.dir>0?"":"do not "}${VERBS[a]} the ${SUBJ[b]}, ${MODR[c]}`;
+    const lexHit=LEX.find(L=>L.spec[0]===a&&L.spec[1]===b&&L.spec[2]===c&&L.spec[3]===S.dir);
+    $("reading").innerHTML = lexHit ? `“${lexHit.word}” — <span style="color:var(--mut)">${lexHit.gloss}</span>`
+      : `<span class="uncoined">${hand} ${phrase}</span>`;
+    $("cap").textContent=`core m${a} · mantle m${b} · rim m${c} · ${hand} · partials ${[a,b,c].map(m=>(160*zero(m,1)/2.405).toFixed(0)).join("·")} Hz`;
+  }
+
+  // ---- audio: strike a bell from the three modes ----
+  let actx=null;
+  function ring(){
+    try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){return;}
+    const t0=actx.currentTime; const master=actx.createGain(); master.gain.value=0.0001; master.connect(actx.destination);
+    master.gain.setValueAtTime(0.0001,t0); master.gain.exponentialRampToValueAtTime(0.5,t0+0.01); master.gain.exponentialRampToValueAtTime(0.0001,t0+1.8);
+    S.spec.forEach((m,k)=>{const f=160*zero(m,1)/2.405*(1+k*0.0); const o=actx.createOscillator();o.type="sine";o.frequency.value=f+ (S.dir>0?0:1.5);
+      const g=actx.createGain();g.gain.value=1/(k+1.4); o.connect(g);g.connect(master);o.start(t0);o.stop(t0+1.9);});
+  }
+
+  // ---- controls ----
+  $("chir").addEventListener("click",()=>{S.dir*=-1;const on=S.dir>0;$("chir").dataset.on=on;$("chir").setAttribute("aria-pressed",on);$("chirGl").textContent=on?"⟳ right-handed":"⟲ left-handed";updateReading();if(S.sound)ring();});
+  $("anim").addEventListener("click",()=>{S.anim=!S.anim;$("anim").dataset.on=S.anim;$("anim").setAttribute("aria-pressed",S.anim);$("anim").lastChild.textContent=S.anim?" on":" off";});
+  $("snd").addEventListener("click",()=>{S.sound=!S.sound;$("snd").dataset.on=S.sound;$("snd").setAttribute("aria-pressed",S.sound);$("snd").lastChild.textContent=S.sound?" on":" off";if(S.sound)ring();});
+  $("strike").addEventListener("click",ring);
+
+  // ---- phrase ----
+  const phr=[];
+  function drawPhrase(){const host=$("phrase");host.innerHTML="";if(!phr.length){const e=document.createElement("span");e.className="empty";e.textContent="your inscribed phrase appears here — a line of resonant glyphs";host.appendChild(e);return;}
+    phr.forEach(sp=>{const cv=document.createElement("canvas");cv.width=54;cv.height=54;host.appendChild(cv);renderStatic(cv,[sp[0],sp[1],sp[2],sp[3]]);});}
+  $("add").addEventListener("click",()=>{phr.push([S.spec[0],S.spec[1],S.spec[2],S.dir]);drawPhrase();});
+  $("clr").addEventListener("click",()=>{phr.length=0;drawPhrase();});
+
+  // ---- lexicon ----
+  const LEX=[
+    {word:"Annu",   gloss:"send the memory, deep",   spec:[1,2,3,1]},
+    {word:"Keth",   gloss:"bind the vessel, near",   spec:[3,1,1,1]},
+    {word:"Soral",  gloss:"query the field, wide",   spec:[2,3,4,-1]},
+    {word:"Vael",   gloss:"hold the channel, now",   spec:[0,5,0,1]},
+    {word:"Mirra",  gloss:"split the swarm, far",    spec:[4,4,5,1]},
+  ];
+  function buildLex(){const host=$("lex");LEX.forEach(L=>{const card=document.createElement("div");card.className="lexcard";card.tabIndex=0;
+    const cv=document.createElement("canvas");cv.width=88;cv.height=88;card.appendChild(cv);
+    const w=document.createElement("div");w.className="word";w.textContent=L.word;card.appendChild(w);
+    const g=document.createElement("div");g.className="gloss";g.textContent=L.gloss;card.appendChild(g);
+    const cd=document.createElement("div");cd.className="code";cd.textContent=`m${L.spec[0]}·${L.spec[1]}·${L.spec[2]} ${L.spec[3]>0?"⟳":"⟲"}`;card.appendChild(cd);
+    const load=()=>{S.spec=[L.spec[0],L.spec[1],L.spec[2]];S.dir=L.spec[3];setRowPressed();const on=S.dir>0;$("chir").dataset.on=on;$("chirGl").textContent=on?"⟳ right-handed":"⟲ left-handed";rebuild();if(S.sound)ring();};
+    card.addEventListener("click",load);card.addEventListener("keydown",e=>{if(e.key==="Enter")load();});
+    host.appendChild(card);renderStatic(cv,L.spec);});}
+  buildLex();
+
+  // ---- animation ----
+  setRowPressed();updateReading();
+  let raf;function frame(){if(S.anim)phase+=0.035; paint(gctx,px,S.dir,phase); raf=requestAnimationFrame(frame);}
+  frame();
+})();
+</script>
+<div id="bear-contact" style="text-align:center;font:12px/1.5 system-ui,sans-serif;color:#8a8a8a;padding:10px 0 12px;clear:both;">Matthew &ldquo;Bear&rdquo; Schulz &middot; mattschulz97@protonmail.com &middot; https://matthewschulz.net &middot; CC BY 4.0</div>
+</body>
+</html>
