@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latches and Switches</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 5, in the family look of rooms 1 to 4: one working column, a style bar on top, the knob and its chart shared by every style, each style's panel below. A data room: every picture is drawn from the runs' own data, carried in the page. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --c-slow: #33486e; --c-pass: #e0782e; --c-open: #a9c7a0; --c-hatch: #d9d7cf; --c-clock: #e0782e; --c-wheel: #0b0b0b; --s1: #2a78d6; --s2: #e0782e; --s3: #1baf7a; --s4: #8a5cc2;
+  --pass: #1baf7a; --fail: #d0453a;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --c-slow: #7d9bd1; --c-pass: #f0975a; --c-open: #5f7d58; --c-hatch: #2f2f2c; --c-clock: #f0975a; --c-wheel: #f4f4f1; --s1: #6da7ec; --s2: #f0975a; --s3: #3fcf98; --s4: #b393e6;
+    --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --c-slow: #7d9bd1; --c-pass: #f0975a; --c-open: #5f7d58; --c-hatch: #2f2f2c; --c-clock: #f0975a; --c-wheel: #f4f4f1; --s1: #6da7ec; --s2: #f0975a; --s3: #3fcf98; --s4: #b393e6;
+  --pass: #3fcf98; --fail: #f07a6e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+input[type="range"] { accent-color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.kv { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; }
+.kv b { color: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+.wrap { grid-template-columns: minmax(0, 1fr); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.quote { font-size: 13px; color: var(--ink-2); max-width: 90ch; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 5 · latches and switches · told in chapters 11 and 15</div>
+    <h1>Latches and switches</h1>
+    <p>A bead rides in a soup of waves and pushes whenever its ear says forward. When should the ear switch, and when should it hold? This room shows what six runs measured about that one decision: where a pause belongs, how wide a dead zone should be, why a latch that holds until the push turns beats an ear that only fires above an edge, why a spring needs a store, and why the store must never go fully dark.</p>
+    <div class="toy"><b>TOY MODEL</b><span>Every number is from a run of record of the Loop Atlas's toy soup, in its own units: pushes as a share of the soup's strength, time in soup cycles. Nothing here is flown live; the page draws the runs' own data.</span></div>
+  </header>
+
+  <section class="card" aria-label="The knob and what it buys">
+    <div class="head"><h2 id="viewTitle"></h2><span class="readout" id="viewRead"></span></div>
+    <div class="bar" style="margin-bottom:8px"><div class="group"><span class="label">Study</span><div class="seg" id="viewSeg"></div></div></div>
+    <canvas id="race" aria-label="A race along the soup: each bead moves at the push or drift its run measured at the setting chosen below"></canvas>
+    <div class="bar" id="raceBar" style="margin:6px 0 12px"><div class="group"><button type="button" class="btn primary" id="raceBtn" aria-pressed="false">Race</button><span class="label">Guess who leads first</span><div class="seg" id="raceGuess"></div><span class="readout" id="raceRead" aria-live="polite"></span></div></div>
+    <canvas id="chart" aria-label="Chart of the chosen study, drawn from its run of record"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="bar" style="margin-top:10px">
+      <div class="group"><button type="button" class="btn primary" id="playBtn" aria-pressed="false">Play the knob</button><label class="label" for="knob" id="knobLabel">knob</label><input type="range" id="knob" min="0" max="1" value="0" style="width:220px;max-width:50vw"><span class="readout" id="knobRead"></span></div>
+      <div class="group" id="extraGroup"></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <p class="note" id="viewNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the runs this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: try it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step takes you to a study and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The knobs, in the order a builder meets them</h2><span class="readout">the book's knob register</span></div>
+      <div class="tablewrap"><table><thead><tr><th>machine</th><th>knob</th><th>set it</th><th>what it trades</th><th>checked against the data</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note">Each row's numbers were read again from the six runs' data before this page was built, at the rounding the row prints (EXPLORER_LATCH_CHECK, its (W9)); the Check style lists every one.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2 id="tableTitle"></h2><span class="readout" id="tableRun"></span></div>
+      <div class="tablewrap"><table><thead id="tHead"></thead><tbody id="tBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every picture here is drawn from the six runs' data, carried in this page. Before you trust it, the page prints every line of the runs' result tables again from that data, with Python's widths and signs and its rounding (an exact tie to the even digit), and sets each beside the line of record.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>run</th><th>lines printed again</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The knob register's rows against the data</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>row</th><th>the row says</th><th>read from</th><th></th></tr></thead><tbody id="mapBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"flip":{"DWELL|0.1":{"d":0.09588542018200814,"flips":3.91111328125,"mist":0.5003336509664579,"wrong":0.249073828125,"back":0.12303203124999999},"DWELL|0.3":{"d":0.08225454358805646,"flips":1.89078125,"mist":0.5155638568939291,"wrong":0.313126171875,"back":0.1540328125},"DWELL|1.0":{"d":0.07012383726588278,"flips":0.73380859375,"mist":0.6299234580714843,"wrong":0.34838671875,"back":0.172588671875},"SAMPLED|0.1":{"d":0.11366978602158619,"flips":2.0599609375,"mist":0.48696997133256714,"wrong":0.146851171875,"back":0.072086328125},"SAMPLED|0.3":{"d":0.11077043319970142,"flips":0.77498046875,"mist":0.4143549327617043,"wrong":0.15896523437500001,"back":0.078799609375},"SAMPLED|1.0":{"d":0.08729893523727368,"flips":0.41080078124999997,"mist":0.18849962101016143,"wrong":0.250790625,"back":0.12409296875},"RELAY|0.0":{"d":0.11377602811184596,"flips":10.1907421875,"mist":0.4995214932657896,"wrong":0.14618046875000001,"back":0.072006640625}},"pauseBest":{"250|every step|0.25":{"d":0.20668423002269679,"ev":5.96806640625,"bill":6.020800781249999,"price":0.5751772295134115},"250|every step|0.5":{"d":0.2030611665127694,"ev":4.33330078125,"bill":4.33330078125,"price":0.7851572445112616},"250|every step|0.75":{"d":0.19280198542932409,"ev":3.6436523437500004,"bill":3.6436523437500004,"price":0.886590697287593},"250|every step|1.0":{"d":0.17926051343268912,"ev":3.1208984375,"bill":3.1208984375,"price":0.9623955380916843},"250|every step|1.25":{"d":0.16070045281945516,"ev":2.64873046875,"bill":2.64873046875,"price":1.016548101993243},"250|every step|1.5":{"d":0.1349521854531585,"ev":2.1037109375,"bill":2.1037109375,"price":1.0748366279113988},"250|every 1/16 cycle|0.25":{"d":0.20043540159773074,"ev":3.0183593749999997,"bill":6.262402343749999,"price":0.5362682247606914},"250|every 1/16 cycle|0.5":{"d":0.1923502400611962,"ev":3.1226562500000004,"bill":4.529492187500001,"price":0.7115277104839023},"250|every 1/16 cycle|0.75":{"d":0.17775058296782012,"ev":3.00390625,"bill":3.52861328125,"price":0.8440255040551428},"250|every 1/16 cycle|1.0":{"d":0.1599531236111878,"ev":2.6875,"bill":2.8779296875,"price":0.9312389810184065},"250|every 1/16 cycle|1.25":{"d":0.13589445941776843,"ev":2.21064453125,"bill":2.26396484375,"price":1.005728303715211},"250|every 1/16 cycle|1.5":{"d":0.1118616918890167,"ev":1.7580078125,"bill":1.7726562499999998,"price":1.0573175916662838},"500|every step|0.25":{"d":0.2067547225700463,"ev":6.39814453125,"bill":6.39873046875,"price":0.5413899903578355},"500|every step|0.5":{"d":0.20296066701072935,"ev":4.4134765625000005,"bill":4.4134765625000005,"price":0.7705124446836397},"500|every step|0.75":{"d":0.1936822907435472,"ev":3.6802734375,"bill":3.6802734375,"price":0.8817763093801755},"500|every step|1.0":{"d":0.17859135613177823,"ev":3.15703125,"bill":3.15703125,"price":0.9478293548400074},"500|every step|1.25":{"d":0.16061268275447346,"ev":2.66044921875,"bill":2.66044921875,"price":1.0115176452832304},"500|every step|1.5":{"d":0.13814086386228686,"ev":2.1600585937499996,"bill":2.1600585937499996,"price":1.0715322243597405},"500|every 1/16 cycle|0.25":{"d":0.20136775394893766,"ev":3.05244140625,"bill":6.28916015625,"price":0.5364705330093469},"500|every 1/16 cycle|0.5":{"d":0.19124120839838368,"ev":3.1699218749999996,"bill":4.52431640625,"price":0.7082345517515495},"500|every 1/16 cycle|0.75":{"d":0.17809773082708794,"ev":3.0212890625,"bill":3.52666015625,"price":0.8461422392073609},"500|every 1/16 cycle|1.0":{"d":0.16009136550160094,"ev":2.6966796874999996,"bill":2.8701171875,"price":0.9345808548926839},"500|every 1/16 cycle|1.25":{"d":0.13834778502172754,"ev":2.2339843750000004,"bill":2.276171875,"price":1.0183938271408535},"500|every 1/16 cycle|1.5":{"d":0.11056726305555208,"ev":1.7365234375,"bill":1.74736328125,"price":1.060210142737625}},"pauseWide":{"1.5":{"d":0.1349521854531585,"ev":2.1037109375,"bill":2.1037109375,"price":1.0748366279113988},"1.75":{"d":0.10938465752050346,"ev":1.6267578125000002,"bill":1.6267578125000002,"price":1.126632073822111},"2.0":{"d":0.08214041198517424,"ev":1.17578125,"bill":1.17578125,"price":1.1705202924119316},"2.25":{"d":0.059828510201121864,"ev":0.8013671875,"bill":0.8013671875,"price":1.2509076059339996},"2.5":{"d":0.04277623096360124,"ev":0.541015625,"bill":0.541015625,"price":1.3247725128679098},"3.0":{"d":0.017217114035280007,"ev":0.18925781249999998,"bill":0.18925781249999998,"price":1.5242462685797173}},"latch":{"ears":{"crest|0.0":{"net":0.3979980699099937,"se":0.0036864883785960073,"events":1.0538996155242557,"impulse":0.3776432442401187},"crest|0.5":{"net":0.3514944247868532,"se":0.004373830644870584,"events":0.9405230273147042,"impulse":0.3737222955512404},"crest|1.0":{"net":0.2364840359819084,"se":0.005397014493073859,"events":0.6350205950456168,"impulse":0.3724037264727147},"crest|1.5":{"net":0.12590433916131563,"se":0.004398960082716185,"events":0.34236378607120765,"impulse":0.3677501660036234},"crest|2.0":{"net":0.04956773433134578,"se":0.00332445532900899,"events":0.13627530799571722,"impulse":0.3637323229011052},"crest|2.5":{"net":0.015569929304063914,"se":0.0009998305479023356,"events":0.04468042885105483,"impulse":0.34847313923434586},"crest|3.0":{"net":0.003858126723666968,"se":0.0008637765574296553,"events":0.010053096491487338,"impulse":0.38377496196658556},"latch|0.0":{"net":0.39799806990999226,"se":0.0036864883785953815,"events":1.0538996155242557,"impulse":0.37764324424011736},"noisy latch|0.0":{"net":0.3551448642129416,"se":0.004230323701863805,"events":5.150536435805346,"impulse":0.06895298550730679},"latch|0.5":{"net":0.37243174275401053,"se":0.004095994080686362,"events":0.8941670823817348,"impulse":0.4165124729955259},"noisy latch|0.5":{"net":0.3450942050848442,"se":0.0043579756064082665,"events":1.1639251715699785,"impulse":0.29649174492837754},"latch|1.0":{"net":0.2824695365948578,"se":0.006157481918774298,"events":0.6238504878328531,"impulse":0.4527840277501542},"noisy latch|1.0":{"net":0.2997957797017545,"se":0.004093132095133167,"events":0.8422260838423835,"impulse":0.3559564177044166},"latch|1.5":{"net":0.17184802937117102,"se":0.0050446923661892,"events":0.34236378607120765,"impulse":0.5019456974208968},"noisy latch|1.5":{"net":0.22105221431772473,"se":0.005017128243492023,"events":0.5730265000147782,"impulse":0.3857626380490673},"latch|2.0":{"net":0.07506433803455577,"se":0.005150114870757883,"events":0.13627530799571722,"impulse":0.5508286067268683},"noisy latch|2.0":{"net":0.13169036610329807,"se":0.004194961092891965,"events":0.313321507318022,"impulse":0.42030426583398267},"latch|2.5":{"net":0.027194986386487267,"se":0.001366465694546721,"events":0.04468042885105483,"impulse":0.6086554468208789},"noisy latch|2.5":{"net":0.063745474488608,"se":0.0035472134472118114,"events":0.14353587768401366,"impulse":0.44410829903405863},"latch|3.0":{"net":0.00700291376419349,"se":0.001367731283306263,"events":0.010053096491487338,"impulse":0.6965927135110409},"noisy latch|3.0":{"net":0.023570631075936894,"se":0.001423681595479133,"events":0.045797439572331206,"impulse":0.5146713723746519}},"ears_half_step":{"crest|0.0":{"net":0.3979971949382386,"se":0.003686718577177884,"events":1.0538996155242557,"impulse":0.3776424140170669},"crest|0.5":{"net":0.3514903047426709,"se":0.004378894513922124,"events":0.9405230273147042,"impulse":0.3737179149629266},"crest|1.0":{"net":0.23647437957374348,"se":0.005397677639871698,"events":0.6350205950456168,"impulse":0.3723885200239156},"crest|1.5":{"net":0.12589594949517233,"se":0.004402715852052454,"events":0.34236378607120765,"impulse":0.36772566088221564},"crest|2.0":{"net":0.04956104352786763,"se":0.0033364662842900977,"events":0.13627530799571722,"impulse":0.3636832252063243},"crest|2.5":{"net":0.015572719308297135,"se":0.0010013037773726878,"events":0.04468042885105483,"impulse":0.348535582776294},"crest|3.0":{"net":0.003854794334178711,"se":0.0008596887245922664,"events":0.010053096491487338,"impulse":0.38344348305448334},"latch|0.0":{"net":0.3979971949382386,"se":0.0036867185771783627,"events":1.0538996155242557,"impulse":0.3776424140170669},"noisy latch|0.0":{"net":0.3560847440919042,"se":0.0041304433442713095,"events":7.188522496774084,"impulse":0.04953517836964418},"latch|0.5":{"net":0.37243149855223995,"se":0.004095565398190697,"events":0.8941670823817348,"impulse":0.4165121998902245},"noisy latch|0.5":{"net":0.3461270421970417,"se":0.0037311564718118355,"events":1.1778878055859332,"impulse":0.29385399912928284},"latch|1.0":{"net":0.28244814716996786,"se":0.006157114767371678,"events":0.6238504878328531,"impulse":0.45274974161059495},"noisy latch|1.0":{"net":0.3005873808982847,"se":0.004251909488965897,"events":0.8556302124977,"impulse":0.35130524437750926},"latch|1.5":{"net":0.17184625496824524,"se":0.005047571614110999,"events":0.34236378607120765,"impulse":0.5019405146212025},"noisy latch|1.5":{"net":0.22495152598034637,"se":0.0037834205882419595,"events":0.5925741876371148,"impulse":0.37961749038941256},"latch|2.0":{"net":0.0750587252119656,"se":0.0051556866558118255,"events":0.13627530799571722,"impulse":0.5507874193491055},"noisy latch|2.0":{"net":0.13308719146831616,"se":0.003495794516534644,"events":0.3105289805148311,"impulse":0.42858219302967704},"latch|2.5":{"net":0.027193604988179517,"se":0.0013679261330945514,"events":0.04468042885105483,"impulse":0.6086245295189803},"noisy latch|2.5":{"net":0.06549832053564349,"se":0.0034442869224614596,"events":0.1390678347989082,"impulse":0.47098109084932493},"latch|3.0":{"net":0.00700124802488102,"se":0.0013651999192418102,"events":0.010053096491487338,"impulse":0.6964270193576146},"noisy latch|3.0":{"net":0.02462233006262274,"se":0.0010893586322106607,"events":0.04691445029360758,"impulse":0.5248346705232035}},"knee":{"1.0|0.05":{"net":0.051397439684013786,"se":0.011812536038320012,"events":0.8232369015806853,"impulse":0.06243335252018745},"1.5|0.2":{"net":0.15370337721704222,"se":0.012214688464475576,"events":1.3420883816135596,"impulse":0.11452552553375692}},"fixed_speed":{"1.0|0.05":0.7345674484232365,"1.5|0.2":0.3413544413154395},"spring_latch":{"1.0|0.05|0.25":{"net":0,"se":0,"events":0,"impulse":null,"rms":3.956754106308566e-15},"1.0|0.05|0.5":{"net":0,"se":0,"events":0,"impulse":null,"rms":7.934059214613258e-17},"1.0|0.05|1.0":{"net":0,"se":0,"events":0,"impulse":null,"rms":5.746335256795425e-17},"1.0|0.05|1.5":{"net":0,"se":0,"events":0,"impulse":null,"rms":7.331435289280028e-18},"1.5|0.2|0.25":{"net":0,"se":0,"events":0,"impulse":null,"rms":1.589389233918366e-48},"1.5|0.2|0.5":{"net":0,"se":0,"events":0,"impulse":null,"rms":3.9569418144904593e-53},"1.5|0.2|1.0":{"net":0,"se":0,"events":0,"impulse":null,"rms":7.052080773812662e-55},"1.5|0.2|1.5":{"net":0,"se":0,"events":0,"impulse":null,"rms":1.3055481147213092e-61}}},"jump":{"beads":{"plain|0.5|0.05|0.0|0.0":{"net":0.04173105594200128,"se":0.012640386247372534,"events":3.383425474746127,"impulse":0.012333966346674899},"plain|0.5|0.2|0.0|0.0":{"net":0.10848178186906114,"se":0.010912269647692117,"events":7.380089835472982,"impulse":0.014699249506101528},"plain|0.5|0.4|0.0|0.0":{"net":0.13922436222982248,"se":0.00943416330824717,"events":6.687543188281633,"impulse":0.020818461774389865},"plain|0.5|1.0|0.0|0.0":{"net":0,"se":0,"events":0,"impulse":null},"plain|1.0|0.05|0.0|0.0":{"net":0.052746801489333,"se":0.010427066657698287,"events":1.9715239230527946,"impulse":0.026754329923452072},"plain|1.0|0.2|0.0|0.0":{"net":0.12336979474362969,"se":0.01673395007689388,"events":5.907869704830726,"impulse":0.020882280907913917},"plain|1.0|0.4|0.0|0.0":{"net":0.16520825530357872,"se":0.014956882659204664,"events":11.764356916482738,"impulse":0.014043118249167506},"plain|1.0|1.0|0.0|0.0":{"net":0.22565093958683727,"se":0.009631071058379988,"events":12.398819006167715,"impulse":0.018199389754345846},"plain|1.5|0.05|0.0|0.0":{"net":0.08970523819576183,"se":0.01329413656674959,"events":1.936338085332589,"impulse":0.046327260138744775},"plain|1.5|0.2|0.0|0.0":{"net":0.151548644008814,"se":0.011925225116792677,"events":4.086025218428964,"impulse":0.037089502856050144},"plain|1.5|0.4|0.0|0.0":{"net":0.1967502003495365,"se":0.008194583867471399,"events":7.015385834976247,"impulse":0.02804552806897793},"plain|1.5|1.0|0.0|0.0":{"net":0.26574092917804476,"se":0.0038952588729385547,"events":14.719408779619378,"impulse":0.018053777373585274},"knee|0.5|0.05|0.1|0.0":{"net":0.03812436468781125,"se":0.012843600536335879,"events":0.5668829410477582,"impulse":0.06725262294424801},"knee|0.5|0.2|0.1|0.0":{"net":0.10110594609439326,"se":0.012222346693939162,"events":0.9343794683476842,"impulse":0.10820651514655454},"knee|0.5|1.0|0.1|0.0":{"net":0,"se":0,"events":0,"impulse":null},"knee|1.0|0.05|0.1|0.0":{"net":0.051397439684013786,"se":0.011812536038320012,"events":0.8232369015806853,"impulse":0.06243335252018745},"knee|1.0|0.2|0.1|0.0":{"net":0.12153067176953801,"se":0.01672053612531414,"events":1.1270638177678582,"impulse":0.10782945016390343},"knee|1.0|1.0|0.1|0.0":{"net":0.22432343860530554,"se":0.00937842320637427,"events":2.560188573165442,"impulse":0.08761988900214092},"knee|1.5|0.05|0.1|0.0":{"net":0.09377615646823767,"se":0.013666316116510565,"events":1.217541686191244,"impulse":0.07702090000843542},"knee|1.5|0.2|0.1|0.0":{"net":0.15370337721704222,"se":0.012214688464475576,"events":1.3420883816135596,"impulse":0.11452552553375692},"knee|1.5|1.0|0.1|0.0":{"net":0.26467363071449235,"se":0.0038186253421286457,"events":2.979626099004719,"impulse":0.08882779983800684},"knee|1.0|0.05|0.1|0.5":{"net":0,"se":0,"events":0,"impulse":null},"knee|1.0|0.05|0.1|1.0":{"net":0,"se":0,"events":0,"impulse":null},"knee|1.0|0.05|0.1|1.5":{"net":0,"se":0,"events":0,"impulse":null},"knee|1.0|1.0|0.05|0.0":{"net":0.22424042129632285,"se":0.009968234982185622,"events":3.747012464521586,"impulse":0.05984512285975371},"knee|1.0|1.0|0.2|0.0":{"net":0.22174962501821815,"se":0.0099750194543891,"events":1.8179349488772936,"impulse":0.12197885581943656}},"listeners":{"clean h 0.0":{"net":0.3979980699099937,"se":0.0036864883785960073,"events":1.0538996155242557,"impulse":0.3776432442401187},"clean h 0.5":{"net":0.3514944247868532,"se":0.004373830644870584,"events":0.9405230273147042,"impulse":0.3737222955512404},"clean h 1.0":{"net":0.2364840359819084,"se":0.005397014493073859,"events":0.6350205950456168,"impulse":0.3724037264727147},"clean h 1.5":{"net":0.12590433916131563,"se":0.004398960082716185,"events":0.34236378607120765,"impulse":0.3677501660036234},"noisy plain":{"net":0.3551448642129416,"se":0.004230323701863805,"events":5.150536435805346,"impulse":0.06895298550730679},"noisy knee 0.5":{"net":0.34114177576760585,"se":0.0039208825798724735,"events":0.9628632417402317,"impulse":0.3542993033476311}},"step_halved":{"knee ear, tune 1, loss 1":[2.560188573165442,2.6461983987037225],"knee ear, tune 1, loss 0.05":[0.8232369015806853,0.8243539123019615],"triggered jump h 1.5":[0,0],"plain blade, tune 1, loss 1":[12.398819006167715,23.72474921454948],"noisy listener, plain":[5.150536435805346,7.188522496774084],"noisy listener, knee 0.5":[0.9628632417402317,0.9662142739040608]}},"spring":{"floor":0.2,"ref":0.37764324424011736,"floored":{"1.0|0.05|0.25":{"net":0.04424533245771133,"events":0.70483376512539,"impulse":0.06277413859399895,"above":0.0627264463018311,"rms":0.6737992188594979,"late_min":39,"onoff":1},"1.0|0.05|0.5":{"net":0.024908149373095562,"events":0.3669380219392879,"impulse":0.06788108041094953,"above":0.06778947055902285,"rms":0.47437726553692733,"late_min":0,"onoff":1},"1.0|0.05|1.0":{"net":0.004135753794833756,"events":0.035744343080843864,"impulse":0.11570372927206465,"above":0.1147632968858799,"rms":0.25978937581832645,"late_min":0,"onoff":0},"1.0|0.05|1.5":{"net":3.361513785612507e-05,"events":0,"impulse":null,"above":null,"rms":0.2214938459788948,"late_min":0,"onoff":0},"1.5|0.2|0.25":{"net":0.11790674460909865,"events":1.1198032480795619,"impulse":0.10529237596989127,"above":0.10526235718050683,"rms":0.36536734917295566,"late_min":65,"onoff":1},"1.5|0.2|0.5":{"net":0.08393891396857045,"events":0.7813489995328214,"impulse":0.10742819664293242,"above":0.10738517471818916,"rms":0.308729563460832,"late_min":26,"onoff":1},"1.5|0.2|1.0":{"net":0.008245464168549274,"events":0.06981317007977318,"impulse":0.11810757424605497,"above":0.1176260728643284,"rms":0.14830663418708354,"late_min":0,"onoff":0},"1.5|0.2|1.5":{"net":3.361513785612507e-05,"events":0,"impulse":null,"above":null,"rms":0.12476671873015588,"late_min":0,"onoff":0}},"floor0":{"1.0|0.05|0.25":{"net":0,"events":0,"impulse":null,"above":null,"rms":3.956754106308566e-15,"late_min":0,"onoff":0},"1.0|0.05|0.5":{"net":0,"events":0,"impulse":null,"above":null,"rms":7.934059214613258e-17,"late_min":0,"onoff":0},"1.0|0.05|1.0":{"net":0,"events":0,"impulse":null,"above":null,"rms":5.746335256795425e-17,"late_min":0,"onoff":0},"1.0|0.05|1.5":{"net":0,"events":0,"impulse":null,"above":null,"rms":7.331435289280028e-18,"late_min":0,"onoff":0},"1.5|0.2|0.25":{"net":0,"events":0,"impulse":null,"above":null,"rms":1.589389233918366e-48,"late_min":0,"onoff":0},"1.5|0.2|0.5":{"net":0,"events":0,"impulse":null,"above":null,"rms":3.9569418144904593e-53,"late_min":0,"onoff":0},"1.5|0.2|1.0":{"net":0,"events":0,"impulse":null,"above":null,"rms":7.052080773812662e-55,"late_min":0,"onoff":0},"1.5|0.2|1.5":{"net":0,"events":0,"impulse":null,"above":null,"rms":1.3055481147213092e-61,"late_min":0,"onoff":0}},"knee":{"1.0|0.05":0.051397439684013786,"1.5|0.2":0.15370337721704222},"step_test":{"dt01":{"net":0.015464163363466532,"events":0.15135495273294827,"impulse":0.10217150535372047,"above":0.10194941062045178,"rms":0.3668918040243321,"late_min":0,"onoff":0},"dt005":{"net":0.014666334273844131,"events":0.14800392056911915,"impulse":0.0990942281626575,"above":0.0988698135751162,"rms":0.36197148647984007,"late_min":0,"onoff":0}},"floor_knob":{"0.1":{"net":0.0037495869790655496,"events":0.04914847173616032,"impulse":0.07629101875627278,"above":0.07594904334311468,"rms":0.1696355348454115,"late_min":0,"onoff":0},"0.4":{"net":0.03182748075285429,"events":0.6467492076190187,"impulse":0.049211472357308154,"above":0.04910752128180587,"rms":0.7262099436873622,"late_min":24,"onoff":1}}}}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_LATCH_CHECK 20261101_042950", "json_md5": "0458c2e133131df8ddea7ff3896a7a5d", "nan": 33}, "records": [{"what": "FLIP_MISTAKES RELAY 0.0", "line": "   RELAY     0.0: +0.11378   10.1907    0.500    0.146    0.072"}, {"what": "FLIP_MISTAKES DWELL 0.1", "line": "   DWELL     0.1: +0.09589    3.9111    0.500    0.249    0.123"}, {"what": "FLIP_MISTAKES DWELL 0.3", "line": "   DWELL     0.3: +0.08225    1.8908    0.516    0.313    0.154"}, {"what": "FLIP_MISTAKES DWELL 1.0", "line": "   DWELL     1.0: +0.07012    0.7338    0.630    0.348    0.173"}, {"what": "FLIP_MISTAKES SAMPLED 0.1", "line": "   SAMPLED   0.1: +0.11367    2.0600    0.487    0.147    0.072"}, {"what": "FLIP_MISTAKES SAMPLED 0.3", "line": "   SAMPLED   0.3: +0.11077    0.7750    0.414    0.159    0.079"}, {"what": "FLIP_MISTAKES SAMPLED 1.0", "line": "   SAMPLED   1.0: +0.08730    0.4108    0.188    0.251    0.124"}, {"what": "PAUSE_BEST 250 every step 0.25", "line": "   0.25   +0.20668     5.968     6.021    0.575"}, {"what": "PAUSE_BEST 250 every step 0.5", "line": "   0.50   +0.20306     4.333     4.333    0.785"}, {"what": "PAUSE_BEST 250 every step 0.75", "line": "   0.75   +0.19280     3.644     3.644    0.887"}, {"what": "PAUSE_BEST 250 every step 1.0", "line": "   1.00   +0.17926     3.121     3.121    0.962"}, {"what": "PAUSE_BEST 250 every step 1.25", "line": "   1.25   +0.16070     2.649     2.649    1.017"}, {"what": "PAUSE_BEST 250 every step 1.5", "line": "   1.50   +0.13495     2.104     2.104    1.075"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 0.25", "line": "   0.25   +0.20044     3.018     6.262    0.536"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 0.5", "line": "   0.50   +0.19235     3.123     4.529    0.712"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 0.75", "line": "   0.75   +0.17775     3.004     3.529    0.844"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 1.0", "line": "   1.00   +0.15995     2.688     2.878    0.931"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 1.25", "line": "   1.25   +0.13589     2.211     2.264    1.006"}, {"what": "PAUSE_BEST 250 every 1/16 cycle 1.5", "line": "   1.50   +0.11186     1.758     1.773    1.057"}, {"what": "PAUSE_BEST 500 every step 0.25", "line": "   0.25   +0.20675     6.398     6.399    0.541"}, {"what": "PAUSE_BEST 500 every step 0.5", "line": "   0.50   +0.20296     4.413     4.413    0.771"}, {"what": "PAUSE_BEST 500 every step 0.75", "line": "   0.75   +0.19368     3.680     3.680    0.882"}, {"what": "PAUSE_BEST 500 every step 1.0", "line": "   1.00   +0.17859     3.157     3.157    0.948"}, {"what": "PAUSE_BEST 500 every step 1.25", "line": "   1.25   +0.16061     2.660     2.660    1.012"}, {"what": "PAUSE_BEST 500 every step 1.5", "line": "   1.50   +0.13814     2.160     2.160    1.072"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 0.25", "line": "   0.25   +0.20137     3.052     6.289    0.536"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 0.5", "line": "   0.50   +0.19124     3.170     4.524    0.708"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 0.75", "line": "   0.75   +0.17810     3.021     3.527    0.846"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 1.0", "line": "   1.00   +0.16009     2.697     2.870    0.935"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 1.25", "line": "   1.25   +0.13835     2.234     2.276    1.018"}, {"what": "PAUSE_BEST 500 every 1/16 cycle 1.5", "line": "   1.50   +0.11057     1.737     1.747    1.060"}, {"what": "PAUSE_BEST ratio every step", "line": "the bill at 500 steps over the bill at 250, looking every step, by h: 0.25: 1.063, 0.5: 1.019, 0.75: 1.010, 1.0: 1.012, 1.25: 1.004, 1.5: 1.027"}, {"what": "PAUSE_BEST ratio 1/16", "line": "the same looking every 1/16 cycle: 0.25: 1.004, 0.5: 0.999, 0.75: 0.999, 1.0: 0.997, 1.25: 1.005, 1.5: 0.986"}, {"what": "PAUSE_WIDE 1.5", "line": "   1.50   +0.13495     2.104     2.104    1.075"}, {"what": "PAUSE_WIDE 1.75", "line": "   1.75   +0.10938     1.627     1.627    1.127"}, {"what": "PAUSE_WIDE 2.0", "line": "   2.00   +0.08214     1.176     1.176    1.171"}, {"what": "PAUSE_WIDE 2.25", "line": "   2.25   +0.05983     0.801     0.801    1.251"}, {"what": "PAUSE_WIDE 2.5", "line": "   2.50   +0.04278     0.541     0.541    1.325"}, {"what": "PAUSE_WIDE 3.0", "line": "   3.00   +0.01722     0.189     0.189    1.524"}, {"what": "PAUSE_WIDE best", "line": "best price at h 3.0: 1.524, drift there +0.01722"}, {"what": "LATCH_EVENT ears 0.0", "line": "   0.0   +0.3980  1.0539 0.3776    +0.3980  1.0539 0.3776    +0.3551  5.1505 0.0690"}, {"what": "LATCH_EVENT ears 0.5", "line": "   0.5   +0.3724  0.8942 0.4165    +0.3515  0.9405 0.3737    +0.3451  1.1639 0.2965"}, {"what": "LATCH_EVENT ears 1.0", "line": "   1.0   +0.2825  0.6239 0.4528    +0.2365  0.6350 0.3724    +0.2998  0.8422 0.3560"}, {"what": "LATCH_EVENT ears 1.5", "line": "   1.5   +0.1718  0.3424 0.5019    +0.1259  0.3424 0.3678    +0.2211  0.5730 0.3858"}, {"what": "LATCH_EVENT ears 2.0", "line": "   2.0   +0.0751  0.1363 0.5508    +0.0496  0.1363 0.3637    +0.1317  0.3133 0.4203"}, {"what": "LATCH_EVENT ears 2.5", "line": "   2.5   +0.0272  0.0447 0.6087    +0.0156  0.0447 0.3485    +0.0637  0.1435 0.4441"}, {"what": "LATCH_EVENT ears 3.0", "line": "   3.0   +0.0070  0.0101 0.6966    +0.0039  0.0101 0.3838    +0.0236  0.0458 0.5147"}, {"what": "LATCH_EVENT knee 1.0 0.05", "line": "   1.0  0.05  knee ear   +0.0514   0.8232  0.0624   fixed speed 0.7346"}, {"what": "LATCH_EVENT spring 1.0 0.05 0.25", "line": "   1.0  0.05  h 0.25     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.0 0.05 0.5", "line": "   1.0  0.05  h 0.50     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.0 0.05 1.0", "line": "   1.0  0.05  h 1.00     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.0 0.05 1.5", "line": "   1.0  0.05  h 1.50     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT knee 1.5 0.2", "line": "   1.5  0.20  knee ear   +0.1537   1.3421  0.1145   fixed speed 0.3414"}, {"what": "LATCH_EVENT spring 1.5 0.2 0.25", "line": "   1.5  0.20  h 0.25     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.5 0.2 0.5", "line": "   1.5  0.20  h 0.50     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.5 0.2 1.0", "line": "   1.5  0.20  h 1.00     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "LATCH_EVENT spring 1.5 0.2 1.5", "line": "   1.5  0.20  h 1.50     +0.0000   0.0000  silent   rms 0.0000 (0.000)"}, {"what": "JUMP_STORE listener clean h 0.0", "line": "   clean h 0.0        +0.3980 +/- 0.0037     1.0539   0.3776"}, {"what": "JUMP_STORE listener clean h 0.5", "line": "   clean h 0.5        +0.3515 +/- 0.0044     0.9405   0.3737"}, {"what": "JUMP_STORE listener clean h 1.0", "line": "   clean h 1.0        +0.2365 +/- 0.0054     0.6350   0.3724"}, {"what": "JUMP_STORE listener clean h 1.5", "line": "   clean h 1.5        +0.1259 +/- 0.0044     0.3424   0.3678"}, {"what": "JUMP_STORE listener noisy plain", "line": "   noisy plain        +0.3551 +/- 0.0042     5.1505   0.0690"}, {"what": "JUMP_STORE listener noisy knee 0.5", "line": "   noisy knee 0.5     +0.3411 +/- 0.0039     0.9629   0.3543"}, {"what": "JUMP_STORE jump 0.5 0.05", "line": "    0.5   0.05   +0.0381 +/- 0.0128     0.5669   0.0673"}, {"what": "JUMP_STORE jump 0.5 0.2", "line": "    0.5   0.20   +0.1011 +/- 0.0122     0.9344   0.1082"}, {"what": "JUMP_STORE jump 0.5 1.0", "line": "    0.5   1.00   +0.0000 +/- 0.0000     0.0000   nan"}, {"what": "JUMP_STORE jump 1.0 0.05", "line": "    1.0   0.05   +0.0514 +/- 0.0118     0.8232   0.0624"}, {"what": "JUMP_STORE jump 1.0 0.2", "line": "    1.0   0.20   +0.1215 +/- 0.0167     1.1271   0.1078"}, {"what": "JUMP_STORE jump 1.0 1.0", "line": "    1.0   1.00   +0.2243 +/- 0.0094     2.5602   0.0876"}, {"what": "JUMP_STORE jump 1.5 0.05", "line": "    1.5   0.05   +0.0938 +/- 0.0137     1.2175   0.0770"}, {"what": "JUMP_STORE jump 1.5 0.2", "line": "    1.5   0.20   +0.1537 +/- 0.0122     1.3421   0.1145"}, {"what": "JUMP_STORE jump 1.5 1.0", "line": "    1.5   1.00   +0.2647 +/- 0.0038     2.9796   0.0888"}, {"what": "JUMP_STORE plain 0.5 0.05", "line": "    0.5   0.05   +0.0417 +/- 0.0126      3.3834"}, {"what": "JUMP_STORE plain 0.5 0.2", "line": "    0.5   0.20   +0.1085 +/- 0.0109      7.3801"}, {"what": "JUMP_STORE plain 0.5 0.4", "line": "    0.5   0.40   +0.1392 +/- 0.0094      6.6875"}, {"what": "JUMP_STORE plain 0.5 1.0", "line": "    0.5   1.00   +0.0000 +/- 0.0000      0.0000"}, {"what": "JUMP_STORE plain 1.0 0.05", "line": "    1.0   0.05   +0.0527 +/- 0.0104      1.9715"}, {"what": "JUMP_STORE plain 1.0 0.2", "line": "    1.0   0.20   +0.1234 +/- 0.0167      5.9079"}, {"what": "JUMP_STORE plain 1.0 0.4", "line": "    1.0   0.40   +0.1652 +/- 0.0150     11.7644"}, {"what": "JUMP_STORE plain 1.0 1.0", "line": "    1.0   1.00   +0.2257 +/- 0.0096     12.3988"}, {"what": "JUMP_STORE plain 1.5 0.05", "line": "    1.5   0.05   +0.0897 +/- 0.0133      1.9363"}, {"what": "JUMP_STORE plain 1.5 0.2", "line": "    1.5   0.20   +0.1515 +/- 0.0119      4.0860"}, {"what": "JUMP_STORE plain 1.5 0.4", "line": "    1.5   0.40   +0.1968 +/- 0.0082      7.0154"}, {"what": "JUMP_STORE plain 1.5 1.0", "line": "    1.5   1.00   +0.2657 +/- 0.0039     14.7194"}, {"what": "JUMP_STORE triggered 0.0", "line": "   0.0   +0.0514   0.8232  0.0624   |   +0.3980   1.0539  0.3776"}, {"what": "JUMP_STORE triggered 0.5", "line": "   0.5   +0.0000   0.0000  nan   |   +0.3515   0.9405  0.3737"}, {"what": "JUMP_STORE triggered 1.0", "line": "   1.0   +0.0000   0.0000  nan   |   +0.2365   0.6350  0.3724"}, {"what": "JUMP_STORE triggered 1.5", "line": "   1.5   +0.0000   0.0000  nan   |   +0.1259   0.3424  0.3678"}, {"what": "SPRING_FLOOR 1.0|0.05|0.25", "line": "   1.0  0.05  h 0.25   +0.0442   0.7048  0.0628  +0.0627   39   0.917"}, {"what": "SPRING_FLOOR 1.0|0.05|0.5", "line": "   1.0  0.05  h 0.50   +0.0249   0.3669  0.0679  +0.0678   0   0.646"}, {"what": "SPRING_FLOOR 1.0|0.05|1.0", "line": "   1.0  0.05  h 1.00   +0.0041   0.0357  0.1157  +0.1148   0   0.354"}, {"what": "SPRING_FLOOR 1.0|0.05|1.5", "line": "   1.0  0.05  h 1.50   +0.0000   0.0000  silent   0   0.302"}, {"what": "SPRING_FLOOR 1.5|0.2|0.25", "line": "   1.5  0.20  h 0.25   +0.1179   1.1198  0.1053  +0.1053   65   1.070"}, {"what": "SPRING_FLOOR 1.5|0.2|0.5", "line": "   1.5  0.20  h 0.50   +0.0839   0.7813  0.1074  +0.1074   26   0.904"}, {"what": "SPRING_FLOOR 1.5|0.2|1.0", "line": "   1.5  0.20  h 1.00   +0.0082   0.0698  0.1181  +0.1176   0   0.434"}, {"what": "SPRING_FLOOR 1.5|0.2|1.5", "line": "   1.5  0.20  h 1.50   +0.0000   0.0000  silent   0   0.366"}, {"what": "SPRING_FLOOR knob 0.1", "line": "   0.1   +0.0037  0.0491  0.0763  +0.0759"}, {"what": "SPRING_FLOOR knob 0.2", "line": "   0.2   +0.0249  0.3669  0.0679  +0.0678"}, {"what": "SPRING_FLOOR knob 0.4", "line": "   0.4   +0.0318  0.6467  0.0492  +0.0491"}], "rows": {"switch": "| Switch that short-cycles | where the pause goes | on the looking, not on the switching | a timer with a wait of 1 makes 63 per cent of its switches mistakes, an ear on a clock 19 | Limb H, 'Bear's three cures' (FLIP_MISTAKES 20261015_195739) |", "pause": "| L pause R pause | dead zone | from the thrust you need: there is no best | widened from a quarter of the strength to three, thrust 0.207 to 0.017 wavelengths a cycle and price 0.58 to 1.52 | the same, and 'A jump needs a latch, not a spring' (PAUSE_BEST 20261015_220655, PAUSE_WIDE 20261015_223744) |", "latch": "| Latch | when to let go | hold until the push turns, not until it drops below the edge | above an edge of 1.5, no extra switches and 1.36 to 1.82 times the push | Limb H, 'The latch, counted push by push' (LATCH_EVENT 20261015_232643) |", "tall": "| Tall latch with a noisy ear | its edge | lower the edge rather than let noise do it | a clean latch at 2.5 pushes 0.027 against the noisy one's 0.024 at 3, at the same switching | the same |", "soup": "| Soup ear, for thrust | dead zone | none: listen and push | 0.40 of the soup's strength, about one switch a cycle | 'A jump needs a latch, not a spring' (JUMP_STORE 20261015_223918) |", "store": "| Any store (a spring) | a trigger on its blade, then its floor | never without a floor, and the trigger below the swing the floor keeps | without a floor, under any trigger tried the spring falls silent for good; with a floor of 0.2 it stays awake to the end at a trigger of a quarter of the knee's speed, fires seldom at the full speed and never at one and a half times; floors of 0.1, 0.2 and 0.4 fire 0.05, 0.37 and 0.65 times a soup cycle at half the speed; the floor costs no push | the same, 'The latch' and 'A spring that never goes fully dark' (LATCH_EVENT 20261015_232643; SPRING_FLOOR 20261017_160023) |"}, "map": [{"row": "switch", "words": "makes 63 per cent of its switches mistakes", "source": "FLIP_MISTAKES DWELL|1.0 mist", "data": "makes 63 per cent of its switches mistakes", "agrees": true}, {"row": "switch", "words": "an ear on a clock 19", "source": "FLIP_MISTAKES SAMPLED|1.0 mist", "data": "an ear on a clock 19", "agrees": true}, {"row": "pause", "words": "thrust 0.207 to 0.017 wavelengths a cycle", "source": "PAUSE_BEST 250|every step|0.25 d; PAUSE_WIDE 3.0 d", "data": "thrust 0.207 to 0.017 wavelengths a cycle", "agrees": true}, {"row": "pause", "words": "price 0.58 to 1.52", "source": "PAUSE_BEST 250|every step|0.25 price; PAUSE_WIDE 3.0 price", "data": "price 0.58 to 1.52", "agrees": true}, {"row": "pause", "words": "there is no best", "source": "PAUSE_BEST and PAUSE_WIDE: the price rises at every widening, 0.25 to 3", "data": "there is no best", "agrees": true}, {"row": "latch", "words": "above an edge of 1.5, no extra switches", "source": "LATCH_EVENT latch events no more than crest events at h 1.5 to 3.0", "data": "above an edge of 1.5, no extra switches", "agrees": true}, {"row": "latch", "words": "1.36 to 1.82 times the push", "source": "LATCH_EVENT latch net over crest net, h 1.5 to 3.0", "data": "1.36 to 1.82 times the push", "agrees": true}, {"row": "tall", "words": "a clean latch at 2.5 pushes 0.027", "source": "LATCH_EVENT latch|2.5 net", "data": "a clean latch at 2.5 pushes 0.027", "agrees": true}, {"row": "tall", "words": "against the noisy one's 0.024 at 3", "source": "LATCH_EVENT noisy latch|3.0 net", "data": "against the noisy one's 0.024 at 3", "agrees": true}, {"row": "soup", "words": "0.40 of the soup's strength", "source": "JUMP_STORE listeners clean h 0.0 net", "data": "0.40 of the soup's strength", "agrees": true}, {"row": "soup", "words": "about one switch a cycle", "source": "JUMP_STORE listeners clean h 0.0 events, to the nearest whole", "data": "about one switch a cycle", "agrees": true}, {"row": "store", "words": "without a floor, under any trigger tried the spring falls silent for good", "source": "LATCH_EVENT spring_latch events, all eight settings", "data": "without a floor, under any trigger tried the spring falls silent for good", "agrees": true}, {"row": "store", "words": "stays awake to the end at a trigger of a quarter of the knee's speed", "source": "SPRING_FLOOR floored h 0.25 late_min, both springs", "data": "stays awake to the end at a trigger of a quarter of the knee's speed", "agrees": true}, {"row": "store", "words": "never at one and a half times", "source": "SPRING_FLOOR floored h 1.5 events, both springs", "data": "never at one and a half times", "agrees": true}, {"row": "store", "words": "floors of 0.1, 0.2 and 0.4 fire 0.05, 0.37 and 0.65 times a soup cycle", "source": "SPRING_FLOOR floor_knob 0.1 and 0.4 events, floored 1.0|0.05|0.5 events", "data": "floors of 0.1, 0.2 and 0.4 fire 0.05, 0.37 and 0.65 times a soup cycle", "agrees": true}], "facts": [{"label": "M0", "text": "the six drifts repeat EAR_CURES", "v": "HELD", "run": "FLIP_MISTAKES 20261015_195739"}, {"label": "(D1)", "text": "DWELL's share of mistaken flips above SAMPLED's at every tau", "v": "HELD", "run": "FLIP_MISTAKES 20261015_195739"}, {"label": "(D2)", "text": "DWELL's wrong-way time above SAMPLED's at every tau", "v": "HELD", "run": "FLIP_MISTAKES 20261015_195739"}, {"label": "(D3)", "text": "DWELL's wrong-way time grows with tau", "v": "HELD", "run": "FLIP_MISTAKES 20261015_195739"}, {"label": "M0", "text": "RF_SKATER_COUNT's ear repeated at h 0.5", "v": "HELD", "run": "PAUSE_BEST 20261015_220655"}, {"label": "(Q1)", "text": "bill at half the step within 0.9 to 1.15 of the bill, every step, h 0.5", "v": "HELD", "run": "PAUSE_BEST 20261015_220655"}, {"label": "(Q2)", "text": "best price looking every step at h 0.5 to 1.0", "v": "MISSED", "run": "PAUSE_BEST 20261015_220655"}, {"label": "(Q3)", "text": "best h at 1/16 cycle within one grid step of every step's", "v": "HELD", "run": "PAUSE_BEST 20261015_220655"}, {"label": "M0", "text": "PAUSE_BEST repeated at h 1.5", "v": "HELD", "run": "PAUSE_WIDE 20261015_223744"}, {"label": "(Z1)", "text": "the price turns over, its best at h 1.75 to 2.5", "v": "MISSED", "run": "PAUSE_WIDE 20261015_223744"}, {"label": "(Z2)", "text": "drift at the best price at least 0.08", "v": "MISSED", "run": "PAUSE_WIDE 20261015_223744"}, {"label": "M0", "text": "JUMP_STORE's clean listener and crest-firer repeated", "v": "HELD", "run": "LATCH_EVENT 20261015_232643"}, {"label": "M1", "text": "JUMP_STORE's knee ear repeated", "v": "HELD", "run": "LATCH_EVENT 20261015_232643"}, {"label": "(L1)", "text": "the clean latch's impulse per event rises at every step of h from 0 to 3", "v": "HELD", "run": "LATCH_EVENT 20261015_232643"}, {"label": "(L2)", "text": "at h 2 the latch carries at least 1.3 times the crest-firer's impulse per event", "v": "HELD", "run": "LATCH_EVENT 20261015_232643"}, {"label": "(L3)", "text": "where it fires, the spring's latch carries less than half of 0.3776 per event", "v": "UNDECIDED", "run": "LATCH_EVENT 20261015_232643"}, {"label": "M0", "text": "SPRING_BEAD's blade repeated at tune 1, losses 0.05 and 0.4", "v": "HELD", "run": "JUMP_STORE 20261015_223918"}, {"label": "M1", "text": "the knee ear's events free of the step at tune 1, loss 1", "v": "HELD", "run": "JUMP_STORE 20261015_223918"}, {"label": "(J1)", "text": "clean, the skate pushes more than every jump", "v": "HELD", "run": "JUMP_STORE 20261015_223918"}, {"label": "(J2)", "text": "the triggered jump's impulse per event rises with h, and the listener's crest-firing's falls", "v": "MISSED", "run": "JUMP_STORE 20261015_223918"}, {"label": "(J3)", "text": "the best jump carries more impulse per event than the noisy listener with the knee", "v": "MISSED", "run": "JUMP_STORE 20261015_223918"}, {"label": "M0", "text": "floor 0 repeats LATCH_EVENT", "v": "HELD", "run": "SPRING_FLOOR 20261017_160023"}, {"label": "M1", "text": "the step test", "v": "HELD", "run": "SPRING_FLOOR 20261017_160023"}, {"label": "M2", "text": "the band test", "v": "HELD", "run": "SPRING_FLOOR 20261017_160023"}, {"label": "(S1)", "text": "the floored latch stays awake to the end", "v": "MISSED", "run": "SPRING_FLOOR 20261017_160023"}, {"label": "(S2)", "text": "push per event under half of 0.3776", "v": "HELD", "run": "SPRING_FLOOR 20261017_160023"}, {"label": "(S2-r)", "text": "some setting carries at least half", "v": "MISSED", "run": "SPRING_FLOOR 20261017_160023"}], "read": "A gatekeeper decides, over and over, whether to open. One keeper, after every swing of the gate, makes himself wait before he may swing again, and the waiting keeps his wrong swings as faithfully as his right ones: at the longest wait, most of his swings are wrong. Another simply looks up now and then and decides only when he looks, and at that same wait he is wrong far less. A third draws a quiet zone around the middle where he does nothing at all; the wider he draws it, the less he swings and the less gets through, though each swing he does make lets more through, and no width is best: only the size of the crowd he must pass can choose it. The best of them opens once the crowd presses past a mark and holds the gate until the crowd turns back, and each opening lets through more than the keeper's who shuts it as soon as the press eases, up to nearly twice as much when the mark is set high. Give the gate a spring of its own and nothing kept in reserve, and it falls still and never wakes; keep a fifth of it warm and, with its trigger set low, it keeps waking to the end. The rules written down about all six keepers were read again against what they did, and every one still said what they did.", "json_md5": {"FLIP_MISTAKES 20261015_195739": "3b9d50f0a633a86ef6bfaf836a84136f", "PAUSE_BEST 20261015_220655": "6c44a8c18c1df11e965976cdb7185c13", "PAUSE_WIDE 20261015_223744": "f5aa2163a25810407705d0d7f9559078", "LATCH_EVENT 20261015_232643": "a94eeac3f08067a4df06ef344d0fb3d0", "JUMP_STORE 20261015_223918": "00b415e2e14cc08281c38210c6b4b276", "SPRING_FLOOR 20261017_160023": "b668823a59e64c306df509192605e1cd"}}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
+  const $ = (id) => document.getElementById(id);
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [+][width][.prec](f|s)
+  const m = /^(\+)?(\d+)?(?:\.(\d+))?([fs])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+  const nz = (x) => (x === null || Number.isNaN(x) ? null : x);
+
+  // ---------------- the studies ----------------
+  const F = ROOM.flip, PB = ROOM.pauseBest, PW = ROOM.pauseWide, LE = ROOM.latch, JS = ROOM.jump, SF = ROOM.spring;
+  const HSB = ["0.25", "0.5", "0.75", "1.0", "1.25", "1.5"], HSW = ["1.75", "2.0", "2.25", "2.5", "3.0"], HSL = ["0.0", "0.5", "1.0", "1.5", "2.0", "2.5", "3.0"], HSP = ["0.25", "0.5", "1.0", "1.5"];
+  const pauseAt = (h) => (PB[`250|every step|${h}`] || PW[h]);
+  const VIEWS = {
+    pause: { name: "Where the pause goes", run: "FLIP_MISTAKES 20261015_195739", knob: ["0.1", "0.3", "1.0"], knobName: "wait (time units)", start: 2,
+      read: (k) => `wait ${k}: the pause after each flip ${fx(F[`DWELL|${k}`].flips, 2)} flips a time unit, ${fx(100 * F[`DWELL|${k}`].mist, 0)} per cent mistakes; the ear on a clock ${fx(F[`SAMPLED|${k}`].flips, 2)}, ${fx(100 * F[`SAMPLED|${k}`].mist, 0)} per cent`,
+      say: (k) => `Two cures for a switch that chatters. One waits ${k} after every flip before it may flip again; the other only looks every ${k}. At a wait of ${k}, ${fx(100 * F[`DWELL|${k}`].mist, 0)} per cent of the waiting switch's flips are mistakes, against ${fx(100 * F[`SAMPLED|${k}`].mist, 0)} per cent for the ear on a clock, and the waiting switch spends ${fx(100 * F[`DWELL|${k}`].wrong, 0)} per cent of its time pushing the wrong way, against ${fx(100 * F[`SAMPLED|${k}`].wrong, 0)}. Put the pause on the looking, not on the switching.`,
+      note: "Bars: the share of each ear's flips that are mistakes (its new state disagrees with the clean push), and the share of the time it pushes the wrong way. The plain relay, which flips whenever the push it hears changes sign, is the grey line: half its flips are mistakes." },
+    zone: { name: "The dead zone", run: "PAUSE_BEST 20261015_220655; PAUSE_WIDE 20261015_223744", knob: HSB.concat(HSW), knobName: "dead zone (share of strength)", start: 1,
+      read: (k) => { const x = pauseAt(k); return `dead zone ${k}: thrust ${fx(x.d, 3)} wavelengths a cycle, ${fx(x.ev, 2)} switches a cycle, price ${fx(x.price, 2)}`; },
+      say: (k) => { const x = pauseAt(k), a = pauseAt("0.25"), b = PW["3.0"]; return `Bear's 'L pause R pause' ear stops pushing while the push it hears sits inside a dead zone. Widen the zone and the ear switches less and pushes less, but each switch buys more: at ${k} of the strength it makes ${fx(x.d, 3)} wavelengths a cycle, and its price, the travel bought for each unit of its switching bill, is ${fx(x.price, 2)}. The thrust falls from ${fx(a.d, 3)} at a quarter to ${fx(b.d, 3)} at three, while the price rises all the way, from ${fx(a.price, 2)} to ${fx(b.price, 2)}. There is no best width: choose it from the thrust you need.`; },
+      note: "Upper: thrust (drift, wavelengths a soup cycle); lower: price, the travel bought for each unit of the switching bill (higher is cheaper travel). Looking every step at 250 steps a cycle out to a zone of 3; looking every sixteenth of a cycle, and at 500 steps a cycle, read to 1.5." },
+    latch: { name: "The latch and the crest-firer", run: "LATCH_EVENT 20261015_232643", knob: HSL, knobName: "edge (share of strength)", start: 4,
+      read: (k) => { const a = LE.ears[`latch|${k}`], b = LE.ears[`crest|${k}`]; return `edge ${k}: the latch ${fx(a.impulse, 3)} a switch, the crest-firer ${fx(b.impulse, 3)}; switches a cycle ${fx(a.events, 3)} and ${fx(b.events, 3)}`; },
+      say: (k) => { const a = LE.ears[`latch|${k}`], b = LE.ears[`crest|${k}`]; return `Both ears switch on when the push passes an edge of ${k}. The crest-firer switches off as soon as the push drops back below the edge; the latch holds on until the push turns backward. At ${k}, each of the latch's switches carries ${fx(a.impulse, 3)} of push against the crest-firer's ${fx(b.impulse, 3)}, ${fx(a.impulse / b.impulse, 2)} times as much, and above 1.5 it switches no more often. Hold until the push turns, not until it drops below the edge.`; },
+      note: "Push carried by each switch-on (strength times soup cycles), against the edge. Clean latch, crest-firer, and the latch with a noisy ear. Read over six soups." },
+    store: { name: "A jump needs a store", run: "JUMP_STORE 20261015_223918", knob: ["0.5|0.05", "0.5|0.2", "0.5|1.0", "1.0|0.05", "1.0|0.2", "1.0|1.0", "1.5|0.05", "1.5|0.2", "1.5|1.0"], knobName: "spring: tune and loss", start: 7,
+      read: (k) => { const [tn, ls] = k.split("|"), x = JS.beads[`knee|${tn}|${ls}|0.1|0.0`]; return `tune ${tn}, loss ${ls}: ` + (x.events > 0 ? `${fx(x.impulse, 3)} a switch, ${fx(x.events, 2)} switches a cycle, push ${fx(x.net, 3)}` : "never fired"); },
+      say: (k) => { const [tn, ls] = k.split("|"), x = JS.beads[`knee|${tn}|${ls}|0.1|0.0`], L = JS.listeners["clean h 0.0"]; return `A bead on a spring, its blade its own ear, at tune ${tn} and loss ${ls}: ` + (x.events > 0 ? `each switch carries ${fx(x.impulse, 3)} of push, against ${fx(L.impulse, 3)} for an ear that simply listens and pushes. ` : "it never fired. ") + `The spring stores the soup's push and lets it go, but every spring here carries less per switch than plain listening, and none pushes as much (${fx(L.net, 2)} of the strength): a jump needs a store, and this store is small.`; },
+      note: "Push per switch-on of each spring jump (tune × loss), beside the clean listener (dashed) and the noisy listener with a knee (dotted)." },
+    floor: { name: "A spring that never goes fully dark", run: "SPRING_FLOOR 20261017_160023; LATCH_EVENT 20261015_232643", knob: HSP, knobName: "trigger (of the knee's speed)", start: 1,
+      read: (k) => { const a = SF.floored[`1.0|0.05|${k}`], b = SF.floored[`1.5|0.2|${k}`]; return `trigger ${k}: with a floor of 0.2, ${fx(a.events, 3)} and ${fx(b.events, 3)} switch-ons a cycle at the two springs; with none, 0 and 0`; },
+      say: (k) => { const a = SF.floored[`1.0|0.05|${k}`]; return `Put the latch on the spring with nothing held when it is off, and under every trigger tried it falls silent for good. Give it a floor, a fifth of its charge held even when off, and it wakes: at a trigger of ${k} of the knee's speed the first spring switches on ${fx(a.events, 3)} times a soup cycle${a.late_min >= 1 ? ", still switching in the run's last tenth" : ""}. Floors of 0.1, 0.2 and 0.4 at a trigger of a half fire ${fx(SF.floor_knob["0.1"].events, 2)}, ${fx(SF.floored["1.0|0.05|0.5"].events, 2)} and ${fx(SF.floor_knob["0.4"].events, 2)} times a cycle. Never let a store go fully dark.`; },
+      note: "Switch-ons a soup cycle against the trigger, at the two springs (tune 1, loss 0.05 and tune 1.5, loss 0.2), with a floor of 0.2 (solid) and with none (dashed, every one zero)." } };
+  const ORDER = ["pause", "zone", "latch", "store", "floor"];
+
+  // ---------------- the race (6 November 2026, session K: Bear asked for the rooms to be more engaging) ----------------
+  // Each bead crosses the track at the speed its run measured at the chosen setting: drift (wavelengths a soup cycle) in the pause and dead-zone studies,
+  // net push (a share of the soup's strength) in the others. Nothing new is computed: the numbers are the chart's own. Where the run gives a standard error
+  // and the two in front sit within twice their combined error, the race calls it too close to call. The waves on the track are drawn for the eye only.
+  const RACE = {
+    pause: (k) => ({ unit: "drift, wavelengths a soup cycle", c: [["pauses after each flip", "--s2", F[`DWELL|${k}`].d], [`looks only every ${k}`, "--s1", F[`SAMPLED|${k}`].d], ["plain relay", "--muted", F["RELAY|0.0"].d]] }),
+    zone: (k) => ({ unit: "drift, wavelengths a soup cycle", c: [["looks every step", "--s1", pauseAt(k).d]].concat(PB[`250|every 1/16 cycle|${k}`] ? [["looks every sixteenth of a cycle", "--s2", PB[`250|every 1/16 cycle|${k}`].d]] : []) }),
+    latch: (k) => ({ unit: "push a soup cycle, a share of its strength", c: [["clean latch", "--s1", LE.ears[`latch|${k}`].net, LE.ears[`latch|${k}`].se], ["crest-firer", "--s2", LE.ears[`crest|${k}`].net, LE.ears[`crest|${k}`].se], ["latch with a noisy ear", "--s3", LE.ears[`noisy latch|${k}`].net, LE.ears[`noisy latch|${k}`].se]] }),
+    store: (k) => { const [tn, ls] = k.split("|"), L1 = JS.listeners["clean h 0.0"], L2 = JS.listeners["noisy knee 0.5"];
+      return { unit: "push a soup cycle, a share of its strength", c: [[`spring jump, tune ${tn}, loss ${ls}`, "--s4", JS.beads[`knee|${tn}|${ls}|0.1|0.0`].net], ["clean listener", "--s1", L1.net, L1.se], ["noisy listener with a knee", "--s2", L2.net, L2.se]] }; },
+    floor: (k) => ({ unit: "push a soup cycle, a share of its strength", c: [["spring 1, floor 0.2", "--s1", SF.floored[`1.0|0.05|${k}`].net], ["spring 1.5, floor 0.2", "--s2", SF.floored[`1.5|0.2|${k}`].net], ["spring 1, no floor", "--muted", LE.spring_latch[`1.0|0.05|${k}`].net]] }) };
+  const RS = { key: "", p: 0, guess: null, told: false, anim: null }, SCORE = { tries: 0, right: 0 }, rc = $("race");
+  function raceNow() { const r = RACE[S.view](K()); r.c = r.c.map(([name, col, v, se]) => ({ name, col, v: v === undefined || nz(v) === null ? 0 : v, se: se === undefined ? null : nz(se) })); return r; }
+  function leaders(r) { const o = [...r.c].sort((a, b) => b.v - a.v), a = o[0], b = o[1];
+    const close = b && a.se !== null && b.se !== null && a.v - b.v <= 2 * Math.sqrt(a.se * a.se + b.se * b.se); return close ? [a.name, b.name] : [a.name]; }
+  function drawRace() {
+    const r = raceNow(), n = r.c.length, laneH = 44, { g, w, h } = sizeCanvas(rc, 0.0, 34 + n * laneH, 34 + n * laneH), x0 = Math.min(230, w * 0.32), x1 = w - 120, vmax = Math.max(...r.c.map((c) => c.v), 1e-12);
+    g.font = "11px " + css("--f-num"); g.fillStyle = css("--muted"); g.fillText("start", x0 - 12, 14); g.textAlign = "right"; g.fillText(`the leader's line · ${r.unit}`, x1, 14); g.textAlign = "left";
+    g.strokeStyle = css("--ink"); g.lineWidth = 1; g.beginPath(); g.moveTo(x1, 22); g.lineTo(x1, h - 6); g.stroke();
+    r.c.forEach((c, i) => { const y = 34 + i * laneH + laneH / 2, col = css(c.col), x = x0 + (x1 - x0) * RS.p * c.v / vmax;
+      g.strokeStyle = css("--grid"); g.lineWidth = 1.2; g.beginPath(); for (let X = x0; X <= x1; X += 4) { const yy = y + 4 * Math.sin((X - x0) / 18 - RS.p * 14 + i); X === x0 ? g.moveTo(X, yy) : g.lineTo(X, yy); } g.stroke();
+      g.strokeStyle = col; g.lineWidth = 4; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(x0, y); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, 9, 0, 2 * Math.PI); g.fill(); g.beginPath(); g.moveTo(x - 2, y - 8); g.lineTo(x + 5, y - 17); g.lineTo(x + 6, y - 7); g.closePath(); g.fill();
+      g.font = "13px " + css("--f-ui"); g.fillStyle = css("--ink"); g.textAlign = "right"; g.fillText(c.name, x0 - 16, y + 4); g.textAlign = "left";
+      if (RS.p >= 1) { g.font = "11px " + css("--f-num"); g.fillStyle = css("--ink-2"); g.fillText(fx(c.v, 3) + (c.se !== null ? ` ± ${fx(c.se, 3)}` : ""), x + 14, y + 4); } });
+    g.font = "10px " + css("--f-num"); g.fillStyle = css("--muted"); g.fillText("waves drawn for the eye", 4, 14);
+  }
+  function guessButtons() { const r = raceNow(); $("raceGuess").innerHTML = r.c.map((c) => `<button type="button" data-g="${c.name}" aria-pressed="false">${c.name}</button>`).join("");
+    $("raceRead").textContent = SCORE.tries ? `${SCORE.right} of ${SCORE.tries} right so far` : ""; }
+  function raceReset() { if (RS.anim) cancelAnimationFrame(RS.anim); RS.anim = null; RS.p = 0; RS.guess = null; RS.told = false; $("raceBtn").textContent = "Race"; guessButtons(); }
+  function raceTell() { if (!RS.guess || RS.told) return; RS.told = true; const L = leaders(raceNow()), right = L.includes(RS.guess); SCORE.tries++; if (right) SCORE.right++;
+    $("raceRead").textContent = (right ? "Right: " : "Not this time: ") + (L.length > 1 ? `${L[0]} and ${L[1]} are too close to call, within the run's error` : `${L[0]} leads`) + `. ${SCORE.right} of ${SCORE.tries} right so far.` + noisyNote(L); }
+  // when the noisy ear leads, say why from the room's own data: it switches more, as if its edge were lower; matched switch for switch, the clean latch carries more
+  function noisyNote(L) { if (S.view !== "latch" || !L.includes("latch with a noisy ear")) return ""; const a = LE.ears["latch|2.5"], b = LE.ears["noisy latch|3.0"];
+    return ` The noisy ear switches more often, as if its edge were lower. Matched switch for switch, the clean latch carries more: at an edge of 2.5 it pushes ${fx(a.net, 3)} a cycle on ${fx(a.events, 3)} switches, the noisy one at 3 pushes ${fx(b.net, 3)} on ${fx(b.events, 3)}. Lower the edge rather than let noise do it.`; }
+  $("raceGuess").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || RS.told) return; RS.guess = b.dataset.g; $("raceGuess").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("raceRead").textContent = "now press Race"; });
+  $("raceBtn").addEventListener("click", () => { if (RS.anim) return; if (RS.p >= 1) { RS.p = 0; RS.told = !RS.guess ? false : RS.told; }
+    const t0 = performance.now(), dur = reduce ? 1 : 4000; $("raceBtn").textContent = "racing…";
+    const step = (t) => { RS.p = Math.min(1, (t - t0) / dur); drawRace(); if (RS.p < 1) RS.anim = requestAnimationFrame(step); else { RS.anim = null; $("raceBtn").textContent = "Race again"; raceTell(); } };
+    RS.anim = requestAnimationFrame(step); });
+  const S = { view: "latch", k: 4 };
+  const V = () => VIEWS[S.view], K = () => V().knob[S.k];
+
+  // ---------------- drawing ----------------
+  const cv = $("chart");
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, r.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function axes(g, box, xs, ylo, yhi, ylab, xlab, xfmt) {
+    const { x0, x1, y0, y1 } = box, X = (v) => x0 + (x1 - x0) * (v - xs[0]) / (xs[xs.length - 1] - xs[0] || 1), Y = (v) => y1 - (y1 - y0) * (v - ylo) / (yhi - ylo || 1);
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--muted"); g.font = "11px " + css("--f-num");
+    for (let i = 0; i <= 4; i++) { const v = ylo + (yhi - ylo) * i / 4, y = Y(v); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.fillText(fx(v, Math.abs(yhi - ylo) < 0.2 ? 3 : 2), 2, y + 4); }
+    g.fillText(ylab, x0, y0 - 4); if (xlab) g.fillText(xlab, x1 - g.measureText(xlab).width, y1 + 26);
+    return { X, Y };
+  }
+  const line = (g, pts, color, dash, w) => { g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = w || 2; g.beginPath(); let on = false; pts.forEach(([x, y]) => { if (y === null) { on = false; return; } on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; }); g.stroke(); g.setLineDash([]); };
+  const dots = (g, pts, color) => { g.fillStyle = color; pts.forEach(([x, y]) => { if (y !== null) { g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.fill(); } }); };
+  function legend(items) { $("legend").innerHTML = items.map(([c, t, dash]) => `<span><i style="background:${dash ? `repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 7px)` : c}"></i>${t}</span>`).join(""); }
+  function draw() {
+    const v = S.view, { g, w, h } = sizeCanvas(cv, v === "zone" ? 0.5 : 0.42, 260, 420), narrow = w < 560, m = { l: 46, r: 12, t: 18, b: 32 };
+    g.font = "11px " + css("--f-num");
+    if (v === "pause") {
+      const taus = VIEWS.pause.knob, groups = [["mist", "mistakes among its flips"], ["wrong", "time pushing the wrong way"]], bw = (w - m.l - m.r) / (groups.length * 3 + 1);
+      const { Y } = axes(g, { x0: m.l, x1: w - m.r, y0: m.t, y1: h - m.b }, [0, 1], 0, 0.8, "share", "", null);
+      groups.forEach(([key, name], gi) => {
+        [["DWELL", "--s2"], ["SAMPLED", "--s1"]].forEach(([ear, col], ei) => { const x = m.l + bw * (gi * 3 + ei + 0.5), val = F[`${ear}|${K()}`][key];
+          g.fillStyle = css(col); g.fillRect(x, Y(val), bw * 0.9, Y(0) - Y(val)); g.fillStyle = css("--ink"); g.fillText(fx(val, 3), x, Y(val) - 4); });
+        g.fillStyle = css("--muted"); g.fillText(narrow ? (gi ? "wrong way" : "mistakes") : name, m.l + bw * (gi * 3 + 0.5), h - 10);
+      });
+      const r = F["RELAY|0.0"].mist; g.setLineDash([5, 4]); g.strokeStyle = css("--c-ghost") || css("--muted"); g.beginPath(); g.moveTo(m.l, Y(r)); g.lineTo(m.l + bw * 2.5, Y(r)); g.stroke(); g.setLineDash([]);
+      legend([[css("--s2"), "pauses after each flip"], [css("--s1"), "looks only every so often"], [css("--muted"), "plain relay, mistakes", true]]);
+    } else if (v === "zone") {
+      const hs = HSB.concat(HSW).map(Number), half = (h - 12) / 2, sel = +K();
+      const series = [["every step, 250 a cycle", "--s1", (hh) => pauseAt(hh), HSB.concat(HSW), []], ["every 1/16 cycle", "--s2", (hh) => PB[`250|every 1/16 cycle|${hh}`], HSB, [5, 4]], ["every step, 500 a cycle", "--s3", (hh) => PB[`500|every step|${hh}`], HSB, [2, 3]]];
+      [["d", "thrust", 0, 0.24, 0], ["price", "price", 0.4, 1.6, half + 12]].forEach(([key, lab, lo, hi, off]) => {
+        const { X, Y } = axes(g, { x0: m.l, x1: w - m.r, y0: off + m.t, y1: off + half - 20 }, hs, lo, hi, lab, "", null);
+        series.forEach(([nm, col, get, ks, dash]) => { const pts = ks.map((k) => [X(+k), Y(get(k)[key])]); line(g, pts, css(col), dash, 2); dots(g, pts, css(col)); });
+        g.strokeStyle = css("--ink"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(sel), off + m.t); g.lineTo(X(sel), off + half - 20); g.stroke();
+        g.fillStyle = css("--muted"); if (off) hs.forEach((x) => { if ([0.25, 1, 1.5, 2, 2.5, 3].includes(x)) g.fillText(String(x), X(x) - 8, off + half - 6); });
+      });
+      legend(series.map(([nm, col, , , dash]) => [css(col), "looks " + nm, dash.length > 0]));
+    } else if (v === "latch") {
+      const hs = HSL.map(Number), sel = +K(), { X, Y } = axes(g, { x0: m.l, x1: w - m.r, y0: m.t, y1: h - m.b }, hs, 0, 0.8, "push a switch", "edge", null);
+      const ser = [["latch", "--s1", "clean latch: holds until the push turns"], ["crest", "--s2", "crest-firer: off below the edge"], ["noisy latch", "--s3", "latch with a noisy ear"]];
+      ser.forEach(([key, col]) => { const pts = HSL.map((k) => [X(+k), Y(nz(LE.ears[`${key}|${k}`].impulse))]); line(g, pts, css(col), key === "noisy latch" ? [5, 4] : [], 2); dots(g, pts, css(col)); });
+      g.fillStyle = css("--muted"); hs.forEach((x) => g.fillText(String(x), X(x) - 6, h - m.b + 14));
+      g.strokeStyle = css("--ink"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(sel), m.t); g.lineTo(X(sel), h - m.b); g.stroke();
+      legend(ser.map(([k, c, t]) => [css(c), t, k === "noisy latch"]));
+    } else if (v === "store") {
+      const ks = VIEWS.store.knob, bw = (w - m.l - m.r) / ks.length, { Y } = axes(g, { x0: m.l, x1: w - m.r, y0: m.t, y1: h - m.b }, [0, 1], 0, 0.4, "push a switch", "", null);
+      ks.forEach((k, i) => { const [tn, ls] = k.split("|"), x = JS.beads[`knee|${tn}|${ls}|0.1|0.0`], val = nz(x.impulse), X0 = m.l + bw * i + bw * 0.1;
+        g.fillStyle = css(i === S.k ? "--ink" : "--s4"); if (val !== null) g.fillRect(X0, Y(val), bw * 0.8, Y(0) - Y(val)); else { g.fillStyle = css("--muted"); g.fillText("never", X0, Y(0) - 4); }
+        g.fillStyle = css("--muted"); g.fillText(narrow ? tn : `${tn}/${ls}`, X0, h - m.b + 14); if (!narrow) g.fillText(ls, X0, h - m.b + 26); });
+      const L1 = JS.listeners["clean h 0.0"].impulse, L2 = JS.listeners["noisy knee 0.5"].impulse;
+      g.setLineDash([6, 4]); g.strokeStyle = css("--s1"); g.beginPath(); g.moveTo(m.l, Y(L1)); g.lineTo(w - m.r, Y(L1)); g.stroke();
+      g.setLineDash([2, 3]); g.strokeStyle = css("--s2"); g.beginPath(); g.moveTo(m.l, Y(L2)); g.lineTo(w - m.r, Y(L2)); g.stroke(); g.setLineDash([]);
+      legend([[css("--s4"), "spring jump, tune / loss"], [css("--s1"), "clean listener", true], [css("--s2"), "noisy listener with a knee", true]]);
+    } else {
+      const hs = HSP.map(Number), sel = +K(), { X, Y } = axes(g, { x0: m.l, x1: w - m.r, y0: m.t, y1: h - m.b }, hs, 0, 1.2, "switch-ons a cycle", "trigger", null);
+      [["1.0|0.05", "--s1"], ["1.5|0.2", "--s2"]].forEach(([sp, col]) => {
+        const p1 = HSP.map((k) => [X(+k), Y(SF.floored[`${sp}|${k}`].events)]), p0 = HSP.map((k) => [X(+k), Y(LE.spring_latch[`${sp}|${k}`].events)]);
+        line(g, p1, css(col), [], 2); dots(g, p1, css(col)); line(g, p0, css(col), [5, 4], 1.5); });
+      g.fillStyle = css("--muted"); hs.forEach((x) => g.fillText(String(x), X(x) - 8, h - m.b + 14));
+      g.strokeStyle = css("--ink"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(sel), m.t); g.lineTo(X(sel), h - m.b); g.stroke();
+      legend([[css("--s1"), "tune 1, loss 0.05, floor 0.2"], [css("--s2"), "tune 1.5, loss 0.2, floor 0.2"], [css("--muted"), "no floor: silent", true]]);
+    }
+  }
+  function words() {
+    const vw = V(), k = K();
+    $("viewTitle").textContent = vw.name; $("viewRead").textContent = vw.run; $("knobRead").textContent = vw.read(k); $("knobLabel").textContent = vw.knobName;
+    $("knob").max = String(vw.knob.length - 1); $("knob").value = String(S.k); $("viewNote").textContent = vw.note; $("lookSay").textContent = vw.say(k); $("verdict").textContent = "";
+    $("viewSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === S.view)));
+    buildTable();
+  }
+  function render() { const key = S.view + "|" + K(); if (key !== RS.key) { RS.key = key; raceReset(); } drawRace(); draw(); words(); }
+  $("viewSeg").innerHTML = ORDER.map((v) => `<button type="button" data-v="${v}">${VIEWS[v].name}</button>`).join("");
+  $("viewSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; stopPlay(); S.view = b.dataset.v; S.k = VIEWS[S.view].start; render(); });
+  $("knob").addEventListener("input", (e) => { stopPlay(); S.k = +e.target.value; render(); });
+  let timer = null;
+  function stopPlay() { if (timer) clearInterval(timer); timer = null; $("playBtn").textContent = "Play the knob"; $("playBtn").setAttribute("aria-pressed", "false"); }
+  $("playBtn").addEventListener("click", () => { if (timer) { stopPlay(); return; } S.k = 0; render(); $("playBtn").textContent = "Stop"; $("playBtn").setAttribute("aria-pressed", "true");
+    timer = setInterval(() => { if (S.k >= V().knob.length - 1) { stopPlay(); return; } S.k++; render(); }, reduce ? 1 : 900); });
+
+  // ---------------- Build ----------------
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  function rowsUI() {
+    const per = {}; ACC.map.forEach((x) => { const p = per[x.row] || (per[x.row] = [0, 0]); p[0]++; if (x.agrees) p[1]++; });
+    $("rowBody").innerHTML = Object.entries(ACC.rows).map(([k, r]) => { const c = cells(r), p = per[k] || [0, 0]; return `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td class="num">${p[1]} of ${p[0]} agree</td></tr>`; }).join("");
+  }
+  function buildTable() {
+    const v = S.view; let head = [], rows = [];
+    if (v === "pause") { head = ["ear", "wait", "drift", "flips a time unit", "mistakes", "wrong-way time"]; rows = Object.entries(F).map(([k, x]) => { const [a, b] = k.split("|"); return [a, b, fx(x.d, 5), fx(x.flips, 4), fx(x.mist, 3), fx(x.wrong, 3)]; }); }
+    else if (v === "zone") { head = ["dead zone", "looks", "steps a cycle", "drift", "switches a cycle", "price"]; rows = Object.entries(PB).map(([k, x]) => { const [s, l, hh] = k.split("|"); return [hh, l, s, fx(x.d, 5), fx(x.ev, 3), fx(x.price, 3)]; }).concat(HSW.map((hh) => [hh, "every step", "250", fx(PW[hh].d, 5), fx(PW[hh].ev, 3), fx(PW[hh].price, 3)])); }
+    else if (v === "latch") { head = ["edge", "ear", "push", "switches a cycle", "push a switch"]; rows = HSL.flatMap((hh) => ["latch", "crest", "noisy latch"].map((e) => { const x = LE.ears[`${e}|${hh}`]; return [hh, e, fx(x.net, 4), fx(x.events, 4), fx(x.impulse, 4)]; })); }
+    else if (v === "store") { head = ["spring", "tune", "loss", "push", "switches a cycle", "push a switch"]; rows = Object.entries(JS.beads).map(([k, x]) => { const [kind, tn, ls, kn, hh] = k.split("|"); return [kind + (+hh ? `, trigger ${hh}` : ""), tn, ls, fx(x.net, 4), fx(x.events, 4), x.impulse === null ? "never fired" : fx(x.impulse, 4)]; }); }
+    else { head = ["spring", "trigger", "floor", "push", "switch-ons a cycle", "fewest late switch-ons"]; rows = Object.entries(SF.floored).map(([k, x]) => { const [tn, ls, hh] = k.split("|"); return [`tune ${tn}, loss ${ls}`, hh, "0.2", fx(x.net, 4), fx(x.events, 4), fx(x.late_min, 0)]; }).concat([["tune 1, loss 0.05", "0.5", "0.1", fx(SF.floor_knob["0.1"].net, 4), fx(SF.floor_knob["0.1"].events, 4), "·"], ["tune 1, loss 0.05", "0.5", "0.4", fx(SF.floor_knob["0.4"].net, 4), fx(SF.floor_knob["0.4"].events, 4), "·"]]); }
+    $("tableTitle").textContent = V().name + ", from its run of record"; $("tableRun").textContent = V().run;
+    $("tHead").innerHTML = "<tr>" + head.map((x) => `<th>${x}</th>`).join("") + "</tr>"; $("tBody").innerHTML = rows.map((r) => "<tr>" + r.map((x, i) => `<td${i > 1 ? ' class="num"' : ""}>${x}</td>`).join("") + "</tr>").join("");
+  }
+
+  // ---------------- Learn ----------------
+  const go = (view, k) => () => { stopPlay(); S.view = view; S.k = VIEWS[view].knob.indexOf(k); render(); };
+  const LESSONS = [
+    { title: "1. Where the pause goes", steps: [
+      { ask: "A switch waits 1 time unit after every flip before it may flip again. Of its flips, how many are mistakes?", go: go("pause", "1.0"), choices: ["About a fifth", "About half", "More than half"], right: () => { const x = F["DWELL|1.0"].mist; return x > 0.55 ? 2 : x > 0.35 ? 1 : 0; },
+        show: () => `${fx(100 * F["DWELL|1.0"].mist, 0)} per cent: the wait holds a wrong flip in place as surely as a right one.` },
+      { ask: "Now an ear that only looks every 1 time unit, and may flip whenever it looks. More mistakes than the waiting switch, or fewer?", go: go("pause", "1.0"), choices: ["More", "Fewer"], right: () => (F["SAMPLED|1.0"].mist < F["DWELL|1.0"].mist ? 1 : 0),
+        show: () => `Fewer: ${fx(100 * F["SAMPLED|1.0"].mist, 0)} per cent. Put the pause on the looking, not on the switching.` }] },
+    { title: "2. The dead zone", steps: [
+      { ask: "Widen the dead zone of Bear's 'L pause R pause' ear from a quarter of the strength to three. Is there a best width, where the price (the travel each unit of switching buys) peaks?", go: go("zone", "0.25"), choices: ["Yes, somewhere in the middle", "No: the price only rises", "No: the price only falls"],
+        right: () => { const p = HSB.concat(HSW).map((k) => pauseAt(k).price); return p.every((v, i) => !i || v > p[i - 1]) ? 1 : p.every((v, i) => !i || v < p[i - 1]) ? 2 : 0; },
+        show: () => `The price only rises, from ${fx(pauseAt("0.25").price, 2)} to ${fx(PW["3.0"].price, 2)}: every widening buys more travel for each switch. Claude had guessed a best in the middle, twice; the runs found none.` },
+      { ask: "And the thrust, as the zone widens?", go: go("zone", "3.0"), choices: ["It rises", "It falls", "It stays"], right: () => (PW["3.0"].d < pauseAt("0.25").d ? 1 : 0),
+        show: () => `It falls, from ${fx(pauseAt("0.25").d, 3)} to ${fx(PW["3.0"].d, 3)} wavelengths a cycle. Choose the zone from the thrust you need.` }] },
+    { title: "3. Latch and store", steps: [
+      { ask: "At an edge of 2, does the latch (on above the edge, held until the push turns) carry more or less push per switch than the crest-firer (on only while above the edge)?", go: go("latch", "2.0"), choices: ["More", "Less", "The same"], right: () => (LE.ears["latch|2.0"].impulse > LE.ears["crest|2.0"].impulse ? 0 : 1),
+        show: () => `More: ${fx(LE.ears["latch|2.0"].impulse, 3)} against ${fx(LE.ears["crest|2.0"].impulse, 3)}, at the same number of switches.` },
+      { ask: "Put the latch on a spring bead, with nothing held while it is off. How often does it fire?", go: go("floor", "0.5"), choices: ["Often", "Now and then", "Never"], right: () => (Object.values(LE.spring_latch).every((x) => x.events === 0) ? 2 : 1),
+        show: () => `Never, at any of the eight settings tried: once the bead falls quiet it stays quiet.` },
+      { ask: "Give the spring a floor, a fifth of its charge held even when off. At a trigger of a quarter of the knee's speed, does it stay awake to the end of the run?", go: go("floor", "0.25"), choices: ["Yes", "No"], right: () => (SF.floored["1.0|0.05|0.25"].late_min >= 1 && SF.floored["1.5|0.2|0.25"].late_min >= 1 ? 0 : 1),
+        show: () => `Yes: every soup's latch still switches on in the run's last tenth, at least ${fx(SF.floored["1.0|0.05|0.25"].late_min, 0)} and ${fx(SF.floored["1.5|0.2|0.25"].late_min, 0)} times at the two springs. Never let a store go fully dark.` }] }];
+  let hits = 0, misses = 0; const guessed = {};
+  function lessonsUI() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => {
+      const d = document.createElement("div"); d.style.marginBottom = "14px"; d.innerHTML = `<h3>${L.title}</h3>`;
+      L.steps.forEach((st, si) => {
+        const key = li + "." + si, wd = document.createElement("div"); wd.style.marginTop = "8px"; wd.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p>${st.ask}</p>`;
+        const ch = document.createElement("div"); ch.className = "choices"; const ans = document.createElement("div"); ans.className = "answer"; ans.hidden = true;
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { if (guessed[key] !== undefined) return; guessed[key] = ci; b.setAttribute("aria-pressed", "true"); st.go();
+            const ok = ci === st.right(); ok ? hits++ : misses++; ans.hidden = false; ans.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Your guess held." : "Your guess missed."}</span> ${st.show()}`;
+            $("score").textContent = `your guesses: ${hits} held, ${misses} missed`; });
+          ch.appendChild(b); });
+        wd.appendChild(ch); wd.appendChild(ans); d.appendChild(wd); });
+      box.appendChild(d); });
+  }
+
+  // ---------------- Check ----------------
+  function genLines(ROOM, pf, fx) {   // EXPLORER_LATCH_CHECK's own K2 code, taken by text; here it prints, and does not read the run files
+  const out = [], lines = () => null, after = (L, head, n) => new Array(n).fill(null), one = () => null, put = (what, rec, mine) => out.push([what, mine]);
+{ // FLIP_MISTAKES
+  const D = ROOM.flip, L = lines("flip"), recs = after(L, "ear, tau: drift, flips a time unit", 7);
+  const keys = [["RELAY", "0.0", 0.0], ["DWELL", "0.1", 0.1], ["DWELL", "0.3", 0.3], ["DWELL", "1.0", 1.0], ["SAMPLED", "0.1", 0.1], ["SAMPLED", "0.3", 0.3], ["SAMPLED", "1.0", 1.0]];
+  keys.forEach(([a, b, t], i) => { const x = D[`${a}|${b}`]; put(`FLIP_MISTAKES ${a} ${b}`, recs[i], `   ${pf(a, "8s")} ${pf(t, "4.1f")}: ${pf(x.d, "+.5f")}   ${pf(x.flips, "7.4f")}   ${pf(x.mist, "6.3f")}   ${pf(x.wrong, "6.3f")}   ${pf(x.back, "6.3f")}`); });
+}
+const HSB = ["0.25", "0.5", "0.75", "1.0", "1.25", "1.5"];
+{ // PAUSE_BEST
+  const D = ROOM.pauseBest, L = lines("pauseBest");
+  for (const spc of ["250", "500"]) for (const ln of ["every step", "every 1/16 cycle"]) {
+    const recs = after(L, `${spc} steps a cycle, looks ${ln}: h, drift`, 6);
+    HSB.forEach((h, i) => { const x = D[`${spc}|${ln}|${h}`]; put(`PAUSE_BEST ${spc} ${ln} ${h}`, recs[i], `   ${pf(+h, "4.2f")}   ${pf(x.d, "+.5f")}   ${pf(x.ev, "7.3f")}   ${pf(x.bill, "7.3f")}   ${pf(x.price, "6.3f")}`); });
+  }
+  const r = (ln) => HSB.map((h) => `${h}: ${pf(D[`500|${ln}|${h}`].bill / D[`250|${ln}|${h}`].bill, ".3f")}`).join(", ");
+  put("PAUSE_BEST ratio every step", one(L, "the bill at 500 steps over the bill at 250"), `the bill at 500 steps over the bill at 250, looking every step, by h: ${r("every step")}`);
+  put("PAUSE_BEST ratio 1/16", one(L, "the same looking every 1/16 cycle"), `the same looking every 1/16 cycle: ${r("every 1/16 cycle")}`);
+}
+{ // PAUSE_WIDE
+  const D = ROOM.pauseWide, L = lines("pauseWide"), HS = ["1.5", "1.75", "2.0", "2.25", "2.5", "3.0"], recs = after(L, "looks every step, 250 steps a cycle: h, drift", 6);
+  HS.forEach((h, i) => { const x = D[h]; put(`PAUSE_WIDE ${h}`, recs[i], `   ${pf(+h, "4.2f")}   ${pf(x.d, "+.5f")}   ${pf(x.ev, "7.3f")}   ${pf(x.bill, "7.3f")}   ${pf(x.price, "6.3f")}`); });
+  const best = HS.reduce((a, h) => (D[h].price > D[a].price ? h : a), HS[0]);
+  put("PAUSE_WIDE best", one(L, "best price at h"), `best price at h ${best}: ${pf(D[best].price, ".3f")}, drift there ${pf(D[best].d, "+.5f")}`);
+}
+{ // LATCH_EVENT
+  const D = ROOM.latch, L = lines("latch"), HS = ["0.0", "0.5", "1.0", "1.5", "2.0", "2.5", "3.0"], recs = after(L, "   h      clean latch", 7);
+  const t3 = (x) => `${pf(x.net, "+.4f")} ${pf(x.events, "7.4f")} ${pf(x.impulse, ".4f")}`;
+  HS.forEach((h, i) => { const E = D.ears; put(`LATCH_EVENT ears ${h}`, recs[i], `   ${pf(+h, "3.1f")}   ${t3(E[`latch|${h}`])}    ${t3(E[`crest|${h}`])}    ${t3(E[`noisy latch|${h}`])}`); });
+  const sp = after(L, "The latch on the spring: tune, loss", 10); let j = 0;
+  for (const [tn, ls] of [["1.0", "0.05"], ["1.5", "0.2"]]) {
+    const k = D.knee[`${tn}|${ls}`], VS = D.fixed_speed[`${tn}|${ls}`];
+    put(`LATCH_EVENT knee ${tn} ${ls}`, sp[j++], `   ${pf(+tn, "3.1f")}  ${pf(+ls, "4.2f")}  knee ear   ${pf(k.net, "+.4f")}  ${pf(k.events, "7.4f")}  ${pf(k.impulse, ".4f")}   fixed speed ${pf(VS, ".4f")}`);
+    for (const h of ["0.25", "0.5", "1.0", "1.5"]) { const x = D.spring_latch[`${tn}|${ls}|${h}`];
+      put(`LATCH_EVENT spring ${tn} ${ls} ${h}`, sp[j++], `   ${pf(+tn, "3.1f")}  ${pf(+ls, "4.2f")}  h ${pf(+h, "4.2f")}     ${pf(x.net, "+.4f")}  ${pf(x.events, "7.4f")}  ` + (x.events > 0 ? pf(x.impulse, ".4f") : "silent") + `   rms ${pf(x.rms, ".4f")} (${pf(x.rms / VS, ".3f")})`); }
+  }
+}
+{ // JUMP_STORE
+  const D = ROOM.jump, L = lines("jump");
+  const lr = after(L, "The skate (the listener):", 6);
+  Object.entries(D.listeners).forEach(([k, x], i) => put(`JUMP_STORE listener ${k}`, lr[i], `   ${pf(k, "16s")}   ${pf(x.net, "+.4f")} +/- ${pf(x.se, ".4f")}   ${pf(x.events, "8.4f")}   ${pf(x.impulse, ".4f")}`));
+  const TUNES = ["0.5", "1.0", "1.5"], jr = after(L, "The jump (the spring as its own ear", 9); let j = 0;
+  for (const tn of TUNES) for (const ls of ["0.05", "0.2", "1.0"]) { const x = D.beads[`knee|${tn}|${ls}|0.1|0.0`];
+    put(`JUMP_STORE jump ${tn} ${ls}`, jr[j++], `   ${pf(+tn, "4.1f")}  ${pf(+ls, "5.2f")}   ${pf(x.net, "+.4f")} +/- ${pf(x.se, ".4f")}   ${pf(x.events, "8.4f")}   ${pf(x.impulse, ".4f")}`); }
+  const pr = after(L, "The plain blade (no knee", 12); j = 0;
+  for (const tn of TUNES) for (const ls of ["0.05", "0.2", "0.4", "1.0"]) { const x = D.beads[`plain|${tn}|${ls}|0.0|0.0`];
+    put(`JUMP_STORE plain ${tn} ${ls}`, pr[j++], `   ${pf(+tn, "4.1f")}  ${pf(+ls, "5.2f")}   ${pf(x.net, "+.4f")} +/- ${pf(x.se, ".4f")}   ${pf(x.events, "9.4f")}`); }
+  const tr = after(L, "The triggered jump (tune 1, loss 0.05)", 4);
+  ["0.0", "0.5", "1.0", "1.5"].forEach((h, i) => { const x = D.beads[`knee|1.0|0.05|0.1|${h}`], y = D.listeners[`clean h ${h}`];
+    put(`JUMP_STORE triggered ${h}`, tr[i], `   ${pf(+h, "3.1f")}   ${pf(x.net, "+.4f")}  ${pf(x.events, "7.4f")}  ${pf(x.impulse, ".4f")}   |   ${pf(y.net, "+.4f")}  ${pf(y.events, "7.4f")}  ${pf(y.impulse, ".4f")}`); });
+}
+{ // SPRING_FLOOR
+  const D = ROOM.spring, L = lines("spring"), VS = ROOM.latch.fixed_speed, fr = after(L, "The floored latch (floor", 8);
+  const tail = (x) => (x.events > 0 ? `${pf(x.impulse, ".4f")}  ${pf(x.above, "+.4f")}` : "silent");
+  Object.entries(D.floored).forEach(([k, x], i) => { const [tn, ls, h] = k.split("|");
+    put(`SPRING_FLOOR ${k}`, fr[i], `   ${pf(+tn, "3.1f")}  ${pf(+ls, "4.2f")}  h ${pf(+h, "4.2f")}   ${pf(x.net, "+.4f")}  ${pf(x.events, "7.4f")}  ` + tail(x) + `   ${pf(x.late_min, ".0f")}   ${pf(x.rms / VS[`${tn}|${ls}`], ".3f")}`); });
+  const kr = after(L, "The floor as a knob", 3);
+  [["0.1", D.floor_knob["0.1"]], ["0.2", D.floored["1.0|0.05|0.5"]], ["0.4", D.floor_knob["0.4"]]].forEach(([fl, x], i) =>
+    put(`SPRING_FLOOR knob ${fl}`, kr[i], `   ${pf(+fl, ".1f")}   ${pf(x.net, "+.4f")}  ${pf(x.events, ".4f")}  ` + tail(x)));
+}
+  return out;
+}
+  const RUNS = ["FLIP_MISTAKES", "PAUSE_BEST", "PAUSE_WIDE", "LATCH_EVENT", "JUMP_STORE", "SPRING_FLOOR"];
+  let worker = null;
+  try { const wsrc = fx.toString() + "\n" + pf.toString() + "\n" + genLines.toString() + "\nself.onmessage = (e) => { try { const mine = genLines(e.data.ROOM, pf, fx); self.postMessage({ mine }); } catch (err) { self.postMessage({ err: String(err) }); } };";
+    worker = new Worker(URL.createObjectURL(new Blob([wsrc], { type: "text/javascript" }))); } catch (e) { worker = null; }
+  function onLines(mine) {
+    const res = {}, diffs = [];
+    ACC.records.forEach((r, i) => { const run = r.what.split(" ")[0], x = res[run] || (res[run] = { n: 0, same: 0 }); x.n++; const m = mine[i] && mine[i][0] === r.what ? mine[i][1] : null; if (m === r.line) x.same++; else diffs.push([r.what, r.line, m]); });
+    $("checkBody").innerHTML = RUNS.map((r) => { const x = res[r] || { n: 0, same: 0 }; return `<tr><td>${r}</td><td class="num">${x.n}</td><td class="num">${x.same}</td><td class="num">${x.n - x.same}</td><td>${x.n && x.n === x.same ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>'}</td></tr>`; }).join("");
+    $("diffWrap").hidden = !diffs.length; $("diffBody").innerHTML = diffs.map((d) => `<tr><td>${d[0]}</td><td class="num">${d[1]}</td><td class="num">${d[2]}</td></tr>`).join("");
+    const nf = RUNS.filter((r) => !(res[r] && res[r].n === res[r].same)).length, all = mine.length === ACC.records.length && !diffs.length && !nf;
+    $("checkTick").textContent = `${ACC.records.length - diffs.length} of ${ACC.records.length} lines the same`;
+    const face = $("checkFace"); face.className = "facecheck " + (all ? "ok" : "bad"); face.textContent = all ? "every check passed" : "a check failed: do not trust this page";
+    $("selfState").textContent = all ? `self-check: all ${RUNS.length} runs' lines the same` : "self-check: failed"; $("selfState").style.color = all ? css("--pass") : css("--fail");
+    document.body.dataset.selftest = all ? "pass" : "fail";
+  }
+  function runCheck() { $("checkTick").textContent = "running…"; $("selfState").textContent = "self-check: running";
+    if (worker) { worker.onmessage = (e) => { if (e.data.err) { $("checkTick").textContent = "the self-check stopped: " + e.data.err; return; } onLines(e.data.mine); }; worker.postMessage({ ROOM }); }
+    else setTimeout(() => onLines(genLines(ROOM, pf, fx)), 0); }
+  $("checkBtn").addEventListener("click", runCheck);
+  function factsUI() {
+    const who = (f) => /-r\)?$/.test(f.label) ? "the rival" : /Bear's/.test(f.text) ? "Bear's prediction" : "Claude's lean";
+    $("facts").innerHTML = ACC.facts.filter((f) => !/^M\d/.test(f.label)).map((f) => `<div class="fact"><span class="pill ${f.v === "HELD" ? "held" : f.v === "MISSED" ? "missed" : "wait"}">${f.v}</span><span>${f.label} ${f.text} <span class="label">${who(f)}; ${f.run}</span></span></div>`).join("");
+    const planted = ACC.facts.filter((f) => /^M\d/.test(f.label)), ph = planted.filter((f) => f.v === "HELD").length;
+    $("stamps").textContent = `Planted checks in the six runs: ${ph} of ${planted.length} held. The runs' data files by md5: ${Object.entries(ACC.json_md5).map(([k, v]) => `${k} ${v}`).join("; ")}. This page's data is the data of ${ACC.check.run} (md5 ${ACC.check.json_md5}), which found it equal to the six runs' value for value, ${ACC.check.nan} empty values carried as empty. Every prediction and every miss is in the companion volume, The Loop Atlas: the record.`;
+    $("mapBody").innerHTML = ACC.map.map((x) => `<tr><td>${x.row}</td><td>${x.words}</td><td>${x.source}</td><td>${x.agrees ? '<span class="pill pass">agrees</span>' : '<span class="pill fail">differs</span>'}</td></tr>`).join("");
+  }
+
+  // ---------------- styles ----------------
+  let style = "look";
+  function setStyle(s) { style = s; $("styleSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === s)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); try { localStorage.setItem("loopAtlasRoom5Style", s); } catch (e) {} render(); }
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setStyle(b.dataset.style); });
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(draw, 80); });
+
+  // ---------------- start ----------------
+  $("readText").textContent = ACC.read; rowsUI(); lessonsUI(); factsUI();
+  let start = "look"; try { start = localStorage.getItem("loopAtlasRoom5Style") || "look"; } catch (e) {}
+  if (/^#(look|learn|build|check)$/.test(location.hash)) start = location.hash.slice(1);
+  setStyle(start); setTimeout(runCheck, 200);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

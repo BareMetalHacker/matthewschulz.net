@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Wall v5 — Class Selector, AC/DC Coupling &amp; Budget Model</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&display=swap');
+  :root{
+    --bg:#07111a; --panel:#0d1a27; --panel2:#0a1520; --line:#1a3a55;
+    --ink:#c8dff0; --dim:#4a7a9b; --mid:#7aafcf;
+    --cy:#00d4ff; --gr:#00ff9d; --or:#ff7800; --rd:#ff4d4d; --vi:#b07acc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Barlow',system-ui,sans-serif;color:var(--ink);
+       padding:20px;display:flex;flex-direction:column;align-items:center}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;letter-spacing:4px;font-size:23px;
+     color:var(--cy);text-transform:uppercase;margin:0 0 4px;text-shadow:0 0 30px #00d4ff44;text-align:center}
+  h2.sub{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--dim);letter-spacing:3px;
+     margin:0 0 20px;text-transform:uppercase;text-align:center;font-weight:400}
+  .wrap{width:100%;max-width:1340px}
+  .row{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;flex:1;min-width:300px}
+  .ptitle{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:3px;font-size:11px;
+     color:var(--dim);text-transform:uppercase;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  label{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mid);margin:0 0 7px}
+  label span.lab{flex:1}
+  input[type=number],select{background:var(--panel2);border:1px solid var(--line);color:var(--cy);
+     font-family:'Share Tech Mono',monospace;font-size:11.5px;padding:3px 6px;border-radius:3px;width:92px;text-align:right}
+  select{width:180px;text-align:left}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+  input[type=checkbox]{accent-color:var(--cy);width:14px;height:14px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mid);margin:0 0 7px;cursor:pointer}
+  .unit{color:var(--dim);font-size:10px;width:50px}
+  .tier{font-family:'Share Tech Mono',monospace;font-size:8.5px;letter-spacing:1px;padding:1px 4px;
+     border-radius:2px;border:1px solid;white-space:nowrap}
+  .t-src{color:var(--gr);border-color:#0a5a3a} .t-unv{color:var(--or);border-color:#5a3300}
+  .t-calc{color:var(--cy);border-color:#0a4a6a} .t-bear{color:var(--vi);border-color:#5a3a6a}
+  .out{display:flex;justify-content:space-between;align-items:baseline;font-family:'Share Tech Mono',monospace;
+     font-size:12px;padding:4px 0;border-bottom:1px dotted #16293a}
+  .out b{color:var(--cy);font-size:14px} .out.big b{font-size:21px}
+  .note{font-size:11px;color:var(--dim);font-style:italic;line-height:1.55;margin-top:10px}
+  /* the big switch */
+  .switchbar{display:flex;gap:0;margin:0 0 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .switchbar button{flex:1;background:var(--panel2);border:0;color:var(--dim);cursor:pointer;padding:11px 8px;
+     font-family:'Barlow Condensed',sans-serif;font-weight:900;letter-spacing:3px;font-size:14px;text-transform:uppercase}
+  .switchbar button.on{background:#0a2c40;color:var(--cy);box-shadow:inset 0 -3px 0 var(--cy)}
+  .switchbar.dcmode button.on{background:#0a3020;color:var(--gr);box-shadow:inset 0 -3px 0 var(--gr)}
+  .classbar button{font-size:12px;letter-spacing:2px}
+  .verdict{border-width:2px;border-style:solid;border-radius:6px;padding:14px 16px;margin:16px 0}
+  .v-go{border-color:#0a7a4a;background:#06180f} .v-cond{border-color:#7a4a00;background:#1a1206}
+  .v-no{border-color:#7a1414;background:#1a0808}
+  .vhead{font-family:'Barlow Condensed',sans-serif;font-weight:900;letter-spacing:4px;font-size:19px;text-transform:uppercase}
+  .flags{list-style:none;padding:0;margin:10px 0 0}
+  .flags li{font-size:11.5px;line-height:1.6;padding:3px 0 3px 20px;position:relative;color:var(--ink)}
+  .flags li:before{position:absolute;left:0;font-family:'Share Tech Mono',monospace;font-size:10px}
+  .f-stop:before{content:"\2716";color:var(--rd)} .f-warn:before{content:"\26A0";color:var(--or)}
+  .f-ok:before{content:"\2713";color:var(--gr)}   .f-info:before{content:"i";color:var(--cy)}
+  .chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+  .stage{font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 8px;border-radius:3px;
+     border:1px solid var(--line);background:var(--panel2);color:var(--mid)}
+  .stage.kill{opacity:.32;text-decoration:line-through;border-style:dashed}
+  .stage.win{border-color:var(--gr);color:var(--gr)}
+  .arrow{color:var(--dim);font-size:11px}
+  .bar{display:flex;align-items:center;gap:9px;margin:5px 0}
+  .bl{font-family:'Share Tech Mono',monospace;font-size:10.5px;width:200px;color:var(--mid)}
+  .bt{flex:1;background:var(--panel2);height:11px;border-radius:5px;overflow:hidden}
+  .bf{height:100%;border-radius:5px;transition:width .25s}
+  .bv{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:var(--cy);width:88px;text-align:right}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .presets button{background:var(--panel2);border:1px solid var(--line);color:var(--mid);
+     font-family:'Share Tech Mono',monospace;font-size:10px;padding:4px 8px;border-radius:3px;cursor:pointer}
+  .presets button:hover{border-color:var(--cy);color:var(--cy)}
+  hr.sep{border:0;border-top:1px solid var(--line);margin:13px 0}
+  .foot{font-size:11px;color:var(--dim);line-height:1.65;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+  .foot b{color:var(--mid)}
+  @media (prefers-reduced-motion: reduce){.bf{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Wave Wall &mdash; Class Selector &amp; Coupling</h1>
+<h2 class="sub">v5 &middot; which member of the family fits this site, and what AC versus DC does to the bill</h2>
+
+<div class="row">
+  <!-- ============ SITE ============ -->
+  <div class="panel" style="flex:1.05;min-width:320px">
+    <div class="ptitle">Site</div>
+    <div class="presets" id="presets"></div>
+    <label><span class="lab">Annual mean wave flux</span><input type="number" id="fluxMean" value="25" step="1" min="0"><span class="unit">kW/m</span></label>
+    <label><span class="lab">Rated sea state H</span><input type="number" id="hRated" value="2" step="0.1" min="0.1"><span class="unit">m</span></label>
+    <label><span class="lab">Rated sea state T</span><input type="number" id="tRated" value="10" step="0.5" min="1"><span class="unit">s</span></label>
+    <label><span class="lab">Frontage or chain length</span><input type="number" id="frontage" value="1000" step="100" min="100"><span class="unit">m</span></label>
+    <label><span class="lab">Wave obliquity</span><input type="number" id="obliq" value="10" step="5" min="0" max="80"><span class="unit">&deg;</span></label>
+    <hr class="sep">
+    <label><span class="lab">Spring tidal range</span><input type="number" id="tide" value="2" step="0.5" min="0"><span class="unit">m</span></label>
+    <label><span class="lab">Water depth at the line</span><input type="number" id="depth" value="12" step="1" min="1"><span class="unit">m</span></label>
+    <hr class="sep">
+    <div class="chk"><input type="checkbox" id="cMobile"><label for="cMobile" style="margin:0">Deltaic or mobile seabed</label></div>
+    <div class="chk"><input type="checkbox" id="cSteep"><label for="cSteep" style="margin:0">Steep-to shelf, no bench</label></div>
+    <div class="chk"><input type="checkbox" id="cCyclone"><label for="cCyclone" style="margin:0">Cyclone exposure</label></div>
+    <div class="chk"><input type="checkbox" id="cDrift"><label for="cDrift" style="margin:0">Strong longshore drift</label></div>
+    <div class="chk"><input type="checkbox" id="cEco"><label for="cEco" style="margin:0">Reef, seagrass or protected area</label></div>
+    <div class="chk"><input type="checkbox" id="cIce"><label for="cIce" style="margin:0">Seasonal sea ice</label></div>
+    <div class="chk"><input type="checkbox" id="cSurge" checked><label for="cSurge" style="margin:0">Storm-surge defence also required</label></div>
+  </div>
+
+  <!-- ============ THE TWO SWITCHES ============ -->
+  <div class="panel" style="flex:1.35;min-width:400px">
+    <div class="ptitle">Reaction class &mdash; what the machine pushes against</div>
+    <div class="switchbar classbar" id="classbar">
+      <button type="button" data-class="A">A &middot; seabed</button>
+      <button type="button" data-class="B">B &middot; shore</button>
+      <button type="button" data-class="C">C &middot; self</button>
+    </div>
+    <p class="note" id="classWhy" style="margin-top:0"></p>
+
+    <div class="ptitle" style="margin-top:16px">Coupling &mdash; flip the switch</div>
+    <div class="switchbar" id="couplebar">
+      <button type="button" data-c="ac">AC coupled</button>
+      <button type="button" data-c="dc">DC coupled</button>
+    </div>
+    <div class="chain" id="chain"></div>
+    <div class="out"><span>Delivered efficiency, absorber to meter</span><b id="oEta">&mdash;</b></div>
+    <div class="out"><span>Conversion hardware, per rated kW</span><b id="oConvKW">&mdash;</b></div>
+    <div class="out"><span>Distribution, per household</span><b id="oDistHH">&mdash;</b></div>
+    <p class="note" id="coupleWhy"></p>
+
+    <hr class="sep">
+    <div class="ptitle">Households served &amp; distribution</div>
+    <label><span class="lab">Households on the grid</span><input type="number" id="hh" value="200" step="10" min="1"></label>
+    <label><span class="lab">Average draw per household</span><input type="number" id="hhkw" value="1.0" step="0.1" min="0.05"><span class="unit">kW</span></label>
+    <label><span class="lab">Distribution run</span><input type="number" id="runkm" value="1" step="0.5" min="0.1"><span class="unit">km</span></label>
+  </div>
+
+  <!-- ============ ENERGY + STORE ============ -->
+  <div class="panel" style="min-width:300px">
+    <div class="ptitle">Energy</div>
+    <label><span class="lab">Wire-to-wave capture</span><input type="number" id="eff" value="30" step="1" min="1" max="60"><span class="unit">%</span></label>
+    <label><span class="lab">Capacity factor</span><input type="number" id="cf" value="30" step="1" min="5" max="70"><span class="unit">%</span></label>
+    <div class="out"><span>Rated capacity</span><b id="oRated">&mdash;</b></div>
+    <div class="out"><span>Delivered to meters</span><b id="oEnergy">&mdash;</b></div>
+    <div class="out"><span>Village demand</span><b id="oDemand">&mdash;</b></div>
+    <div class="out"><span>Surplus available to defer</span><b id="oSurplus">&mdash;</b></div>
+    <hr class="sep">
+    <div class="ptitle">Long store &mdash; battery or water</div>
+    <label><span class="lab">Days of store wanted</span><input type="number" id="days" value="1" step="0.5" min="0.5"><span class="unit">d</span></label>
+    <label><span class="lab">Battery installed</span><input type="number" id="cBatt" value="250" step="25"><span class="unit">$/kWh</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Water tank installed</span><input type="number" id="cTank" value="120" step="10"><span class="unit">$/m&sup3;</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">RO specific energy</span><input type="number" id="roKwh" value="3.5" step="0.1"><span class="unit">kWh/m&sup3;</span><span class="tier t-unv">NO SRC</span></label>
+    <div class="out"><span>As battery</span><b id="oBatt">&mdash;</b></div>
+    <div class="out"><span>As water in a tank</span><b id="oTank" style="color:var(--gr)">&mdash;</b></div>
+    <p class="note">Water is not a substitute for electrical storage &mdash; you cannot get kilowatt-hours back out of a tank. It removes the <i>need</i> for storage by moving a load to whenever the power turns up.</p>
+  </div>
+</div>
+
+<!-- ============ VERDICT ============ -->
+<div class="verdict v-cond" id="verdict">
+  <div class="vhead" id="vhead">&mdash;</div>
+  <ul class="flags" id="flags"></ul>
+</div>
+
+<div class="row">
+  <div class="panel">
+    <div class="ptitle">Budget assumptions &mdash; edit every one</div>
+    <label><span class="lab">Structure (spine / chamber / floats)</span><input type="number" id="cStruct" value="12000" step="500"><span class="unit">$/m</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Absorbers, mounts, isolators</span><input type="number" id="cAbs" value="6000" step="500"><span class="unit">$/m</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Take-off (hydraulics or linear gen.)</span><input type="number" id="cPTO" value="1800" step="100"><span class="unit">$/kW</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Flywheel, per 1.2 MW module</span><input type="number" id="cFly" value="400000" step="25000"><span class="unit">$</span><span class="tier t-unv">NO SRC</span></label>
+    <hr class="sep">
+    <label><span class="lab">Inverter stage (AC only)</span><input type="number" id="cInv" value="200" step="25"><span class="unit">$/kW</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Transformer (AC only)</span><input type="number" id="cXfmr" value="60" step="10"><span class="unit">$/kVA</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">AC reticulation</span><input type="number" id="cACdist" value="800" step="50"><span class="unit">$/home</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">HVDC switchgear (DC only)</span><input type="number" id="cDCsw" value="120" step="20"><span class="unit">$/kW</span><span class="tier t-unv">NO SRC</span></label>
+    <label><span class="lab">Fault-managed transmitters</span><input type="number" id="cFMP" value="323" step="10"><span class="unit">$/kW</span><span class="tier t-bear">BEAR</span></label>
+    <hr class="sep">
+    <label><span class="lab">Marine build premium</span><input type="number" id="cMarine" value="100" step="10" min="0"><span class="unit">%</span><span class="tier t-calc">LEVER</span></label>
+    <label><span class="lab">Float-out (build dry on land)</span><input type="checkbox" id="cFloat" checked style="width:auto"></label>
+    <label><span class="lab">Contingency</span><input type="number" id="cCont" value="25" step="5"><span class="unit">%</span></label>
+    <label><span class="lab">Coastal-defence credit</span><input type="number" id="cCredit" value="60" step="5" min="0" max="100"><span class="unit">%</span><span class="tier t-calc">LEVER</span></label>
+    <label><span class="lab">O&amp;M share of capex</span><input type="number" id="cOpex" value="3.5" step="0.5"><span class="unit">%/yr</span></label>
+    <label><span class="lab">Discount rate</span><input type="number" id="cDisc" value="7" step="0.5"><span class="unit">%</span></label>
+    <label><span class="lab">Design life</span><input type="number" id="cLife" value="50" step="5"><span class="unit">yr</span></label>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Result</div>
+    <div class="out big"><span>LCOE, charged in full</span><b id="oLcoeFull">&mdash;</b></div>
+    <div class="out big"><span>LCOE, with defence credit</span><b id="oLcoeCr" style="color:var(--gr)">&mdash;</b></div>
+    <div class="out"><span>Total capex</span><b id="oCapex">&mdash;</b></div>
+    <div class="out"><span>Capex per MW</span><b id="oCapexMW">&mdash;</b></div>
+    <div class="out"><span>Of which conversion + distribution</span><b id="oElecShare">&mdash;</b></div>
+    <div class="out"><span>Payback vs displaced tariff</span><b id="oPayback">&mdash;</b></div>
+    <hr class="sep">
+    <div class="out"><span>Same site on the other coupling</span><b id="oFlip" style="color:var(--or)">&mdash;</b></div>
+    <p class="note" id="flipWhy"></p>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Against the alternatives</div>
+    <div id="bars"></div>
+    <hr class="sep">
+    <div class="ptitle">Scale check</div>
+    <div class="out"><span>This installation</span><b id="oScale">&mdash;</b></div>
+    <div class="out"><span>Deployed village microgrid</span><b style="color:var(--or)">3&ndash;5 kW</b></div>
+    <p class="note" id="scaleWhy"></p>
+  </div>
+</div>
+
+<div class="foot">
+  <p><b>How to read this.</b> Nothing here is a cost estimate. It is a budget model with every assumption
+  exposed so somebody with better numbers can replace them. <span class="tier t-unv">NO SRC</span> means no
+  published figure was traced and the default should be replaced before use.
+  <span class="tier t-bear">BEAR</span> marks a figure supplied from the author's own commercial practice in
+  fault-managed DC power (four stacked transmitters carrying 12.4 kW for about $4,000), recorded as stated
+  engineering input pending citation to UL 1400-1/-2 and the relevant Code article. The projected rise in the
+  permitted Class 4 voltage beyond 450 V is a projection, not law.</p>
+  <p><b>Why DC wins here and where it does not.</b> Resistive loss is current squared times resistance, so the
+  efficiency gain belongs to the <i>voltage</i>, not to any particular product &mdash; any high-voltage scheme
+  gets it. What fault-managed power adds is permission: the right to run that voltage in a small cable, through
+  a village, installed by someone who is not an electrician. At roughly $323/kW it is poor value for plant-scale
+  collection and good value for the last kilometre, which is why the model splits them.</p>
+  <p><b>Operations reference.</b> New Sun Road, a for-profit public benefit company founded in 2014 and based at
+  UC Berkeley's Richmond Field Station, deploys and remotely operates village microgrids across more than twenty
+  countries, with early projects in Africa and a substantial programme in the Guatemalan highlands. Its Stellar
+  platform is a hardware-agnostic monitoring and control layer. Note the scale: the Guatemalan community systems
+  are 3&ndash;5 kW each, which is three orders of magnitude below a kilometre-scale wave wall &mdash; so the
+  natural fit is the operations layer and the village-scale end of this family, not the megawatt end.</p>
+  <p><b>Wave Wall v5 &middot; Matthew Schulz &middot; CC BY 4.0 &middot; companion to the v5 specification</b></p>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i);};
+  var RHO=1025,G=9.81;
+  var CLS="A", CPL="dc";
+
+  var PRESETS={
+    "Chile / Peru":{flux:60,tide:1.5,depth:14,set:{}},
+    "West Africa":{flux:15,tide:1.5,depth:12,set:{cMobile:true}},
+    "SW India":{flux:13,tide:1.5,depth:12,set:{}},
+    "SE Asia":{flux:9,tide:2.5,depth:10,set:{cCyclone:true,cMobile:true}},
+    "Arabian Gulf":{flux:3,tide:1.5,depth:10,set:{}},
+    "Pacific island":{flux:25,tide:1.0,depth:14,set:{cSteep:true,cEco:true,cCyclone:true}},
+    "Bay of Fundy":{flux:20,tide:11,depth:14,set:{}},
+    "Guatemala Pacific":{flux:18,tide:2.0,depth:12,set:{cMobile:true}}
+  };
+  var pw=$("presets");
+  Object.keys(PRESETS).forEach(function(k){
+    var b=document.createElement("button"); b.type="button"; b.textContent=k;
+    b.addEventListener("click",function(){
+      var p=PRESETS[k];
+      $("fluxMean").value=p.flux; $("tide").value=p.tide; $("depth").value=p.depth;
+      ["cMobile","cSteep","cCyclone","cDrift","cEco","cIce"].forEach(function(id){$(id).checked=!!p.set[id];});
+      recalc();
+    });
+    pw.appendChild(b);
+  });
+
+  Array.prototype.forEach.call($("classbar").querySelectorAll("button"),function(b){
+    b.addEventListener("click",function(){CLS=b.dataset.class;recalc();});
+  });
+  Array.prototype.forEach.call($("couplebar").querySelectorAll("button"),function(b){
+    b.addEventListener("click",function(){CPL=b.dataset.c;recalc();});
+  });
+
+  function num(i){var v=parseFloat($(i).value);return isFinite(v)?v:0;}
+  function usd(x){
+    if(!isFinite(x))return "\u2014";
+    if(Math.abs(x)>=1e9)return "$"+(x/1e9).toFixed(2)+"B";
+    if(Math.abs(x)>=1e6)return "$"+(x/1e6).toFixed(1)+"M";
+    if(Math.abs(x)>=1e3)return "$"+Math.round(x/1e3)+"k";
+    return "$"+Math.round(x);
+  }
+  function flux(H,T){return RHO*G*G*H*H*T/(32*Math.PI)/1000;}
+
+  // conversion chains
+  var AC=[["rectifier",0.97,0],["inverter",0.96,1],["transformer",0.98,1],["AC reticulation",0.94,0]];
+  var DC=[["rectifier",0.97,0],["DC busbar",0.99,0],["fault-managed feeders",0.98,0]];
+
+  function recalc(){
+    // --- switch chrome ---
+    Array.prototype.forEach.call($("classbar").querySelectorAll("button"),function(b){
+      b.classList.toggle("on", b.dataset.class===CLS);
+    });
+    var cb=$("couplebar");
+    cb.classList.toggle("dcmode", CPL==="dc");
+    Array.prototype.forEach.call(cb.querySelectorAll("button"),function(b){
+      b.classList.toggle("on", b.dataset.c===CPL);
+    });
+
+    var chain = (CPL==="dc"?DC:AC);
+    var eta=1; chain.forEach(function(s){eta*=s[1];});
+    $("chain").innerHTML = '<span class="stage win">absorber</span>' +
+      chain.map(function(s){return '<span class="arrow">&rarr;</span><span class="stage'+(CPL==="dc"?" win":"")+'">'+s[0]+' '+(s[1]*100).toFixed(0)+'%</span>';}).join("") +
+      (CPL==="dc" ? '<span class="arrow">&rarr;</span><span class="stage kill">inverter</span><span class="stage kill">transformer</span>' : "");
+    $("oEta").textContent=(eta*100).toFixed(1)+"%";
+
+    $("classWhy").textContent = CLS==="A"
+      ? "Pushes against a fixed seabed foundation. Needs a shelf, a depth band and a small tide \u2014 and earns the defence credit."
+      : (CLS==="B"
+        ? "Pushes against the shore. The working point is the free surface inside the chamber, so the tide stops mattering. Largest defence credit of the three."
+        : "Pushes against itself \u2014 float against float. Needs nothing but water, and protects nothing, so no defence credit at all.");
+
+    // --- energy ---
+    var L=num("frontage"), eff=num("eff")/100, cf=num("cf")/100;
+    var obl=Math.pow(Math.cos(num("obliq")*Math.PI/180),2);
+    var ceil=flux(num("hRated"),num("tRated"));
+    var ratedKW=ceil*L*eff*obl, ratedMW=ratedKW/1000;
+    var genMWh=ratedMW*cf*8766, delMWh=genMWh*eta;
+    var demandMWh=num("hh")*num("hhkw")*8.766;
+    var surplus=Math.max(0,delMWh-demandMWh);
+
+    $("oRated").textContent=ratedMW.toFixed(1)+" MW";
+    $("oEnergy").textContent=Math.round(delMWh).toLocaleString()+" MWh/yr";
+    $("oDemand").textContent=Math.round(demandMWh).toLocaleString()+" MWh/yr";
+    $("oSurplus").textContent=Math.round(surplus).toLocaleString()+" MWh/yr";
+
+    // --- long store ---
+    var dayKWh=demandMWh*1000/365*num("days");
+    var battCost=dayKWh*num("cBatt");
+    var m3=dayKWh/Math.max(0.1,num("roKwh"));
+    var tankCost=m3*num("cTank");
+    $("oBatt").textContent=usd(battCost);
+    $("oTank").textContent=usd(tankCost)+"  ("+Math.round(m3).toLocaleString()+" m\u00b3)";
+
+    // --- site screen, by class ---
+    var flags=[],stop=0,warn=0;
+    var fx=num("fluxMean"), tide=num("tide"), depth=num("depth");
+    var better=[];
+
+    if(fx<10){flags.push(["stop","Wave resource "+fx+" kW/m. Below about 10 kW/m no member of the family is worth building \u2014 a kilometre of anything buys less than a small solar farm. This is the one universal veto."]);stop++;}
+    else if(fx<15){flags.push(["warn","Wave resource "+fx+" kW/m is marginal. It only pays if the defence credit carries most of the structure."]);warn++;}
+    else flags.push(["ok","Wave resource "+fx+" kW/m supports the family."]);
+
+    if(tide>4){
+      if(CLS==="A"){flags.push(["stop","Spring tidal range "+tide+" m drowns a seabed-hinged blade at high water and beaches it at low."]);stop++;better.push("B or C \u2014 both float their working point");}
+      else flags.push(["ok","Tidal range "+tide+" m is irrelevant to this class: the working point floats."]);
+    }
+    if($("cMobile").checked){
+      if(CLS==="A"){flags.push(["stop","Deltaic or mobile seabed buries the hinge line."]);stop++;better.push("C \u2014 nothing is buried in the bed");}
+      else if(CLS==="B"){flags.push(["warn","Mobile bed means scour at the toe. Survivable, but it needs monitoring and a scour apron."]);warn++;}
+      else flags.push(["ok","Mobile bed does not matter to a moored device."]);
+    }
+    if($("cSteep").checked){
+      if(CLS==="A"){flags.push(["stop","No shelf at the working depth \u2014 nowhere to stand a blade array."]);stop++;better.push("C \u2014 needs no bench at all");}
+      else flags.push(["ok","Steep-to shelf is not a constraint on this class."]);
+    }
+    if(CLS==="A"&&(depth<8||depth>20)){flags.push(["warn","Depth "+depth+" m is outside the 8\u201320 m band a surge converter wants."]);warn++;}
+    if($("cIce").checked){
+      if(CLS==="C"){flags.push(["stop","Sea ice destroys floating arrays and their moorings outright."]);stop++;better.push("B \u2014 a wall survives ice");}
+      else if(CLS==="A"){flags.push(["stop","Sea ice loading destroys slender submerged structures."]);stop++;better.push("B \u2014 a wall survives ice");}
+      else {flags.push(["warn","Ice loading on the seaward face needs designing for, but a caisson can take it."]);warn++;}
+    }
+    if($("cDrift").checked){
+      if(CLS==="B"){flags.push(["stop","A continuous shore-parallel structure in strong littoral drift starves the downdrift coast."]);stop++;better.push("C \u2014 offshore, barely interrupts transport");}
+      else if(CLS==="A"){flags.push(["warn","Modular gaps reduce downdrift starvation but do not remove it."]);warn++;}
+      else flags.push(["ok","An offshore device barely interrupts longshore transport."]);
+    }
+    if($("cEco").checked){flags.push(["warn","Reef, seagrass or protected area. Marginal for the whole family \u2014 the habitat this design promises already exists here, and altering sediment transport across it is the harm."]);warn++;}
+    if($("cCyclone").checked){
+      if(CLS==="B")flags.push(["ok","Cyclone exposure: a perforated caisson passes storm energy through with nothing to actuate."]);
+      else {flags.push(["info","Cyclone exposure does not exclude \u2014 it inverts the economics. Survival load sets the capex, so raise the defence credit."]);}
+    }
+    if($("cSurge").checked&&CLS==="C"){flags.push(["stop","Surge defence is required and a floating machine protects nothing. The defence credit is zero here."]);stop++;better.push("A or B \u2014 the reaction structure is the barrier");}
+    if(CLS==="C"){
+      var lam=G*num("tRated")*num("tRated")/(2*Math.PI);
+      if(L<lam){flags.push(["stop","Chain is "+L+" m against a "+lam.toFixed(0)+" m wavelength. Below one wavelength every float rides the same phase and the joints never articulate."]);stop++;}
+      else flags.push(["ok","Chain spans "+(L/lam).toFixed(1)+" wavelengths \u2014 adjacent floats sit at different phases."]);
+    }
+
+    var v=$("verdict"),h=$("vhead");
+    v.className="verdict "+(stop?"v-no":(warn?"v-cond":"v-go"));
+    h.style.color=stop?"var(--rd)":(warn?"var(--or)":"var(--gr)");
+    h.textContent=stop
+      ? ("Class "+CLS+" is wrong for this site"+(better.length?" \u2014 try "+better[0]:""))
+      : (warn?("Class "+CLS+" is conditional \u2014 resolve the flagged items"):("Class "+CLS+" fits this site"));
+
+    var ul=$("flags");ul.innerHTML="";
+    flags.forEach(function(f){var li=document.createElement("li");li.className="f-"+f[0];li.textContent=f[1];ul.appendChild(li);});
+
+    // --- capex ---
+    function capexFor(cpl){
+      var marine = $("cFloat").checked ? 1 : (1+num("cMarine")/100);
+      var struct=num("cStruct")*L*marine, abs=num("cAbs")*L, pto=num("cPTO")*ratedKW;
+      var fly=num("cFly")*Math.max(1,ratedMW/1.2);
+      var hh=num("hh"), loadKW=hh*num("hhkw");
+      var conv, dist;
+      if(cpl==="ac"){ conv=num("cInv")*ratedKW+num("cXfmr")*ratedKW; dist=num("cACdist")*hh; }
+      else          { conv=num("cDCsw")*ratedKW;                     dist=num("cFMP")*loadKW; }
+      var cont=1+num("cCont")/100;
+      var credit=num("cCredit")/100;
+      if(cpl==="c"){/*unused*/}
+      var full=(struct+abs+pto+fly+conv+dist)*cont;
+      var creditable = (CLS==="C") ? 0 : struct*credit;
+      var chg=(struct-creditable+abs+pto+fly+conv+dist)*cont;
+      return {full:full,chg:chg,elec:(conv+dist)*cont};
+    }
+    function lcoeFor(cpl){
+      var c=capexFor(cpl);
+      var ch=(cpl==="dc"?DC:AC), e=1; ch.forEach(function(s){e*=s[1];});
+      var E=genMWh*e;
+      var r=num("cDisc")/100,n=num("cLife");
+      var crf=(r<=0)?1/n:r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+      var opex=c.full*num("cOpex")/100;
+      return {full:(c.full*crf+opex)/E, chg:(c.chg*crf+opex)/E, cap:c, E:E};
+    }
+    var here=lcoeFor(CPL), other=lcoeFor(CPL==="dc"?"ac":"dc");
+
+    $("oCapex").textContent=usd(here.cap.full);
+    $("oCapexMW").textContent=ratedMW>0?usd(here.cap.full/ratedMW)+"/MW":"\u2014";
+    $("oElecShare").textContent=usd(here.cap.elec)+"  ("+(here.cap.elec/here.cap.full*100).toFixed(0)+"%)";
+    $("oLcoeFull").textContent="$"+Math.round(here.full)+"/MWh";
+    $("oLcoeCr").textContent="$"+Math.round(here.chg)+"/MWh";
+    $("oConvKW").textContent=usd((CPL==="dc"?num("cDCsw"):num("cInv")+num("cXfmr")))+"/kW";
+    $("oDistHH").textContent=usd((CPL==="dc"?num("cFMP")*num("hhkw"):num("cACdist")))+"/home";
+
+    var diff=other.chg-here.chg;
+    $("oFlip").textContent="$"+Math.round(other.chg)+"/MWh  ("+(diff>0?"+":"")+Math.round(diff)+")";
+    $("flipWhy").textContent = CPL==="dc"
+      ? "On DC the inverter and transformer stages do not exist, and the flywheel, battery and RO pump sit on the same busbar with no conversion between them. The efficiency belongs to the voltage; fault management is what makes that voltage legal in a village."
+      : "On AC the rectifier output is inverted back to a fixed frequency and stepped through a transformer \u2014 two stages, two costs and two losses that a DC bus simply does not have. Flip the switch to see the difference.";
+
+    var displaced=350;
+    var margin=displaced-here.chg;
+    $("oPayback").textContent=(margin>0&&here.E>0)?(here.cap.chg/(margin*here.E)).toFixed(1)+" yr vs $"+displaced+"/MWh":"never at $"+displaced+"/MWh";
+
+    var comps=[["This design, credited",here.chg,"var(--gr)"],
+               ["This design, full",here.full,"#7a8494"],
+               ["Other coupling, credited",other.chg,"var(--or)"],
+               ["Utility solar PV",43,"var(--cy)"],
+               ["Wave, literature low",120,"var(--or)"],
+               ["Island diesel, Pacific",350,"var(--or)"],
+               ["Islanded PV+batt+diesel",396,"var(--or)"],
+               ["Wave, literature high",470,"var(--rd)"]];
+    $("bars").innerHTML=comps.map(function(c){
+      var val=isFinite(c[1])?c[1]:0, pct=Math.max(1,Math.min(100,val/500*100));
+      return '<div class="bar"><div class="bl">'+c[0]+'</div><div class="bt"><div class="bf" style="width:'+pct+'%;background:'+c[2]+'"></div></div><div class="bv">$'+Math.round(val)+'</div></div>';
+    }).join("");
+
+    $("oScale").textContent=ratedMW>=1?ratedMW.toFixed(1)+" MW":Math.round(ratedKW)+" kW";
+    var ratio=ratedKW/4;
+    $("scaleWhy").textContent="This installation is about "+(ratio>=1000?Math.round(ratio/1000)+",000":Math.round(ratio))+
+      "\u00d7 a deployed 3\u20135 kW village system. A kilometre-scale wave wall is a town or island machine, not a village one \u2014 which is worth saying out loud before anyone pitches it to a village.";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("input,select"),function(el){
+    el.addEventListener("input",recalc); el.addEventListener("change",recalc);
+  });
+  recalc();
+})();
+</script>
+</body>
+</html>

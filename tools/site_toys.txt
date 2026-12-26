@@ -1,0 +1,44 @@
+# The toys on the site: interactive HTML files published in the papers' Zenodo records, served exactly as published.
+# One line per toy, in shelf order: the concept DOI of the paper whose latest record holds the file, the file's name
+# in that record, and the name it is served under in toys/<paper's page name>/. Names stay as published, so toys
+# that open one another by name keep working; a published name with spaces or brackets gets a plain one instead.
+# More concept DOIs may follow: other listed papers whose latest records publish the same file, byte for byte.
+# A toy is added here only once it is published on Zenodo; tools/fetch_toys.py downloads and md5-checks every one.
+10.5281/zenodo.25551470	index.html	index.html
+10.5281/zenodo.25551470	era.html	era.html
+10.5281/zenodo.25551470	mariner.html	mariner.html
+10.5281/zenodo.25551470	face_plates.html	face_plates.html
+10.5281/zenodo.25575044	index.html	index.html
+10.5281/zenodo.25575044	era.html	era.html
+10.5281/zenodo.25575044	mariner.html	mariner.html
+10.5281/zenodo.25575044	face_plates.html	face_plates.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_FRONT_2026-11-09.html	LOOP_ATLAS_EXPLORER_FRONT_2026-11-09.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM1_2026-10-17.html	LOOP_ATLAS_EXPLORER_ROOM1_2026-10-17.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM2_2026-10-17.html	LOOP_ATLAS_EXPLORER_ROOM2_2026-10-17.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM3_2026-10-17.html	LOOP_ATLAS_EXPLORER_ROOM3_2026-10-17.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM4_2026-10-31.html	LOOP_ATLAS_EXPLORER_ROOM4_2026-10-31.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM5_2026-10-31.html	LOOP_ATLAS_EXPLORER_ROOM5_2026-10-31.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM6_2026-10-31.html	LOOP_ATLAS_EXPLORER_ROOM6_2026-10-31.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM7_2026-11-02.html	LOOP_ATLAS_EXPLORER_ROOM7_2026-11-02.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM8_2026-11-03.html	LOOP_ATLAS_EXPLORER_ROOM8_2026-11-03.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM9_2026-11-03.html	LOOP_ATLAS_EXPLORER_ROOM9_2026-11-03.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM10_2026-11-04.html	LOOP_ATLAS_EXPLORER_ROOM10_2026-11-04.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM11_2026-11-08.html	LOOP_ATLAS_EXPLORER_ROOM11_2026-11-08.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM12_2026-11-08.html	LOOP_ATLAS_EXPLORER_ROOM12_2026-11-08.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM13_2026-11-08.html	LOOP_ATLAS_EXPLORER_ROOM13_2026-11-08.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM14_2026-11-08.html	LOOP_ATLAS_EXPLORER_ROOM14_2026-11-08.html
+10.5281/zenodo.24100672	LOOP_ATLAS_EXPLORER_ROOM15_2026-11-08.html	LOOP_ATLAS_EXPLORER_ROOM15_2026-11-08.html
+10.5281/zenodo.24100672	LOOP_ATLAS_SKATER.html	LOOP_ATLAS_SKATER.html
+10.5281/zenodo.24100672	LOOP_ATLAS_TORUS_OF_FRACTIONS_2026-10-30.html	LOOP_ATLAS_TORUS_OF_FRACTIONS_2026-10-30.html
+10.5281/zenodo.24100672	LOOP_ATLAS_STRETCH_SQUEEZE_EXPLORER_2026-10-13.html	LOOP_ATLAS_STRETCH_SQUEEZE_EXPLORER_2026-10-13.html
+10.5281/zenodo.24488756	The_Lobe_Atlas_in_3D.html	The_Lobe_Atlas_in_3D.html
+10.5281/zenodo.24488756	D4_Aiming_Bench.html	D4_Aiming_Bench.html
+10.5281/zenodo.24488756	Dark_Loop_Builder.html	Dark_Loop_Builder.html
+10.5281/zenodo.24233198	TURING_ZETA_ROTOR_TOY.html	TURING_ZETA_ROTOR_TOY.html
+10.5281/zenodo.24619997	AJ_TOY_KISSING_BOOTH.html	AJ_TOY_KISSING_BOOTH.html
+10.5281/zenodo.24619997	AJ_TOY_CREDENTIAL_DOOR.html	AJ_TOY_CREDENTIAL_DOOR.html
+10.5281/zenodo.24126137	depth_axis_explorer.html	depth_axis_explorer.html	10.5281/zenodo.23999853
+10.5281/zenodo.20550751	truth-or-turtles-v6.html	truth-or-turtles-v6.html
+10.5281/zenodo.20351050	convergence_demo.html	convergence_demo.html
+10.5281/zenodo.20587337	skyrmion_cell_demo.html	skyrmion_cell_demo.html
+10.5281/zenodo.22106204	WaveWall_v5_SiteClassAndCoupling_Dashboard (2).html	WaveWall_v5_SiteClassAndCoupling_Dashboard.html

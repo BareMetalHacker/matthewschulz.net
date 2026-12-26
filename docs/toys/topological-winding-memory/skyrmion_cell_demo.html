@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Skyrmion Ternary Cell — live demo</title>
+<style>
+  :root{
+    --ink:#1c1b22; --paper:#f4efe6; --card:#fffdf9; --ind:#2c3e8c; --amb:#d99036;
+    --red:#b8472e; --grn:#3c7a4e; --mute:#6b6675; --hair:#cfc9bf; --vio:#6a4c8c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(900px 500px at 80% -10%, #fbf6ec, transparent),
+      var(--paper);
+    color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    -webkit-font-smoothing:antialiased;padding:26px 18px 60px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:.2px}
+  .sub{color:var(--mute);font-size:14px;margin:0 0 22px;max-width:720px;line-height:1.5}
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:16px;
+    padding:20px 22px;margin-bottom:20px;box-shadow:0 1px 0 #fff inset, 0 10px 30px -22px #000}
+  .row{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+  label{font-size:13px;color:var(--mute);display:block;margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase}
+  input[type=number]{font-family:inherit;font-size:22px;width:140px;padding:8px 12px;
+    border:1.5px solid var(--hair);border-radius:10px;background:#fff;color:var(--ink)}
+  input[type=range]{width:230px;accent-color:var(--ind)}
+  .val{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .cells{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;align-items:flex-end}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .glyph{font-size:30px;font-weight:bold;line-height:1}
+  .pv{font-size:11px;color:var(--mute)}
+  canvas.cellc{border-radius:12px;border:1px solid var(--hair);background:#fffdf9}
+  .err{outline:3px solid var(--red);outline-offset:2px;border-radius:13px}
+  .readout{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;font-variant-numeric:tabular-nums}
+  .stat b{font-size:30px;font-weight:bold;display:block;line-height:1.1}
+  .stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+  .ok{color:var(--grn)} .bad{color:var(--red)} .neu{color:var(--ind)}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:14px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  button{font-family:inherit;font-size:14px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--ind);
+    background:var(--ind);color:#fff;cursor:pointer;letter-spacing:.3px}
+  button.ghost{background:#fff;color:var(--ind)}
+  .note{font-size:12px;color:var(--mute);font-style:italic;margin-top:14px;line-height:1.5}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--vio);
+    border:1px solid var(--vio);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">grounded demo · information layer only</div>
+  <h1>The Skyrmion Ternary Cell</h1>
+  <p class="sub">A number is encoded in <b>balanced ternary</b> across cells. Each cell is a topological texture:
+  <b>+</b> skyrmion (Q=+1), <b>−</b> antiskyrmion (Q=−1), <b>0</b> uniform. Sign = chirality (swirl handedness),
+  read by circular polarization. Crank the <b>read noise</b> and watch the decode fail past the binning limit —
+  the over-binning cliff, live. This demos the <i>encoding</i>, not the spin physics.</p>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>encode a number</label>
+        <input id="num" type="number" value="42" min="-364" max="364"/>
+      </div>
+      <div>
+        <label>read noise σ &nbsp;<span class="val" id="sv">0.04</span></label>
+        <input id="noise" type="range" min="0" max="0.30" step="0.005" value="0.04"/>
+      </div>
+      <div>
+        <label>radix (levels/axis)&nbsp;<span class="val" id="rv">3 · ternary</span></label>
+        <input id="radix" type="range" min="3" max="11" step="2" value="3"/>
+      </div>
+      <div style="display:flex;gap:10px;align-self:flex-end">
+        <button id="reroll">re-read (new noise)</button>
+        <button class="ghost" id="decay">anneal shallow tier</button>
+      </div>
+    </div>
+
+    <div class="cells" id="cells"></div>
+
+    <div class="readout">
+      <div class="stat"><b class="neu" id="trueval">42</b><span>true value</span></div>
+      <div class="stat"><b id="readval">42</b><span>value read back</span></div>
+      <div class="stat"><b id="ber">0.0%</b><span>cell error rate</span></div>
+      <div class="stat"><b id="cap">4.75</b><span>bits / cell (radix)</span></div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#2c3e8c"></i>core spin down (m<sub>z</sub>=−1)</span>
+      <span><i style="background:#d99036"></i>edge spin up (m<sub>z</sub>=+1)</span>
+      <span><i style="background:#b8472e"></i>mis-read cell</span>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+
+<script>
+const TAU=Math.PI*2;
+const num=document.getElementById('num'), noise=document.getElementById('noise'),
+      radix=document.getElementById('radix'), cellsEl=document.getElementById('cells'),
+      sv=document.getElementById('sv'), rv=document.getElementById('rv');
+let annealMask=[]; // which shallow cells have faded
+
+// ---- balanced ternary ----
+function toBalTernary(n){
+  if(n===0) return [0];
+  let neg=n<0; n=Math.abs(n); let d=[];
+  while(n>0){ let r=n%3; n=Math.floor(n/3);
+    if(r===2){r=-1;n+=1;} d.push(r);}
+  if(neg) d=d.map(x=>-x);
+  return d.reverse();
+}
+function valueOf(digits){ // most-significant first
+  let v=0; let p=digits.length-1;
+  for(const dg of digits){ v+=dg*Math.pow(3,p); p--; }
+  return v;
+}
+
+// ---- draw one cell texture on a canvas ----
+function drawCell(cv, sign, faded){
+  const ctx=cv.getContext('2d'); const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, R=W*0.42;
+  // background
+  function mzColor(mz){ // -1 indigo .. +1 amber
+    const t=(mz+1)/2;
+    const a=[44,62,140], b=[217,144,54];
+    const c=a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  }
+  if(sign===0 || faded){
+    // uniform up
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+      ctx.fillStyle=mzColor(1.0);
+      ctx.beginPath();ctx.arc(cx+i*W/9,cy+j*W/9,2.6,0,TAU);ctx.fill();
+    }
+    return;
+  }
+  const n=7, step=W/(n+1);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const x=step*(i+1), y=step*(j+1);
+    const dx=x-cx, dy=y-cy, r=Math.hypot(dx,dy)/R;
+    if(r>1.08){ ctx.fillStyle=mzColor(1); ctx.beginPath();ctx.arc(x,y,2.4,0,TAU);ctx.fill(); continue;}
+    const rr=Math.min(r/0.9,1), th=Math.PI*(1-rr), mz=Math.cos(th), ip=Math.sin(th);
+    const phi=Math.atan2(dy,dx);
+    const ang = sign>0 ? phi+Math.PI/2 : -phi+Math.PI/2; // swirl handedness = sign
+    ctx.strokeStyle=mzColor(mz); ctx.fillStyle=mzColor(mz); ctx.lineWidth=2;
+    if(ip<0.2){ ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill(); }
+    else{
+      const len=step*0.7*ip+step*0.16;
+      const ex=x+Math.cos(ang)*len/2, ey=y+Math.sin(ang)*len/2;
+      const sx=x-Math.cos(ang)*len/2, sy=y-Math.sin(ang)*len/2;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+      // arrowhead
+      const hl=len*0.4;
+      ctx.beginPath();
+      ctx.moveTo(ex,ey);
+      ctx.lineTo(ex+Math.cos(ang+2.6)*hl, ey+Math.sin(ang+2.6)*hl);
+      ctx.moveTo(ex,ey);
+      ctx.lineTo(ex+Math.cos(ang-2.6)*hl, ey+Math.sin(ang-2.6)*hl);
+      ctx.stroke();
+    }
+  }
+}
+
+function render(){
+  const n=parseInt(num.value||"0");
+  const sigma=parseFloat(noise.value);
+  const R=parseInt(radix.value);
+  sv.textContent=sigma.toFixed(3);
+  rv.textContent = R===3? "3 · ternary" : R+" levels";
+  const digits=toBalTernary(n);
+  if(annealMask.length!==digits.length) annealMask=digits.map(()=>false);
+
+  // read model: each digit value (-1,0,1 mapped to a level) + gaussian noise, decode nearest
+  // generalize to radix R: map sign-magnitude onto R levels symmetric about 0
+  const half=(R-1)/2;
+  const spacing=1/(R-1);
+  cellsEl.innerHTML="";
+  let errs=0;
+  let readDigits=[];
+  digits.forEach((dg,idx)=>{
+    // true level index in [0,R-1]; ternary uses -1,0,1 -> centre three
+    let trueLevel=half+dg; // dg in {-1,0,1}
+    // normalized position
+    let pos=trueLevel/(R-1);
+    let faded=annealMask[idx];
+    let readPos = faded ? 0.5 : pos + gauss()*sigma; // faded -> neutral (0 level = middle)
+    let readLevel=Math.max(0,Math.min(R-1,Math.round(readPos/spacing)));
+    let readDg=readLevel-half;
+    if(readDg!==dg) errs++;
+    readDigits.push(readDg);
+
+    const wrap=document.createElement('div'); wrap.className='cell';
+    const pv=document.createElement('div'); pv.className='pv';
+    pv.textContent='3^'+(digits.length-1-idx);
+    const cv=document.createElement('canvas'); cv.width=84;cv.height=84;cv.className='cellc';
+    if(readDg!==dg) cv.classList.add('err');
+    const gl=document.createElement('div'); gl.className='glyph';
+    const symMap={ '-1':'−','0':'0','1':'+' };
+    gl.textContent = symMap[dg] ?? (dg>0?('+'+dg):(''+dg));
+    gl.style.color = dg>0?'#2c3e8c':(dg<0?'#b8472e':'#6b6675');
+    wrap.appendChild(pv); wrap.appendChild(cv); wrap.appendChild(gl);
+    cellsEl.appendChild(wrap);
+    drawCell(cv, dg, faded);
+  });
+
+  // value read back: clamp ternary digits to {-1,0,1} for value (higher radix shown but value uses sign)
+  const rb=valueOf(readDigits.map(d=>Math.max(-1,Math.min(1,d))));
+  document.getElementById('trueval').textContent=n;
+  const rvEl=document.getElementById('readval'); rvEl.textContent=rb;
+  rvEl.className = (rb===n)?'ok':'bad';
+  const berEl=document.getElementById('ber');
+  const ber=digits.length? errs/digits.length:0;
+  berEl.textContent=(ber*100).toFixed(1)+'%';
+  berEl.className = ber===0?'ok':'bad';
+  document.getElementById('cap').textContent=(Math.log2(R)).toFixed(2);
+
+  // note: the 6 sigma rule
+  const safe = spacing >= 6*sigma;
+  const note=document.getElementById('note');
+  if(annealMask.some(x=>x)){
+    note.textContent="Shallow tier annealed: faded cells returned to the neutral 0 state on their Arrhenius clock — the predictable blank chalkboard. Hit a key change to rewrite.";
+  } else if(safe){
+    note.textContent=`Bin spacing ${spacing.toFixed(3)} ≥ 6σ (${(6*sigma).toFixed(3)}) — you're under the cliff; reads are reliable.`;
+  } else {
+    note.textContent=`⚠ Bin spacing ${spacing.toFixed(3)} < 6σ (${(6*sigma).toFixed(3)}) — over the cliff: adjacent levels overlap, error rate climbs super-linearly (Eigen error catastrophe in the time domain).`;
+  }
+}
+
+// gaussian
+function gauss(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v); }
+
+document.getElementById('reroll').onclick=render;
+document.getElementById('decay').onclick=()=>{
+  const digits=toBalTernary(parseInt(num.value||"0"));
+  annealMask=digits.map(()=>Math.random()<0.6); // ~60% of shallow cells fade
+  render();
+};
+[num,noise,radix].forEach(el=>el.addEventListener('input',()=>{annealMask=[];render();}));
+render();
+</script>
+</body>
+</html>

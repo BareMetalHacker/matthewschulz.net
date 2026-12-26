@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convergence Demonstration — From Warning to Trust</title>
+<style>
+:root{
+  --chart:#E3E7E1;      /* barograph paper */
+  --chart-2:#D6DBD3;
+  --ink:#161D19;
+  --ink-2:#4A554E;
+  --rule:#B4BCB2;
+  --floor:#9AA398;      /* the ground */
+  --signal:#1D5C48;     /* above floor */
+  --uncal:#8A7343;      /* no floor measured */
+  --fire:#A6331A;       /* used once, only when a tier is earned */
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--chart);color:var(--ink);font-family:var(--sans);
+     font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+
+/* ── synthetic banner: the first thing, always ─────────────── */
+.synthetic{background:var(--ink);color:var(--chart);padding:12px 20px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase}
+.synthetic b{color:#E8C89A}
+
+header{padding:38px 0 26px;border-bottom:1.5px solid var(--ink)}
+h1{margin:0;font-size:27px;font-weight:600;letter-spacing:-.015em}
+.sub{margin:7px 0 0;color:var(--ink-2);font-size:14.5px;max-width:64ch}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-2);margin:0 0 9px}
+
+/* ── scenario ─────────────────────────────────────────────── */
+.scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+button.scn{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;
+  text-transform:uppercase;padding:9px 13px;background:transparent;
+  border:1.5px solid var(--rule);color:var(--ink-2);cursor:pointer;border-radius:2px}
+button.scn:hover{border-color:var(--ink-2);color:var(--ink)}
+button.scn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--chart)}
+button.scn:focus-visible{outline:2.5px solid var(--signal);outline-offset:2px}
+.scn-note{font-size:14px;color:var(--ink-2);margin:12px 0 0;min-height:3.1em;max-width:70ch}
+
+/* ── channels ─────────────────────────────────────────────── */
+.channel{border-top:1px solid var(--rule);padding:24px 0}
+.ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ch-name{font-size:17px;font-weight:600;margin:0}
+.ch-basis{font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-2)}
+.vote{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 9px;border:1.5px solid var(--rule);color:var(--ink-2);border-radius:2px;white-space:nowrap}
+.vote.yes{border-color:var(--signal);color:var(--signal)}
+.vote.uncal{border-color:var(--uncal);color:var(--uncal)}
+
+/* the gauge: floor is the ground, reading is height above it */
+.gauge{position:relative;height:96px;margin:16px 0 10px;background:var(--chart-2);
+  border-radius:2px;overflow:hidden}
+.floorband{position:absolute;left:0;right:0;bottom:0;background:var(--floor);opacity:.34}
+.floorline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--floor)}
+.bar{position:absolute;left:0;width:100%;bottom:0;background:var(--signal);opacity:.2;
+  transition:height .45s ease}
+.bartop{position:absolute;left:0;right:0;border-top:2.5px solid var(--signal);
+  transition:bottom .45s ease}
+.gauge.uncalibrated{background:repeating-linear-gradient(45deg,var(--chart-2),
+  var(--chart-2) 7px,#CBC7B4 7px,#CBC7B4 14px)}
+.gauge.uncalibrated .bartop{border-top-color:var(--uncal)}
+.gauge.uncalibrated .bar{background:var(--uncal)}
+.glabel{position:absolute;font-family:var(--mono);font-size:10px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-2);right:9px}
+
+.ch-nums{display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;
+  color:var(--ink-2);margin-bottom:8px}
+.ch-nums b{color:var(--ink);font-weight:600}
+.ch-why{font-size:14.5px;color:var(--ink-2);margin:0;max-width:76ch}
+.ch-controls{margin-top:11px}
+button.floorbtn{font-family:var(--mono);font-size:11px;letter-spacing:.05em;padding:5px 10px;
+  background:transparent;border:1.5px solid var(--rule);color:var(--ink-2);cursor:pointer;border-radius:2px}
+button.floorbtn:hover{border-color:var(--ink-2);color:var(--ink)}
+button.floorbtn:focus-visible{outline:2.5px solid var(--signal);outline-offset:2px}
+
+/* ── verdict ──────────────────────────────────────────────── */
+.verdict{border:1.5px solid var(--ink);padding:22px;margin-top:30px;border-radius:2px}
+.verdict.fired{border-color:var(--fire);border-width:2.5px}
+.tier{font-size:31px;font-weight:600;letter-spacing:-.02em;margin:6px 0 4px}
+.tier.fired{color:var(--fire)}
+.verdict-why{font-size:14.5px;color:var(--ink-2);margin:10px 0 0;max-width:74ch}
+.tally{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);margin-top:14px;
+  padding-top:13px;border-top:1px solid var(--rule)}
+.tally b{color:var(--ink)}
+.corr-hi{color:var(--fire);font-weight:600}
+
+footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--rule);
+  font-size:13.5px;color:var(--ink-2);max-width:74ch}
+footer p{margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:640px){.tier{font-size:25px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div class="synthetic">
+  <b>Synthetic demonstration.</b> No live data · no sensors · no network · issues no alert ·
+  every number below is scripted to illustrate a specification
+</div>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">From Warning to Trust · figure</p>
+  <h1>What an operator would see</h1>
+  <p class="sub">Three channels, each drawn against its own measured noise floor. The floor is
+  the ground line: a reading only means something as height above it. A channel whose floor
+  has not been measured has nothing to stand on and does not vote.</p>
+</header>
+
+<div class="scenarios" role="group" aria-label="Scenario">
+  <button class="scn" data-s="quiet" aria-pressed="true">Quiet night</button>
+  <button class="scn" data-s="tornadic" aria-pressed="false">Tornadic supercell</button>
+  <button class="scn" data-s="turbine" aria-pressed="false">Wind farm upwind</button>
+  <button class="scn" data-s="storm" aria-pressed="false">Ordinary thunderstorm</button>
+</div>
+<p class="scn-note" id="scnNote"></p>
+
+<div id="channels"></div>
+
+<div class="verdict" id="verdict">
+  <p class="eyebrow" style="margin:0">Convergence</p>
+  <div class="tier" id="tier">—</div>
+  <p class="verdict-why" id="verdictWhy"></p>
+  <div class="tally" id="tally"></div>
+</div>
+
+<footer>
+  <p>Tiers follow the paper: no single channel raises anything, WATCH needs two channels
+  above their floors, WARNING needs three. Channels without a measured floor are excluded
+  from the count rather than assumed quiet.</p>
+  <p>The between-channel correlation readout is doing the work the paper's §3 describes.
+  Agreement between channels driven by one common cause is one vote wearing three coats,
+  and it is shown here rather than silently counted.</p>
+  <p>This file contains no detection logic, no thresholds fit to data, no network calls and
+  no dispatch path. It is a picture of a specification, not an instrument.</p>
+</footer>
+</div>
+
+<script>
+// Scripted scenarios. Values are illustrative, in units of each channel's own floor.
+// floor: measured floor (1.0 = the floor itself). reading: current value, same units.
+const CH = [
+  {id:"infra", name:"Infrasound", basis:"0.5–20 Hz · acoustic",
+   floorGov:"wind at the sensor"},
+  {id:"light", name:"Lightning rate", basis:"total flash rate · satellite",
+   floorGov:"background flash rate (Poisson, √N)"},
+  {id:"press", name:"Pressure shape", basis:"derivative form · barometric",
+   floorGov:"thermal drift of the sensor"}
+];
+
+const S = {
+  quiet:{
+    note:"Nothing happening. This is the state the system is in almost all of the time, and it is the state whose spread defines each floor in the first place.",
+    v:{infra:0.7, light:0.5, press:0.6}, corr:"low",
+    why:{infra:"Ambient wind noise only. Nothing above the floor measured over the calibration week.",
+         light:"Background flash rate steady. No jump against √N.",
+         press:"Slow synoptic drift; the derivative is flat once the diurnal tide is removed."}},
+  tornadic:{
+    note:"The case the system is built for. Three channels rise, and — this is what makes it evidence — they rise for three physically unrelated reasons, so their agreement is not one cause counted three times.",
+    v:{infra:3.4, light:2.9, press:2.6}, corr:"low",
+    why:{infra:"Sustained low-frequency emission in band, well above the site floor and holding past the duration threshold.",
+         light:"Flash rate jumped several √N above background — the updraft is strengthening.",
+         press:"Derivative shape is sharp and symmetric, unlike a frontal passage."}},
+  turbine:{
+    note:"A wind farm upwind. It produces exactly the rotating-source signature the infrasound channel hunts for — and touches nothing else. One channel crosses, and the architecture correctly declines to alarm.",
+    v:{infra:3.1, light:0.5, press:0.6}, corr:"low",
+    why:{infra:"Strong in-band emission, but the bearing is fixed and the spectrum is stationary. Geofence flags the source.",
+         light:"Unaffected. Turbines do not make lightning.",
+         press:"Unaffected."}},
+  storm:{
+    note:"An ordinary thunderstorm with no tornado. All three channels rise — and this is the honest hard case, because they rise from one common cause. The count says three; the correlation says it is one vote. This is where the 75% false-alarm ratio actually comes from.",
+    v:{infra:2.4, light:3.1, press:2.5}, corr:"high",
+    why:{infra:"In band and above floor — but convective turbulence, not a vortex signature.",
+         light:"Genuine flash-rate increase. Every thunderstorm does this.",
+         press:"Real pressure excursion. Every thunderstorm does this too."}}
+};
+
+let scenario="quiet";
+const calibrated={infra:true, light:true, press:true};
+
+function render(){
+  const s=S[scenario];
+  document.getElementById("scnNote").textContent=s.note;
+  document.querySelectorAll("button.scn").forEach(b=>
+    b.setAttribute("aria-pressed", String(b.dataset.s===scenario)));
+
+  const host=document.getElementById("channels");
+  host.innerHTML="";
+  let voting=0, live=0;
+
+  CH.forEach(c=>{
+    const val=s.v[c.id], cal=calibrated[c.id], votes=cal&&val>1;
+    if(cal){live++; if(votes) voting++;}
+
+    // scale: floor sits at 25% height, 4x floor fills the gauge
+    const floorPct=25, pct=Math.min(95, val*floorPct);
+    const el=document.createElement("section");
+    el.className="channel";
+    el.innerHTML=`
+      <div class="ch-head">
+        <h2 class="ch-name">${c.name}</h2>
+        <span class="ch-basis">${c.basis}</span>
+        <span class="vote ${cal?(votes?"yes":""):"uncal"}">${
+          cal?(votes?"above floor · votes":"at floor · no vote"):"uncalibrated · cannot vote"}</span>
+      </div>
+      <div class="gauge${cal?"":" uncalibrated"}">
+        <div class="floorband" style="height:${floorPct}%"></div>
+        <div class="floorline" style="bottom:${floorPct}%"></div>
+        <div class="bar" style="height:${pct}%"></div>
+        <div class="bartop" style="bottom:${pct}%"></div>
+        <span class="glabel" style="bottom:${floorPct}%;transform:translateY(-135%)">${
+          cal?"measured floor":"floor not measured"}</span>
+      </div>
+      <div class="ch-nums">
+        <span>reading <b>${val.toFixed(1)}×</b> floor</span>
+        <span>effect ÷ floor <b>${cal?val.toFixed(1):"—"}</b></span>
+        <span>floor set by <b>${c.floorGov}</b></span>
+      </div>
+      <p class="ch-why">${cal?s.why[c.id]:
+        "No calibration week on record for this site. Until the floor is measured there is nothing to compare the reading against, so the channel is held out of the count entirely — it is not assumed quiet and it is not assumed loud."}</p>
+      <div class="ch-controls">
+        <button class="floorbtn" data-ch="${c.id}">${
+          cal?"Clear this channel's floor measurement":"Restore the floor measurement"}</button>
+      </div>`;
+    host.appendChild(el);
+  });
+
+  document.querySelectorAll("button.floorbtn").forEach(b=>
+    b.onclick=()=>{calibrated[b.dataset.ch]=!calibrated[b.dataset.ch]; render();});
+
+  // tier: agreement is a hard precondition; correlation suppresses
+  const hi = s.corr==="high" && voting>=2;
+  let tier="CLEAR", why, fired=false;
+  if(voting>=2 && hi){
+    tier="HELD — correlated";
+    why="Two or more channels are above their floors, but they are moving together from one common cause. Correlated agreement is not independent evidence, so the tier is held and the operator is told why rather than shown a warning that would be wrong three times out of four.";
+  } else if(voting>=3){
+    tier="WARNING"; fired=true;
+    why="Three independent channels above their floors, with no common-cause correlation. This is the only condition under which this display shows a colour.";
+  } else if(voting>=2){
+    tier="WATCH"; fired=true;
+    why="Two independent channels above their floors. Monitor; not yet a notification tier.";
+  } else if(voting===1){
+    why="One channel is above its floor. No single channel raises anything — that is the entire architecture, and the wind-farm scenario is why.";
+  } else {
+    why="No channel is above its measured floor.";
+  }
+  if(live<2) why+=" Fewer than two calibrated channels remain, so convergence cannot be evaluated at all.";
+
+  document.getElementById("tier").textContent=tier;
+  document.getElementById("tier").className="tier"+(fired?" fired":"");
+  document.getElementById("verdict").className="verdict"+(fired?" fired":"");
+  document.getElementById("verdictWhy").textContent=why;
+  document.getElementById("tally").innerHTML=
+    `channels above floor <b>${voting}</b> of <b>${live}</b> calibrated &nbsp;·&nbsp; `+
+    `between-channel correlation <span class="${hi?"corr-hi":""}"><b>${
+      s.corr==="high"?"HIGH — common cause":"low — independent"}</b></span>`;
+}
+
+document.querySelectorAll("button.scn").forEach(b=>
+  b.onclick=()=>{scenario=b.dataset.s; render();});
+render();
+</script>
+</body>
+</html>

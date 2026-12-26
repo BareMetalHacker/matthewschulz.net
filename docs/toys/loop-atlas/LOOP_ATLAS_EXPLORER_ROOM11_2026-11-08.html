@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Machine on the Grid: a Ball on a Tilted Washboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: the Loop Atlas Explorer's room 11, in the family look of rooms 1 to 10: one working column, a style bar on top, the picture shared by every style, each style's panel below. The machine is SWING_GRID's own swing equation, its code carried into this page by text from the room's check, run here step by step, and drawn as what the equation is, a ball on a tilted washboard (rebuilt 8 November at Bear's word: the first page's dial was not intuitive). */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7c7a74; --grid: #e4e3dc; --axis: #c3c2b7;
+  --line: rgba(11,11,11,0.10); --chip: #efeee9; --focus: #2a78d6;
+  --s4: #8a5cc2; --pass: #1baf7a; --fail: #d0453a;
+  --c-lock: #2a78d6; --c-slip: #e0782e; --c-field: #1baf7a; --c-relock: #8a5cc2; --c-settle: rgba(11,11,11,0.04);
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+    --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+    --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+    --c-lock: #6da7ec; --c-slip: #f0975a; --c-field: #3fcf98; --c-relock: #b393e6; --c-settle: rgba(255,255,255,0.05); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f4f4f1; --ink-2: #c3c2b7; --muted: #8f8d86; --grid: #2c2c2a; --axis: #45443f;
+  --line: rgba(255,255,255,0.10); --chip: #262624; --focus: #6da7ec;
+  --s4: #b393e6; --pass: #3fcf98; --fail: #f07a6e;
+  --c-lock: #6da7ec; --c-slip: #f0975a; --c-field: #3fcf98; --c-relock: #b393e6; --c-settle: rgba(255,255,255,0.05); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.label { font-size: 12px; color: var(--muted); }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header h1 { font-size: 24px; font-weight: 600; margin: 2px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--ink-2); max-width: 72ch; }
+.toy { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.toy b { font-family: var(--f-num); font-weight: 500; letter-spacing: 0.04em; border: 1px solid var(--ink); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.toy span { max-width: 96ch; }
+button, select, input { font: inherit; color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { border: 1px solid var(--line); background: var(--chip); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.readout { font-family: var(--f-num); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+canvas { display: block; width: 100%; max-width: 100%; touch-action: manipulation; }
+input[type="range"] { accent-color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 0; max-width: 90ch; }
+.say { font-size: 16px; line-height: 1.5; margin: 0; max-width: 64ch; text-wrap: pretty; }
+.read { border-left: 2px solid var(--axis); padding-left: 12px; color: var(--ink-2); font-style: italic; max-width: 70ch; margin: 0; }
+.read cite { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.verdict { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.lessons { display: grid; gap: 12px; }
+.lesson h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.lesson .step { font-size: 12px; color: var(--muted); font-family: var(--f-num); }
+.lesson p { margin: 6px 0; max-width: 70ch; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.choices button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.answer { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--chip); max-width: 76ch; }
+.hit { color: var(--pass); font-weight: 600; } .miss { color: var(--fail); font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num { font-family: var(--f-num); text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--f-num); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.held, .pill.pass { color: var(--pass); } .pill.missed, .pill.fail { color: var(--fail); } .pill.wait { color: var(--muted); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 6px; }
+.ticker { font-family: var(--f-num); font-size: 12px; color: var(--ink-2); }
+.facecheck { font-weight: 600; } .facecheck.ok { color: var(--pass); } .facecheck.bad { color: var(--fail); }
+section[id^="style-"] { min-width: 0; }
+#style-build, #style-check { display: grid; gap: 14px; }
+.quote { font-size: 13px; color: var(--ink-2); max-width: 90ch; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<nav class="tabs" aria-label="Ways to use this room"><div class="in">
+  <span class="label">Style</span>
+  <div class="seg" role="tablist" id="styleSeg">
+    <button type="button" role="tab" data-style="look" aria-pressed="true">Look</button>
+    <button type="button" role="tab" data-style="learn" aria-pressed="false">Learn</button>
+    <button type="button" role="tab" data-style="build" aria-pressed="false">Build</button>
+    <button type="button" role="tab" data-style="check" aria-pressed="false">Check</button>
+  </div>
+  <span class="label" id="selfState" aria-live="polite">self-check: not run yet</span>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Loop Atlas Explorer · room 11 · the machine on the grid · told in chapter 10</div>
+    <h1>The machine on the grid: a ball on a tilted washboard</h1>
+    <p>A generator on the power grid moves exactly as a ball rolls on a tilted washboard. The tilt is the load its turbine pushes; the bumps are the grid's field holding the machine back; the ball's weight is the machine's inertia, and the board's friction its damping. In step, the ball rests in a dip, held by the bump in front of it, and the machine takes from the grid exactly the load it is set to carry. Knocked out of step, the ball rolls down the board, over one bump after another, each bump one slip, and the machine takes far less. Whether a rolling ball is caught in a dip again depends on the tilt, on how heavy the ball is, and on how it was knocked.</p>
+    <div class="toy"><b>TOY MODEL</b><span>The swing equation, m φ″ + φ′ = load − sin φ, in the toy's own units, is a ball of mass m rolling with friction on a board whose height is −load × φ − cos φ: m is the machine's inertia (the book calls it its memory), φ its power angle and the ball's place along the board. The dips flatten out at a load of 1, the edge, the most the grid can take; past it nothing can hold the ball. Every number on this page is SWING_GRID's or SEAM_MAP_B's, or is run again here by their own code, carried in by text: RK4 at a step of 0.002, a settle of 400 time units, then a window of 1,500.</span></div>
+  </header>
+
+  <section class="card" aria-label="The picture">
+    <div class="head"><h2 id="picTitle"></h2><span class="readout" id="picRun">SWING_GRID 20261016_203014 · SEAM_MAP_B 20261005_023746</span></div>
+    <div class="bar" style="margin-bottom:8px">
+      <div class="group"><span class="label">Inertia</span><div class="seg" id="memSeg"><button type="button" data-m="0.5">memory 0.5</button><button type="button" data-m="2">memory 2</button><button type="button" data-m="5">memory 5</button></div></div>
+      <div class="group"><span class="label">Start</span><div class="seg" id="startSeg"><button type="button" data-s="locked">in step</button><button type="button" data-s="running">knocked out</button></div></div>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <div class="group"><label class="label" for="loadSl">Load</label><input type="range" id="loadSl" min="30" max="150" value="90" step="1" style="width:300px;max-width:56vw"><span class="readout" id="loadRead"></span></div>
+    </div>
+    <canvas id="board" aria-label="The machine as a ball on a tilted washboard: the board's tilt is the load, its dips the places a ball can rest; beside it, the push the machine takes against its load"></canvas>
+    <div class="bar" style="margin:4px 0 10px" id="guessBar">
+      <div class="group"><span class="label" id="guessAsk">Before you press Play: at the end of the run, will the ball be resting in a dip, the machine in step?</span><div class="seg" id="fateGuess"><button type="button" data-g="in" aria-pressed="false">in step</button><button type="button" data-g="out" aria-pressed="false">still slipping</button></div><span class="readout" id="fateRead"></span></div>
+      <div class="group"><span class="label">A rival</span><button type="button" class="btn" id="keepBtn">Keep this machine as B</button><button type="button" class="btn" id="dropBtn" hidden>Let B go</button><span class="readout" id="rivalRead"></span></div>
+    </div>
+    <p class="verdict" id="raceSay" aria-live="polite" style="margin:0 0 8px"></p>
+    <canvas id="trace" aria-label="The push the machine takes at each moment, the sine of its power angle, against its load, and the push bought so far"></canvas>
+    <div class="bar" style="margin-top:10px">
+      <div class="group"><button type="button" class="btn primary" id="playBtn" aria-pressed="false">Play</button><button type="button" class="btn" id="endBtn">Run to the end</button><button type="button" class="btn" id="resetBtn">Start again</button><span class="readout" id="timeRead"></span></div>
+    </div>
+    <canvas id="chart" style="margin-top:12px" aria-label="The push table from SWING_GRID's json: the push bought at each load, in step and knocked out, with the relock line and the edge"></canvas>
+    <div class="legend" id="legend"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="note" id="picNote"></p>
+  </section>
+
+  <section id="style-look" class="card">
+    <div class="head"><h2>What you are seeing</h2></div>
+    <p class="say" id="lookSay"></p>
+    <p class="read" style="margin-top:12px"><span id="readText"></span><cite>A no-physics read from the Loop Atlas, written from the runs this room is built on.</cite></p>
+  </section>
+
+  <section id="style-learn" class="lessons" hidden>
+    <div class="card"><div class="head"><h2>Three lessons: try it, guess, then look</h2><span class="readout" id="score">your guesses: none yet</span></div>
+      <p class="note" style="margin-top:0">Each step sets the machine for you and asks for your guess before it shows the run's answer. Your hits and misses are kept on this page, the way the Loop Atlas keeps its own: every guess written down before the run.</p></div>
+    <div class="card lesson" id="lessonList"></div>
+  </section>
+
+  <section id="style-build" hidden>
+    <div class="card">
+      <div class="head"><h2>The book's knob register: the grid machine's row, as it stands</h2></div>
+      <div class="tablewrap"><table><thead><tr><th>Machine</th><th>Knob</th><th>Set it</th><th>What it trades</th><th>Told in</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+      <p class="note" id="rowNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The second knob, as the book now gives it</h2></div>
+      <p class="quote" id="knobNow"></p>
+      <p class="quote" id="readerNow"></p>
+    </div>
+  </section>
+
+  <section id="style-check" hidden>
+    <div class="card">
+      <div class="head"><h2>Self-check: this page against the runs of record</h2><span class="facecheck" id="checkFace"></span></div>
+      <p class="note" style="margin-top:0">Every number in the push table is SWING_GRID's json, carried in this page whole. Before you trust it, the page prints SWING_GRID's 15 untimed lines again from that data, with Python's widths and roundings, by the room's check's own code; runs the swing equation again here at every one of the 68 stored cases, by SWING_GRID's own sweep written again in JavaScript, each push and power within a billionth of its size and every slip count the same; and shoots the two relock lines again from the saddle, by SEAM_MAP_B's own method, each inside the bracket the run printed.</p>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn primary" id="checkBtn">Run the self-check again</button><span class="ticker" id="checkTick"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>check</th><th>count</th><th>the same</th><th>different</th><th>verdict</th></tr></thead><tbody id="checkBody"></tbody></table></div>
+      <div class="tablewrap" id="diffWrap" hidden><table><thead><tr><th>line or case</th><th>of record</th><th>this page</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>The book's claims on the grid machine, as the room's check read them</h2></div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>the text said</th><th>where</th><th>read as</th><th>the data</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+      <p class="note" id="mapNote"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Predictions written down before the runs, and how they fared</h2></div>
+      <div class="facts" id="facts"></div>
+      <p class="note" id="stamps"></p>
+    </div>
+  </section>
+</div>
+
+<script id="room-data" type="application/json">
+{"grid":{"memory0":{"0.3":{"push":0.3000000000001483,"power":0.09000000000185639,"slips":0},"0.6":{"push":0.6000000000002966,"power":0.36000000000742555,"slips":0},"0.9":{"push":0.9000000000185702,"power":0.8100000000167121,"slips":0},"0.99":{"push":0.9900000000204303,"power":0.9801000000465797,"slips":0},"1.01":{"push":0.8682255312280963,"power":0.8769077865493796,"slips":33},"1.1":{"push":0.64174243054092,"power":0.7059166735311277,"slips":109},"1.5":{"push":0.381966011207635,"power":0.5729490169115523,"slips":267},"2.0":{"push":0.267949192360014,"power":0.5358983848960822,"slips":413},"4.0":{"push":0.1270166539679264,"power":0.5080666151571767,"slips":925}},"swing":{"0.5|0.3|locked":{"push":0.3000000000077494,"power":0.09000000000143904,"slips":0,"price_times_pace":1.000000000009842},"0.5|0.5|locked":{"push":0.5,"power":0.25,"slips":0,"price_times_pace":1.0},"0.5|0.6|locked":{"push":0.6000000000154988,"power":0.36000000000575616,"slips":0,"price_times_pace":1.000000000009842},"0.5|0.7|locked":{"push":0.7000000000070282,"power":0.4900000000155647,"slips":0,"price_times_pace":0.9999999999782755},"0.5|0.8|locked":{"push":0.8000000000261176,"power":0.6399999999994426,"slips":0,"price_times_pace":1.0000000000335179},"0.5|0.9|locked":{"push":0.9000000000144031,"power":0.8100000000129607,"slips":0,"price_times_pace":1.0000000000000027},"0.5|0.99|locked":{"push":0.9900000000158496,"power":0.980100000008492,"slips":0,"price_times_pace":1.0000000000073452},"2.0|0.3|locked":{"push":0.3000000000077494,"power":0.09000000000143904,"slips":0,"price_times_pace":1.000000000009842},"2.0|0.5|locked":{"push":0.5,"power":0.25,"slips":0,"price_times_pace":1.0},"2.0|0.6|locked":{"push":0.6000000000154988,"power":0.36000000000575616,"slips":0,"price_times_pace":1.000000000009842},"2.0|0.7|locked":{"push":0.7000000000070282,"power":0.4900000000155647,"slips":0,"price_times_pace":0.9999999999782755},"2.0|0.8|locked":{"push":0.8000000000261176,"power":0.6399999999994426,"slips":0,"price_times_pace":1.0000000000335179},"2.0|0.9|locked":{"push":0.9000000000144031,"power":0.8100000000129607,"slips":0,"price_times_pace":1.0000000000000027},"2.0|0.99|locked":{"push":0.9900000000158496,"power":0.980100000008492,"slips":0,"price_times_pace":1.0000000000073452},"5.0|0.3|locked":{"push":0.3000000000077494,"power":0.09000000000143904,"slips":0,"price_times_pace":1.000000000009842},"5.0|0.5|locked":{"push":0.5,"power":0.25,"slips":0,"price_times_pace":1.0},"5.0|0.6|locked":{"push":0.6000000000154988,"power":0.36000000000575616,"slips":0,"price_times_pace":1.000000000009842},"5.0|0.7|locked":{"push":0.7000000000070282,"power":0.4900000000155647,"slips":0,"price_times_pace":0.9999999999782755},"5.0|0.8|locked":{"push":0.8000000000261176,"power":0.6399999999994426,"slips":0,"price_times_pace":1.0000000000335179},"5.0|0.9|locked":{"push":0.9000000000144031,"power":0.8100000000129607,"slips":0,"price_times_pace":1.0000000000000027},"5.0|0.99|locked":{"push":0.9900000000158496,"power":0.980100000008492,"slips":0,"price_times_pace":1.0000000000073452},"0.5|0.3|running":{"push":0.3000000000077494,"power":0.09000000000143904,"slips":0,"price_times_pace":1.000000000009842},"0.5|0.5|running":{"push":0.5,"power":0.25,"slips":0,"price_times_pace":1.0},"0.5|0.6|running":{"push":0.6000000000154988,"power":0.36000000000575616,"slips":0,"price_times_pace":1.000000000009842},"0.5|0.7|running":{"push":0.7000000000070282,"power":0.4900000000155647,"slips":0,"price_times_pace":0.9999999999782755},"0.5|0.8|running":{"push":0.8000000000261176,"power":0.6399999999994426,"slips":0,"price_times_pace":1.0000000000335179},"0.5|0.9|running":{"push":0.9000000000144034,"power":0.8100000000129608,"slips":0,"price_times_pace":1.0000000000000029},"0.5|0.99|running":{"push":0.9900000000158494,"power":0.9801000000084915,"slips":0,"price_times_pace":1.0000000000073455},"0.5|1.01|running":{"push":0.8576723982229837,"power":0.8662491222997617,"slips":37,"price_times_pace":0.9999999998908533},"0.5|1.1|running":{"push":0.5768752837699084,"power":0.6345628121440949,"slips":125,"price_times_pace":1.0000000000044194},"0.5|1.5|running":{"push":0.25962366983962726,"power":0.3894355049112043,"slips":297,"price_times_pace":0.9999999996102991},"0.5|2.0|running":{"push":0.13669963691499945,"power":0.2733992731130097,"slips":445,"price_times_pace":1.0000000026224984},"0.5|4.0|running":{"push":0.02526260331854608,"power":0.10105040812102878,"slips":948,"price_times_pace":1.0000000509958904},"2.0|0.3|running":{"push":0.3000000000077494,"power":0.09000000000143904,"slips":0,"price_times_pace":1.000000000009842},"2.0|0.5|running":{"push":0.5,"power":0.24999999999999997,"slips":0,"price_times_pace":1.0000000000000002},"2.0|0.6|running":{"push":0.6000000000154988,"power":0.3600000000057562,"slips":0,"price_times_pace":1.000000000009842},"2.0|0.7|running":{"push":0.7000000000070282,"power":0.4900000000155641,"slips":0,"price_times_pace":0.9999999999782767},"2.0|0.8|running":{"push":0.8000000000261176,"power":0.6399999999994426,"slips":0,"price_times_pace":1.0000000000335179},"2.0|0.9|running":{"push":0.18368235887215126,"power":0.16531412308605342,"slips":171,"price_times_pace":0.9999999993883324},"2.0|0.99|running":{"push":0.1274069590263864,"power":0.1261328896138003,"slips":206,"price_times_pace":0.9999999985913448},"2.0|1.01|running":{"push":0.11879368073991474,"power":0.11998161711252821,"slips":213,"price_times_pace":1.000000003623769},"2.0|1.1|running":{"push":0.08940953763574859,"power":0.09835049122918109,"slips":241,"price_times_pace":1.0000000017299595},"2.0|1.5|running":{"push":0.03472906925088841,"power":0.05209360369219107,"slips":349,"price_times_pace":1.0000000035348204},"2.0|2.0|running":{"push":0.014905914894798833,"power":0.029811829896921212,"slips":474,"price_times_pace":0.9999999963999678},"2.0|4.0|running":{"push":0.0019247971979606678,"power":0.007699189407043304,"slips":954,"price_times_pace":0.9999999200954023},"5.0|0.3|running":{"push":0.30000000000774935,"power":0.09000000000143904,"slips":0,"price_times_pace":1.0000000000098417},"5.0|0.5|running":{"push":0.5,"power":0.24999999999999997,"slips":0,"price_times_pace":1.0000000000000002},"5.0|0.6|running":{"push":0.6000000000154988,"power":0.36000000000575616,"slips":0,"price_times_pace":1.000000000009842},"5.0|0.7|running":{"push":0.06359565054199992,"power":0.04451695556264447,"slips":152,"price_times_pace":0.9999999958837138},"5.0|0.8|running":{"push":0.04030789772903717,"power":0.032246318188974187,"slips":181,"price_times_pace":0.9999999998218572},"5.0|0.9|running":{"push":0.027658997255093676,"power":0.02489309775936354,"slips":208,"price_times_pace":0.9999999907693599},"5.0|0.99|running":{"push":0.020575437624127824,"power":0.020369683274962493,"slips":231,"price_times_pace":0.9999999986707724},"5.0|1.01|running":{"push":0.019349517598740585,"power":0.0195430128707534,"slips":237,"price_times_pace":0.9999999950864583},"5.0|1.1|running":{"push":0.014913773454577737,"power":0.016405150729193792,"slips":259,"price_times_pace":1.0000000043182609},"5.0|1.5|running":{"push":0.005864849310093278,"power":0.008797274422095547,"slips":356,"price_times_pace":0.999999948057136},"5.0|2.0|running":{"push":0.002480979348550481,"power":0.004961958837283485,"slips":476,"price_times_pace":0.9999999717485517},"5.0|4.0|running":{"push":0.0003117655142883428,"power":0.0012470647639699706,"slips":955,"price_times_pace":0.9999978294498589}},"half_step":{"2.0|0.9|locked":0.9000000000185702,"2.0|0.9|running":0.18368235896531043},"band_running":{"2.0":[0.9,0.99],"5.0":[0.7,0.8,0.9,0.99]},"band_fell":{"2.0":[0.8],"5.0":[0.6]}},"relock":{"2":{"line":0.789864592,"bracket":8.9e-09,"printed":["0.789864592","8.9e-09"]},"5":{"line":0.541310459,"bracket":1.2e-08,"printed":["0.541310459","1.2e-08"]}},"spinning_above_5":true}
+</script>
+<script id="acceptance" type="application/json">{"check": {"run": "EXPLORER_GRID_CHECK 20261107_073202", "json_md5": "beceb7673a2ceed14f6b1378fdb19f40"}, "records": ["   0.30    0.30000 / 0.30000*         0.30000 / 0.30000*         0.30000 / 0.30000*       ", "   0.50    0.50000 / 0.50000*         0.50000 / 0.50000*         0.50000 / 0.50000*       ", "   0.60    0.60000 / 0.60000*         0.60000 / 0.60000*         0.60000 / 0.60000*       ", "   0.70    0.70000 / 0.70000*         0.70000 / 0.70000*         0.70000 / 0.06360        ", "   0.80    0.80000 / 0.80000*         0.80000 / 0.80000*         0.80000 / 0.04031        ", "   0.90    0.90000 / 0.90000*         0.90000 / 0.18368          0.90000 / 0.02766        ", "   0.99    0.99000 / 0.99000*         0.99000 / 0.12741          0.99000 / 0.02058        ", "   1.01       --   / 0.85767             --   / 0.11879             --   / 0.01935        ", "   1.10       --   / 0.57688             --   / 0.08941             --   / 0.01491        ", "   1.50       --   / 0.25962             --   / 0.03473             --   / 0.00586        ", "   2.00       --   / 0.13670             --   / 0.01491             --   / 0.00248        ", "   4.00       --   / 0.02526             --   / 0.00192             --   / 0.00031        ", "PUSH PER WATT TIMES PACE: its largest departure from 1 over every memory, pace and branch: 2.17e-06", "SLIPS in the 1,500-unit window, running start: memory 0.5: 0.3:0, 0.5:0, 0.6:0, 0.7:0, 0.8:0, 0.9:0, 0.99:0, 1.01:37, 1.1:125, 1.5:297, 2.0:445, 4.0:948; memory 2.0: 0.3:0, 0.5:0, 0.6:0, 0.7:0, 0.8:0, 0.9:171, 0.99:206, 1.01:213, 1.1:241, 1.5:349, 2.0:474, 4.0:954; memory 5.0: 0.3:0, 0.5:0, 0.6:0, 0.7:152, 0.8:181, 0.9:208, 0.99:231, 1.01:237, 1.1:259, 1.5:356, 2.0:476, 4.0:955", "   the running start inside the band: keeps slipping at {2.0: [0.9, 0.99], 5.0: [0.7, 0.8, 0.9, 0.99]}; falls into the lock at {2.0: [0.8], 5.0: [0.6]}"], "claims": [{"where": "grid row", "text": "in step the push bought is the load, up to the edge", "rule": "locked push = pace within 1e-6 at every memory, pace below 1", "agrees": true, "data": "locked push = pace", "found": true}, {"where": "grid row", "text": "out of step at memory 5 it buys 0.021 to 0.064 at loads of 0.99 to 0.7", "rule": "the running push at 0.99 and 0.7, memory 5, at three places", "agrees": true, "data": "0.02058 and 0.06360", "found": true}, {"where": "grid row", "text": "push per watt is one over the load either way", "rule": "every price times pace within 1e-4 of 1", "agrees": true, "data": "largest departure 2.17e-06", "found": true}, {"where": "grid row", "text": "after a knock out of step, cut the load below the relock line", "rule": "below each line the running start falls into the lock at every pace run", "agrees": true, "data": "memory 2: 0.3:0, 0.5:0, 0.6:0, 0.7:0; memory 5: 0.3:0, 0.5:0", "found": true}, {"where": "book and reader's edition", "text": "to two parts in a million", "rule": "the largest departure rounds to 2e-06 at one figure", "agrees": true, "data": "2.17e-06", "found": true}, {"where": "book", "text": "in step, a machine buys exactly its pace, up to 1, and past the edge it buys less at every inertia", "rule": "G2's bars: locked push = pace within 1e-6; every running push above the edge below 0.99", "agrees": true, "data": "as the rule", "found": true}, {"where": "book and reader's edition", "text": "Between its relock line and the edge, 0.54 to 1 at a memory of 5, the same load can be carried in step or slipped", "rule": "a lock at every pace below 1 (locked start, no slips) and SEAM_MAP_B's 'spinning everywhere above: True' at memory 5", "agrees": true, "data": "spinning everywhere above: True", "found": true}, {"where": "book", "text": "in step it buys 0.9 at a pace of 0.9; out of step, 0.028, a thirty-second of it, and it stays out", "rule": "memory 5 at pace 0.9: locked 0.900, running 0.028 at three places and slipping through the window", "agrees": true, "data": "0.02766, 208 slips", "found": true}, {"where": "reader's edition", "text": "in step it buys 0.9 at a pace of 0.9, out of step 0.028, and it stays out", "rule": "memory 5 at pace 0.9: locked 0.900, running 0.028 at three places and slipping through the window", "agrees": true, "data": "0.02766, 208 slips", "found": true}, {"where": "book", "text": "at a pace of 0.9, 0.184 at a memory of 2 and 0.028 at 5", "rule": "the running push at 0.9 at three places", "agrees": true, "data": "0.18368 and 0.02766", "found": true}, {"where": "book", "text": "0.79 at a memory of 2 and 0.54 at 5", "rule": "the shot lines at two places", "agrees": true, "data": "0.7898646 and 0.5413105", "found": true}, {"where": "book", "text": "about 4/(π√m) for a heavy machine", "rule": "within 10 per cent at the heaviest memory the data holds (5)", "agrees": true, "data": "memory 5: 0.5413 against 0.5694, -4.9 per cent; memory 2: 0.7899 against 0.9003", "found": true}, {"where": "book", "text": "a machine knocked out of step at a load above it will not come back by itself", "rule": "no running start above its line comes back into the lock", "agrees": false, "data": "the running start above each line: memory 2: 0.8:came back, 0.9:stayed out, 0.99:stayed out; memory 5: 0.6:came back, 0.7:stayed out, 0.8:stayed out, 0.9:stayed out, 0.99:stayed out", "found": true}, {"where": "reader's edition", "text": "below which the load must be cut before a knocked machine will come back by itself", "rule": "no running start above its line comes back into the lock", "agrees": false, "data": "the running start above each line: memory 2: 0.8:came back, 0.9:stayed out, 0.99:stayed out; memory 5: 0.6:came back, 0.7:stayed out, 0.8:stayed out, 0.9:stayed out, 0.99:stayed out", "found": true}], "facts": [{"label": "M0", "text": "(NOVIKOV_NEEDLE's part D repeated at memory 0)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": true}, {"label": "M1", "text": "(the step test)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": true}, {"label": "(G1)", "text": "(push per watt x pace = 1 within 1e-4 everywhere)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": false}, {"label": "(G2)", "text": "(locked push = pace; above the edge below 0.99: the most push at the edge)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": false}, {"label": "(G3)", "text": "(the running branch buys less than the locked, inside the band)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": false}, {"label": "(G4)", "text": "(at memory 5, less than half)", "v": "HELD", "run": "SWING_GRID 20261016_203014", "planted": false}, {"label": "K1", "text": "(the room's data equals the runs' data)", "v": "HELD", "run": "EXPLORER_GRID_CHECK 20261107_073202", "planted": true}, {"label": "K2", "text": "(SWING_GRID's 15 untimed lines printed again from the room's data)", "v": "HELD", "run": "EXPLORER_GRID_CHECK 20261107_073202", "planted": true}, {"label": "K4", "text": "(the engine repeats every stored case; the relock lines within their brackets)", "v": "HELD", "run": "EXPLORER_GRID_CHECK 20261107_073202", "planted": true}, {"label": "K3", "text": "(every claim of the grid row and the two paragraphs agrees with the data; judged, not a lean)", "v": "MISSED", "run": "EXPLORER_GRID_CHECK 20261107_073202", "planted": false}], "read": "Two dancers hold hands across a turning floor, one leading and one a little behind. While the music is slow the follower keeps a small lag all night, and whatever the leader gives, the follower takes. Near the fastest tune the lag grows, until a stumble sends the follower spinning past the leader and round again, a turn at a time, taking almost nothing. Whether a stumbled dancer finds the hand again depends on how heavy she is and how she fell. Between two marks on the tempo the same tune holds one dancer in step and leaves another spinning, by nothing but what happened before; and a dancer who fell one way is caught where a dancer who fell another way is not. Slow the music below the lower mark, and every dancer, however she fell, finds the hand.", "grid_md5": "c90531064ac2e64742faf445c19ecb02", "seam_md5": "9f7acbbdf30fb2f1b9fff7ef4a298567", "row": ["Machine on the grid (the swing equation)", "the load against the most the grid can take, then the machine's inertia", "keep the load below the edge with margin; after a knock out of step, cut the load below the relock line", "in step the push bought is the load, up to the edge; out of step at memory 5 it buys 0.021 to 0.064 at loads of 0.99 to 0.7; push per watt is one over the load either way", "Limb G, 'The grid's own needle' (SWING_GRID 20261016_203014; SEAM_MAP_B 20261005_023746)"], "now": ["Know the relock line, which falls as the inertia grows (about 4/(π√m) for a heavy machine; 0.79 at a memory of 2 and 0.54 at 5, SEAM_MAP_B 20261005_023746): below it a machine knocked out of step comes back by itself, there being no slipping to stay in; above it, it may come back or stay out, by how it was knocked (stopped dead with the field turning, it came back at a load of 0.8 at a memory of 2 and at 0.6 at 5, and stayed out at every load run from 0.9 at 2 and from 0.7 at 5, SWING_GRID 20261016_203014); to be sure, cut the load below that line [corrected 7 November from 'a machine knocked out of step at a load above it will not come back by itself; the load must be cut below that line', which the toy's own knocked starts do not give (EXPLORER_GRID_CHECK 20261107_073202)].", "Know the relock line, below which a knocked machine always comes back by itself, there being no slipping left to stay in (above it, the machine may come back or stay out, depending on how it was knocked, so the sure course is to cut the load below the line)."]}</script>
+<script>
+(function () {
+  "use strict";
+  const ROOM = JSON.parse(document.getElementById("room-data").textContent);
+  const ACC = JSON.parse(document.getElementById("acceptance").textContent);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888888";
+  const $ = (id) => document.getElementById(id);
+  // ---------------- carried in by text: the Python-format helpers the check reads from the heat room's check ----------------
+  function fx(x, d) { const s = Math.abs(x).toFixed(100), parts = s.split("."), ip = parts[0], fp = parts[1], tail = fp.slice(d);
+  if (/^50*$/.test(tail)) { const last = d > 0 ? +fp[d - 1] : +ip[ip.length - 1]; if (last % 2 === 0) return (x < 0 || Object.is(x, -0) ? "-" : "") + ip + (d > 0 ? "." + fp.slice(0, d) : ""); }
+  return x.toFixed(d); }
+function fe(x, d) {   // Python's {:.de}: d places after the point, an exponent of at least two digits, an exact tie to the even digit
+  const a = Math.abs(x); let s = a.toExponential(d); const full = a.toExponential(100).split("e"), digits = full[0].replace(".", ""), tail = digits.slice(d + 1);
+  if (/^50*$/.test(tail) && +digits[d] % 2 === 0) s = digits[0] + (d > 0 ? "." + digits.slice(1, d + 1) : "") + "e" + full[1];
+  const [m, e] = s.split("e"), en = +e; return (x < 0 || Object.is(x, -0) ? "-" : "") + m + "e" + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(2, "0"); }
+function pf(x, spec) {   // Python's format for the specs these runs used: [>][+][width][.prec](f|d|s|e)
+  const m = /^>?(\+)?(\d+)?(?:\.(\d+))?([fdse])$/.exec(spec); if (!m) throw new Error("spec " + spec);
+  const plus = !!m[1], w = m[2] ? +m[2] : 0, pr = m[3] !== undefined ? +m[3] : 6, ty = m[4];
+  if (ty === "s") return String(x).padEnd(w);
+  if (ty === "d") { if (!Number.isInteger(x)) throw new Error("d of " + x); return String(x).padStart(w); }
+  let s; if (x === null || Number.isNaN(x)) s = (plus ? "+" : "") + "nan"; else { s = ty === "e" ? fe(x, pr) : fx(x, pr); if (Object.is(x, -0) && !s.startsWith("-")) s = "-" + s; if (plus && !s.startsWith("-")) s = "+" + s; }
+  return s.padStart(w);
+}
+const pyr = (x) => (typeof x === "boolean" ? (x ? "True" : "False") : x === null ? "None" : Number.isInteger(x) ? x.toFixed(1) : String(x));   // Python's str() of a float, a bool or None
+const pylist = (a) => "[" + a.map(pyr).join(", ") + "]";
+  // ---------------- carried in by text: the room's check's engine, SWING_GRID's sweep() and SEAM_MAP_B's shoot() ----------------
+  const TWO = 2 * Math.PI, SETTLE = 400.0, WIN = 1500.0;
+function pyround(x) { const f = Math.floor(x), r = x - f; if (r > 0.5) return f + 1; if (r < 0.5) return f; return f % 2 === 0 ? f : f + 1; }
+function sweep1(m, p, phi0, v0, dt) {
+  const first = m === 0; let phi = phi0, v = v0;
+  const stepF = () => {
+    if (first) { const k1 = p - Math.sin(phi), k2 = p - Math.sin(phi + dt / 2 * k1), k3 = p - Math.sin(phi + dt / 2 * k2), k4 = p - Math.sin(phi + dt * k3); phi = phi + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4); return; }
+    const a1 = v, b1 = (p - Math.sin(phi) - v) / m;
+    const p2 = phi + dt / 2 * a1, a2 = v + dt / 2 * b1, b2 = (p - Math.sin(p2) - a2) / m;
+    const p3 = phi + dt / 2 * a2, a3 = v + dt / 2 * b2, b3 = (p - Math.sin(p3) - a3) / m;
+    const p4 = phi + dt * a3, a4 = v + dt * b3, b4 = (p - Math.sin(p4) - a4) / m;
+    phi = phi + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4); v = v + dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+  };
+  const vel = () => (first ? p - Math.sin(phi) : v);
+  const nset = pyround(SETTLE / dt), nwin = pyround(WIN / dt);
+  for (let i = 0; i < nset; i++) stepF();
+  let Ipu = 0, Ipo = 0, T = 0, k = Math.floor(phi / TWO), st = null, en = null, slips = 0;
+  let s_old = Math.sin(phi), w0 = p - vel(), w_old = w0 * w0;
+  for (let i = 0; i < nwin; i++) {
+    const ph_old = phi; stepF();
+    const s_new = Math.sin(phi), w1 = p - vel(), w_new = w1 * w1;
+    const dIpu = dt * (s_old + s_new) / 2, dIpo = dt * (w_old + w_new) / 2;
+    const kn = Math.floor(phi / TWO);
+    if (kn > k) { const frac = (kn * TWO - ph_old) / (phi - ph_old), snap = [T + frac * dt, Ipu + frac * dIpu, Ipo + frac * dIpo]; if (st === null) st = snap; en = snap; slips += kn - k; }
+    Ipu += dIpu; Ipo += dIpo; T += dt; k = kn; s_old = s_new; w_old = w_new;
+  }
+  const push = slips >= 2 ? (en[1] - st[1]) / (en[0] - st[0]) : Ipu / T, power = slips >= 2 ? (en[2] - st[2]) / (en[0] - st[0]) : Ipo / T;
+  return { push, power, slips };
+}
+// SEAM_MAP_B's rk4() and shoot(), one pace at a time
+function rk4s(lag, v, p, dt, mm) {
+  const a1 = v, b1 = (p - Math.sin(lag) - v) / mm;
+  const l2 = lag + dt / 2 * a1, a2 = v + dt / 2 * b1, b2 = (p - Math.sin(l2) - a2) / mm;
+  const l3 = lag + dt / 2 * a2, a3 = v + dt / 2 * b2, b3 = (p - Math.sin(l3) - a3) / mm;
+  const l4 = lag + dt * a3, a4 = v + dt * b3, b4 = (p - Math.sin(l4) - a4) / mm;
+  return [lag + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4), v + dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4)];
+}
+function linspace(lo, hi, n) { const step = (hi - lo) / (n - 1), y = []; for (let i = 0; i < n; i++) y.push(i * step + lo); y[n - 1] = hi; return y; }
+function shoot(mm, lo, hi, rounds = 4, npt = 65) {
+  for (let rnd = 0; rnd < rounds; rnd++) {
+    const ps = linspace(lo, hi, npt), res = [];
+    for (const p of ps) {
+      const ls = Math.PI - Math.asin(p), c = Math.sqrt(1 - p * p), lam = (-1 + Math.sqrt(1 + 4 * mm * c)) / (2 * mm), eps = 1e-9;
+      let L = ls + eps, V = eps * lam, r = 0, t = 0.0; const dt = 0.002;
+      while (r === 0 && t < 300) { [L, V] = rk4s(L, V, p, dt, mm); t += dt; if (L > ls + TWO) r = 1; else if (V < 0) r = -1; }
+      res.push(r);
+    }
+    const i = res.indexOf(1); lo = ps[i - 1]; hi = ps[i];
+  }
+  return [0.5 * (lo + hi), hi - lo];
+}
+  // ---------------- carried in by text: the room's check's code for SWING_GRID's 15 untimed lines ----------------
+  function genLines(ROOM) {   // EXPLORER_GRID_CHECK's own K2 code, taken by text; here it prints, and does not read the run file
+const PACES = [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.99, 1.01, 1.1, 1.5, 2.0, 4.0], MEMS = [0.5, 2.0, 5.0], G = ROOM.grid;
+const key = (m, x, b) => `${pyr(m)}|${pyr(x)}|${b}`;
+const mine = [];
+for (const x of PACES) {
+  let row = `   ${pf(x, "4.2f")}  `;
+  for (const m of MEMS) {
+    const lk = x < 1 ? pf(G.swing[key(m, x, "locked")].push, ".5f") : "   --  ", rn = G.swing[key(m, x, "running")], star = (x < 1 && rn.slips < 2) ? "*" : " ";
+    row += `  ${lk} / ${pf(rn.push, ".5f")}${star}       `;
+  }
+  mine.push(row);
+}
+const dep = Math.max(...Object.values(G.swing).map((e) => Math.abs(e.price_times_pace - 1)));
+mine.push("PUSH PER WATT TIMES PACE: its largest departure from 1 over every memory, pace and branch: " + fe(dep, 2));
+mine.push("SLIPS in the 1,500-unit window, running start: " + MEMS.map((m) => `memory ${pyr(m)}: ` + PACES.map((x) => `${pyr(x)}:${G.swing[key(m, x, "running")].slips}`).join(", ")).join("; "));
+const pyd = (o) => "{" + Object.keys(o).map((k) => `${pyr(+k)}: ${pylist(o[k])}`).join(", ") + "}";
+mine.push(`   the running start inside the band: keeps slipping at ${pyd(G.band_running)}; falls into the lock at ${pyd(G.band_fell)}`);
+  return { mine, PACES, MEMS, key, dep };
+}
+
+  const G = ROOM.grid, MEMS = [0.5, 2.0, 5.0], PACES = [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 0.99, 1.01, 1.1, 1.5, 2.0, 4.0];
+  const LINE = { 2: ROOM.relock["2"].line, 5: ROOM.relock["5"].line };
+  const kk = (m, x, b) => `${pyr(m)}|${pyr(x)}|${b}`;
+  const stored = (m, x, b) => G.swing[kk(m, x, b)];   // undefined where the run did not go
+  const cm = (x, d = 0) => { const t = fx(x, d), [i, f] = t.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (f !== undefined ? "." + f : ""); };
+  const DT = 0.002, NSET = pyround(SETTLE / DT), NWIN = pyround(WIN / DT), NALL = NSET + NWIN, EVERY = 250;
+
+  // ---------------- the machine, played step by step ----------------
+  // The same steps, in the same order of operations, as sweep() above (SWING_GRID's own, carried in by text): its RK4 step for memory above 0, its settle,
+  // then its window with the same crossings, snaps and running means, so that played to the end the push it reports is the push sweep() returns, to the bit.
+  // A sample (time, the sine of the power angle, the push bought so far) is kept every 250 steps, half a time unit, for the trace.
+  function makeRun(m, p, start) {
+    const R = { m, p, start, i: 0, phi: start === "locked" ? Math.asin(p) : 0.0, v: start === "locked" ? 0.0 : p, samples: [], allSlips: 0, done: false,
+      Ipu: 0, Ipo: 0, T: 0, k: 0, st: null, en: null, slips: 0, s_old: 0, w_old: 0, push: null };
+    R.k0 = Math.floor(R.phi / TWO);
+    const stepF = () => {
+      const phi = R.phi, v = R.v, dt = DT;
+      const a1 = v, b1 = (p - Math.sin(phi) - v) / m;
+      const p2 = phi + dt / 2 * a1, a2 = v + dt / 2 * b1, b2 = (p - Math.sin(p2) - a2) / m;
+      const p3 = phi + dt / 2 * a2, a3 = v + dt / 2 * b2, b3 = (p - Math.sin(p3) - a3) / m;
+      const p4 = phi + dt * a3, a4 = v + dt * b3, b4 = (p - Math.sin(p4) - a4) / m;
+      R.phi = phi + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4); R.v = v + dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+    };
+    R.sample = () => { R.samples.push([R.i * DT, Math.sin(R.phi), R.pushNow()]); };
+    R.pushNow = () => {
+      if (R.i <= NSET) return null;
+      if (R.slips >= 2) return (R.en[1] - R.st[1]) / (R.en[0] - R.st[0]);
+      return R.T > 0 ? R.Ipu / R.T : null;
+    };
+    R.step = (n) => {
+      for (let c = 0; c < n && !R.done; c++) {
+        if (R.i < NSET) {
+          const kb = Math.floor(R.phi / TWO); stepF(); const ka = Math.floor(R.phi / TWO); if (ka > kb) R.allSlips += ka - kb; R.i++;
+          if (R.i === NSET) { R.Ipu = 0; R.Ipo = 0; R.T = 0; R.k = Math.floor(R.phi / TWO); R.st = null; R.en = null; R.slips = 0; R.s_old = Math.sin(R.phi); const w0 = p - R.v; R.w_old = w0 * w0; }
+        } else {
+          const ph_old = R.phi; stepF();
+          const s_new = Math.sin(R.phi), w1 = p - R.v, w_new = w1 * w1;
+          const dIpu = DT * (R.s_old + s_new) / 2, dIpo = DT * (R.w_old + w_new) / 2;
+          const kn = Math.floor(R.phi / TWO);
+          if (kn > R.k) { const frac = (kn * TWO - ph_old) / (R.phi - ph_old), snap = [R.T + frac * DT, R.Ipu + frac * dIpu, R.Ipo + frac * dIpo]; if (R.st === null) R.st = snap; R.en = snap; R.slips += kn - R.k; R.allSlips += kn - R.k; }
+          R.Ipu += dIpu; R.Ipo += dIpo; R.T += DT; R.k = kn; R.s_old = s_new; R.w_old = w_new; R.i++;
+          if (R.i === NALL) { R.done = true; R.push = R.slips >= 2 ? (R.en[1] - R.st[1]) / (R.en[0] - R.st[0]) : R.Ipu / R.T; }
+        }
+        if (R.i % EVERY === 0) R.sample();
+      }
+    };
+    R.sample();
+    return R;
+  }
+
+  // ---------------- state ----------------
+  const S = { m: 5.0, p: 0.9, start: "running" };
+  let A = null, B = null, rival = null, timer = null;
+  const FG = { guess: null, told: false }, FSC = { tries: 0, right: 0 };
+  const LAY = {};
+  const pOk = (p, start) => !(start === "locked" && p >= 1);
+  function fresh() { stopPlay(); A = makeRun(S.m, S.p, S.start); B = rival ? makeRun(rival.m, rival.p, rival.start) : null; FG.guess = null; FG.told = false;
+    $("fateGuess").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false")); $("fateRead").textContent = ""; raceSay(); render(); }
+  function sizeCanvas(c, ratio, minH, maxH) {
+    const b = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(240, b.width), h = Math.max(minH, Math.min(maxH, w * ratio));
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px"; const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h };
+  }
+  function text(g, s, x, y, col, align, base) { g.fillStyle = col; g.textAlign = align || "left"; g.textBaseline = base || "alphabetic"; g.fillText(s, x, y); }
+  const inStep = (R) => R.done ? R.slips < 2 : null;
+  const memName = (m) => `memory ${String(m)}`;   // 5, 2 and 0.5, as the words say them (the data's keys use Python's 5.0)
+  const startName = (s) => (s === "locked" ? "started in step" : "knocked out of step");
+
+  // ---------------- the machine, as a ball on a tilted washboard ----------------
+  // The swing equation is a ball of mass m (the machine's inertia) rolling with friction on a board whose height is -load × φ - cos φ: across is the power
+  // angle φ, the average tilt is the load, and each bump is the grid's field holding the machine back. The view follows the ball. In step the ball rests in a
+  // dip, where the bump's push back, sin φ, equals the load; slipping, it rolls over one bump after another, a slip for each. Heights are drawn at one
+  // vertical scale for every load, so the board's tilt on the screen grows in step with the load. Beside it, the push it takes now (sin φ) and the push bought so far.
+  const bc = $("board");
+  const hgt = (d, phiC, p) => -p * d - (Math.cos(phiC + d) - Math.cos(phiC));   // the board's height at phiC + d, against its height under the ball
+  function drawBoard() {
+    const narrow = bc.getBoundingClientRect().width < 600, { g, w, h } = sizeCanvas(bc, 0, narrow ? 500 : 340, narrow ? 500 : 340);
+    const area = narrow ? { x0: 8, x1: w - 8, y0: 30, y1: 250 } : { x0: 8, x1: Math.round(w * 0.6), y0: 30, y1: 330 };
+    const span = narrow ? 3 * Math.PI : 4 * Math.PI, kx = (area.x1 - area.x0) / span, ky = (area.y1 - area.y0 - 30) / (1.5 * span + 2.2);
+    const xc = (area.x0 + area.x1) / 2, yc = (area.y0 + area.y1) / 2, phiC = A.phi, p = S.p;
+    const X = (d) => xc + d * kx, Y = (d) => yc - hgt(d, phiC, p) * ky;
+    g.save(); g.beginPath(); g.rect(area.x0, area.y0, area.x1 - area.x0, area.y1 - area.y0); g.clip();
+    g.beginPath(); g.moveTo(area.x0, area.y1); for (let x = area.x0; x <= area.x1; x += 1) g.lineTo(x, Y((x - xc) / kx)); g.lineTo(area.x1, area.y1); g.closePath();
+    g.fillStyle = css("--grid"); g.fill();
+    g.beginPath(); for (let x = area.x0; x <= area.x1; x += 1) { const y = Y((x - xc) / kx); x === area.x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokeStyle = css("--ink-2"); g.lineWidth = 2; g.stroke();
+    // the dips, where a ball can rest: sin φ = load, the board curving up (none past the edge)
+    const dips = [];
+    if (p < 1) { const a0 = Math.asin(p); for (let k = Math.ceil((phiC - span / 2 - a0) / TWO); k <= Math.floor((phiC + span / 2 - a0) / TWO); k++) { const d = a0 + k * TWO - phiC; dips.push(d);
+      g.fillStyle = css("--c-field"); g.beginPath(); g.moveTo(X(d), Y(d) + 5); g.lineTo(X(d) - 6, Y(d) + 15); g.lineTo(X(d) + 6, Y(d) + 15); g.closePath(); g.fill(); } }
+    // the ball, sitting on the board at its place; its size by its inertia
+    const r = 5 + 4 * Math.sqrt(S.m), sl = (p - Math.sin(phiC)) * ky / kx, nn = Math.hypot(sl, 1), bx = X(0) + r * sl / nn, by = Y(0) - r / nn;
+    const col = A.done ? (inStep(A) ? css("--c-lock") : css("--c-slip")) : css("--ink");
+    g.fillStyle = col; g.beginPath(); g.arc(bx, by, r, 0, 2 * Math.PI); g.fill(); g.strokeStyle = css("--surface"); g.lineWidth = 1.5; g.stroke();
+    g.restore();
+    g.font = "12px " + css("--f-ui");
+    const cap = p < 1 ? `the board's tilt is the load, ${fx(p, 2)}; the green marks are its dips, where a ball can rest` : `the board's tilt is the load, ${fx(p, 2)}, past the edge: no dips, and nothing can hold the ball`;
+    const room0 = area.x1 - area.x0, cap2 = g.measureText(cap).width > room0 ? (p < 1 ? `tilt = load ${fx(p, 2)}; green marks: dips, where a ball can rest` : `tilt = load ${fx(p, 2)}, past the edge: no dips`) : cap;
+    text(g, cap2, area.x0, 16, css("--ink-2"), "left", "alphabetic");
+    const wrapped = ((A.phi % TWO) + TWO) % TWO, deg = wrapped * 180 / Math.PI;
+    // the push ruler
+    const tx = narrow ? 18 : area.x1 + 36, rw = narrow ? w - 36 : Math.min(360, w - tx - 20), ty = narrow ? area.y1 + 30 : 52;
+    const XR = (u) => tx + rw * (u + 1) / 2;
+    const room = w - tx - 10, wrap = (str, y, lh, c) => { let line = ""; for (const word of str.split(" ")) { const tt = line ? line + " " + word : word; if (line && g.measureText(tt).width > room) { text(g, line, tx, y, c, "left", "alphabetic"); y += lh; line = word; } else line = tt; } if (line) { text(g, line, tx, y, c, "left", "alphabetic"); y += lh; } return y; };
+    g.font = "12px " + css("--f-ui");
+    let y0 = wrap(`power angle ${fx(deg, 1)}°   bumps rolled over (slips) ${A.allSlips}   time ${cm(A.i * DT)}`, ty, 15, css("--ink-2"));
+    const ry = y0 + (narrow ? 24 : 18);
+    g.strokeStyle = css("--grid"); g.lineWidth = 8; g.beginPath(); g.moveTo(XR(-1), ry); g.lineTo(XR(1), ry); g.stroke();
+    g.font = "11px " + css("--f-num"); [-1, 0, 1].forEach((u) => text(g, String(u), XR(u), ry + 18, css("--muted"), "center", "alphabetic"));
+    g.strokeStyle = css("--ink-2"); g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(XR(p > 1 ? 1 : p), ry - 12); g.lineTo(XR(p > 1 ? 1 : p), ry + 8); g.stroke(); g.setLineDash([]);
+    text(g, p > 1 ? `load ${fx(p, 2)}, past the edge` : `load ${fx(p, 2)}`, XR(Math.min(1, p)), ry - 15, css("--ink-2"), p > 0.7 ? "right" : "center", "alphabetic");
+    const now = Math.sin(A.phi); g.fillStyle = col; g.beginPath(); g.arc(XR(now), ry, 6, 0, 2 * Math.PI); g.fill();
+    const pb = A.pushNow();
+    g.font = "12px " + css("--f-ui"); let y = wrap("the push it takes now, the bump's push back on the ball, the sine of its power angle: " + fx(now, 3), ry + 40, 15, css("--ink-2"));
+    g.font = "26px " + css("--f-num"); text(g, pb === null ? "settling…" : `bought ${fx(pb, 4)}`, tx, y + 22, col, "left", "alphabetic"); y += 40;
+    g.font = "11px " + css("--f-ui"); y = wrap(pb === null ? "the first 400 units are the settle; the push bought is counted over the next 1,500" : `the push bought so far in the window, against a load of ${fx(p, 2)}`, y, 14, css("--muted"));
+    if (B) { const pB = B.pushNow(); g.font = "12px " + css("--f-num"); wrap(`B (${memName(B.m)}, load ${fx(B.p, 2)}, ${startName(B.start)}): ${pB === null ? "settling" : "bought " + fx(pB, 4)}`, y + 6, 15, css("--s4")); }
+    LAY.board = { area, span, kx, ky, xc, yc, phiC, p, m: S.m, r, ball: [bx, by], dips, X: { tx, rw }, ry, now, pb, col };
+  }
+
+  // ---------------- the trace ----------------
+  const tc = $("trace");
+  function drawTrace() {
+    const { g, w, h } = sizeCanvas(tc, 0.32, 220, 320), narrow = w < 600, m = { l: 40, r: 12, t: narrow ? 38 : 24, b: 30 }, tmax = NALL * DT;
+    const X = (t) => m.l + (w - m.l - m.r) * t / tmax, Y = (u) => m.t + (h - m.t - m.b) * (1.05 - u) / 2.1;
+    g.fillStyle = css("--c-settle"); g.fillRect(X(0), m.t, X(SETTLE) - X(0), h - m.t - m.b);
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    [-1, -0.5, 0, 0.5, 1].forEach((u) => { g.beginPath(); g.moveTo(m.l, Y(u)); g.lineTo(w - m.r, Y(u)); g.stroke(); text(g, fx(u, 1), m.l - 6, Y(u), css("--muted"), "right", "middle"); });
+    (narrow ? [0, 400, 1000, 1900] : [0, 400, 1000, 1500, 1900]).forEach((t) => text(g, cm(t), X(t), h - m.b + 13, css("--muted"), t === 1900 ? "right" : "center", "middle"));
+    text(g, "time →", w - m.r, h - 2, css("--muted"), "right", "alphabetic");
+    g.strokeStyle = css("--ink-2"); g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(m.l, Y(Math.min(1, S.p))); g.lineTo(w - m.r, Y(Math.min(1, S.p))); g.stroke(); g.setLineDash([]);
+    const line = (R, col, lw, which, dash) => { g.strokeStyle = col; g.lineWidth = lw; if (dash) g.setLineDash(dash); g.beginPath(); let on = false;
+      for (const s of R.samples) { const u = s[which]; if (u === null) { on = false; continue; } const x = X(s[0]), y = Y(u); on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } g.stroke(); g.setLineDash([]); };
+    g.save(); g.beginPath(); g.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); g.clip();
+    g.globalAlpha = 0.45; if (B) line(B, css("--s4"), 1, 1, [3, 3]);
+    const ca = A.done ? (inStep(A) ? css("--c-lock") : css("--c-slip")) : css("--ink-2");
+    line(A, ca, 1, 1); g.globalAlpha = 1;
+    if (B) line(B, css("--s4"), 2.5, 2);
+    line(A, css("--ink"), 3, 2);
+    g.restore();
+    const tag = (s, x, y, align, col) => { g.font = "11px " + css("--f-num"); const tw = g.measureText(s).width, x0 = align === "right" ? x - tw : align === "center" ? x - tw / 2 : x; g.fillStyle = css("--surface"); g.fillRect(x0 - 3, y - 8, tw + 6, 15); text(g, s, x, y, col, align, "middle"); };
+    tag("settle", X(SETTLE / 2), h - m.b - 10, "center", css("--muted"));   // the settle's label at the foot, where no load line runs; the load's own label stays off the trace (the note under the picture names the dashed line)
+    g.font = "11px " + css("--f-num");
+    if (narrow) { text(g, "thin: the push it takes at each moment", m.l, 12, css("--muted"), "left", "alphabetic"); text(g, "thick: the push bought so far", m.l, 26, css("--muted"), "left", "alphabetic"); }
+    else text(g, "the push it takes at each moment (thin), and the push bought so far in the window (thick)", m.l, 14, css("--muted"), "left", "alphabetic");
+    LAY.trace = { m, w, h, tmax, lo: -1.05, hi: 1.05, load: S.p, samples: A.samples.length, done: A.done, push: A.push };
+  }
+
+  // ---------------- the push table ----------------
+  const ch = $("chart");
+  function drawChart() {
+    const { g, w, h } = sizeCanvas(ch, 0.4, 260, 380), narrow = w < 600, m = { l: 40, r: 14, t: narrow ? 34 : 20, b: 34 }, XL = 0.2, XH = 2.1, YH = 1.05;
+    const X = (x) => m.l + (w - m.l - m.r) * (x - XL) / (XH - XL), Y = (u) => m.t + (h - m.t - m.b) * (YH - u) / YH;
+    g.font = "11px " + css("--f-num"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((u) => { g.beginPath(); g.moveTo(m.l, Y(u)); g.lineTo(w - m.r, Y(u)); g.stroke(); text(g, fx(u, 1), m.l - 6, Y(u), css("--muted"), "right", "middle"); });
+    (narrow ? [0.5, 1.0, 1.5, 2.0] : [0.3, 0.5, 0.7, 0.9, 1.1, 1.5, 2.0]).forEach((x) => text(g, fx(x, 1), X(x), h - m.b + 13, css("--muted"), "center", "middle"));
+    text(g, "load →", w - m.r, h - 2, css("--muted"), "right", "alphabetic"); text(g, "push bought", m.l, narrow ? 10 : m.t - 6, css("--muted"), "left", "alphabetic");
+    // the edge, and the relock line where the run shot one
+    g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(1), m.t); g.lineTo(X(1), h - m.b); g.stroke(); text(g, "the edge, 1", X(1) + 4, m.t + 10, css("--ink"), "left", "middle");
+    const L = LINE[S.m];
+    if (L) { g.strokeStyle = css("--c-relock"); g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(L), m.t); g.lineTo(X(L), h - m.b); g.stroke(); g.setLineDash([]);
+      const lab = `relock line ${fx(L, 3)}`, lw = g.measureText(lab).width; if (X(L) - 4 - lw >= m.l) text(g, lab, X(L) - 4, m.t + 10, css("--c-relock"), "right", "middle"); else text(g, lab, X(L) + 4, m.t - 10, css("--c-relock"), "left", "middle"); }
+    // the two branches, from the json, for the inertia chosen
+    const pts = [];
+    // the load set on the slider, a dotted line under the points
+    g.strokeStyle = css("--ink"); g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(Math.min(XH, S.p)), m.t); g.lineTo(X(Math.min(XH, S.p)), h - m.b); g.stroke(); g.setLineDash([]);
+    // started in step: a line and filled dots along the diagonal. Knocked out: no line, since each point is its own fate; a filled dot where it was still
+    // slipping at the end of the window, a ring where it came back into step (it then buys its load, on the diagonal)
+    const lk = PACES.filter((x) => x <= 2.0 && stored(S.m, x, "locked"));
+    g.strokeStyle = css("--c-lock"); g.lineWidth = 1.5; g.beginPath(); lk.forEach((x, i) => { const y = Y(stored(S.m, x, "locked").push); i ? g.lineTo(X(x), y) : g.moveTo(X(x), y); }); g.stroke();
+    lk.forEach((x) => { const e = stored(S.m, x, "locked"); g.fillStyle = css("--c-lock"); g.beginPath(); g.arc(X(x), Y(e.push), 4.5, 0, 2 * Math.PI); g.fill(); pts.push({ b: "locked", x, push: e.push, slips: e.slips, px: X(x), py: Y(e.push), mark: "dot" }); });
+    PACES.filter((x) => x <= 2.0 && stored(S.m, x, "running")).forEach((x) => { const e = stored(S.m, x, "running"), back = e.slips < 2; g.strokeStyle = css("--c-slip"); g.fillStyle = css("--c-slip"); g.lineWidth = 2.5; g.beginPath(); g.arc(X(x), Y(e.push), back ? 7.5 : 4.5, 0, 2 * Math.PI); back ? g.stroke() : g.fill();
+      pts.push({ b: "running", x, push: e.push, slips: e.slips, px: X(x), py: Y(e.push), mark: back ? "ring" : "dot", r: back ? 7.5 : 4.5 }); });
+    // this machine, where it stands now
+    const pb = A.pushNow();
+    if (pb !== null) { g.strokeStyle = css("--ink"); g.lineWidth = 2; g.strokeRect(X(Math.min(XH, S.p)) - 10, Y(pb) - 10, 20, 20); }
+    if (B) { const qb = B.pushNow(); if (qb !== null) { g.strokeStyle = css("--s4"); g.lineWidth = 2; g.strokeRect(X(Math.min(XH, B.p)) - 12, Y(qb) - 12, 24, 24); } }
+    LAY.chart = { m, w, h, XL, XH, YH, mem: S.m, line: L || null, pts, load: S.p, pb };
+  }
+
+  // ---------------- words ----------------
+  function words() {
+    const e = stored(S.m, S.p, S.start), here = A.done ? A.push : null;
+    $("picTitle").textContent = `A machine of ${memName(S.m)} at a load of ${fx(S.p, 2)}, ${startName(S.start)}`;
+    $("loadRead").textContent = `${fx(S.p, 2)}${S.p >= 1 ? " (past the edge: no in-step start)" : ""}`;
+    $("timeRead").textContent = A.done ? `played to the end: ${cm(NALL * DT)} time units` : `time ${cm(A.i * DT)} of ${cm(NALL * DT)}`;
+    let verdict = "";
+    if (A.done) {
+      const fate = inStep(A) ? "in step at the end" : "still slipping at the end";
+      verdict = `Played to the end, it is ${fate}: in the 1,500-unit window it slipped ${A.slips} time${A.slips === 1 ? "" : "s"} and bought ${fx(here, 5)} against a load of ${fx(S.p, 2)}.`;
+      if (e) verdict += ` SWING_GRID's run of record, the same machine: ${fx(e.push, 5)}, ${e.slips} slip${e.slips === 1 ? "" : "s"}${e.push === here && e.slips === A.slips ? " — the same, to the last bit" : ""}.`;
+    } else verdict = A.i === 0 ? "Press Play to let it go, or Run to the end." : "";
+    $("verdict").textContent = verdict;
+    const L = LINE[S.m];
+    $("picNote").textContent = "The view follows the ball. Across the board is the power angle; up is the height −load × φ − cos φ, drawn at one scale for every load, so the board's tilt on the screen grows in step with the load. The green marks are its dips, where sin φ equals the load and a ball can rest; past the edge there are none. The ball's size shows its inertia. In step it rests in a dip; slipping, it rolls over one bump after another, each bump one slip, a whole turn of the power angle. The trace below it is the push the machine takes at each moment, the bump's push back on the ball, the sine of its power angle, with its load dashed; the shaded first 400 units are the settle, not counted. The table at the foot is SWING_GRID's json: at each load the run tried, what a machine started in step buys (blue, on the diagonal up to the edge) and what a machine knocked out of step buys (orange: a dot where its ball was still rolling at the end of the window, a ring where it was caught in a dip, back in step, and so bought its load), "
+      + (L ? `with the relock line SEAM_MAP_B shot from the saddle, ${fx(L, 9)}.` : "with no relock line drawn: the run shot it at memories 2 and 5 only.");
+    $("legend").innerHTML = `<span><i style="background:var(--grid);border-top:2px solid var(--ink-2)"></i>the board: its tilt, the load</span><span><i style="background:var(--c-field)"></i>a dip, where a ball can rest</span><span><i style="background:var(--c-lock)"></i>started in step</span><span><i style="background:var(--c-slip);border-radius:50%"></i>knocked out, still rolling (slipping)</span><span><i style="background:transparent;border:2px solid var(--c-slip);border-radius:50%"></i>knocked out, caught in a dip (back in step)</span><span><i style="background:var(--c-relock)"></i>the relock line</span><span><i style="background:transparent;border:2px solid var(--ink)"></i>this machine</span>` + (B ? `<span><i style="background:var(--s4)"></i>B</span>` : "");
+    const l9 = (m) => stored(m, 0.9, "running").push;
+    $("lookSay").textContent = `A ball resting in a dip is a machine in step: the bump in front of it pushes back exactly as hard as the tilt pushes it on, so the machine takes exactly its load from the grid (at a load of 0.9 it takes ${fx(stored(5, 0.9, "locked").push, 6)}, to six places), up to the edge at 1, where the dips flatten out. A rolling ball is a machine knocked out of step: the bumps push it back on their uphill sides and on along their downhill sides, nearly cancelling, so it takes far less: at a load of 0.9, ${fx(l9(2), 3)} at memory 2 and ${fx(l9(5), 3)} at memory 5; a heavier ball keeps its speed through the bumps, lingering less on their uphill sides, so their pushes cancel more nearly. Between the relock line and the edge, ${fx(LINE[5], 2)} to 1 at memory 5, the same tilt can hold a resting ball or a rolling one, and which one depends only on the ball's history. Below the line the board is too gentle for a rolling ball to carry over the next bump, so a knocked machine comes back by itself; above it, a ball may be caught or roll on, by how it was knocked. Either way the price is the same: push per watt is one over the load, resting or rolling, the friction burning on average exactly what the tilt puts in.`;
+  }
+  function raceSay() {
+    if (!rival) { $("raceSay").textContent = ""; return; }
+    if (!(A && B && A.done && B.done)) { $("raceSay").textContent = `A: ${memName(S.m)}, load ${fx(S.p, 2)}, ${startName(S.start)}. B: ${memName(rival.m)}, load ${fx(rival.p, 2)}, ${startName(rival.start)}. Whose machine buys more push in the window? Press Play.`; return; }
+    const d = A.push - B.push, who = Math.abs(d) < 5e-4 ? "A tie, to three places" : d > 0 ? "A buys more" : "B buys more";
+    $("raceSay").textContent = `${who}: A ${fx(A.push, 4)} (${inStep(A) ? "in step" : "slipping"}), B ${fx(B.push, 4)} (${inStep(B) ? "in step" : "slipping"}).`;
+  }
+  function fateTell() {
+    if (!FG.guess || FG.told || !A.done) return; FG.told = true;
+    const truth = inStep(A) ? "in" : "out", right = truth === FG.guess; FSC.tries++; if (right) FSC.right++;
+    $("fateRead").textContent = (right ? "Right: " : "Not this time: ") + `it ended ${truth === "in" ? "in step" : "still slipping"}, ${A.slips} slip${A.slips === 1 ? "" : "s"} in the window. ${FSC.right} of ${FSC.tries} right so far.`;
+  }
+  function setPressed() {
+    const pr = (id, f) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(f(b))));
+    pr("memSeg", (b) => +b.dataset.m === S.m); pr("startSeg", (b) => b.dataset.s === S.start);
+    $("startSeg").querySelector('[data-s="locked"]').disabled = S.p >= 1;
+    $("loadSl").value = String(Math.round(S.p * 100));
+    $("guessAsk").textContent = S.start === "locked" ? "Before you press Play: at the end of the run, will the ball still rest in its dip, the machine still in step?" : "Before you press Play: will the rolling ball be caught in a dip, the knocked machine back in step by itself?";
+  }
+  function render() { setPressed(); words(); drawBoard(); drawTrace(); drawChart(); }
+  function stopPlay() { if (timer) cancelAnimationFrame(timer); timer = null; $("playBtn").textContent = "Play"; $("playBtn").setAttribute("aria-pressed", "false"); }
+  function finished() { stopPlay(); fateTell(); raceSay(); render(); }
+  function play() {
+    if (A.done && (!B || B.done)) fresh();
+    $("playBtn").textContent = "Stop"; $("playBtn").setAttribute("aria-pressed", "true");
+    const per = reduce ? 20000 : 2000;
+    const tick = () => { A.step(per); if (B) B.step(per); render(); if (A.done && (!B || B.done)) { finished(); return; } timer = requestAnimationFrame(tick); };
+    timer = requestAnimationFrame(tick);
+  }
+  function runToEnd() { stopPlay(); A.step(NALL); if (B) B.step(NALL); finished(); }
+  $("playBtn").addEventListener("click", () => { if (timer) { stopPlay(); return; } play(); });
+  $("endBtn").addEventListener("click", runToEnd);
+  $("resetBtn").addEventListener("click", fresh);
+  $("memSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.m = +b.dataset.m; fresh(); });
+  $("startSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; S.start = b.dataset.s; fresh(); });
+  $("loadSl").addEventListener("input", (e) => { S.p = +e.target.value / 100; if (!pOk(S.p, S.start)) S.start = "running"; fresh(); });
+  $("fateGuess").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (A.i > 0) fresh(); FG.guess = b.dataset.g; FG.told = false;
+    $("fateGuess").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("fateRead").textContent = "now press Play"; });
+  $("keepBtn").addEventListener("click", () => { rival = { m: S.m, p: S.p, start: S.start }; $("dropBtn").hidden = false; $("rivalRead").textContent = `B: ${memName(rival.m)}, load ${fx(rival.p, 2)}, ${startName(rival.start)}`; fresh(); });
+  $("dropBtn").addEventListener("click", () => { rival = null; $("dropBtn").hidden = true; $("rivalRead").textContent = ""; fresh(); });
+  window.addEventListener("resize", () => render());
+  window.__room11 = { sweep: (m, p, s) => sweep1(m, p, s === "locked" ? Math.asin(p) : 0.0, s === "locked" ? 0.0 : p, DT), set: (o) => { Object.assign(S, o); if (!pOk(S.p, S.start)) S.start = "running"; fresh(); }, runToEnd, layout: (k) => LAY[k], run: () => ({ i: A.i, done: A.done, push: A.push, slips: A.slips, phi: A.phi, samples: A.samples }), stepTo: (n) => { stopPlay(); A.step(n - A.i); render(); } };
+
+  // ---------------- Learn ----------------
+  const go = (o) => () => { Object.assign(S, o); fresh(); };
+  const LESSONS = [
+    { title: "1. In step, the push is the load", steps: [
+      { ask: "Started in step at a load of 0.6 with memory 5, what push does the machine buy?", go: go({ m: 5, p: 0.6, start: "locked" }), choices: ["the load, 0.6", "less than the load", "more than the load"],
+        right: () => { const v = stored(5, 0.6, "locked").push; return Math.abs(v - 0.6) <= 1e-6 ? 0 : v < 0.6 ? 1 : 2; }, show: () => `It buys ${fx(stored(5, 0.6, "locked").push, 9)}: the load itself, to the last places the run keeps. The ball rests in its dip: whatever the tilt pushes, the bump in front pushes back; whatever the turbine pushes, the field pushes back.` },
+      { ask: "Close to the edge, at a load of 0.99, does a machine in step still buy its load?", go: go({ m: 5, p: 0.99, start: "locked" }), choices: ["yes", "no, it falls short"],
+        right: () => (Math.abs(stored(5, 0.99, "locked").push - 0.99) <= 1e-6 ? 0 : 1), show: () => `Yes: ${fx(stored(5, 0.99, "locked").push, 9)}. The most push sits at the edge; so does the danger: the dip is now so shallow that a small knock rolls the ball out, and the machine out of step.` },
+      { ask: "Past the edge, at a load of 1.1, how much does it buy?", go: go({ m: 5, p: 1.1, start: "running" }), choices: ["1.1, its load", "1, the edge", "far less than 1"],
+        right: () => { const v = stored(5, 1.1, "running").push; return Math.abs(v - 1.1) < 0.01 ? 0 : Math.abs(v - 1) < 0.01 ? 1 : 2; }, show: () => `Far less: ${fx(stored(5, 1.1, "running").push, 4)}. Past the edge the board has no dips at all; nothing can hold the ball, and the machine slips at every inertia.` } ] },
+    { title: "2. Two fates for one load", steps: [
+      { ask: "Memory 5, a load of 0.9, knocked out of step: does it come back by itself?", go: go({ m: 5, p: 0.9, start: "running" }), choices: ["yes", "no"],
+        right: () => (stored(5, 0.9, "running").slips < 2 ? 0 : 1), show: () => `No: the ball rolls over ${stored(5, 0.9, "running").slips} bumps in the window, a slip each, and the machine buys ${fx(stored(5, 0.9, "running").push, 4)}, where in step it buys ${fx(stored(5, 0.9, "locked").push, 4)}. The same tilt, two fates, a ball resting or a ball rolling, and only its history decides.` },
+      { ask: `At a load of 0.6, above memory 5's relock line of ${fx(LINE[5], 2)}, does a knocked machine come back?`, go: go({ m: 5, p: 0.6, start: "running" }), choices: ["yes", "no"],
+        right: () => (stored(5, 0.6, "running").slips < 2 ? 0 : 1), show: () => `Yes: knocked this way, its ball set rolling (the rotor stopped dead with the field turning), it is caught in a dip and falls back into step though 0.6 is above the line. Above the line a knocked machine may come back or stay out, by how it was knocked; the book once said it would not, and the room's check corrected it (7 November).` },
+      { ask: "And below the line, at a load of 0.5?", go: go({ m: 5, p: 0.5, start: "running" }), choices: ["yes, it comes back", "no"],
+        right: () => (stored(5, 0.5, "running").slips < 2 ? 0 : 1), show: () => "Yes. Below the relock line the board is too gentle for any rolling ball to carry over the next bump, so every knocked machine comes back, however it was knocked. To be sure after a knock, cut the load, the tilt, below the line." } ] },
+    { title: "3. Heavier machines need a deeper cut", steps: [
+      { ask: "Which machine's relock line is lower: memory 2 or memory 5?", go: go({ m: 5, p: 0.5, start: "running" }), choices: ["memory 2", "memory 5"],
+        right: () => (LINE[5] < LINE[2] ? 1 : 0), show: () => `Memory 5's: ${fx(LINE[5], 3)}, against ${fx(LINE[2], 3)} at memory 2. The heavier the ball, the more it carries over the bumps, and the further the tilt must be cut before a knocked machine is sure to come back; for a heavy machine the line is about 4/(π√m).` },
+      { ask: "At a load of 0.9, which buys more while slipping: memory 2 or memory 5?", go: go({ m: 2, p: 0.9, start: "running" }), choices: ["memory 2", "memory 5"],
+        right: () => (stored(2, 0.9, "running").push > stored(5, 0.9, "running").push ? 0 : 1), show: () => `Memory 2: ${fx(stored(2, 0.9, "running").push, 3)}, against ${fx(stored(5, 0.9, "running").push, 3)} at memory 5. A heavy ball keeps its speed through each bump, lingering less on its uphill side, so the bumps' pushes cancel more nearly, as a heavy wheel spinning past the field takes less from it each turn.` },
+      { ask: "Locked or slipping, how much push does each watt buy at a load of 0.8?", go: go({ m: 2, p: 0.8, start: "running" }), choices: ["one over the load, 1.25, either way", "1.25 in step, nothing slipping", "more slipping than in step"],
+        right: () => (Math.max(...Object.values(G.swing).map((e) => Math.abs(e.price_times_pace - 1))) <= 1e-4 ? 0 : 1), show: () => `One over the load either way: over every memory, load and branch the run tried, push per watt times the load is 1 to ${fe(Math.max(...Object.values(G.swing).map((e) => Math.abs(e.price_times_pace - 1))), 0)}. On average the drag burns exactly what the field puts in.` } ] },
+  ];
+  const ANS = {};
+  function lessonsDraw() {
+    const box = $("lessonList"); box.innerHTML = "";
+    LESSONS.forEach((L, li) => { const h = document.createElement("h3"); h.textContent = L.title; box.appendChild(h);
+      L.steps.forEach((st, si) => { const id = `${li}.${si}`, d = document.createElement("div"); d.style.margin = "8px 0 14px";
+        d.innerHTML = `<div class="step">step ${si + 1} of ${L.steps.length}</div><p></p><div class="choices"></div><div class="answer" hidden></div>`; d.querySelector("p").textContent = st.ask;
+        const cs = d.querySelector(".choices"), an = d.querySelector(".answer");
+        const setb = document.createElement("button"); setb.type = "button"; setb.className = "btn"; setb.textContent = "Set the machine"; setb.addEventListener("click", st.go); cs.appendChild(setb);
+        st.choices.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = c; b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => { st.go(); if (ANS[id] !== undefined) return; ANS[id] = ci; cs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            const ok = ci === st.right(); an.hidden = false; an.innerHTML = `<span class="${ok ? "hit" : "miss"}">${ok ? "Right." : "Not this time."}</span> `; an.appendChild(document.createTextNode(st.show())); score(); });
+          cs.appendChild(b); });
+        box.appendChild(d); }); });
+  }
+  function score() { const ids = Object.keys(ANS); let r = 0; ids.forEach((id) => { const [li, si] = id.split(".").map(Number); if (ANS[id] === LESSONS[li].steps[si].right()) r++; });
+    $("score").textContent = ids.length ? `your guesses: ${r} of ${ids.length} right` : "your guesses: none yet"; }
+  window.__room11.lessons = () => LESSONS.map((L) => L.steps.map((st) => ({ ask: st.ask, right: st.right(), show: st.show() })));
+
+  // ---------------- Build ----------------
+  function buildDraw() {
+    const tr = document.createElement("tr"); ACC.row.forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); $("rowBody").appendChild(tr);
+    $("rowNote").textContent = "The row as the book's knob register gives it today. The room's check read its three claims in its last column and its advice against the data and found them true (the Check style shows each). Its advice, after a knock out of step to cut the load below the relock line, is the sure course; the second knob below says why it is enough and when it is more than needed.";
+    $("knobNow").textContent = "The book: " + ACC.now[0];
+    $("readerNow").textContent = "The reader's edition: " + ACC.now[1];
+  }
+
+  // ---------------- Check ----------------
+  function factsDraw() {
+    const box = $("facts"); box.innerHTML = "";
+    ACC.facts.forEach((f) => { const d = document.createElement("div"); d.className = "fact"; const v = f.v.toLowerCase();
+      d.innerHTML = `<span><span class="pill ${v === "held" ? "held" : v === "missed" ? "missed" : "wait"}"></span></span><span></span>`; d.querySelector(".pill").textContent = f.v; d.children[1].textContent = `${f.label} ${f.text}${f.planted ? " (a planted check)" : ""} · ${f.run}`; box.appendChild(d); });
+    $("stamps").textContent = `The room's check: ${ACC.check.run}, its json md5 ${ACC.check.json_md5}; SWING_GRID's json md5 ${ACC.grid_md5}; SEAM_MAP_B's run file md5 ${ACC.seam_md5}. The room's own check missed one judgement, as said aloud before it ran: two sentences on the knocked machine said more than the data gives (the Loop Atlas's misses, row 613), both corrected the same day.`;
+    const mb = $("mapBody"); mb.innerHTML = "";
+    ACC.claims.forEach((c) => { const tr = document.createElement("tr"); [c.agrees ? "agrees" : "does not", c.text, c.where, c.rule, c.data].forEach((x, i) => { const td = document.createElement("td"); if (i === 0) { td.innerHTML = `<span class="pill ${c.agrees ? "held" : "missed"}"></span>`; td.firstChild.textContent = x; } else td.textContent = x; tr.appendChild(td); }); mb.appendChild(tr); });
+    $("mapNote").textContent = `${ACC.claims.filter((c) => c.agrees).length} of ${ACC.claims.length} claims agree, as the check read them on 7 November. The two that do not are the knocked-machine clauses; as the book and the reader's edition now give them, they are the two sentences in the Build style.`;
+  }
+  const CK = { k2: null, cases: null, shot: null, running: false };
+  function checkRow(name, n, same, diff, ok) { return `<tr><td></td><td class="num">${n}</td><td class="num">${same}</td><td class="num">${diff}</td><td><span class="pill ${ok === null ? "wait" : ok ? "pass" : "fail"}">${ok === null ? "running" : ok ? "PASS" : "FAIL"}</span></td></tr>`; }
+  function checkDraw() {
+    const rows = [];
+    const k2 = CK.k2, cs = CK.cases, sh = CK.shot;
+    rows.push([`SWING_GRID's 15 untimed lines printed again from this page's data by the check's own code`, k2 ? k2.n : "–", k2 ? k2.same : "–", k2 ? k2.diff.length : "–", k2 ? k2.ok : null]);
+    rows.push([`the swing equation run again here at every stored case (within a billionth of each push and power; slips the same)`, cs ? `${cs.done} of 68` : "–", cs ? cs.done - cs.bad.length : "–", cs ? cs.bad.length : "–", cs && cs.done === 68 ? cs.bad.length === 0 : null]);
+    rows.push([`the two relock lines shot again from the saddle (inside the run's printed brackets)`, sh ? sh.done : "–", sh ? sh.inside : "–", sh ? sh.done - sh.inside : "–", sh && sh.done === 2 ? sh.inside === 2 : null]);
+    $("checkBody").innerHTML = rows.map((r) => checkRow(...r)).join("");
+    [...$("checkBody").querySelectorAll("tr")].forEach((tr, i) => { tr.firstChild.textContent = rows[i][0]; });
+    const diffs = [].concat(k2 ? k2.diff : [], cs ? cs.bad : [], sh ? sh.bad : []);
+    $("diffWrap").hidden = diffs.length === 0; $("diffBody").innerHTML = ""; diffs.forEach((d) => { const tr = document.createElement("tr"); d.forEach((x) => { const td = document.createElement("td"); td.textContent = x; td.style.fontFamily = "var(--f-num)"; tr.appendChild(td); }); $("diffBody").appendChild(tr); });
+    const allDone = k2 && cs && cs.done === 68 && sh && sh.done === 2, ok = allDone && k2.ok && cs.bad.length === 0 && sh.inside === 2;
+    $("checkFace").textContent = allDone ? (ok ? "passed" : "FAILED") : "running"; $("checkFace").className = "facecheck" + (allDone ? (ok ? " ok" : " bad") : "");
+    $("selfState").textContent = allDone ? (ok ? `self-check passed: 15 lines, 68 cases, 2 relock lines` : "self-check FAILED: see the Check style") : `self-check running: ${cs ? cs.done : 0} of 68 cases`;
+    if (allDone && !CK.running) document.body.dataset.selftest = ok ? "pass" : "fail";
+  }
+  function selfCheck() {
+    if (CK.running) return; CK.running = true; delete document.body.dataset.selftest; const t0 = performance.now();
+    // the 15 lines
+    const mine = genLines(ROOM).mine, rec = ACC.records, diff = [];
+    mine.forEach((l, i) => { if (l !== rec[i]) diff.push([`line ${i + 1}`, rec[i] === undefined ? "(none)" : rec[i], l]); }); if (rec.length !== mine.length) diff.push(["the count", String(rec.length), String(mine.length)]);
+    CK.k2 = { n: mine.length, same: mine.length - diff.length, diff, ok: diff.length === 0 && mine.length === 15 };
+    // the stored cases, one at a time, so the page stays live
+    const jobs = [];
+    Object.keys(G.memory0).forEach((xs) => jobs.push([`memory 0, pace ${xs}`, () => sweep1(0, +xs, +xs < 1 ? Math.asin(+xs) : 0.0, 0.0, 0.001), G.memory0[xs]]));
+    Object.keys(G.swing).forEach((k) => { const [ms, xs, b] = k.split("|"); jobs.push([`memory ${ms}, pace ${xs}, ${b}`, () => sweep1(+ms, +xs, b === "locked" ? Math.asin(+xs) : 0.0, b === "locked" ? 0.0 : +xs, 0.002), G.swing[k]]); });
+    Object.keys(G.half_step).forEach((k) => { const [ms, xs, b] = k.split("|"); jobs.push([`half step ${k}`, () => sweep1(+ms, +xs, b === "locked" ? Math.asin(+xs) : 0.0, b === "locked" ? 0.0 : +xs, 0.001), { push: G.half_step[k] }]); });
+    CK.cases = { done: 0, bad: [], worst: 0 }; CK.shot = { done: 0, inside: 0, bad: [], got: {} }; checkDraw();
+    let j = 0;
+    const next = () => {
+      if (j < jobs.length) { const [name, f, rec] = jobs[j++], got = f();
+        for (const fl of ["push", "power"]) if (rec[fl] !== undefined) { const r = rec[fl] === 0 ? Math.abs(got[fl]) : Math.abs(got[fl] - rec[fl]) / Math.abs(rec[fl]); CK.cases.worst = Math.max(CK.cases.worst, r); if (Math.abs(got[fl] - rec[fl]) > 1e-9 * Math.abs(rec[fl])) CK.cases.bad.push([`${name} ${fl}`, String(rec[fl]), String(got[fl])]); }
+        if (rec.slips !== undefined && got.slips !== rec.slips) CK.cases.bad.push([`${name} slips`, String(rec.slips), String(got.slips)]);
+        CK.cases.done++; $("checkTick").textContent = `case ${CK.cases.done} of 68: ${name}`; checkDraw(); setTimeout(next, 0); return; }
+      const sj = j - jobs.length;
+      if (sj < 2) { const [m, lo, hi] = [[2, 0.70, 0.85], [5, 0.45, 0.65]][sj], [mid, w] = shoot(m, lo, hi), gap = Math.abs(mid - LINE[m]); CK.shot.got[m] = { mid, w, gap }; CK.shot.done++; j++;
+        if (gap <= ROOM.relock[String(m)].bracket) CK.shot.inside++; else CK.shot.bad.push([`relock line, memory ${m}`, ROOM.relock[String(m)].printed[0], mid.toFixed(9)]);
+        $("checkTick").textContent = `relock line ${m}: ${mid.toFixed(9)} (bracket ${fe(w, 1)}), ${fe(gap, 1)} from the record`; checkDraw(); setTimeout(next, 0); return; }
+      CK.running = false; $("checkTick").textContent = `done in ${fx((performance.now() - t0) / 1000, 1)} s: the worst case ${fe(CK.cases.worst, 2)} from its record; relock lines ${fe(CK.shot.got[2].gap, 1)} and ${fe(CK.shot.got[5].gap, 1)} from theirs`; checkDraw();
+    };
+    setTimeout(next, 0);
+  }
+  $("checkBtn").addEventListener("click", selfCheck);
+  window.__room11.check = () => ({ k2: CK.k2, cases: CK.cases, shot: CK.shot });
+
+  // ---------------- styles ----------------
+  $("styleSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.style;
+    $("styleSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    ["look", "learn", "build", "check"].forEach((k) => { $("style-" + k).hidden = k !== s; }); render(); });
+  $("readText").textContent = ACC.read;
+  lessonsDraw(); buildDraw(); factsDraw();
+  fresh();
+  setTimeout(selfCheck, 50);
+})();
+</script>
+<footer class="la-credit" style="display:block;clear:both;text-align:center;font:12px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.8;padding:14px 10px 18px;overflow-wrap:anywhere">The Loop Atlas · Matthew "Bear" Schulz, with Claude (Anthropic) · <a href="mailto:mattschulz97@protonmail.com" style="color:inherit">mattschulz97@protonmail.com</a> · CC BY 4.0</footer>

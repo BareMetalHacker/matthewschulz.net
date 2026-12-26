@@ -6,6 +6,7 @@ The site in `docs/` is generated from the author's Zenodo records. Nothing in `d
 
 ```
 python3 tools/fetch_zenodo.py ../site_data              # records, version history, PDFs (md5-checked)
+python3 tools/fetch_toys.py ../site_data                # the toys in site_toys.txt (md5-checked)
 python3 tools/build_site.py ../site_data docs YYYY-MM-DD cname
 python3 tools/check_site.py docs ../site_data pdf_manifest.json
 ```
@@ -27,3 +28,10 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
   fixes the shorter names, and every other name is derived from the title.
 - Each paper page cites the concept DOI and dates the paper by its first published version.
 - The home page text is `tools/about.html`.
+- The toy shelf (`toys/`) serves the interactive HTML files named in `site_toys.txt`, each from the latest
+  version of its paper's Zenodo record and byte for byte as published (`fetch_toys.py` and `check_site.py`
+  both check Zenodo's md5). Toys keep their published file names, because some open one another by name.
+  They are the only pages allowed to run scripts; `check_site.py` refuses a script anywhere else, and refuses
+  any file under `toys/` that is not a listed toy matching Zenodo. Each toy is listed on its paper's page
+  and filed on the shelf under its paper, that paper's family and its shared keywords, which link into the atlas.
+- Sets are always walked in sorted order, so the same data builds the same bytes whatever Python's hash seed.

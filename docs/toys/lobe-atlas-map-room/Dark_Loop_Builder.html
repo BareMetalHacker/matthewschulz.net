@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Loop Builder</title>
+<style>
+:root{ /* chart paper for a field: cool ground, deep blue for darkness, warm brown for light; Layout: a header, then knobs on the left and two views on the right, readouts under the views. */
+ --paper:#f2f4f6; --card:#ffffff; --ink:#14181d; --quiet:#5a636d; --dark:#1f5fa8; --light:#a34a00; --rule:#d6dbe1; --accent:#1f5fa8;
+ --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --body:Georgia,"Times New Roman",serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; color-scheme:light;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --paper:#10151b; --card:#161d25; --ink:#e7ebef; --quiet:#9aa5b1; --dark:#6aa6ea; --light:#f0a35a; --rule:#2a3441; --accent:#6aa6ea; color-scheme:dark;} }
+:root[data-theme="dark"]{ --paper:#10151b; --card:#161d25; --ink:#e7ebef; --quiet:#9aa5b1; --dark:#6aa6ea; --light:#f0a35a; --rule:#2a3441; --accent:#6aa6ea; color-scheme:dark;}
+*{box-sizing:border-box} html,body{margin:0} body{background:var(--paper); color:var(--ink); font:16px/1.5 var(--body);}
+header{max-width:1240px; margin:0 auto; padding:28px 20px 6px; display:grid; gap:6px}
+h1{font:600 clamp(28px,3.6vw,40px)/1.1 var(--display); margin:0; text-wrap:balance}
+.lede{max-width:72ch; margin:0}
+main{max-width:1240px; margin:0 auto; padding:12px 20px 36px; display:grid; grid-template-columns:minmax(260px,320px) 1fr; gap:18px; align-items:start}
+.panel{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:16px; display:grid; gap:12px}
+h2{font:600 17px/1.2 var(--display); margin:0}
+.knob{display:grid; gap:4px} .knob label{display:flex; justify-content:space-between; gap:8px; font-size:14.5px}
+.knob output{font:13.5px var(--mono); color:var(--ink); font-variant-numeric:tabular-nums}
+.knob small{color:var(--quiet); font-size:12.5px; line-height:1.35}
+input[type=range]{width:100%; accent-color:var(--accent)}
+input[type=range]:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.presets{display:flex; flex-wrap:wrap; gap:6px}
+button{font:13px var(--mono); padding:6px 9px; border-radius:6px; border:1px solid var(--rule); background:var(--paper); color:var(--ink); cursor:pointer}
+button:hover{border-color:var(--accent)}
+.views{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.view{background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px; display:grid; gap:6px}
+.view canvas{width:100%; height:auto; aspect-ratio:1/1.05; display:block; border-radius:6px}
+#c3d{cursor:grab; touch-action:none} #c3d:active{cursor:grabbing}
+.cap{font-size:13px; color:var(--quiet); margin:0}
+.key{display:flex; flex-wrap:wrap; gap:6px 14px; font:12.5px var(--mono); color:var(--quiet)}
+.key span{display:inline-flex; align-items:center; gap:6px} .sw{width:12px; height:12px; border-radius:3px; display:inline-block}
+.read{grid-column:1 / -1; background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; display:grid; gap:8px}
+table{border-collapse:collapse; width:100%; font:13.5px/1.45 var(--mono); font-variant-numeric:tabular-nums}
+th,td{text-align:left; padding:4px 8px; border-bottom:1px solid var(--rule); vertical-align:top} th{color:var(--quiet); font-weight:500}
+.status{font:12.5px var(--mono); color:var(--quiet)} .warn{color:var(--light)}
+.note{font-size:13.5px; color:var(--quiet); margin:0; max-width:90ch}
+footer{max-width:1240px; margin:0 auto; padding:0 20px 36px; font-size:13px; color:var(--quiet)}
+@media (max-width:900px){ main{grid-template-columns:1fr} .views{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style></head><body>
+<header>
+<h1>Dark Loop Builder</h1>
+<p class="lede">Two rings of towers share one axis. Their timings step round each ring, and the small ring is weighted so that its wave cancels the large ring's at one chosen point. That point, spun round the axis, becomes a dark loop. Turn the knobs and the field is computed again as you watch: darkness in blue, the brightest ring of light in brown.</p>
+</header>
+<main>
+<section class="panel" aria-label="Knobs">
+<h2>Knobs</h2>
+<div class="knob"><label for="k_r">Cancel point, distance from the axis <output id="o_r"></output></label><input id="k_r" type="range" min="0.10" max="1.40" step="0.01" value="0.70"><small>The size knob: every dark loop passes through the point you choose.</small></div>
+<div class="knob"><label for="k_h">Cancel point, height <output id="o_h"></output></label><input id="k_h" type="range" min="0.00" max="1.20" step="0.01" value="0.40"><small>Raise it and the light loops merge on the mirror; lower it and they split.</small></div>
+<div class="knob"><label for="k_n">Towers per ring <output id="o_n"></output></label><input id="k_n" type="range" min="4" max="64" step="1" value="24"><small>The segment knob: more towers make a rounder loop, not a bigger one.</small></div>
+<div class="knob"><label for="k_p">Turns of timing round the ring <output id="o_p"></output></label><input id="k_p" type="range" min="-3" max="3" step="1" value="1"><small>Each tower fires p/n of a beat after the one before.</small></div>
+<div class="knob"><label for="k_l">Wavelength, in large-ring radii <output id="o_l"></output></label><input id="k_l" type="range" min="0.50" max="2.00" step="0.05" value="1.00"></div>
+<div class="knob"><label for="k_i">Small ring radius <output id="o_i"></output></label><input id="k_i" type="range" min="0.20" max="0.90" step="0.05" value="0.50"></div>
+<h2>Try</h2>
+<div class="presets">
+<button type="button" data-p='{"r":0.7,"h":0.4,"n":24,"p":1,"l":1,"i":0.5}'>Atlas setting</button>
+<button type="button" data-p='{"r":0.7,"h":0.4,"n":8,"p":1,"l":1,"i":0.5}'>Eight towers: the crown</button>
+<button type="button" data-p='{"r":0.7,"h":0.2,"n":24,"p":1,"l":1,"i":0.5}'>Light loops split</button>
+<button type="button" data-p='{"r":0.7,"h":0.8,"n":24,"p":1,"l":1,"i":0.5}'>Light on both sides</button>
+<button type="button" data-p='{"r":0.7,"h":0.4,"n":24,"p":-1,"l":1,"i":0.5}'>Timing reversed</button>
+</div>
+<p class="status" id="status" role="status">starting</p>
+</section>
+<section class="views" aria-label="Views">
+<div class="view"><h2>A slice through the axis</h2><canvas id="cs" width="560" height="588" aria-label="Brightness in one slice through the rings' axis"></canvas>
+<div class="key"><span><i class="sw" style="background:#000"></i>dark</span><span><i class="sw" style="background:#fff;border:1px solid var(--rule)"></i>bright</span><span><i class="sw" style="background:var(--dark)"></i>dark loop</span><span><i class="sw" style="background:var(--light)"></i>light loop</span><span><i class="sw" style="background:var(--ink)"></i>towers</span></div>
+<p class="cap">Distance from the axis across, height up. The axis is the left edge, and it is always dark.</p></div>
+<div class="view"><h2>The loops in 3-D</h2><canvas id="c3d" width="560" height="588" aria-label="Dark loops and light loops round the axis, drag to turn"></canvas>
+<div class="key"><span><i class="sw" style="background:var(--dark)"></i>dark loops and axis</span><span><i class="sw" style="background:var(--light)"></i>light loops</span><span><i class="sw" style="background:var(--quiet)"></i>rings of towers</span></div>
+<p class="cap">Drag to turn. Loops are drawn from points every 5 degrees round the axis; their roundness is measured every quarter degree.</p></div>
+<div class="read" aria-live="polite"><h2>Readings</h2><div id="readings"></div>
+<p class="note">The engine behind this page reproduces the atlas runs' printed readings for these rings: the small ring's weight, each dark loop's roundness and size for 8, 12, 24 and 48 towers on the runs' 5-degree walk, its roundness measured every quarter degree for 8, 12, 16, 20, 24 and 48 towers, and the light loops at dark-loop heights 0.2, 0.3, 0.35, 0.4 and 0.8 (21 of 21 checks agree). Settings outside those are computed live in the same way but were not checked against a registered run.</p></div>
+</section>
+</main>
+<footer>A companion to <i>The Lobe Atlas Map Room</i> by Matthew "Bear" Schulz (2026), section 5.4 and 5.7 (runs LA-J065R, LA-J069, LA-J069R). One file; works offline. ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com · written with Claude (Anthropic).</footer>
+<script>
+// Dark Loop Builder engine: two coaxial rings of towers, the small ring weighted to cancel the large at a chosen point.
+// Lobe Atlas, section 5.4 and 5.7 (runs LA-J065R, LA-J069, LA-J069R). Pure functions, no page code.
+// Matthew "Bear" Schulz · ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com · written with Claude (Anthropic)
+"use strict";
+const DLB = (() => {
+  const TAU = 2 * Math.PI;
+  // A machine: n towers per ring, outer radius 1, inner radius ri, timing step p/n of a beat per tower, wavelength lam.
+  function makeMachine(o) {
+    const n = o.n, p = o.p, lam = o.lam, ri = o.ri, K = TAU / lam;
+    const cx = new Float64Array(n), sz = new Float64Array(n), cph = new Float64Array(n), sph = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      const th = TAU * k / n; cx[k] = Math.cos(th); sz[k] = Math.sin(th);
+      cph[k] = Math.cos(p * th); sph[k] = Math.sin(p * th);
+    }
+    // one ring's sum at point (x, y, z): returns [re, im, sum of 1/d]
+    function ring(x, y, z, rad) {
+      let re = 0, im = 0, w = 0;
+      for (let k = 0; k < n; k++) {
+        const dx = x - rad * cx[k], dz = z - rad * sz[k], d = Math.sqrt(dx * dx + y * y + dz * dz);
+        const a = K * d, ca = Math.cos(a), sa = Math.sin(a), inv = 1 / d;
+        // exp(i (phase_k + K d)) / d
+        re += (cph[k] * ca - sph[k] * sa) * inv; im += (sph[k] * ca + cph[k] * sa) * inv; w += inv;
+      }
+      return [re, im, w];
+    }
+    const t0 = o.target; // [r, y] at azimuth 0
+    const A = ring(t0[0], t0[1], 0, 1), B = ring(t0[0], t0[1], 0, ri);
+    const den = B[0] * B[0] + B[1] * B[1];
+    if (!(den > 1e-30)) return { ok: false, why: 'the small ring is silent at the cancel point, so it cannot cancel there' };
+    // c = -A / B
+    const cre = -(A[0] * B[0] + A[1] * B[1]) / den, cim = -(A[1] * B[0] - A[0] * B[1]) / den, cab = Math.hypot(cre, cim);
+    function field(x, y, z) {
+      const a = ring(x, y, z, 1), b = ring(x, y, z, ri);
+      return [a[0] + cre * b[0] - cim * b[1], a[1] + cre * b[1] + cim * b[0], a[2] + cab * b[2]];
+    }
+    function at(r, y, t) { return field(r * Math.cos(t), y, r * Math.sin(t)); }
+    function q(r, y, t) { const f = at(r, y, t); return Math.hypot(f[0], f[1]) / f[2]; }
+    return { ok: true, n, p, lam, ri, target: t0, cre, cim, cabs: cab, carg: Math.atan2(cim, cre) * 180 / Math.PI, at, q };
+  }
+  // The slice through the axis at azimuth 0: brightness grid, dark points (by winding) and light points (strict local maxima).
+  function slice(M, g) {
+    const nr = g.nr, ny = g.ny, r0 = g.r0, dr = g.dr, y0 = g.y0, dy = g.dy;
+    const re = new Float64Array(nr * ny), im = new Float64Array(nr * ny), q = new Float64Array(nr * ny);
+    for (let i = 0; i < nr; i++) for (let j = 0; j < ny; j++) {
+      const f = M.at(r0 + i * dr, y0 + j * dy, 0), k = i * ny + j; re[k] = f[0]; im[k] = f[1]; q[k] = Math.hypot(f[0], f[1]) / f[2];
+    }
+    const ang = (k1, k2) => Math.atan2(im[k2] * re[k1] - re[k2] * im[k1], re[k2] * re[k1] + im[k2] * im[k1]);
+    const dark = [];
+    for (let i = 0; i < nr - 1; i++) for (let j = 0; j < ny - 1; j++) {
+      const a = i * ny + j, b = (i + 1) * ny + j, c = (i + 1) * ny + j + 1, d = i * ny + j + 1;
+      const w = Math.round((ang(a, b) + ang(b, c) + ang(c, d) + ang(d, a)) / TAU);
+      const rc = r0 + (i + 0.5) * dr;
+      if (w !== 0 && rc > 0.05) dark.push({ r: rc, y: y0 + (j + 0.5) * dy, w });
+    }
+    const lights = [];
+    for (let i = 1; i < nr - 1; i++) for (let j = 1; j < ny - 1; j++) {
+      const k = i * ny + j, v = q[k]; let top = true;
+      for (let a = -1; a <= 1 && top; a++) for (let b = -1; b <= 1; b++) if ((a || b) && q[(i + a) * ny + j + b] >= v) { top = false; break; }
+      const r = r0 + i * dr, y = y0 + j * dy;
+      if (top && r >= 0.05 && Math.hypot(r - 1, y) >= 0.1 && Math.hypot(r - M.ri, y) >= 0.1) lights.push({ r, y, q: v });
+    }
+    return { q, dark, lights, g };
+  }
+  // A small Nelder-Mead in two dimensions, kept inside a box.
+  function nm2(f, x0, box, tol) {
+    const clip = v => [Math.min(box[1], Math.max(box[0], v[0])), Math.min(box[3], Math.max(box[2], v[1]))];
+    let S = [clip(x0), clip([x0[0] + 0.004, x0[1]]), clip([x0[0], x0[1] + 0.004])].map(v => ({ v, f: f(v) }));
+    for (let it = 0; it < 600; it++) {
+      S.sort((a, b) => a.f - b.f);
+      if (Math.abs(S[2].f - S[0].f) < (tol || 1e-15) && Math.hypot(S[2].v[0] - S[0].v[0], S[2].v[1] - S[0].v[1]) < 1e-10) break;
+      const c = [(S[0].v[0] + S[1].v[0]) / 2, (S[0].v[1] + S[1].v[1]) / 2];
+      const pt = s => clip([c[0] + s * (S[2].v[0] - c[0]), c[1] + s * (S[2].v[1] - c[1])]);
+      const r = pt(-1), fr = f(r);
+      if (fr < S[0].f) { const e = pt(-2), fe = f(e); S[2] = fe < fr ? { v: e, f: fe } : { v: r, f: fr }; }
+      else if (fr < S[1].f) S[2] = { v: r, f: fr };
+      else { const k = pt(0.5), fk = f(k); if (fk < S[2].f) S[2] = { v: k, f: fk }; else { S[1] = { v: [(S[0].v[0] + S[1].v[0]) / 2, (S[0].v[1] + S[1].v[1]) / 2] }; S[1].f = f(S[1].v); S[2] = { v: [(S[0].v[0] + S[2].v[0]) / 2, (S[0].v[1] + S[2].v[1]) / 2] }; S[2].f = f(S[2].v); } }
+    }
+    S.sort((a, b) => a.f - b.f); return S[0];
+  }
+  // Polish a light point inside the slice box; points that end on the box's edge are ridges running out of view, not light loops.
+  function polishLight(M, L, box) {
+    const o = nm2(v => -M.q(v[0], v[1], 0), [L.r, L.y], box);
+    const edge = o.v[0] > box[1] - 0.011 || o.v[1] < box[2] + 0.011 || o.v[1] > box[3] - 0.011;
+    return { r: o.v[0], y: o.v[1], q: -o.f, edge };
+  }
+  // Newton in the half-plane at azimuth t, from (r, y): the dark point there.
+  function newton(M, r, y, t) {
+    for (let it = 0; it < 60; it++) {
+      const F = M.at(r, y, t), h = 1e-7;
+      const a = M.at(r + h, y, t), b = M.at(r - h, y, t), c = M.at(r, y + h, t), d = M.at(r, y - h, t);
+      const Frr = (a[0] - b[0]) / (2 * h), Fri = (a[1] - b[1]) / (2 * h), Fyr = (c[0] - d[0]) / (2 * h), Fyi = (c[1] - d[1]) / (2 * h);
+      const det = Frr * Fyi - Fyr * Fri; if (!(Math.abs(det) > 1e-300)) return null;
+      const sr = (-F[0] * Fyi + F[1] * Fyr) / det, sy = (-Frr * F[1] + Fri * F[0]) / det;
+      r += sr; y += sy; if (Math.hypot(sr, sy) < 1e-13) break;
+    }
+    const F = M.at(r, y, t); if (Math.hypot(F[0], F[1]) > 1e-9 || r <= 0) return null; return [r, y];
+  }
+  // Trace a dark loop round the axis in steps of stepDeg.
+  function traceDark(M, r, y, stepDeg) {
+    const steps = Math.round(360 / stepDeg), pts = []; let cur = [r, y];
+    for (let k = 0; k <= steps; k++) { const t = k * stepDeg * Math.PI / 180, s = newton(M, cur[0], cur[1], t); if (!s) return { ok: false, pts, failedAt: k * stepDeg }; pts.push([s[0], s[1], t]); cur = s; }
+    const R = pts.map(v => v[0]), Y = pts.map(v => v[1]), ptp = a => Math.max(...a) - Math.min(...a), mean = R.reduce((a, b) => a + b, 0) / R.length;
+    return { ok: true, pts, closure: Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]), variation: Math.max(ptp(R), ptp(Y)) / mean, meanR: mean, yMin: Math.min(...Y), yMax: Math.max(...Y), rMin: Math.min(...R), rMax: Math.max(...R) };
+  }
+  // Trace a light loop round the axis: the brightest point in each half-plane, continued from the last.
+  function traceLight(M, r, y, stepDeg, box) {
+    const steps = Math.round(360 / stepDeg), pts = []; let cur = [r, y];
+    for (let k = 0; k <= steps; k++) { const t = k * stepDeg * Math.PI / 180, o = nm2(v => -M.q(v[0], v[1], t), cur, box, 1e-13); pts.push([o.v[0], o.v[1], t, -o.f]); cur = o.v; }
+    return pts;
+  }
+  // Everything the page shows, for one setting of the knobs.
+  function build(knobs, grid, stepDeg, fineDeg) {
+    const M = makeMachine(knobs); if (!M.ok) return { ok: false, why: M.why };
+    const S = slice(M, grid), box = [grid.r0, grid.r0 + (grid.nr - 1) * grid.dr, grid.y0, grid.y0 + (grid.ny - 1) * grid.dy];
+    const darkPts = [];
+    for (const d of S.dark) { const s = newton(M, d.r, d.y, 0); if (s && !darkPts.some(e => Math.hypot(e.r - s[0], e.y - s[1]) < 1e-6)) darkPts.push({ r: s[0], y: s[1], w: d.w }); }
+    const loops = darkPts.map(d => Object.assign({ start: d }, traceDark(M, d.r, d.y, stepDeg)));
+    // Roundness is measured on a separate walk every quarter degree: a walk every 5 degrees lands on only a few places of an n-bump ripple
+    // when n times 5 degrees is a simple fraction of a turn (3 places at 24 and 48 towers), and reads the stray low (atlas section 5.7, runs LA-J081R and LA-J081R2).
+    loops.filter(L => L.ok).slice(0, 6).forEach(L => { const f = traceDark(M, L.start.r, L.start.y, fineDeg || 0.25); L.fineOk = f.ok; L.fineVariation = f.ok ? f.variation : NaN; });
+    const lights = [];
+    for (const L of S.lights) { const o = polishLight(M, L, box); if (!o.edge && !lights.some(e => Math.hypot(e.r - o.r, e.y - o.y) < 1e-4)) lights.push(o); }
+    lights.sort((a, b) => b.q - a.q);
+    const lightLoops = lights.map(L => ({ start: L, pts: traceLight(M, L.r, L.y, stepDeg, box) }));
+    return { ok: true, M, S, darkPts, loops, lights, lightLoops };
+  }
+  return { makeMachine, slice, newton, traceDark, traceLight, polishLight, build };
+})();
+if (typeof module !== 'undefined') module.exports = DLB;
+
+</script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const K = { r: $('k_r'), h: $('k_h'), n: $('k_n'), p: $('k_p'), l: $('k_l'), i: $('k_i') };
+  const O = { r: $('o_r'), h: $('o_h'), n: $('o_n'), p: $('o_p'), l: $('o_l'), i: $('o_i') };
+  const GRID = { nr: 128, r0: 0.005, dr: 1.595 / 127, ny: 161, y0: -1.2, dy: 2.4 / 160 };  // an odd number of rows puts one on the mirror, where a light loop can lie
+  let result = null, yaw = -0.6, pitch = 0.32, timer = null;
+  function knobs(){ return { r: +K.r.value, h: +K.h.value, n: Math.round(+K.n.value), p: Math.round(+K.p.value), l: +K.l.value, i: +K.i.value }; }
+  function showKnobs(k){ O.r.value = k.r.toFixed(2); O.h.value = k.h.toFixed(2); O.n.value = String(k.n); O.p.value = (k.p > 0 ? '+' : '') + k.p; O.l.value = k.l.toFixed(2); O.i.value = k.i.toFixed(2); }
+  function fmt(v, d){ return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); }
+  function sci(v){ return v === 0 ? '0' : v.toExponential(2); }
+  function compute(){
+    const k = knobs(); showKnobs(k);
+    const st = $('status'); st.textContent = 'computing'; st.className = 'status';
+    if (Math.hypot(k.r - 1, k.h) < 0.03 || Math.hypot(k.r - k.i, k.h) < 0.03) { result = null; st.textContent = 'The cancel point sits on a ring of towers; move it a little away.'; st.className = 'status warn'; drawSlice(); draw3d(); $('readings').innerHTML = ''; return; }
+    const t0 = performance.now();
+    result = DLB.build({ n: k.n, p: k.p, lam: k.l, ri: k.i, target: [k.r, k.h] }, GRID, 5);
+    const ms = performance.now() - t0;
+    if (!result.ok) { st.textContent = result.why; st.className = 'status warn'; }
+    else st.textContent = 'computed in ' + Math.round(ms) + ' ms';
+    drawSlice(); draw3d(); readings();
+  }
+  function schedule(){ clearTimeout(timer); showKnobs(knobs()); $('status').textContent = 'computing'; timer = setTimeout(compute, 60); }
+  function readings(){
+    const el = $('readings'); if (!result || !result.ok) { el.innerHTML = ''; return; }
+    const M = result.M, rows = [];
+    rows.push(['small ring weight', fmt(M.cabs, 5) + ' at ' + (M.carg >= 0 ? '+' : '') + M.carg.toFixed(2) + ' degrees', 'set so the two rings cancel at the chosen point']);
+    const good = result.loops.filter(L => L.ok), bad = result.loops.filter(L => !L.ok);
+    rows.push(['dark loops', String(good.length) + (bad.length ? ' (and ' + bad.length + ' not traced all the way round)' : ''), good.length ? '' : 'no dark point off the axis in the slice']);
+    good.slice(0, 6).forEach((L, j) => rows.push(['dark loop ' + (j + 1), 'starts at (' + fmt(L.start.r, 4) + ', ' + fmt(L.start.y, 4) + '), winding ' + (L.start.w > 0 ? '+' : '') + L.start.w, 'closes to ' + sci(L.closure) + '; strays from round by ' + (L.fineOk ? sci(L.fineVariation) : sci(L.variation) + ' (5-degree walk)') + ' of its radius; height ' + fmt(L.yMin, 4) + ' to ' + fmt(L.yMax, 4)]));
+    rows.push(['light loops', String(result.lights.length), result.lights.length ? 'brightest rings round the axis, away from the towers' : 'no brightest ring away from the towers in view']);
+    result.lights.slice(0, 6).forEach((L, j) => rows.push(['light loop ' + (j + 1), 'at (' + fmt(L.r, 4) + ', ' + fmt(L.y, 4) + ') in the slice', 'brightness ' + fmt(L.q, 4) + ' of perfect agreement' + (Math.abs(L.y) < 5e-5 ? ', on the mirror' : '')]));
+    el.innerHTML = '<table><thead><tr><th>what</th><th>where</th><th>notes</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table>';
+  }
+  function drawSlice(){
+    const c = $('cs'), g = c.getContext('2d'); if (!g) return; const W = c.width, H = c.height;
+    g.fillStyle = css('--card'); g.fillRect(0, 0, W, H);
+    const pad = { l: 46, r: 12, t: 12, b: 36 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    const X = r => pad.l + (r - GRID.r0) / (GRID.dr * (GRID.nr - 1)) * pw, Y = y => pad.t + (1 - (y - GRID.y0) / (GRID.dy * (GRID.ny - 1))) * ph;
+    if (result && result.ok) {
+      const S = result.S, img = g.createImageData(GRID.nr, GRID.ny);
+      for (let i = 0; i < GRID.nr; i++) for (let j = 0; j < GRID.ny; j++) {
+        const v = Math.min(1, S.q[i * GRID.ny + j] / 0.7), gray = Math.round(255 * Math.pow(v, 0.8)), o = ((GRID.ny - 1 - j) * GRID.nr + i) * 4;
+        img.data[o] = img.data[o + 1] = img.data[o + 2] = gray; img.data[o + 3] = 255;
+      }
+      const off = document.createElement('canvas'); off.width = GRID.nr; off.height = GRID.ny; off.getContext('2d').putImageData(img, 0, 0);
+      g.imageSmoothingEnabled = true; g.drawImage(off, pad.l, pad.t, pw, ph);
+      g.strokeStyle = css('--dark'); g.lineWidth = 4; g.beginPath(); g.moveTo(pad.l + 1, pad.t); g.lineTo(pad.l + 1, pad.t + ph); g.stroke();
+      const dot = (x, y, rad, fill, edge) => { g.beginPath(); g.arc(x, y, rad, 0, 2 * Math.PI); g.fillStyle = fill; g.fill(); g.lineWidth = 1.5; g.strokeStyle = edge; g.stroke(); };
+      dot(X(1), Y(0), 5, css('--ink'), '#fff'); dot(X(result.M.ri), Y(0), 5, css('--ink'), '#fff');
+      result.darkPts.forEach(d => dot(X(d.r), Y(d.y), 6.5, css('--dark'), '#fff'));
+      result.lights.forEach(L => { g.save(); g.translate(X(L.r), Y(L.y)); g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 4 : 10; g.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } g.closePath(); g.fillStyle = css('--light'); g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke(); g.restore(); });
+      const t = result.M.target; g.strokeStyle = css('--dark'); g.lineWidth = 1.5; g.beginPath(); g.arc(X(t[0]), Y(t[1]), 11, 0, 2 * Math.PI); g.stroke();
+    }
+    g.fillStyle = css('--quiet'); g.font = '12px ' + css('--mono'); g.textAlign = 'center';
+    [0, 0.5, 1, 1.5].forEach(r => g.fillText(r.toFixed(1), X(r), H - pad.b + 16)); g.fillText('distance from the axis', pad.l + pw / 2, H - 6);
+    g.textAlign = 'right'; [-1, -0.5, 0, 0.5, 1].forEach(y => g.fillText(y.toFixed(1), pad.l - 6, Y(y) + 4));
+    g.save(); g.translate(12, pad.t + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('height', 0, 0); g.restore();
+  }
+  function draw3d(){
+    const c = $('c3d'), g = c.getContext('2d'); if (!g) return; const W = c.width, H = c.height;
+    g.fillStyle = css('--card'); g.fillRect(0, 0, W, H);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = Math.min(W, H) / 3.3;
+    const P = (x, y, z) => { const x1 = cy * x + sy * z, z1 = -sy * x + cy * z, y2 = cp * y - sp * z1, z2 = sp * y + cp * z1; return [W / 2 + S * x1, H / 2 - S * y2, z2]; };
+    const segs = [];
+    const line = (pts, color, width, dash) => { for (let k = 0; k + 1 < pts.length; k++) { const a = P(...pts[k]), b = P(...pts[k + 1]); segs.push({ a, b, z: (a[2] + b[2]) / 2, color, width, dash }); } };
+    const circ = rad => { const o = []; for (let k = 0; k <= 96; k++) { const t = 2 * Math.PI * k / 96; o.push([rad * Math.cos(t), 0, rad * Math.sin(t)]); } return o; };
+    const k = knobs();
+    line(circ(1), css('--quiet'), 1, [3, 4]); line(circ(k.i), css('--quiet'), 1, [3, 4]);
+    line([[0, -1.25, 0], [0, 1.25, 0]], css('--dark'), 3.5);
+    if (result && result.ok) {
+      result.loops.filter(L => L.pts.length > 1).forEach(L => line(L.pts.map(v => [v[0] * Math.cos(v[2]), v[1], v[0] * Math.sin(v[2])]), css('--dark'), 4));
+      result.lightLoops.forEach(L => line(L.pts.map(v => [v[0] * Math.cos(v[2]), v[1], v[0] * Math.sin(v[2])]), css('--light'), 4));
+    }
+    segs.sort((u, v) => u.z - v.z);
+    for (const s of segs) { g.globalAlpha = 0.55 + 0.45 * Math.max(0, Math.min(1, (s.z + 1.3) / 2.6)); g.strokeStyle = s.color; g.lineWidth = s.width; g.setLineDash(s.dash || []); g.beginPath(); g.moveTo(s.a[0], s.a[1]); g.lineTo(s.b[0], s.b[1]); g.stroke(); }
+    g.setLineDash([]); g.globalAlpha = 1;
+    const n = k.n; g.fillStyle = css('--ink');
+    for (const rad of [1, k.i]) for (let j = 0; j < n; j++) { const t = 2 * Math.PI * j / n, q = P(rad * Math.cos(t), 0, rad * Math.sin(t)); g.beginPath(); g.arc(q[0], q[1], n > 32 ? 2 : 3, 0, 2 * Math.PI); g.fill(); }
+  }
+  let drag = null;
+  $('c3d').addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; e.target.setPointerCapture(e.pointerId); });
+  $('c3d').addEventListener('pointermove', e => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.45, Math.min(1.45, drag[3] + (e.clientY - drag[1]) * 0.01)); draw3d(); });
+  $('c3d').addEventListener('pointerup', () => { drag = null; });
+  Object.values(K).forEach(el => el.addEventListener('input', schedule));
+  document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { const p = JSON.parse(b.dataset.p); K.r.value = p.r; K.h.value = p.h; K.n.value = p.n; K.p.value = p.p; K.l.value = p.l; K.i.value = p.i; schedule(); }));
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawSlice(); draw3d(); });
+  showKnobs(knobs()); compute();
+})();
+</script>
+</body></html>
