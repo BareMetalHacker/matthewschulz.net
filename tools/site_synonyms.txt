@@ -1,0 +1,8 @@
+# Keywords the atlas treats as one tag, though papers spell them differently.
+# One group per line, words separated by a tab; the atlas shows whichever spelling most papers use.
+# A group joins words only when they name the same object here (the Field Guide's test: say what each word
+# denotes on each side, and check that the two denotations are the same object).
+# Capitals, spaces, hyphens, dashes, trailing punctuation and plurals are joined without a line here.
+reproducibility	reproducible research
+loop walking	loop walk
+agent-based model	agent-based modeling

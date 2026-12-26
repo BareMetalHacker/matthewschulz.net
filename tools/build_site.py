@@ -2,7 +2,7 @@
 """build_site.py — builds the static site for matthewschulz.net from Zenodo API records.
 Inputs (in DATA dir): zen/name_p*.json (latest versions), versions.json (first-published dates),
 version_to_concept.json, main_pdfs.json, pdfs/<recid>.pdf.  Output: SITE dir."""
-import json, glob, csv, re, os, sys, shutil, html, hashlib, math, random, collections, zipfile, datetime as dt
+import json, glob, csv, re, os, sys, shutil, html, hashlib, math, random, collections, zipfile, subprocess, datetime as dt
 from html.parser import HTMLParser
 
 DATA, SITE = sys.argv[1], sys.argv[2]
@@ -243,12 +243,27 @@ for _l in open(_famfile, encoding="utf-8"):
         assert _a not in FAM_OF, f"{_a} is placed twice in site_families.txt"; FAM_OF[_a] = FAMILIES.index(_b)
 assert sorted(FAM_OF) == sorted(p["concept"] for p in papers), "site_families.txt must place every listed paper exactly once"
 TWIN_OF = {"10.5281/zenodo.25575044": "10.5281/zenodo.25551470"}   # a translated edition is matched on its original's keywords
-def _tkey(k): return re.sub(r"[\s\-\u2013\u2014_]+", "", k.strip().lower())   # spelling twins (spaces, hyphens, dashes) are one keyword
+def _tkey(k): return re.sub(r"[\s\-\u2013\u2014_]+", "", k.strip().lower().rstrip(".,;:"))   # spelling twins (spaces, hyphens, dashes, a stray comma) are one keyword
+_RAW = sorted({_tkey(k) for p in papers for k in by_concept[TWIN_OF.get(p["concept"], p["concept"])]["keywords"]})
+# a plural is the same keyword as its singular whenever some paper carries the singular ("topological invariants" joins
+# "topological invariant", "near misses" joins "near miss"); a plural no paper carries in the singular is left as it is
+PLURAL_OF = {k: (k[:-1] if k[:-1] in _RAW else k[:-2]) for k in _RAW
+             if (k.endswith("s") and k[:-1] in _RAW) or (k.endswith("es") and k[:-2] in _RAW)}
+_synfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_synonyms.txt")
+SYNONYM_OF = {}   # each word of a group in site_synonyms.txt points at the group's first word
+for _l in open(_synfile, encoding="utf-8"):
+    if not _l.strip() or _l.startswith("#"): continue
+    _g = [PLURAL_OF.get(_tkey(w), _tkey(w)) for w in _l.rstrip("\n").split("\t") if w.strip()]
+    for _w in _g[1:]:
+        assert _w not in SYNONYM_OF and _w != _g[0], f"{_w} is in two synonym groups"; SYNONYM_OF[_w] = _g[0]
+def _fkey(k): t = _tkey(k); t = PLURAL_OF.get(t, t); return SYNONYM_OF.get(t, t)
 TAGS, _disp = {}, collections.defaultdict(collections.Counter)
 for p in papers:
     src = by_concept[TWIN_OF.get(p["concept"], p["concept"])]
-    TAGS[p["concept"]] = {_tkey(k) for k in src["keywords"]}
-    for k in src["keywords"]: _disp[_tkey(k)][k.strip()] += 1
+    TAGS[p["concept"]] = {_fkey(k) for k in src["keywords"]}
+    for k in src["keywords"]: _disp[_fkey(k)][k.strip()] += 1
+print("atlas: plurals joined to their singulars:", len(PLURAL_OF), "|", "; ".join(f"{k} -> {v}" for k, v in sorted(PLURAL_OF.items())))
+print("atlas: synonyms joined (site_synonyms.txt):", len(SYNONYM_OF), "|", "; ".join(f"{k} -> {v}" for k, v in sorted(SYNONYM_OF.items())))
 TAGNAME = {k: sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] for k, v in _disp.items()}
 DF = collections.Counter(k for c in TAGS for k in TAGS[c])
 IDF = {k: math.log(len(papers) / n) for k, n in DF.items()}   # a keyword few papers share weighs more than a common one
@@ -257,6 +272,37 @@ def _w(a, b): return sum(IDF[k] for k in sorted(TAGS[a] & TAGS[b]))
 SHARED = sorted((k for k in DF if DF[k] >= 2), key=lambda k: (-DF[k], TAGNAME[k].lower()))   # keywords two or more papers carry
 KID = {k: f"k{n}" for n, k in enumerate(SHARED)}   # each one's anchor on the atlas page
 NEIGH = {c: sorted((x for x in TAGS if x != c and _w(c, x) > 0), key=lambda x: (-_w(c, x), by_concept[x]["slug"])) for c in TAGS}
+# ---------- threads (site_threads.txt): lessons the field guide names, found in each paper's own text, not its keywords ----------
+_thfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_threads.txt")
+THREADS = []
+for _l in open(_thfile, encoding="utf-8"):
+    if not _l.strip() or _l.startswith("#"): continue
+    _id, _name, _src, _min, _plain, *_pats = _l.rstrip("\n").split("\t")
+    assert re.fullmatch(r"[a-z0-9\-]+", _id) and _pats, f"{_id}: a thread needs a plain id and at least one name"
+    THREADS.append(dict(id=_id, name=_name, source=_src, at_least=int(_min), names=_plain, pats=[re.compile(x.lstrip("+"), re.I) for x in _pats],
+                        must=[re.compile(x[1:], re.I) for x in _pats if x.startswith("+")]))
+_texts = {}
+def _text_of(c):   # the text of the paper's own PDF; a translated edition is read through its original, as it is for keywords
+    c = TWIN_OF.get(c, c)
+    if c not in _texts:
+        p = by_concept[c]
+        _texts[c] = "" if p["bundle"] else subprocess.run(["pdftotext", "-q", f"{DATA}/pdfs/{mainpdf[p['recid']][0]}.pdf", "-"],
+                                                          capture_output=True, text=True, check=True).stdout
+    return _texts[c]
+THREAD_N = {}   # (thread id, paper's concept DOI) -> how many times the paper's text uses the thread's names, for papers placed on it
+for _th in THREADS:
+    for _p in papers:
+        _n = sum(len(x.findall(_text_of(_p["concept"]))) for x in _th["pats"])
+        if _n >= _th["at_least"] and (not _th["must"] or any(x.search(_text_of(_p["concept"])) for x in _th["must"])):
+            THREAD_N[(_th["id"], _p["concept"])] = _n
+    print(f"threads: {_th['name']}: {sum(1 for k in THREAD_N if k[0] == _th['id'])} papers use its names {_th['at_least']} or more times")
+FG_SLUG = "loop-walking-field-guide"
+def threads_html(p):
+    on = [(th, THREAD_N[(th["id"], p["concept"])]) for th in THREADS if (th["id"], p["concept"]) in THREAD_N]
+    if not on: return ""
+    items = "".join(f'<li><a href="../../atlas/#th-{th["id"]}">{html.escape(th["name"])}</a><span class="d">its names appear {n} times in this paper&#8217;s text</span></li>' for th, n in on)
+    return (f'<h2 id="threads">Threads from the field guide</h2><p>Lessons that <a href="../{FG_SLUG}/"><em>Loop Walking</em></a>, the field guide to this work, '
+            f'names, found in this paper&#8217;s own text rather than its keywords: the paper is placed on a thread because its text uses the thread&#8217;s names often.</p><ul class="list">{items}</ul>\n')
 TWINS_OF = collections.defaultdict(list)
 for _g, _e in TWIN_OF.items(): TWINS_OF[_e].append(_g)
 def _orig(c): return TWIN_OF.get(c, c)
@@ -419,7 +465,7 @@ for p in papers:
 <h2>Abstract</h2>
 <div class="abstract"{la(p)}>{p['abstract']}</div>
 {keywords_html(p)}
-{toys_html(p)}
+{threads_html(p)}{toys_html(p)}
 <h2>How to cite</h2>
 <p class="cite">Schulz, M. ({year}). {f'<span{la(p)}>' + html.escape(p['title']) + '</span>' if la(p) else html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
 {rel_html}
@@ -521,7 +567,8 @@ def atlas_page():
     E = html.escape
     def cls(c):   # t: a paper with toys (a translated edition, tc, lights its dot but leaves the name to its original)
         mark = ("tc " if c in TWIN_OF else "t ") if c in TOYS_OF else ""
-        return f"n f{FAM_OF[c]} " + mark + " ".join(kid[k] for k in sorted(TAGS[c]) if k in kid)
+        return (f"n f{FAM_OF[c]} " + mark + " ".join(kid[k] for k in sorted(TAGS[c]) if k in kid)
+                + "".join(f" th-{th['id']}" for th in THREADS if (th["id"], c) in THREAD_N))
     svg_links = "".join(f'<line x1="{pos[a][0]:.1f}" y1="{pos[a][1]:.1f}" x2="{pos[b][0]:.1f}" y2="{pos[b][1]:.1f}" class="'
                         + (f"f{FAM_OF[a]} " if FAM_OF[a] == FAM_OF[b] else "") + " ".join(kid[k] for k in sorted(TAGS[a] & TAGS[b]) if k in kid) + '"/>' for a, b in links)
     svg_nodes = "".join(f'<a href="../papers/{by_concept[c]["slug"]}/" class="{cls(c)}"><circle cx="{pos[c][0]:.1f}" cy="{pos[c][1]:.1f}" r="6"/>'
@@ -546,14 +593,22 @@ def atlas_page():
     for k, n in kid.items():
         css.append(f"#{n}:target~figure .{n} circle{{fill:var(--hi);opacity:1}}#{n}:target~figure line.{n}{{stroke:var(--hi);opacity:1;stroke-width:2}}")
     css.append("#toys:target~figure .t circle,#toys:target~figure .tc circle{fill:var(--hi);opacity:1}#toys:target~figure .t text.tl{display:block}#toys:target~figure .t text:not(.tl){display:none}")
+    for th in THREADS:
+        css.append(f"#th-{th['id']}:target~figure .th-{th['id']} circle{{fill:var(--hi);opacity:1}}#th-{th['id']}:target~figure .th-{th['id']} text:not(.tl){{display:block}}")
     chips = ("".join(f'<a href="#f{i}">{E(n)} <span>{sum(1 for c in cs if FAM_OF[c] == i)}</span></a>' for i, n in enumerate(FAMILIES))
-             + f'<a href="#toys">Papers with toys <span>{len(TOYS_OF)}</span></a><a href="#map">Show all</a>')
-    targets = "".join(f'<span class="hl" id="f{i}"></span>' for i in range(nf)) + "".join(f'<span class="hl" id="{n}"></span>' for n in kid.values()) + '<span class="hl" id="toys"></span><span class="hl" id="map"></span>'
+             + f'<a href="#toys">Papers with toys <span>{len(TOYS_OF)}</span></a>'
+             + "".join(f'<a href="#th-{th["id"]}">{E(th["name"])}, a thread from the field guide <span>{sum(1 for k in THREAD_N if k[0] == th["id"])}</span></a>' for th in THREADS)
+             + '<a href="#map">Show all</a>')
+    targets = "".join(f'<span class="hl" id="f{i}"></span>' for i in range(nf)) + "".join(f'<span class="hl" id="{n}"></span>' for n in kid.values()) + "".join(f'<span class="hl" id="th-{th["id"]}"></span>' for th in THREADS) + '<span class="hl" id="toys"></span><span class="hl" id="map"></span>'
     def toy_link(c): return f' · <a href="../toys/#{by_concept[c]["slug"]}">toys</a>' if c in TOYS_OF else ""
     fam_lists = "".join(f'<h3>{E(n)}</h3><ul class="fam">' + "".join(
         f'<li><a href="../papers/{by_concept[c]["slug"]}/"{la(by_concept[c])}>{E(by_concept[c]["title"])}</a>{toy_link(c)}</li>' for c in cs if FAM_OF[c] == i) + "</ul>" for i, n in enumerate(FAMILIES))
     tag_index = "".join(f'<li><a href="#{kid[k]}">{E(TAGNAME[k])}</a> <span class="d">{DF[k]} papers</span>: ' +
         ", ".join(f'<a href="../papers/{by_concept[c]["slug"]}/"{la(by_concept[c])}>{E(PLAIN[c][1])}</a>' for c in cs if k in TAGS[c]) + "</li>" for k in shared)
+    thread_lists = "".join(
+        f'<h3 id="thread-{th["id"]}">{E(th["name"])}</h3><p class="d">From {E(th["source"])}. A paper is placed on it when its own text uses these names {th["at_least"]} or more times in all: {E(th["names"])}.</p><ul class="fam">'
+        + "".join(f'<li><a href="../papers/{by_concept[c]["slug"]}/"{la(by_concept[c])}>{E(by_concept[c]["title"])}</a> <span class="d">{THREAD_N[(th["id"], c)]}</span></li>'
+                  for c in sorted((c for c in cs if (th["id"], c) in THREAD_N), key=lambda c: (-THREAD_N[(th["id"], c)], by_concept[c]["slug"]))) + "</ul>" for th in THREADS)
     n = len(cs)
     desc = f"A map of all {n} papers by {AUTHOR_DISPLAY}, placed by the keywords they share, in {nf} families, with an index of every keyword two or more of the papers have in common."
     body = head(f"The atlas of the papers — {AUTHOR_DISPLAY}", desc, f"{BASE}/atlas/", "<style>\n" + "\n".join(css) + "\n</style>\n", root="../") + f"""<main>
@@ -569,6 +624,9 @@ def atlas_page():
 </figure>
 <h2>The families</h2>
 {fam_lists}
+<h2>Threads from the field guide</h2>
+<p>Some lessons run through many papers without being among their keywords. <a href="../papers/{FG_SLUG}/"><em>Loop Walking</em></a>, the field guide to this work, names them and gives the words each goes by in different fields. A thread here is one of those lessons, found in each paper&#8217;s own text: a paper is placed on it when its text uses the thread&#8217;s names often enough. A thread lights its papers on the map but does not move them, since the map is drawn from the keywords alone.</p>
+{thread_lists}
 <h2>Every keyword shared by two or more papers</h2>
 <p>{len(shared)} of the {len(DF)} different keywords on the papers appear on two or more of them. Choose one to light up its papers on the map. The others belong to one paper each and are listed on that paper's page.</p>
 <ul class="tags">{tag_index}</ul>
