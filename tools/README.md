@@ -23,7 +23,7 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
 - The site lists exactly the papers named in `site_papers.txt`, one Zenodo concept DOI per line. That
   list follows the author's ORCID works list: a paper is added to it when it is added to ORCID.
 - Records are singled out by concept DOI, never by position: `BUNDLE_C` (records with no single paper
-  PDF, given abstract-only pages) and the erratum that is shown on the Integer Forest page.
+  PDF, given abstract-only pages; empty since the December versions of Comparative Biosonar and Trust in the Dark added a Complete Edition PDF) and the erratum that is shown on the Integer Forest page.
 - Page addresses are permanent once indexed (GitHub Pages cannot redirect), so `SLUG_BY_CONCEPT`
   fixes the shorter names, and every other name is derived from the title.
 - Each paper page cites the concept DOI and dates the paper by its first published version.

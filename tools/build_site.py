@@ -23,7 +23,7 @@ mainpdf = {r[0]: r for r in json.load(open(f"{DATA}/main_pdfs.json"))}
 
 # Records are singled out by concept DOI (zenodo record number), never by position in the list.
 ERRATUM_C, ERRATUM_TARGET_C = "21845073", "21449569"   # erratum folds onto the Integer Forest page
-BUNDLE_C = {"20502057", "20550751"}                    # records with no single paper PDF
+BUNDLE_C = set()                                       # records with no single paper PDF (none since Dec 2026: Comparative Biosonar and Trust in the Dark each gained a Complete Edition PDF)
 # The site lists exactly the papers named in site_papers.txt, which follows the author's ORCID works list.
 _listfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_papers.txt")
 SHOWN_C = [l.split()[0].split(".")[-1] for l in open(_listfile, encoding="utf-8") if l.strip() and not l.startswith("#")]
