@@ -639,6 +639,14 @@ def atlas_page():
         mark = ("tc " if c in TWIN_OF else "t ") if c in TOYS_OF else ""
         return (f"n f{FAM_OF[c]} " + mark + " ".join(kid[k] for k in sorted(TAGS[c]) if k in kid)
                 + "".join(f" th-{th['id']}" for th in THREADS if (th["id"], c) in THREAD_N))
+    # links the papers declare in their own Zenodo records (supplements, references, citations, parts), resolved to
+    # concept DOIs exactly as each paper page's related list is, and kept only where both ends are papers on this site
+    def _rc(x): i = x["identifier"].lower(); return v2c.get(i, i)
+    _cs = set(cs)
+    decl = sorted({tuple(sorted((p["concept"], _rc(x)))) for p in papers for x in p["related"]
+                   if x.get("scheme") == "doi" and x["identifier"].lower().startswith("10.5281/zenodo") and _rc(x) in _cs and _rc(x) != p["concept"]})
+    svg_decl = "".join('<line class="dl' + (f" f{FAM_OF[a]}" if FAM_OF[a] == FAM_OF[b] else "") + f'" x1="{pos[a][0]:.1f}" y1="{pos[a][1]:.1f}" x2="{pos[b][0]:.1f}" y2="{pos[b][1]:.1f}"/>' for a, b in decl)
+    print(f"atlas: declared links between site papers: {len(decl)} pairs, touching {len({x for e in decl for x in e})} of {len(cs)} papers")
     svg_links = "".join(f'<line x1="{pos[a][0]:.1f}" y1="{pos[a][1]:.1f}" x2="{pos[b][0]:.1f}" y2="{pos[b][1]:.1f}" class="'
                         + (f"f{FAM_OF[a]} " if FAM_OF[a] == FAM_OF[b] else "") + " ".join(kid[k] for k in sorted(TAGS[a] & TAGS[b]) if k in kid) + '"/>' for a, b in links)
     svg_nodes = "".join(f'<a href="../papers/{by_concept[c]["slug"]}/" class="{cls(c)}"><circle cx="{pos[c][0]:.1f}" cy="{pos[c][1]:.1f}" r="6"/>'
@@ -659,6 +667,8 @@ def atlas_page():
            "figure{margin:1rem 0}figcaption{color:var(--soft);font-size:.9rem;margin-top:.4rem}",
            ".mapbar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.4rem 0}.mapbar button{font:.9rem system-ui,sans-serif;border:1px solid var(--line);background:var(--note);color:var(--ink);border-radius:6px;padding:.25rem .6rem;min-width:2.3rem;cursor:pointer}",
            ".mapbar .tip{color:var(--soft);font:.8rem system-ui,sans-serif;flex-basis:100%}.map.live{cursor:grab;-webkit-user-select:none;user-select:none}.map.live.drag{cursor:grabbing}.map line{vector-effect:non-scaling-stroke}",
+           ".declbox{position:absolute;opacity:0;width:1px;height:1px}.decllab{display:inline-block;font:.85rem system-ui,sans-serif;border:1px dashed var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:.25rem .65rem;cursor:pointer;margin:.2rem 0}.decllab span{color:var(--soft)}",
+           "#decl:checked+.decllab{background:var(--note);border-style:solid}#decl:focus-visible+.decllab{outline:2px solid var(--hi)}.map g.decl{display:none}#decl:checked~figure .map g.decl{display:inline}.map line.dl{stroke:var(--soft);stroke-dasharray:4 3;opacity:.75}",
            ".map.zin a text:not(.tl){display:block}.hl:not([id=map]):target~figure .zin a text{opacity:.3}",   # zoomed in, every name shows; with a choice made, the others fade
            "figure.big{position:fixed;inset:0;z-index:50;margin:0;padding:.5rem;background:var(--bg);display:flex;flex-direction:column}figure.big svg.map{flex:1 1 0;min-height:0;width:100%;height:100%;touch-action:none}figure.big figcaption{display:none}html.noscroll{overflow:hidden}"]
     for i in range(nf):
@@ -691,10 +701,11 @@ def atlas_page():
 <p>Choose a family below to light up its papers, or the papers that come with <a href="../toys/">toys you can open</a>, or choose any keyword in the index further down the page. Point at a dot to see its paper's name, and open the dot to read the paper.</p>
 <nav class="chips" aria-label="Families">{chips}</nav>
 {targets}
+<input type="checkbox" id="decl" class="declbox"><label for="decl" class="decllab">Also draw the links the papers declare in their Zenodo records <span>{len(decl)}</span></label>
 <figure>
 <svg class="map" viewBox="0 0 1000 680" role="img" aria-label="Map of {n} papers placed by shared keywords, in {nf} families">
-<g>{svg_links}</g><g>{svg_fam}</g><g>{svg_nodes}</g></svg>
-<figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many, and papers of one family are held near each other. Spelling twins, such as pre-registration and preregistration, count as one keyword. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
+<g class="decl">{svg_decl}</g><g>{svg_links}</g><g>{svg_fam}</g><g>{svg_nodes}</g></svg>
+<figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many, and papers of one family are held near each other. Spelling twins, such as pre-registration and preregistration, count as one keyword. The dashed lines, when drawn, are the links the papers themselves declare in their Zenodo records, such as a supplement, a reference, a citation or a part, between papers on this site; like the threads, they light connections without moving the map. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
 </figure>
 {ATLAS_JS}
 <h2>The families</h2>
