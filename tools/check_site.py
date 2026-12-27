@@ -7,8 +7,8 @@ BASE = "https://matthewschulz.net"
 v2c = json.load(open(f"{DATA}/version_to_concept.json"))
 concepts = set(v2c.values())
 class P(HTMLParser):
-    # executable scripts are not allowed; schema.org data blocks (type application/ld+json) are, and are checked below
-    def __init__(s): super().__init__(); s.links=[]; s.meta={}; s.scripts=0; s.text=[]; s.ld=[]; s.in_ld=False
+    # executable scripts are not allowed, save one pinned below; schema.org data blocks (type application/ld+json) are, and are checked below
+    def __init__(s): super().__init__(); s.links=[]; s.meta={}; s.scripts=0; s.text=[]; s.ld=[]; s.in_ld=False; s.js=[]; s.js_src=[]; s.in_js=False
     def handle_starttag(s,t,a):
         a=dict(a)
         if t=="a" and "href" in a: s.links.append(a["href"])
@@ -16,13 +16,20 @@ class P(HTMLParser):
         if t=="meta" and "name" in a: s.meta.setdefault(a["name"],[]).append(a.get("content",""))
         if t=="script":
             if a.get("type")=="application/ld+json": s.in_ld=True; s.ld.append("")
-            else: s.scripts+=1
+            else: s.scripts+=1; s.in_js=True; s.js.append(""); s.js_src.append(a.get("src"))
     def handle_endtag(s,t):
-        if t=="script": s.in_ld=False
+        if t=="script": s.in_ld=False; s.in_js=False
     def handle_data(s,d):
         if s.in_ld: s.ld[-1]+=d
+        elif s.in_js: s.js[-1]+=d
         else: s.text.append(d)
 problems=[]; ext=set(); pages=glob.glob(f"{SITE}/**/*.html",recursive=True)
+# One site page may run a script of its own: the atlas, whose map can be zoomed, moved and turned (Bear asked for it on 26 Dec 2026).
+# It is allowed only as one inline script, with no outside source, whose sha256 matches the pin in site_scripts.txt beside this file,
+# so any other script, or any change to this one that the pin was not moved for, is still a problem.
+_pf=os.path.join(os.path.dirname(os.path.abspath(__file__)),"site_scripts.txt")
+PIN={l.split()[0]:l.split()[1] for l in open(_pf,encoding="utf-8") if l.strip() and not l.startswith("#")} if os.path.exists(_pf) else {}
+pinned_ok=[]
 # Toys are interactive files published in the papers' Zenodo records, served under toys/ exactly as published. They are the
 # only pages allowed to run scripts, and only while every byte matches Zenodo; their own text and links are the published ones.
 _tm=os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])) if len(sys.argv)>3 else f"{SITE}/..","toy_manifest.json")
@@ -61,7 +68,10 @@ for pg in sorted(pages):
     p=P(); p.feed(open(pg,encoding="utf-8",errors="replace").read())
     is_toy=os.path.normpath(pg) in TOY
     if is_toy: toy_scripts+=p.scripts
-    elif p.scripts: problems.append(f"script tag in {pg}")
+    elif p.scripts:
+        rel=os.path.relpath(pg,SITE).replace(os.sep,"/")
+        if rel in PIN and p.scripts==1 and not p.js_src[0] and hashlib.sha256(p.js[0].encode("utf-8")).hexdigest()==PIN[rel]: pinned_ok.append(rel)
+        else: problems.append(f"script tag in {pg}" + (" (not the pinned script)" if rel in PIN else ""))
     for h in p.links:
         links_total+=1
         if h.startswith("http"):
@@ -128,5 +138,6 @@ on_shelf={resolve(f"{SITE}/toys/index.html",h) for h in shelf.links if not h.sta
 print("toys matching Zenodo md5 and size:",toy_ok,"of",len(TOY),"(of them inside a zip checked against its record:",zip_toys,")","| on the toy shelf:",len(set(TOY)&on_shelf),"of",len(TOY),"| script tags, all inside toys:",toy_scripts)
 print("names a toy opens that are not beside it:",len(toy_names_missing),toy_names_missing[:8],"| marker words inside published toys (not checked):",toy_markers)
 if set(TOY)-on_shelf: problems.append(f"toys not on the shelf: {sorted(set(TOY)-on_shelf)}")
+print("site pages running their own pinned script:",pinned_ok,"of pins",sorted(PIN))
 print("PROBLEMS:",len(problems)); [print("  ",x) for x in problems]
 print("MARKER HITS:",len(marker_hits)); [print("  ",x) for x in marker_hits]
