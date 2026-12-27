@@ -388,7 +388,7 @@ def summary_html(p):
     rec, ver, paras = SUMMARY[p["slug"]]
     note = (f"Our summary of version {ver}, written after reading it whole." if rec == int(p["recid"]) else
             f"Our summary of version {ver}, written after reading it whole; a newer version has been published since.")
-    return ('<h2>What this paper does</h2><div class="summary">' + "".join(f"<p>{md_inline(x)}</p>" for x in paras)
+    return ('<h2>What this paper does</h2><div class="summary">' + "".join(f"<p{la(p)}>{md_inline(x)}</p>" for x in paras)
             + f'<p class="meta">{note} The abstract below is the paper\'s own.</p></div>')
 def summary_lead(p):
     """The summary's first sentence, for the page's description in search results."""
