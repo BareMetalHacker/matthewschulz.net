@@ -496,7 +496,77 @@ open(f"{SITE}/index.html", "w").write(head(AUTHOR_DISPLAY + " — research", "Pr
 <h2>Most recent</h2><ul class="list">{latest5}</ul></main>
 """ + FOOT)
 
-# ---------- the atlas page: every paper placed by shared keywords, in families, with no script (links and CSS only) ----------
+# ---------- the atlas page: every paper placed by shared keywords, in families; links and CSS do every highlight, and one pinned script adds zoom, move and turn ----------
+# the atlas map's controls: zoom, move and turn it in its frame, or give it the whole window. Plain script, no library;
+# without script the map is the same picture as before. Every highlight still works, because the drawing itself is untouched:
+# the script only wraps it in one group it moves, and keeps dots and names the same size on screen while the map grows.
+ATLAS_JS = """<script>
+(function(){
+var svg=document.querySelector("svg.map"); if(!svg||!svg.getScreenCTM||!svg.createSVGPoint) return;
+var fig=svg.parentNode, NS="http://www.w3.org/2000/svg", vw=document.createElementNS(NS,"g");
+while(svg.firstChild) vw.appendChild(svg.firstChild); svg.appendChild(vw); svg.classList.add("live");
+var labs=[], fams=[];
+[].forEach.call(vw.querySelectorAll("a"),function(a){var c=a.querySelector("circle"); if(!c) return;
+  var cx=+c.getAttribute("cx"), cy=+c.getAttribute("cy"); labs.push({el:c,dot:1});
+  [].forEach.call(a.querySelectorAll("text"),function(t){labs.push({el:t,cx:cx,cy:cy,dx:+t.getAttribute("x")-cx,dy:+t.getAttribute("y")-cy});});});
+[].forEach.call(vw.querySelectorAll("text.fl"),function(t){fams.push({el:t,x:+t.getAttribute("x"),y:+t.getAttribute("y")});});
+var k=1,th=0,ox=0,oy=0,KMIN=0.6,KMAX=10,C={x:500,y:340};
+function apply(){
+  var c=Math.cos(th), s=Math.sin(th), deg=-th*180/Math.PI;
+  vw.setAttribute("transform","matrix("+[k*c,k*s,-k*s,k*c,ox,oy].join(" ")+")");
+  labs.forEach(function(L){
+    if(L.dot){L.el.setAttribute("r",6/k); L.el.style.strokeWidth=2/k; return;}
+    var x=L.cx+(L.dx*c+L.dy*s)/k, y=L.cy+(-L.dx*s+L.dy*c)/k;   /* the name keeps its side of the dot on screen */
+    L.el.setAttribute("x",x); L.el.setAttribute("y",y); L.el.style.fontSize=12/k+"px"; L.el.style.strokeWidth=3/k+"px";
+    L.el.setAttribute("transform","rotate("+deg+" "+x+" "+y+")");});
+  fams.forEach(function(F){F.el.style.fontSize=13/k+"px"; F.el.setAttribute("transform","rotate("+deg+" "+F.x+" "+F.y+")");});
+  svg.classList.toggle("zin",k>=2.2);
+}
+function about(P,s,dth){   /* grow by s and turn by dth about the point P of the frame */
+  var nk=Math.min(KMAX,Math.max(KMIN,k*s)); s=nk/k;
+  var c=Math.cos(dth)*s, sn=Math.sin(dth)*s, dx=ox-P.x, dy=oy-P.y;
+  ox=P.x+c*dx-sn*dy; oy=P.y+sn*dx+c*dy; k=nk; th+=dth; apply();
+}
+function pan(dx,dy){ox+=dx; oy+=dy; apply();}
+function reset(){k=1; th=0; ox=0; oy=0; apply();}
+function pt(e){var p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse());}
+var pts={}, moved=false;
+svg.addEventListener("pointerdown",function(e){ if(e.pointerType==="mouse"&&e.button!==0) return; pts[e.pointerId]=pt(e); moved=false;
+  if(Object.keys(pts).length===2){moved=true; Object.keys(pts).forEach(function(id){try{svg.setPointerCapture(+id);}catch(_){}});}});
+svg.addEventListener("pointermove",function(e){ var q=pts[e.pointerId]; if(!q) return; var p=pt(e), ids=Object.keys(pts);
+  if(ids.length===1){
+    if(!moved){ if(Math.hypot(p.x-q.x,p.y-q.y)<4) return; moved=true; svg.classList.add("drag"); try{svg.setPointerCapture(e.pointerId);}catch(_){} }
+    if(e.shiftKey) about(C,1,Math.atan2(p.y-C.y,p.x-C.x)-Math.atan2(q.y-C.y,q.x-C.x)); else pan(p.x-q.x,p.y-q.y);
+  } else if(ids.length===2){
+    var a=pts[ids[0]==e.pointerId?ids[1]:ids[0]], d0=Math.hypot(q.x-a.x,q.y-a.y), d1=Math.hypot(p.x-a.x,p.y-a.y);
+    if(d0>1) about(a,d1/d0,Math.atan2(p.y-a.y,p.x-a.x)-Math.atan2(q.y-a.y,q.x-a.x));   /* the still finger holds, the moving one stretches and turns */
+  }
+  pts[e.pointerId]=p;});
+function up(e){delete pts[e.pointerId]; if(!Object.keys(pts).length) svg.classList.remove("drag");}
+svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
+svg.addEventListener("click",function(e){ if(moved){e.preventDefault(); e.stopPropagation(); moved=false;} },true);   /* a drag is not a click on a paper */
+svg.addEventListener("wheel",function(e){ if(!(e.ctrlKey||e.metaKey||fig.classList.contains("big"))) return;
+  e.preventDefault(); about(pt(e),Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.002)),0);},{passive:false});
+var bar=document.createElement("div"); bar.className="mapbar";
+function btn(label,title,fn){var b=document.createElement("button"); b.type="button"; b.textContent=label; b.title=title; b.setAttribute("aria-label",title); b.addEventListener("click",fn); bar.appendChild(b); return b;}
+btn("+","Zoom in",function(){about(C,1.4,0);}); btn("\\u2212","Zoom out",function(){about(C,1/1.4,0);});
+btn("\\u21ba","Turn left",function(){about(C,1,-Math.PI/12);}); btn("\\u21bb","Turn right",function(){about(C,1,Math.PI/12);});
+btn("Reset","Back to the first view",reset);
+var big=btn("Full screen","Give the map the whole window",toggleBig);
+var tip=document.createElement("span"); tip.className="tip";
+tip.textContent="Drag to move the map; Ctrl (\\u2318 on a Mac) and scroll, or a trackpad pinch, zooms it; Shift and drag turns it. In full screen, one finger moves it and two fingers zoom and turn it. Zoom in and every paper shows its name.";
+bar.appendChild(tip); fig.insertBefore(bar,svg);
+function toggleBig(){ var on=!fig.classList.contains("big"); fig.classList.toggle("big",on); document.documentElement.classList.toggle("noscroll",on);
+  big.textContent=on?"Close":"Full screen"; big.title=on?"Back to the page":"Give the map the whole window"; big.setAttribute("aria-label",big.title); }
+fig.addEventListener("keydown",function(e){ if(e.target.tagName==="BUTTON"&&(e.key===" "||e.key==="Enter")) return;
+  var a={"+":function(){about(C,1.4,0);},"=":function(){about(C,1.4,0);},"-":function(){about(C,1/1.4,0);},"[":function(){about(C,1,-Math.PI/12);},"]":function(){about(C,1,Math.PI/12);},"0":reset,
+    "ArrowLeft":function(){pan(40,0);},"ArrowRight":function(){pan(-40,0);},"ArrowUp":function(){pan(0,40);},"ArrowDown":function(){pan(0,-40);}}[e.key];
+  if(a){e.preventDefault(); a();}});
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&fig.classList.contains("big")) toggleBig(); });
+fig.tabIndex=-1;
+})();
+</script>"""
+
 def atlas_page():
     cs = [p["concept"] for p in papers]
     nf = len(FAMILIES)
@@ -586,15 +656,19 @@ def atlas_page():
            ".chips a span{color:var(--soft)}.hl{display:block;height:0;scroll-margin-top:1rem}",
            ".hl:not(#map):target~figure circle{opacity:.22}.hl:not(#map):target~figure line{opacity:.35}",   # "Show all" (#map) dims nothing
            "ul.fam,ul.tags{padding-left:1.1rem}ul.fam li,ul.tags li{margin:.35rem 0}.d{color:var(--soft);font-size:.9rem}",
-           "figure{margin:1rem 0}figcaption{color:var(--soft);font-size:.9rem;margin-top:.4rem}"]
+           "figure{margin:1rem 0}figcaption{color:var(--soft);font-size:.9rem;margin-top:.4rem}",
+           ".mapbar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.4rem 0}.mapbar button{font:.9rem system-ui,sans-serif;border:1px solid var(--line);background:var(--note);color:var(--ink);border-radius:6px;padding:.25rem .6rem;min-width:2.3rem;cursor:pointer}",
+           ".mapbar .tip{color:var(--soft);font:.8rem system-ui,sans-serif;flex-basis:100%}.map.live{cursor:grab;-webkit-user-select:none;user-select:none}.map.live.drag{cursor:grabbing}.map line{vector-effect:non-scaling-stroke}",
+           ".map.zin a text:not(.tl){display:block}.hl:not([id=map]):target~figure .zin a text{opacity:.3}",   # zoomed in, every name shows; with a choice made, the others fade
+           "figure.big{position:fixed;inset:0;z-index:50;margin:0;padding:.5rem;background:var(--bg);display:flex;flex-direction:column}figure.big svg.map{flex:1 1 0;min-height:0;width:100%;height:100%;touch-action:none}figure.big figcaption{display:none}html.noscroll{overflow:hidden}"]
     for i in range(nf):
-        css.append(f"#f{i}:target~figure .f{i} circle{{fill:var(--hi);opacity:1}}#f{i}:target~figure line.f{i}{{stroke:var(--hi);opacity:1;stroke-width:2}}"
+        css.append(f"#f{i}:target~figure .f{i} text{{opacity:1}}#f{i}:target~figure .f{i} circle{{fill:var(--hi);opacity:1}}#f{i}:target~figure line.f{i}{{stroke:var(--hi);opacity:1;stroke-width:2}}"
                    f"#f{i}:target~figure .f{i} text:not(.tl){{display:block}}#f{i}:target~figure .fl{i}{{fill:var(--ink)}}")
     for k, n in kid.items():
-        css.append(f"#{n}:target~figure .{n} circle{{fill:var(--hi);opacity:1}}#{n}:target~figure line.{n}{{stroke:var(--hi);opacity:1;stroke-width:2}}")
-    css.append("#toys:target~figure .t circle,#toys:target~figure .tc circle{fill:var(--hi);opacity:1}#toys:target~figure .t text.tl{display:block}#toys:target~figure .t text:not(.tl){display:none}")
+        css.append(f"#{n}:target~figure .{n} text{{opacity:1}}#{n}:target~figure .{n} circle{{fill:var(--hi);opacity:1}}#{n}:target~figure line.{n}{{stroke:var(--hi);opacity:1;stroke-width:2}}")
+    css.append("#toys:target~figure .t text,#toys:target~figure .tc text{opacity:1}#toys:target~figure .t circle,#toys:target~figure .tc circle{fill:var(--hi);opacity:1}#toys:target~figure .t text.tl{display:block}#toys:target~figure .t text:not(.tl){display:none}")
     for th in THREADS:
-        css.append(f"#th-{th['id']}:target~figure .th-{th['id']} circle{{fill:var(--hi);opacity:1}}#th-{th['id']}:target~figure .th-{th['id']} text:not(.tl){{display:block}}")
+        css.append(f"#th-{th['id']}:target~figure .th-{th['id']} text{{opacity:1}}#th-{th['id']}:target~figure .th-{th['id']} circle{{fill:var(--hi);opacity:1}}#th-{th['id']}:target~figure .th-{th['id']} text:not(.tl){{display:block}}")
     chips = ("".join(f'<a href="#f{i}">{E(n)} <span>{sum(1 for c in cs if FAM_OF[c] == i)}</span></a>' for i, n in enumerate(FAMILIES))
              + f'<a href="#toys">Papers with toys <span>{len(TOYS_OF)}</span></a>'
              + "".join(f'<a href="#th-{th["id"]}">{E(th["name"])}, a thread from the field guide <span>{sum(1 for k in THREAD_N if k[0] == th["id"])}</span></a>' for th in THREADS)
@@ -622,6 +696,7 @@ def atlas_page():
 <g>{svg_links}</g><g>{svg_fam}</g><g>{svg_nodes}</g></svg>
 <figcaption>A keyword shared by few papers pulls them together more strongly than one shared by many, and papers of one family are held near each other. Spelling twins, such as pre-registration and preregistration, count as one keyword. The Greek edition of <em>The Sky's Leftover, in Bronze and Silk</em> sits beside the English one and is matched on its keywords.</figcaption>
 </figure>
+{ATLAS_JS}
 <h2>The families</h2>
 {fam_lists}
 <h2>Threads from the field guide</h2>
