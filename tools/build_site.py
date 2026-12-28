@@ -367,6 +367,7 @@ def toys_html(p):
 
 # ---------- summaries (tools/summaries/<page name>.md): each paper told in our own words, from a whole read of its latest version ----------
 # The file's first line names the record and version it summarises; a summary of an older version is still shown, and says so.
+# A summary of the latest record must give that record's version as Zenodo counts it (the paper's nver), or the build stops.
 SUMDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "summaries")
 def md_inline(t):
     t = html.escape(t, quote=False)
@@ -383,6 +384,7 @@ for _fn in sorted(os.listdir(SUMDIR)) if os.path.isdir(SUMDIR) else []:
     assert _p, f"{_fn}: no paper on the site has this page name"
     SUMMARY[_p["slug"]] = (int(_m.group(1)), int(_m.group(2)), [x.strip() for x in _t[_m.end():].split("\n\n") if x.strip()])
     if int(_m.group(1)) != int(_p["recid"]): STALE.append(_p["slug"])
+    else: assert int(_m.group(2)) == int(_p["nver"]), f"{_fn}: summarises the latest record, which is version {_p['nver']} on Zenodo, but its first line says version {_m.group(2)}"
 def summary_html(p):
     if p["slug"] not in SUMMARY: return ""
     rec, ver, paras = SUMMARY[p["slug"]]
