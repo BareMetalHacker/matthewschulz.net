@@ -398,6 +398,23 @@ def summary_lead(p):
     first = re.sub(r"\*+", "", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", SUMMARY[p["slug"]][2][0]))
     return re.split(r"(?<=[.!?])\s", first, maxsplit=1)[0]
 
+# ---------- notes (tools/notes/<name>.md): Bear's own introductions to a paper, shown under "A note from Bear" after our summary ----------
+# The file's first line names the page or pages it goes on; a page has at most one note.
+NOTEDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notes")
+NOTES = {}
+for _fn in sorted(os.listdir(NOTEDIR)) if os.path.isdir(NOTEDIR) else []:
+    if not _fn.endswith(".md"): continue
+    _t = open(os.path.join(NOTEDIR, _fn), encoding="utf-8").read()
+    _m = re.match(r"<!-- note for: ([a-z0-9-]+(?:, [a-z0-9-]+)*) -->\n", _t)
+    assert _m, f"notes/{_fn}: first line must name the pages it goes on"
+    for _s in _m.group(1).split(", "):
+        assert any(q["slug"] == _s for q in papers), f"notes/{_fn}: no paper on the site has the page name {_s}"
+        assert _s not in NOTES, f"notes/{_fn}: the page {_s} already has a note"
+        NOTES[_s] = [x.strip() for x in _t[_m.end():].split("\n\n") if x.strip()]
+def note_html(p):
+    if p["slug"] not in NOTES: return ""
+    return '\n<h2>A note from Bear</h2><div class="note">' + "".join(f"<p>{md_inline(x)}</p>" for x in NOTES[p["slug"]]) + "</div>"
+
 os.makedirs(SITE, exist_ok=True)
 open(f"{SITE}/style.css", "w").write(CSS)
 manifest = []
@@ -463,7 +480,7 @@ for p in papers:
 <p><span class="status">Preprint · not peer reviewed</span></p>
 {actions}
 {box}
-{summary_html(p)}
+{summary_html(p)}{note_html(p)}
 <h2>Abstract</h2>
 <div class="abstract"{la(p)}>{p['abstract']}</div>
 {keywords_html(p)}
@@ -804,4 +821,5 @@ json.dump([dict(slug=p["slug"], n=p["n"], concept=p["concept"], title=p["title"]
 json.dump(manifest, open(f"{SITE}/../pdf_manifest.json", "w"), indent=1)
 json.dump(toy_manifest, open(f"{SITE}/../toy_manifest.json", "w"), indent=1)
 print("summaries", len(SUMMARY), "| summaries of an older version:", STALE)
+print("notes", len(NOTES), "pages:", sorted(NOTES))
 print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas, "| toys %d from %d papers" % _toys)
