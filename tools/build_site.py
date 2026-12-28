@@ -360,7 +360,7 @@ for _l in (open(_tryfile, encoding="utf-8") if os.path.isfile(_tryfile) else [])
     assert any(t["path"] == _tp for t in TOYS), f"toy_tries.tsv: no toy is served at {_tp}"
     assert _tp not in TRY, f"toy_tries.tsv: {_tp} has two lines"
     TRY[_tp] = _tl
-def try_html(t): return f'<span class="try">What to try: {html.escape(TRY[t["path"]])}</span>' if t["path"] in TRY else ""
+def try_html(t): return f'<span class="try">What to try: <span{la(t["paper"])}>{html.escape(TRY[t["path"]])}</span></span>' if t["path"] in TRY else ""   # the frame stays English; the line is marked in its paper's language
 TOYS_OF = collections.defaultdict(list)   # every listed paper whose record publishes the toy
 for t in TOYS:
     for q in [t["paper"]] + t["also"]: TOYS_OF[q["concept"]].append(t)
