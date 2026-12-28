@@ -161,7 +161,7 @@ def head(title, desc, canonical, extra="", root=""):
 <link rel="stylesheet" href="{root}style.css">
 {extra}</head><body><div class="wrap">
 <header class="site"><a class="name" href="{root or './'}">{AUTHOR_DISPLAY}</a>
-<nav><a href="{root}papers/">Papers</a><a href="{root}atlas/">Atlas</a><a href="{root}toys/">Toys</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
+<nav><a href="{root}papers/">Papers</a><a href="{root}atlas/">Atlas</a><a href="{root}toys/">Toys</a><a href="{root}how-we-work/">How we work</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
 """
 FOOT = f"""<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
 None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
@@ -812,9 +812,29 @@ def toys_page():
     return n, m
 _toys = toys_page()
 
+# ---------- how we work: one page on the team's method; its words live in how_we_work.md beside this file ----------
+def how_we_work_page():
+    E = html.escape
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "how_we_work.md"), encoding="utf-8").read()
+    blocks = [b.strip() for b in src.split("\n\n") if b.strip()]
+    assert blocks[0].startswith("# "), "how_we_work.md must open with its # title"
+    title, out, desc = blocks[0][2:].strip(), [], ""
+    out.append(f"<h1>{E(title)}</h1>")
+    for b in blocks[1:]:
+        if b.startswith("## "): out.append(f"<h2>{E(b[3:].strip())}</h2>")
+        elif b.startswith('Matthew "Bear" Schulz, with Claude'): out.append(f'<p class="meta">{md_inline(b)}</p>')
+        else:
+            out.append(f"<p>{md_inline(b)}</p>")
+            desc = desc or plain(b)
+    body = head(f"{title} — {AUTHOR_DISPLAY}", desc, f"{BASE}/how-we-work/", root="../") + "<main>\n" + "\n".join(out) + "\n</main>\n" + FOOT
+    os.makedirs(f"{SITE}/how-we-work", exist_ok=True)
+    open(f"{SITE}/how-we-work/index.html", "w").write(body)
+    return len(src.split())
+_hww = how_we_work_page()
+
 # ---------- robots, sitemap, CNAME, 404, .nojekyll ----------
 open(f"{SITE}/robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-urls = ([f"{BASE}/", f"{BASE}/papers/", f"{BASE}/atlas/", f"{BASE}/toys/"] + [f"{BASE}/papers/{p['slug']}/" for p in papers_sorted]
+urls = ([f"{BASE}/", f"{BASE}/papers/", f"{BASE}/atlas/", f"{BASE}/toys/", f"{BASE}/how-we-work/"] + [f"{BASE}/papers/{p['slug']}/" for p in papers_sorted]
         + [f"{BASE}/{t['path']}" for t in TOYS])
 open(f"{SITE}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
@@ -834,4 +854,5 @@ json.dump(toy_manifest, open(f"{SITE}/../toy_manifest.json", "w"), indent=1)
 print("summaries", len(SUMMARY), "| summaries of an older version:", STALE)
 print("notes", len(NOTES), "pages:", sorted(NOTES))
 print("toy lines", len(TRY), "of", len(TOYS), "toys")
+print("how we work page:", _hww, "words")
 print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas, "| toys %d from %d papers" % _toys)
