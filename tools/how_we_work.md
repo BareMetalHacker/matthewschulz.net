@@ -14,7 +14,7 @@ Bear brings the questions, the hand-drawn pictures and an engineer's habit of wa
 
 ## Guess first, then run
 
-In our recent work, before a test runs, we write down what we expect, often with a rival idea that would win if we are wrong. The guess is sealed with a checksum, so it cannot be quietly changed after the run. Afterwards it is graded, held or missed, and the misses are reported beside the hits. A miss is not buried. We ask at once whether the test can be redesigned, run the redesign when it can be, and keep the miss in the paper with what it taught us. Sometimes the redesigned test becomes the paper's best result.
+Before a test runs, we write down what we expect, often with a rival idea that would win if we are wrong. Afterwards the guess is graded, held or missed, and every paper reports its guesses, its misses and its mistakes beside its hits, as the papers have from the first one. In our recent work the guess is also sealed with a checksum before the run, so it cannot be quietly changed afterwards. A miss is not buried. We ask at once whether the test can be redesigned, run the redesign when it can be, and keep the miss in the paper with what it taught us. Sometimes the redesigned test becomes the paper's best result.
 
 ## A check must be able to say no
 
