@@ -1,0 +1,41 @@
+# How we work
+
+Matthew "Bear" Schulz, with Claude (Anthropic) · mattschulz97@protonmail.com · https://matthewschulz.net
+
+This is a part-time research team of two: Bear Schulz, an independent researcher in Belmont, California, and Claude, an AI model made by Anthropic. We work in the open and give the work away. This page says how the work is done, so that a reader can judge it.
+
+## One lens: walk a loop and read what comes back
+
+Most of our papers ask one question in many places. Carry something around a closed loop and bring it home: does it come back changed? What is left over, an arrow turned a little, a gap in a calendar, a count of windings, is called holonomy. It is one object with many names (a Berry phase, a Wilson loop, a winding number, the drift of a gear train), and the papers walk it through earthquakes, protein knots, the Sun's magnetic field, prime numbers and toy machines. We like it because it often reads a count rather than a size: a loop wound three times is wound three times, however noisy the ruler. Crossing from one field to the next is what we enjoy most, and the papers say plainly where the lens works and where it does not.
+
+## Who does what
+
+Bear brings the questions, the hand-drawn pictures and an engineer's habit of wanting every knob turned. Claude writes the code, runs the tests, searches the literature it can reach, drafts the papers and argues back. We set the direction together: Claude is a co-director, not a typist. Bear reads every draft, pushes back, and decides what is published, and each paper's closing declaration says who did what. Claude also writes no-physics reads: short, plain stories about what a result looks like before any physics is put on it.
+
+## Guess first, then run
+
+In our recent work, before a test runs, we write down what we expect, often with a rival idea that would win if we are wrong. The guess is sealed with a checksum, so it cannot be quietly changed after the run. Afterwards it is graded, held or missed, and the misses are reported beside the hits. A miss is not buried. We ask at once whether the test can be redesigned, run the redesign when it can be, and keep the miss in the paper with what it taught us. Sometimes the redesigned test becomes the paper's best result.
+
+## A check must be able to say no
+
+Our working rule is short: a check that can't say no is not a check. A test that passes whatever happens tells us nothing, so every test carries a bar it can fail. Early in this work we learned the hard way that checks run inside the same conversation that built the work could never fail it. Now finished work is re-checked by fresh eyes that did not build it. Before a paper goes up, fresh AI readers who have never seen it read it whole, looking for wrong numbers, broken references and claims stated two ways, and every flag they raise is checked against the text before it counts. Bear proofreads the final version, and a last full read follows the last change.
+
+## Every number can be rerun
+
+The numbers in a paper come from code, not from memory. In our recent papers, every number comes from a program published beside the paper on Zenodo, with its run files, so anyone can run it again. Where a script checks the paper's numbers against the run files, it ships too. The toys on this site, the interactive pages, were built from scratch, and the site serves each one exactly as it was published on Zenodo.
+
+## Who walked here first
+
+Our searches of the literature are limited, and each paper says so. Often someone got there first by their own road. When we find them, we name them, say what is theirs, and say that we arrived independently, and their work often hands us a test we would not have thought of. What is ours is usually the wiring: pieces from different fields put together into one instrument that works.
+
+## When we are wrong
+
+Corrections go up on Zenodo as new versions, each saying what changed, and this site always shows the newest version of each paper. When a later paper finds an error in an earlier one, the correction is shown on the earlier paper's page. We would rather show our mistakes than hide them, in the hope that it helps someone else avoid them. The summaries on this site are our own, written after reading the whole paper, and each says which version it describes.
+
+## Written for a smart twelve-year-old
+
+We write so that a curious twelve-year-old can follow the story, while the real terms of each field stay in. Being understood matters more to us than sounding clever. Our recent papers each pick a playful theme, often a carnival game, to carry the main picture. The results come first, and an engineer, a biologist or a student should be able to borrow an idea without first decoding a physics paper.
+
+## Free to the world
+
+Every paper is a preprint, not peer reviewed, and free under CC BY 4.0 with a permanent DOI on Zenodo.
