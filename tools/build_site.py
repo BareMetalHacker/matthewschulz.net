@@ -143,6 +143,7 @@ h2{font-size:1.15rem;margin:1.8rem 0 .5rem}
 .abstract p{margin:.6rem 0}
 ul.list{list-style:none;padding:0;margin:0}ul.list li{padding:.7rem 0;border-bottom:1px solid var(--line)}
 ul.list .d{display:block;color:var(--soft);font-size:.85rem;font-family:system-ui,sans-serif}
+ul.list .try{display:block;color:var(--soft);font-size:.9rem;margin-top:.2rem}
 ul.list .s{display:block;font-size:.95rem;margin:.2rem 0 .1rem}
 .keywords{color:var(--soft);font-size:.95rem}
 .cite{font-size:.9rem;color:var(--soft);word-break:break-word}
@@ -350,6 +351,16 @@ for _l in open(_toyfile, encoding="utf-8"):
     TOYS.append(dict(paper=_p, key=_key, name=_served, also=[by_concept[a] for a in _also], size=_size, checksum=_chk, zip=_zip,
                      src=_src, title=plain(_t.group(1)) if _t else _served, path=f"toys/{_p['slug']}/{_served}"))
 assert len({t["path"] for t in TOYS}) == len(TOYS), "two toys are served under one name"
+# What to try with each toy (toy_tries.tsv): one plain line per toy, written after reading the toy's file whole; the path is where it is served
+TRY = {}
+_tryfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "toy_tries.tsv")
+for _l in (open(_tryfile, encoding="utf-8") if os.path.isfile(_tryfile) else []):
+    if not _l.strip() or _l.startswith("#"): continue
+    _tp, _tl = _l.rstrip("\n").split("\t")
+    assert any(t["path"] == _tp for t in TOYS), f"toy_tries.tsv: no toy is served at {_tp}"
+    assert _tp not in TRY, f"toy_tries.tsv: {_tp} has two lines"
+    TRY[_tp] = _tl
+def try_html(t): return f'<span class="try">What to try: {html.escape(TRY[t["path"]])}</span>' if t["path"] in TRY else ""
 TOYS_OF = collections.defaultdict(list)   # every listed paper whose record publishes the toy
 for t in TOYS:
     for q in [t["paper"]] + t["also"]: TOYS_OF[q["concept"]].append(t)
@@ -361,7 +372,7 @@ def toys_html(p):
     for t in TOYS_OF[p["concept"]]:
         others = [q for q in [t["paper"]] + t["also"] if q is not p]
         also = "".join(f' · also published with <a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a>' for q in others)
-        items.append(f'<li><a href="../../{t["path"]}"{la(t["paper"])}>{html.escape(t["title"])}</a><span class="d">{size_txt(t["size"])}{also}</span></li>')
+        items.append(f'<li><a href="../../{t["path"]}"{la(t["paper"])}>{html.escape(t["title"])}</a><span class="d">{size_txt(t["size"])}{also}</span>{try_html(t)}</li>')
     return ('<h2>Toys you can open</h2><p>Interactive toys published with this paper, to open in your browser, exactly as they are on Zenodo.</p>'
             f'<ul class="list">{"".join(items)}</ul><p class="meta">Every toy, filed by paper, family and keyword, is on <a href="../../toys/">the toy shelf</a>.</p>')
 
@@ -755,7 +766,7 @@ def toys_page():
         note = "".join(f' · also published with <a href="../papers/{q["slug"]}/"{la(q)}>{E(q["title"])}</a>' for q in others)
         if t["zip"]: note += f' · published on Zenodo inside “{E(t["zip"]["key"])}”'
         elif t["key"] != t["name"]: note += f' · published on Zenodo as “{E(t["key"])}”'
-        return f'<li><a href="{t["path"][5:]}"{la(t["paper"])}>{E(t["title"])}</a><span class="d">{size_txt(t["size"])}{note}</span></li>'
+        return f'<li><a href="{t["path"][5:]}"{la(t["paper"])}>{E(t["title"])}</a><span class="d">{size_txt(t["size"])}{note}</span>{try_html(t)}</li>'
     order = []   # one block per paper; a translated edition's toys sit inside its original's block
     for t in TOYS:
         c = _orig(t["paper"]["concept"])
@@ -822,4 +833,5 @@ json.dump(manifest, open(f"{SITE}/../pdf_manifest.json", "w"), indent=1)
 json.dump(toy_manifest, open(f"{SITE}/../toy_manifest.json", "w"), indent=1)
 print("summaries", len(SUMMARY), "| summaries of an older version:", STALE)
 print("notes", len(NOTES), "pages:", sorted(NOTES))
+print("toy lines", len(TRY), "of", len(TOYS), "toys")
 print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas, "| toys %d from %d papers" % _toys)
