@@ -16,7 +16,7 @@
 10.5281/zenodo.24204902	This paper is about	Guess Your Weight	what writing down a prediction before an experiment is worth
 10.5281/zenodo.24128765	This book is about	Does Claude Dream of Holonomic Sheep? Selected Works, Volume 1	an AI's short poetic readings of research data, a selection
 10.5281/zenodo.24128369	This book is about	Does Claude Dream of Holonomic Sheep? (unabridged)	an AI's short poetic readings of research data, the full collection
-10.5281/zenodo.24126137	This guide is about	Loop Walking (the reader's edition)	a field guide to holonomy and geometric phase, the reader's edition
+10.5281/zenodo.24126137	This is	Loop Walking (the reader's edition)	a field guide to holonomy and geometric phase, the reader's edition
 10.5281/zenodo.24120415	This paper is about	Two Arrows	why a neural network's answers recover long before its inner workings
 10.5281/zenodo.24094163	This paper is about	Question the Substrate	why an AI can't safely train on its own labels (model collapse)
 10.5281/zenodo.24101154	This paper is about	A Mirror in Feigenbaum's Table	checking the published Feigenbaum constants for odd-order maps
@@ -42,7 +42,7 @@
 10.5281/zenodo.21857701	This paper is about	Memory by Subtraction	a proposed archival memory that stores each bit as a count of holes in glass
 10.5281/zenodo.21845002	This paper is about	The Twelve Answers Problem	why a grain boundary's rotation is not unique in EBSD crystal maps
 10.5281/zenodo.21817526	This paper is about	The Loopy Knot Walker, Take Two	detecting knots in protein structures with a loop instrument
-10.5281/zenodo.21811588	This guide is about	Loop Walking	a field guide to holonomy and geometric phase across the sciences
+10.5281/zenodo.21811588	This is	Loop Walking	a field guide to holonomy and geometric phase across the sciences
 10.5281/zenodo.21815319	This paper is about	Reading Nucleic-Acid Backbones	how much DNA, RNA and proteins move at rest, from NMR ensembles
 10.5281/zenodo.21786539	This paper is about	The Remote-Piloted Vessel	a design for a parent vessel commanding a swarm of tiny crystal agents
 10.5281/zenodo.21798310	This paper is about	The Tower Is Coordinate-Free	what a prime-number walk keeps when you change its vertical axis
