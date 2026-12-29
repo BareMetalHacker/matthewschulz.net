@@ -41,7 +41,7 @@
 10.5281/zenodo.20550751	truth-or-turtles-v6.html	truth-or-turtles-v6.html
 10.5281/zenodo.20351050	convergence_demo.html	convergence_demo.html
 10.5281/zenodo.20587337	skyrmion_cell_demo.html	skyrmion_cell_demo.html
-10.5281/zenodo.22106204	WaveWall_v5_SiteClassAndCoupling_Dashboard (2).html	WaveWall_v5_SiteClassAndCoupling_Dashboard.html
+10.5281/zenodo.22106204	WaveWall_v5_SiteClassAndCoupling_Dashboard.html	WaveWall_v5_SiteClassAndCoupling_Dashboard.html
 10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/receipts_from_disk/run_waterfall_map_20260821_200450/WATERFALL_MAP_20260821_200450.html	WATERFALL_MAP_20260821_200450.html
 10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/supplements/BLOCK_EXPLORER_20260819_224258.html	BLOCK_EXPLORER_20260819_224258.html
 10.5281/zenodo.22076451	CASCADIA_DEPOSIT_v1-0_2026-08-24 (1).zip::CASCADIA_DEPOSIT_v1-0_2026-08-24/supplements/LIGHTNING_MAP_20260819_224304.html	LIGHTNING_MAP_20260819_224304.html
