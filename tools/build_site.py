@@ -84,11 +84,18 @@ def slugify(title):
 
 def nice_date(s):
     d = dt.date.fromisoformat(s); return f"{d.day} {d.strftime('%B')} {d.year}"
+# Where a paper's own text numbers its version differently from Zenodo's count, both are shown, so a reader holding
+# the PDF is not puzzled. Read from the first pages of each multi-version paper's PDF, 29 Dec 2026: the Field Guide's latest PDF
+# says Version 7 where Zenodo counts 6. (Working-draft numbers on a title page are not versions and are not listed.)
+OWN_VERSION_BY_CONCEPT = {"10.5281/zenodo.21811588": ("book", 7)}
+def version_label(p):
+    own = OWN_VERSION_BY_CONCEPT.get(p["concept"])
+    return f'version {p["nver"]}' + (f' on Zenodo, version {own[1]} in the {own[0]}' if own else '')
 def list_dates(p):
     # first-published date, and for a paper with a newer version on Zenodo, that version's number and date, as on its own page
     d = nice_date(p["first"])
     if p["latest"] != p["first"] and p["nver"] > 1:
-        d += f' · version {p["nver"]}, {nice_date(p["latest"])}'
+        d += f' · {version_label(p)}, {nice_date(p["latest"])}'
     return d
 
 def meta_date(s):
@@ -483,6 +490,8 @@ for p in papers:
     dates = f"First published {nice_date(p['first'])}"
     if p["latest"] != p["first"] and p["nver"] > 1:
         dates += f" · this version {nice_date(p['latest'])}"
+        if p["concept"] in OWN_VERSION_BY_CONCEPT:
+            dates += f" ({version_label(p)})"
     year = p["first"][:4]
     actions = f'<div class="actions">{pdf_html}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
     frame, short, pline = PLAIN[p["concept"]]
