@@ -507,18 +507,24 @@ for p in papers:
 
 # ---------- papers list (newest first by first-published date) ----------
 papers_sorted = sorted(papers, key=lambda p: (p["first"], p["n"]), reverse=True)
+def list_dates(p):
+    # first-published date, and for a paper with a newer version on Zenodo, that version's number and date, as on its own page
+    d = nice_date(p["first"])
+    if p["latest"] != p["first"] and p["nver"] > 1:
+        d += f' · version {p["nver"]}, {nice_date(p["latest"])}'
+    return d
 items = "".join(f'<li><a href="{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a>'
                 f'<span class="s"{la(p)}>{html.escape(LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"]))}</span>'
-                f'<span class="d">{nice_date(p["first"])} · doi.org/{p["concept"]}</span></li>' for p in papers_sorted)
+                f'<span class="d">{list_dates(p)} · doi.org/{p["concept"]}</span></li>' for p in papers_sorted)
 os.makedirs(f"{SITE}/papers", exist_ok=True)
 open(f"{SITE}/papers/index.html", "w").write(head(f"Papers — {AUTHOR_DISPLAY}", f"All preprints by {AUTHOR_DISPLAY}, newest first.", f"{BASE}/papers/", root="../") +
     f"""<main><h1>Papers</h1>
-<p>All {len(papers)} preprints, newest first by the date each first appeared. Every paper is open access under CC BY 4.0 and has a permanent DOI on Zenodo. <a href="../atlas/">The atlas of the papers</a> shows them by family and by the keywords they share.</p>
+<p>All {len(papers)} preprints, newest first by the date each first appeared; a paper with a newer version also shows that version's number and date. Every paper is open access under CC BY 4.0 and has a permanent DOI on Zenodo. <a href="../atlas/">The atlas of the papers</a> shows them by family and by the keywords they share.</p>
 <ul class="list">{items}</ul></main>
 """ + FOOT)
 
 # ---------- home ----------
-latest5 = "".join(f'<li><a href="papers/{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a><span class="d">{nice_date(p["first"])}</span></li>' for p in papers_sorted[:5])
+latest5 = "".join(f'<li><a href="papers/{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a><span class="d">{list_dates(p)}</span></li>' for p in papers_sorted[:5])
 ABOUT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "about.html")).read()
 open(f"{SITE}/index.html", "w").write(head(AUTHOR_DISPLAY + " — research", "Preprints on coordinate-free holonomy instruments and their uses across many fields, by an independent researcher.", f"{BASE}/") +
     f"""<main><h1>{AUTHOR_DISPLAY}</h1>
