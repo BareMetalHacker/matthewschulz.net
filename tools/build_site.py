@@ -403,13 +403,20 @@ SUMMARY, STALE = {}, []
 for _fn in sorted(os.listdir(SUMDIR)) if os.path.isdir(SUMDIR) else []:
     if not _fn.endswith(".md"): continue
     _t = open(os.path.join(SUMDIR, _fn), encoding="utf-8").read()
-    _m = re.match(r"<!-- summarises record (\d+), version (\d+), read whole on (\d{4}-\d\d-\d\d) -->\n", _t)
-    assert _m, f"{_fn}: first line must name the record, version and date of the read"
+    # The marker also names the md5 of the PDF the summary was read from. Zenodo can take a corrected copy into the same version
+    # (Latching a Lock's, 29 December 2026), which leaves the version count alone, so the build compares the PDF itself.
+    _m = re.match(r"<!-- summarises record (\d+), version (\d+)(?:, pdf md5 ([0-9a-f]{32}))?, read whole on (\d{4}-\d\d-\d\d) -->\n", _t)
+    assert _m, f"{_fn}: first line must name the record, version, PDF md5 and date of the read"
     _p = next((q for q in papers if q["slug"] == _fn[:-3]), None)
     assert _p, f"{_fn}: no paper on the site has this page name"
     SUMMARY[_p["slug"]] = (int(_m.group(1)), int(_m.group(2)), [x.strip() for x in _t[_m.end():].split("\n\n") if x.strip()])
     if int(_m.group(1)) != int(_p["recid"]): STALE.append(_p["slug"])
-    else: assert int(_m.group(2)) == int(_p["nver"]), f"{_fn}: summarises the latest record, which is version {_p['nver']} on Zenodo, but its first line says version {_m.group(2)}"
+    else:
+        assert int(_m.group(2)) == int(_p["nver"]), f"{_fn}: summarises the latest record, which is version {_p['nver']} on Zenodo, but its first line says version {_m.group(2)}"
+        if not _p["bundle"]:
+            _zmd5 = next(x["checksum"] for x in _p["files"] if x["key"] == mainpdf[_p["recid"]][1]).split(":", 1)[1]
+            assert _m.group(3), f"{_fn}: summarises the latest record, so its first line must give the md5 of the PDF it read (Zenodo's is {_zmd5})"
+            assert _m.group(3) == _zmd5, f"{_fn}: the record's PDF is now md5 {_zmd5}, not the copy this summary read (md5 {_m.group(3)}); read the new copy and update the summary"
 def summary_html(p):
     if p["slug"] not in SUMMARY: return ""
     rec, ver, paras = SUMMARY[p["slug"]]
