@@ -840,13 +840,17 @@ def how_we_work_page():
     for b in blocks[1:]:
         if b.startswith("## "): out.append(f"<h2>{E(b[3:].strip())}</h2>")
         elif b.startswith('Matthew "Bear" Schulz, with Claude'): out.append(f'<p class="meta">{md_inline(b)}</p>')
+        elif b.startswith("> "):   # a quoted block is a box (the site's .box style); a line holding only ">" parts its paragraphs
+            assert all(l == ">" or l.startswith("> ") for l in b.split("\n")), "a box's every line starts with '> '"
+            paras = [x.strip() for x in "\n".join(l[2:] for l in b.split("\n")).split("\n\n") if x.strip()]
+            out.append('<div class="box">' + "".join(f"<p>{md_inline(x)}</p>" for x in paras) + "</div>")
         else:
             out.append(f"<p>{md_inline(b)}</p>")
             desc = desc or plain(b)
     body = head(f"{title} — {AUTHOR_DISPLAY}", desc, f"{BASE}/how-we-work/", root="../") + "<main>\n" + "\n".join(out) + "\n</main>\n" + FOOT
     os.makedirs(f"{SITE}/how-we-work", exist_ok=True)
     open(f"{SITE}/how-we-work/index.html", "w").write(body)
-    return len(src.split())
+    return len([w for w in src.split() if w != ">"])
 _hww = how_we_work_page()
 
 # ---------- robots, sitemap, CNAME, 404, .nojekyll ----------
