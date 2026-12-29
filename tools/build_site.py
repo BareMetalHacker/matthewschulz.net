@@ -599,8 +599,16 @@ svg.addEventListener("pointermove",function(e){ var q=pts[e.pointerId]; if(!q) r
 function up(e){delete pts[e.pointerId]; if(!Object.keys(pts).length) svg.classList.remove("drag");}
 svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
 svg.addEventListener("click",function(e){ if(moved){e.preventDefault(); e.stopPropagation(); moved=false;} },true);   /* a drag is not a click on a paper */
-svg.addEventListener("wheel",function(e){ if(!(e.ctrlKey||e.metaKey||fig.classList.contains("big"))) return;
-  e.preventDefault(); about(pt(e),Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.002)),0);},{passive:false});
+svg.addEventListener("wheel",function(e){ var u=e.deltaMode===1?20:1, dx=e.deltaX*u, dy=e.deltaY*u;
+  if(e.ctrlKey||e.metaKey){ e.preventDefault(); about(pt(e),Math.exp(-dy*0.002),0); return; }   /* a trackpad pinch arrives as Ctrl and scroll */
+  if(e.shiftKey){ e.preventDefault(); about(pt(e),1,(Math.abs(dy)>=Math.abs(dx)?dy:dx)*0.004); return; }   /* Shift and scroll turns it */
+  if(!fig.classList.contains("big")) return;   /* on the page, scrolling scrolls the page */
+  e.preventDefault(); var m=svg.getScreenCTM(); pan(-dx/m.a,-dy/m.a);},{passive:false});   /* in full screen, two-finger scrolling moves the map */
+var g0=null;   /* Safari on a Mac trackpad or an iPad sends pinch and twist as gesture events: scale and rotation in degrees */
+function gst(e){ if(Object.keys(pts).length>1) return; e.preventDefault(); g0={s:1,r:0}; }
+function gch(e){ if(!g0||Object.keys(pts).length>1) return; e.preventDefault(); var P=svg.createSVGPoint(); P.x=e.clientX; P.y=e.clientY; P=P.matrixTransform(svg.getScreenCTM().inverse());
+  about(P,e.scale/g0.s,(e.rotation-g0.r)*Math.PI/180); g0={s:e.scale,r:e.rotation}; }
+svg.addEventListener("gesturestart",gst); svg.addEventListener("gesturechange",gch); svg.addEventListener("gestureend",function(e){g0=null; e.preventDefault();});
 var bar=document.createElement("div"); bar.className="mapbar";
 function btn(label,title,fn){var b=document.createElement("button"); b.type="button"; b.textContent=label; b.title=title; b.setAttribute("aria-label",title); b.addEventListener("click",fn); bar.appendChild(b); return b;}
 btn("+","Zoom in",function(){about(C,1.4,0);}); btn("\\u2212","Zoom out",function(){about(C,1/1.4,0);});
@@ -608,7 +616,7 @@ btn("\\u21ba","Turn left",function(){about(C,1,-Math.PI/12);}); btn("\\u21bb","T
 btn("Reset","Back to the first view",reset);
 var big=btn("Full screen","Give the map the whole window",toggleBig);
 var tip=document.createElement("span"); tip.className="tip";
-tip.textContent="Drag to move the map; Ctrl (\\u2318 on a Mac) and scroll, or a trackpad pinch, zooms it; Shift and drag turns it. In full screen, one finger moves it and two fingers zoom and turn it. Zoom in and every paper shows its name.";
+tip.textContent="Drag to move the map, and in full screen scroll moves it too. A trackpad pinch, or Ctrl (\\u2318 on a Mac) and scroll, zooms it. Shift and scroll, or Shift and drag, turns it; in Safari a two-finger twist on the trackpad turns it too. On a touch screen, in full screen, one finger moves it and two fingers zoom and turn it. Zoom in and every paper shows its name.";
 bar.appendChild(tip); fig.insertBefore(bar,svg);
 function toggleBig(){ var on=!fig.classList.contains("big"); fig.classList.toggle("big",on); document.documentElement.classList.toggle("noscroll",on);
   big.textContent=on?"Close":"Full screen"; big.title=on?"Back to the page":"Give the map the whole window"; big.setAttribute("aria-label",big.title); }
@@ -622,7 +630,7 @@ fig.tabIndex=-1;
 </script>"""
 
 def atlas_page():
-    cs = [p["concept"] for p in papers]
+    cs = sorted(p["concept"] for p in papers)   # dealt in concept order, so a new version of one paper moves no dot
     nf = len(FAMILIES)
     links = sorted({tuple(sorted((c, x))) for c in cs for x in NEIGH[c][:4]})
     maxw = max(_w(a, b) for a, b in links)
