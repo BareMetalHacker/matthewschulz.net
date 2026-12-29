@@ -84,6 +84,13 @@ def slugify(title):
 
 def nice_date(s):
     d = dt.date.fromisoformat(s); return f"{d.day} {d.strftime('%B')} {d.year}"
+def list_dates(p):
+    # first-published date, and for a paper with a newer version on Zenodo, that version's number and date, as on its own page
+    d = nice_date(p["first"])
+    if p["latest"] != p["first"] and p["nver"] > 1:
+        d += f' · version {p["nver"]}, {nice_date(p["latest"])}'
+    return d
+
 def meta_date(s):
     d = dt.date.fromisoformat(s); return f"{d.year}/{d.month}/{d.day}"
 def mb(n): return f"{n/1e6:.2f} MB"
@@ -223,7 +230,7 @@ def related_links(p):
         if c == p["concept"] or c in seen: continue
         seen.add(c)
         if c in by_concept:
-            q = by_concept[c]; out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a><span class="d">{nice_date(q["first"])}</span></li>')
+            q = by_concept[c]; out.append(f'<li><a href="../{q["slug"]}/"{la(q)}>{html.escape(q["title"])}</a><span class="d">{list_dates(q)}</span></li>')
         elif c == erratum["concept"]:
             continue
         else:
@@ -507,12 +514,6 @@ for p in papers:
 
 # ---------- papers list (newest first by first-published date) ----------
 papers_sorted = sorted(papers, key=lambda p: (p["first"], p["n"]), reverse=True)
-def list_dates(p):
-    # first-published date, and for a paper with a newer version on Zenodo, that version's number and date, as on its own page
-    d = nice_date(p["first"])
-    if p["latest"] != p["first"] and p["nver"] > 1:
-        d += f' · version {p["nver"]}, {nice_date(p["latest"])}'
-    return d
 items = "".join(f'<li><a href="{p["slug"]}/"{la(p)}>{html.escape(p["title"])}</a>'
                 f'<span class="s"{la(p)}>{html.escape(LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"]))}</span>'
                 f'<span class="d">{list_dates(p)} · doi.org/{p["concept"]}</span></li>' for p in papers_sorted)
