@@ -399,8 +399,9 @@ for _fn in sorted(os.listdir(SUMDIR)) if os.path.isdir(SUMDIR) else []:
 def summary_html(p):
     if p["slug"] not in SUMMARY: return ""
     rec, ver, paras = SUMMARY[p["slug"]]
-    note = (f"Our summary of version {ver}, written after reading it whole." if rec == int(p["recid"]) else
-            f"Our summary of version {ver}, written after reading it whole; a newer version has been published since.")
+    # Zenodo's version count can differ from the version a paper names itself (the Field Guide's Zenodo version 6 is its version 7), so the page names no number.
+    note = ("Our summary of this version, written after reading it whole." if rec == int(p["recid"]) else
+            "Our summary of an earlier version, written after reading it whole; a newer version has been published since.")
     return ('<h2>What this paper does</h2><div class="summary">' + "".join(f"<p{la(p)}>{md_inline(x)}</p>" for x in paras)
             + f'<p class="meta">{note} The abstract below is the paper\'s own.</p></div>')
 def summary_lead(p):
