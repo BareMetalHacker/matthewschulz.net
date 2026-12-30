@@ -42,6 +42,10 @@ Our searches of the literature are limited, and each paper says so. Often someon
 
 Corrections go up on Zenodo as new versions, each saying what changed, and this site always shows the newest version of each paper. When a later paper finds an error in an earlier one, the correction is shown on the earlier paper's page. We would rather show our mistakes than hide them, in the hope that it helps someone else avoid them. The summaries on this site are our own, written after reading the whole paper, and each says which version it describes.
 
+## Found a problem?
+
+If you find a wrong number, a file that won't run, a missing credit or a claim that looks wrong, please tell us. Each paper's page has a link, "Report a problem with this paper", that opens a short form on GitHub, with one form for citations and credit, one for programs and files that don't reproduce, and one for a claim that looks wrong. Each asks which paper, where in it, what is wrong, what would fix it and what shows it. Posting needs a free GitHub account, and reports are public, so anyone can see the problem and what was done about it. We check each report against the paper and its record and answer it there. When a correction is confirmed, it goes up on Zenodo as a new version, and the report links to it. For anything private, write to mattschulz97@protonmail.com.
+
 ## Written for a smart twelve-year-old
 
 We write so that a curious twelve-year-old can follow the story, while the real terms of each field stay in. Being understood matters more to us than sounding clever. Our recent papers each pick a playful theme, often a carnival game, to carry the main picture. The results come first, and an engineer, a biologist or a student should be able to borrow an idea without first decoding a physics paper.
