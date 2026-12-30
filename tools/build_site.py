@@ -522,6 +522,7 @@ for p in papers:
 {threads_html(p)}{toys_html(p)}
 <h2>How to cite</h2>
 <p class="cite">Schulz, M. ({year}). {f'<span{la(p)}>' + html.escape(p['title']) + '</span>' if la(p) else html.escape(p['title'])}. Preprint, Zenodo. https://doi.org/{p['concept']}</p>
+<p class="meta">Found a problem? <a href="https://github.com/BareMetalHacker/matthewschulz.net/issues/new/choose">Report a problem with this paper</a> on a short public form on GitHub. <a href="../../how-we-work/#found-a-problem">How we work</a> says what happens next.</p>
 {rel_html}
 {neighbours_html(p)}
 </main>
@@ -853,7 +854,7 @@ def how_we_work_page():
     title, out, desc = blocks[0][2:].strip(), [], ""
     out.append(f"<h1>{E(title)}</h1>")
     for b in blocks[1:]:
-        if b.startswith("## "): out.append(f"<h2>{E(b[3:].strip())}</h2>")
+        if b.startswith("## "): out.append(f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", b[3:].strip().lower()).strip("-")}">{E(b[3:].strip())}</h2>')   # an id on each heading, so a page can link to a section
         elif b.startswith('Matthew "Bear" Schulz, with Claude'): out.append(f'<p class="meta">{md_inline(b)}</p>')
         elif b.startswith("> "):   # a quoted block is a box (the site's .box style); a line holding only ">" parts its paragraphs
             assert all(l == ">" or l.startswith("> ") for l in b.split("\n")), "a box's every line starts with '> '"

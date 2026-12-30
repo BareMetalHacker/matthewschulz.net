@@ -1,0 +1,53 @@
+# A report form for matthewschulz.net. Matthew "Bear" Schulz, with Claude (Anthropic) · mattschulz97@protonmail.com · https://matthewschulz.net
+name: Reproducibility or files
+description: A program won't run, a file is missing, or a number doesn't match its run.
+title: "[Rerun] "
+labels: ["reproducibility or files"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reading closely. Every number in our recent papers should come from a program published beside the paper. This report is public: anyone can read it and see what was done about it. For anything private, write to mattschulz97@protonmail.com instead.
+  - type: input
+    id: paper
+    attributes:
+      label: Which paper?
+      description: The paper's DOI, or the link to its page on https://matthewschulz.net.
+      placeholder: https://doi.org/10.5281/zenodo.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the paper?
+      description: The section, page, figure, table or file.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you ran, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What would fix it?
+      description: Your best guess is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What shows it?
+      description: The command you ran and its output, or the file and line.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: This report is public
+      options:
+        - label: I understand that this report and my GitHub name can be read by anyone.
+          required: true
