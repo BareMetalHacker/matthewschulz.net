@@ -7,6 +7,7 @@ The site in `docs/` is generated from the author's Zenodo records. Nothing in `d
 ```
 python3 tools/fetch_zenodo.py ../site_data              # records, version history, PDFs (md5-checked)
 python3 tools/fetch_toys.py ../site_data                # the toys in site_toys.txt (md5-checked)
+python3 tools/fetch_guide.py ../site_data               # the Field Guide's markdown and rows, as site_guide.txt names them (md5-checked)
 python3 tools/build_site.py ../site_data docs YYYY-MM-DD cname
 python3 tools/check_site.py docs ../site_data pdf_manifest.json
 ```
@@ -41,4 +42,12 @@ that every PDF matches Zenodo's md5, and scans the text for working-note markers
   read; paragraphs are separated by blank lines, with **bold**, *italic* and [links](url). The page shows
   it above the abstract as "What this paper does", its first sentence becomes the page's description, and
   a summary of an older version still shows but says that a newer version has been published.
+- The Field Guide online (`field-guide/`) is built by `guide_pages.py` from the markdown that the guide's latest
+  Zenodo record publishes, named with its register rows file in `site_guide.txt`. The markdown is checked against
+  Zenodo's md5 and rendered with markdown-it-py 4.3.0 (the build stops on any other version: `pip install
+  markdown-it-py==4.3.0`); its pictures are written out byte for byte. There is a page for each part, every register
+  row has its own address (`#row-N`), and a search page reads `rows.json` with one script, pinned in
+  `site_scripts.txt` like the atlas's. Only the frame (the version line, read from the record, and the links
+  between parts) is ours; `check_site.py` counts the guide's own marker words without flagging them, and checks the frame.
+  When a new version of the guide is published under new file names, change the names in `site_guide.txt`.
 - Sets are always walked in sorted order, so the same data builds the same bytes whatever Python's hash seed.

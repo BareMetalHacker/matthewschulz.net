@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search — Loop Walking, the Field Guide</title>
+<meta name="description" content="Search every row of the Field Guide&#x27;s register by words, limb and domain.">
+<link rel="canonical" href="https://matthewschulz.net/field-guide/search/">
+<link rel="stylesheet" href="../../style.css">
+<style>nav.guide{font-size:.85rem;line-height:1.8;margin:.4rem 0 1rem}nav.guide a.here{font-weight:bold;color:var(--ink)}main img{max-width:100%;height:auto}main table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;margin:.8rem 0}main td,main th{border:1px solid var(--line);padding:.2rem .4rem;vertical-align:top}main [id^=row-]{scroll-margin-top:1rem}main [id^=row-]:target{background:var(--note);outline:4px solid var(--note)}mark{background:var(--note);color:var(--ink);font-weight:bold}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="name" href="../../">Matthew “Bear” Schulz</a>
+<nav><a href="../../papers/">Papers</a><a href="../../atlas/">Atlas</a><a href="../../toys/">Toys</a><a href="../../field-guide/">Field Guide</a><a href="../../how-we-work/">How we work</a><a href="https://orcid.org/0009-0000-0956-5743">ORCID</a></nav></header>
+<p class="meta">Loop Walking: A Field Guide to Hacking the Universe with Holonomy. Version 7 of the guide, published 10 November 2026 (Zenodo counts it as version 6). These pages show the guide's own published text, rendered for the web. The PDF on Zenodo is the copy to cite: <a href="https://doi.org/10.5281/zenodo.21811588">doi.org/10.5281/zenodo.21811588</a>.</p>
+<nav class="guide"><a href="../">Start</a> · <a href="../the-walk/">THE WALK</a> · <a href="../two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="../the-register/">The Register</a> · <a href="../l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="../l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="../l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="../l4-the-ledger/">L4 — The Ledger</a> · <a href="../appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="../appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="../appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="../references/">References</a> · <a href="../search/" class=here>Search</a></nav>
+<main>
+<h1>Search the Field Guide</h1>
+<p>Every one of the register's 884 rows, searched in your browser: type words, and narrow by limb or by the kind of ground a lesson was learned on. Nothing you type leaves this page.</p>
+<p><input id="q" type="search" placeholder="words, for example: ceiling" aria-label="words to find" style="width:100%;max-width:28rem;font:inherit"></p>
+<p><select id="limb" aria-label="limb"><option value="">every limb</option><option value="L1">L1 The Method as an Instrument</option><option value="L2">L2 The Geometry &amp; Substrate You Walk</option><option value="L3">L3 Holonomy You Write</option><option value="L4">L4 The Ledger</option></select> <select id="dom" aria-label="domain"><option value="">every domain</option><option>biology</option><option>control and circuits</option><option>driven oscillators</option><option>geodesy</option><option>kinematics</option><option>maps and chaos</option><option>materials</option><option>measurement</option><option>number theory</option><option>quadrature</option><option>reading pictures</option><option>records and tools</option><option>solar</option><option>three body</option><option>topology</option><option>waves</option></select></p>
+<p class="meta" id="count">The search needs JavaScript; every row can also be read on the pages above.</p>
+<ol id="out"></ol>
+<script>
+var R=[],q=document.getElementById('q'),L=document.getElementById('limb'),D=document.getElementById('dom'),o=document.getElementById('out'),c=document.getElementById('count');
+function esc(s){return s.replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+function rx(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function snip(s,w){var i=w.length?s.toLowerCase().indexOf(w[0]):0;if(i<0)i=0;var a=Math.max(0,i-90);
+ if(a>0){var sp=s.indexOf(' ',a);a=(sp>=0&&sp<i)?sp+1:a;}var b=Math.min(s.length,a+320);if(b<s.length){var sp2=s.lastIndexOf(' ',b);if(sp2>i)b=sp2;}
+ return (a>0?'… ':'')+s.slice(a,b)+(b<s.length?' …':'');}
+function run(){var w=q.value.toLowerCase().split(/\s+/).filter(Boolean),l=L.value,d=D.value;
+ var hit=R.filter(function(e){var t=(e.t+' '+e.x).toLowerCase();return (!l||e.l===l)&&(!d||e.d.indexOf(d)>=0)&&w.every(function(x){return t.indexOf(x)>=0;});});
+ c.textContent=hit.length+' of '+R.length+' rows'+(hit.length>60?' (the first 60 shown)':'');
+ o.innerHTML=hit.slice(0,60).map(function(e){var h=esc(snip(e.x,w));w.forEach(function(x){if(x.length>1)h=h.replace(new RegExp('('+rx(esc(x))+')','gi'),'<mark>$1</mark>');});
+  return '<li><a href="../'+(e.p?e.p+'/':'')+'#row-'+e.n+'"><strong>'+esc(e.t)+'</strong> ('+esc(e.n)+')</a> <span class="meta">'+esc(e.l)+' · '+esc(e.d.join(', '))+'</span><br>'+h+'</li>';}).join('');}
+fetch('rows.json').then(function(r){return r.json();}).then(function(j){R=j;run();});
+[q,L,D].forEach(function(x){x.addEventListener('input',run);});
+</script>
+</main>
+<nav class="guide"><a href="../">Start</a> · <a href="../the-walk/">THE WALK</a> · <a href="../two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="../the-register/">The Register</a> · <a href="../l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="../l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="../l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="../l4-the-ledger/">L4 — The Ledger</a> · <a href="../appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="../appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="../appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="../references/">References</a> · <a href="../search/" class=here>Search</a></nav>
+<p class="meta">Found a problem? <a href="https://github.com/BareMetalHacker/matthewschulz.net/issues/new/choose">Report it</a> on a short public form on GitHub, naming the row or section. <a href="../../how-we-work/#found-a-problem">How we work</a> says what happens next.</p>
+<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
+None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
+Corrections are shown on the page of the paper they correct.</footer>
+</div></body></html>

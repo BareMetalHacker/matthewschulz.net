@@ -1,0 +1,4 @@
+# The Field Guide shown online as web pages, from the markdown its latest Zenodo record publishes: concept DOI, the markdown file, the register rows file.
+# When a new version of the guide is published with new file names, change the names here; the build checks both files against Zenodo md5.
+# mattschulz97@protonmail.com · https://matthewschulz.net
+10.5281/zenodo.21811588	FieldGuide_v7_FULL.md	FieldGuide_v7_ROWS.csv

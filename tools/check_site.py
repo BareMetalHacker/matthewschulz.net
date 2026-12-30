@@ -63,9 +63,18 @@ def resolve(page, href):
     if path.endswith("/"): path+="index.html"
     return os.path.normpath(path)
 marker=re.compile(r"(TODO|TBD|FIXME|\bDRAFT\b|REVIEW COPY|SCAFFOLD|\[stated\]|handover|working note|\bcrate\b|gmail|let me|I will now|as requested)",re.I)
-ntag=0; links_total=0; marker_hits=[]; nld=0; nkw=0
+ntag=0; links_total=0; marker_hits=[]; nld=0; nkw=0; guide_markers=0; guide_pages=0
+# The Field Guide's pages (field-guide/, built by guide_pages.py) show the guide's own published text inside <main>. Its words are the
+# guide's, so marker words there are counted, not checked, as in the toys; the frame around it (version line, links, search page) is ours and is checked.
+def _guide_text(pg):
+    rel=os.path.relpath(pg,SITE).replace(os.sep,"/")
+    if not rel.startswith("field-guide/") or rel=="field-guide/search/index.html": return None
+    m=re.search(r"<main>(.*)</main>",open(pg,encoding="utf-8",errors="replace").read(),re.S)
+    return m.group(0) if m else None
 for pg in sorted(pages):
-    p=P(); p.feed(open(pg,encoding="utf-8",errors="replace").read())
+    _gt=_guide_text(pg)
+    _raw=open(pg,encoding="utf-8",errors="replace").read()
+    p=P(); p.feed(_raw)
     is_toy=os.path.normpath(pg) in TOY
     if is_toy: toy_scripts+=p.scripts
     elif p.scripts:
@@ -90,6 +99,9 @@ for pg in sorted(pages):
     for m in re.finditer(r"zenodo\.(\d{6,})",txt):
         d=f"10.5281/zenodo.{m.group(1)}"
         if d in v2c and d not in concepts: problems.append(f"version DOI in text {d} {pg}")
+    if _gt is not None:   # published guide text: count its marker words, and check only the frame's text
+        guide_pages+=1; _gp=P(); _gp.feed(_gt); guide_markers+=len(marker.findall(" ".join(_gp.text)))
+        _fp=P(); _fp.feed(_raw.replace(_gt,"")); txt=" ".join(_fp.text)
     for m in marker.finditer(txt):
         if is_toy: toy_markers+=1; continue
         marker_hits.append((os.path.relpath(pg,SITE), m.group(0), txt[max(0,m.start()-60):m.end()+60].replace("\n"," ")))
@@ -139,5 +151,6 @@ print("toys matching Zenodo md5 and size:",toy_ok,"of",len(TOY),"(of them inside
 print("names a toy opens that are not beside it:",len(toy_names_missing),toy_names_missing[:8],"| marker words inside published toys (not checked):",toy_markers)
 if set(TOY)-on_shelf: problems.append(f"toys not on the shelf: {sorted(set(TOY)-on_shelf)}")
 print("site pages running their own pinned script:",pinned_ok,"of pins",sorted(PIN))
+print("field guide pages:",guide_pages,"| marker words inside the guide's own published text (not checked):",guide_markers)
 print("PROBLEMS:",len(problems)); [print("  ",x) for x in problems]
 print("MARKER HITS:",len(marker_hits)); [print("  ",x) for x in marker_hits]
