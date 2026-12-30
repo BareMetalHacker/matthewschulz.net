@@ -1,3 +1,4 @@
 # Site pages allowed to run a script of their own, with the sha256 of that script's text. check_site.py refuses any other.
 # Move a pin only together with a deliberate change to the script. mattschulz97@protonmail.com · https://matthewschulz.net
 atlas/index.html 8649ae83d39d6ecd42d7bb16e2a72f52c1a3f0bb2819209e0edce765a3c530ea
+field-guide/search/index.html 855f3da1254ec041636578df8140ecd84ef2c022f6a38245da264901335576bd

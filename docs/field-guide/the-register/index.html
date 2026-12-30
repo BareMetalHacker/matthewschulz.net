@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Register — Loop Walking, the Field Guide</title>
+<meta name="description" content="Every ornament earned on every project. Use the station reference card to find the rows a given station calls on most. Use this section when a station raises a question the Walk cannot answer.">
+<link rel="canonical" href="https://matthewschulz.net/field-guide/the-register/">
+<link rel="stylesheet" href="../../style.css">
+<style>nav.guide{font-size:.85rem;line-height:1.8;margin:.4rem 0 1rem}nav.guide a.here{font-weight:bold;color:var(--ink)}main img{max-width:100%;height:auto}main table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;margin:.8rem 0}main td,main th{border:1px solid var(--line);padding:.2rem .4rem;vertical-align:top}main [id^=row-]{scroll-margin-top:1rem}main [id^=row-]:target{background:var(--note);outline:4px solid var(--note)}mark{background:var(--note);color:var(--ink);font-weight:bold}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="name" href="../../">Matthew “Bear” Schulz</a>
+<nav><a href="../../papers/">Papers</a><a href="../../atlas/">Atlas</a><a href="../../toys/">Toys</a><a href="../../field-guide/">Field Guide</a><a href="../../how-we-work/">How we work</a><a href="https://orcid.org/0009-0000-0956-5743">ORCID</a></nav></header>
+<p class="meta">Loop Walking: A Field Guide to Hacking the Universe with Holonomy. Version 7 of the guide, published 10 November 2026 (Zenodo counts it as version 6). These pages show the guide's own published text, rendered for the web. The PDF on Zenodo is the copy to cite: <a href="https://doi.org/10.5281/zenodo.21811588">doi.org/10.5281/zenodo.21811588</a>.</p>
+<nav class="guide"><a href="../">Start</a> · <a href="../the-walk/">THE WALK</a> · <a href="../two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="../the-register/" class=here>The Register</a> · <a href="../l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="../l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="../l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="../l4-the-ledger/">L4 — The Ledger</a> · <a href="../appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="../appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="../appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="../references/">References</a> · <a href="../search/">Search</a></nav>
+<main>
+<h1 id="the-register">The Register</h1>
+<p><em>Every ornament earned on every project. Use the station reference card to find the rows a given station calls on most. Use this section when a station raises a question the Walk cannot answer.</em></p>
+<h2 id="the-headline-register-what-was-achieved-goes-on-the-front-page">The headline register: what was achieved goes on the front page</h2>
+<p>The guide is good at catching a result that is wrong. Until version 7 it had no habit for keeping a result that is right, and the work behind this version showed what that costs. Bear counts it at about thirty-seven papers whose results never reached the abstract, and his ruling is to fix it from here on: a result that is not on the front page has, for any reader, not happened.</p>
+<h3 id="what-went-wrong">What went wrong</h3>
+<p><strong>Wins had no channel.</strong> Among the markdown files the three projects sent the guide from 15 to 17 October were 18 lessons files, 17 files of no-physics reads, 8 of pattern-recognition lessons, 5 reviews, 3 ledgers of guide items and 2 records of misses. Not one was a record of results. A miss gets a numbered row in a register the guide reads line by line; a prediction that held gets a clause inside a row. In the build of 18 October the word &quot;held&quot; appeared 472 times, spread across hundreds of rows, and nowhere were those results gathered.</p>
+<p><strong>The register teaches the brake and not the accelerator.</strong> In the same build, 33 of its row titles carried the words of limiting or checking a claim, among them &quot;Claim the connection, never the gap&quot; (row 130), &quot;The novelty ranking, corrected downward&quot; (row 177), &quot;Size the new claim yourself, before anyone else can&quot; (row 280) and &quot;Name the stricter claim a reader would want, and decline it&quot; (row 347). Two titles stated a headline (rows 215 and 542), and none told a session to collect its results; rows 821, 840 and 882, added since, do. Each honesty row is right on its own; together, with nothing on the other side, they train every new session to shrink what it found.</p>
+<p><strong>Size checks net results away.</strong> A size check that weighs one result against a whole field (&quot;medium for engineers&quot;, &quot;small, but important to a builder&quot;) is honest about that result and silent about the sum. Twenty small results reported one at a time read as twenty small results; listed together they can be a capability no one else has. Bear's picture for it is a disability rating: many separate awards that add to well over a hundred per cent, combined by a rule that reports far less. Handovers make it worse. A session's handover carries forward its lessons, its misses and its open work, and its results only if someone wrote them down, so a result that lived in one exchange's reply is gone by the next session.</p>
+<p><strong>A known road met mid-project became the road.</strong> The triple-star thread began from scratch on 29 September. By its lessons file of 10 October a published stability paper (Mardling, 2013) is cited six times, and by its treasure chest of 15 October the thread asks whether its own escape door &quot;is just the known boundary toward the pair, or Mardling's overlap&quot;. Bear's reading of the finished draft is that later sessions measured the toy in that paper's terms instead of measuring that paper against the toy's own results, so the paper came to read as a companion to work it had started independently of. The toymaking rule (row 506) already says to meet prior art at the wall, not at the idea; nothing told a session what to do once the wall was met.</p>
+<h3 id="the-rule">The rule</h3>
+<p>Keep every honesty row. Add the other half: <strong>every result that held is a headline candidate, written in the register the exchange it lands, sized against the right comparison, and counted, never netted.</strong></p>
+<ul>
+<li><strong>The right comparison is the nearest known method or result in the same niche, with numbers</strong>, not the field at large. &quot;Ours against known&quot; is a pair: the known value and its source, our value and our method, and the margin between them.</li>
+<li><strong>A benchmark matched is a result.</strong> Reproducing a known number with a new instrument validates the instrument, and it is said that way, with the number.</li>
+<li><strong>Count, do not net.</strong> Small results stay listed one by one, and the register's count is reported beside its largest entries.</li>
+<li><strong>When a known road appears, measure it against ours at the wall, and say where our road went that the known one never tried.</strong> Do not switch roads.</li>
+<li><strong>The top of the register goes on the front page:</strong> the abstract, the record's description and the opening of the paper. A result on page 53 might as well be invisible.</li>
+</ul>
+<p><strong>Size both ways.</strong> A front page can be wrong in either direction, and the triple-star thread's islands paper met both when its front was rewritten to its register. Plain sentences are where overclaiming sneaks in: on 21 October three of its new section openings were changed when read against their own subsections (Section 6's 'for many thousands' was not measured there, 'the clearest one we found' was a ranking the section does not make, and Section 7's opening named two rhythms before its first subsection introduced them), and cold reviews found 26 items to mend on the headline page, among them a call that the locks are exact and a fit called a prediction. A tool now lists every sentence that has a claim word and no number (claim_words v1.0, 9a02ea5631941e79: 135 of 1,354 sentences in the test of 22 October), and a message in the conversation is a claim too: a reply's 'to six decimals' was really about four, and the paper says 8.721 and 4.669. The read cuts both ways: set against their sections on 21 October, the front's sentences came out eight trimmed and two strengthened. Underclaiming is an error too. The headline audit of 18 October found that the register had logged verdicts and never weights (each landed result's size check, how big and what is ours; row 868), collected 21 section headlines no one had gathered, and found the known road above at work: crediting Mardling had turned into framing through three of Claude's sentences, under no decision of Bear's, though the core was the thread's own by 8 October. The register's Part D now keeps weights both ways: what is the thread's own as far as the literature passes went, what is known and confirmed here, and the corrections to the size of headlines. And a count can be worded against its own numbers: Appendix D's 'Most guesses miss' stood against 208 landed and 194 missed, and became 'Many'. Read each new plain sentence against the section it opens, keep the weights beside the verdicts, and word every count by its numbers (the triple-star sessions)</p>
+<h3 id="the-register-a-session-keeps">The register a session keeps</h3>
+<p>One file per project, opened on the first day, carried in every handover and in the project's final crate to the guide. Its columns:</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>What held, in one line</th>
+<th>Run and date</th>
+<th>Compared with (known method or result, and its source)</th>
+<th>Ours against known (numbers)</th>
+<th>Kind</th>
+<th>Who it matters to</th>
+<th>Front page?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>example</td>
+<td>Four tests tell a true nothing from two hands cancelling when a knob has no sign</td>
+<td>ARRAY-1, NINE-1, LOBE-1, RATCHET-63, RATCHET-64, FLAT-75, FLAT-50</td>
+<td>the reversal technique, which needs a knob with a sign</td>
+<td>a symmetry's nothing at 6.994 × 10⁻¹⁵ against one rider's 2.599775 × 10⁻²; a balance placed blind within 0.04% and 0.006%</td>
+<td>method, extends a known one</td>
+<td>anyone reading a null on a knob that cannot be flipped</td>
+<td>the record's description</td>
+</tr>
+</tbody>
+</table>
+<p>Kinds: first measurement; benchmark matched; benchmark beaten; known result reached by a new route; new connection between fields; engineering knob with its setting; tool. A row is written when a registered prediction lands or a result is read from data. It is never removed for being small, only marked superseded, with the run that superseded it.</p>
+<p>At the close of a paper the abstract is drafted from the register's top rows before anything else is written, and the record's description lists them. The guide carries each finished project's register in a table of its own, with the project's concept DOI, so a reader of the guide can see what the method achieved and not only how it is done. All three projects had published when this version was built, and their tables follow the counts below; the two-voices papers, published after them, follow the three.</p>
+<h3 id="the-three-projects-registers-at-their-close">The three projects' registers at their close</h3>
+<p>Each project counted its register at its move to final publishing on 22 October and went on registering and counting after it, so each count here carries its date. At its move the triple-star thread had registered 444 predictions before their runs: 208 landed, 194 missed and 42 could not be read, and 31 of its 80 redesigns of earlier misses landed (counted by script over the whole thread, runs 20261019_062115 and 20261022_202112); at its paper's publication on 28 October it had registered 490: 236 landed, 211 missed and 43 could not be read, and 35 of its 92 redesigns landed (run 20261028_210006). At its move the Loop Atlas had judged 1,064 registered predictions, 712 held, 323 missed and 29 undecided, among them 990 distinct statements of which 668 held, its session G alone judging 109 of them, the count going from 955 to 1,064; at the close of its session I on 31 October it had judged 1,106, 736 held, 341 missed and 29 undecided, among them 1,031 distinct statements of which 691 held; and at its move to session K on 6 November, 1,143, 756 held, 358 missed and 29 undecided, among them 1,068 distinct statements of which 711 held. At its book's publication on 9 November it had judged 1,104, 706 held, 369 missed and 29 undecided: in its session K the register sorted every verdict line by its own tool's word for it, and 75 lines the tools call fidelity or rig checks moved from the predictions to the planted checks, which number 572, 555 held. Its 584 runs of record, 386 of which judged a prediction, are printed whole in its record, <em>The Loop Atlas: the record</em> (concept DOI 10.5281/zenodo.24100980), with its 656 misses, each with its reason. R2W's whole-record count of 19 October graded 402 tests against predictions written first: 331 landed and 71 missed outright; at its move its headline register held 202 landings, 62 misses or voids, and 39 misses redesigned into a landing. Its whole-record recount of 1 and 2 November first reproduced its count by eye of 24 October, which stops at 22 October (425 graded tests, 352 landed, 73 missed outright) before reading a later line, then found 515 graded tests to 2 November, 436 with at least one prediction landed (214 with every prediction, 193 with some and 29 only through the named rival) and 79 missed outright, and its book states that count; at its move of 2 November its headline register holds 365 landings, 275 of them predictions written first, and 161 misses or voids, 87 of them redesigned into a landing; at its book's publication on 5 November it had graded 527 tests, 448 with at least one prediction landed (223 with every prediction, 195 with some and 30 only through the named rival) and 79 missed outright, by its counting kit's run on the published extract, and its register held 386 landings, 296 of them predictions written first, and 173 misses or voids, 95 of them redesigned into a landing. The three count different things, a prediction, a judged statement and a graded test, so they are not added; each is its project's own.</p>
+<p>The table below is the triple-star thread's register at its close, for <em>Held, Rocking, Locked</em>, published on 28 October (concept DOI 10.5281/zenodo.23755473), which follows the islands of a body a millionth of either star's mass round a coplanar pair of equal stars at eccentricity 0.10 (scanned from 0.05 to 0.25), near the 7:1 and 8:1 resonances, a circumbinary planet's setting. It is drawn from the thread's headline register of 18 and 19 October and its closeout of 29 October; its count is given above.</p>
+<table>
+<thead>
+<tr>
+<th>What held</th>
+<th>Ours against known</th>
+<th>Kind</th>
+<th>Run; rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mardling's resonance pendulum, tested piece by piece</td>
+<td>her relation between the rocking rate and the island's width within 1.1 per cent at the pair's eccentricity 0.10, failing from 0.15; her widths 20 to 31 per cent too wide; the centre's rocking quickening 1.435 times from the pair's eccentricity 0.05 to 0.20, where her pendulum gives 1.98 (Mardling, 2013)</td>
+<td>test of a published prediction</td>
+<td>20261008_133322; rows 506, 678</td>
+</tr>
+<tr>
+<td>A one-sided door past the stability limit</td>
+<td>with the star's eccentricity at 0.20, 163 of 166 escapes leave the island on its side toward the pair, where the three published stability rules call the whole resonance unstable (one) or stable (two); started circular, none of 82 runs escapes</td>
+<td>new in its details, as far as the passes went</td>
+<td>20261016_182117, CS1 20261018_201130; rows 599, 863</td>
+</tr>
+<tr>
+<td>Slow chaos under short islands</td>
+<td>at the pair's eccentricity 0.25, 22 of the 28 births held over 600 passes lose their hold within 6,000, and every pair of twins parts exponentially; stickiness predicts such look-alikes</td>
+<td>a known kind, measured here; method</td>
+<td>20261013_152519, 20261014_090328; row 732</td>
+</tr>
+<tr>
+<td>The edge's clock</td>
+<td>the time to slip grows 7.57 and 7.37 passes per decade of distance at two clean rims, against 7.29 and 7.83 forecast from the island's own width with nothing fitted; a damped lock's square-root law would have grown the slip period 4.5 times over the span, and it grew 2.4</td>
+<td>test; knob</td>
+<td>triple_door2_edge_law 20261006_201311; row 675</td>
+</tr>
+<tr>
+<td>A frictionless lock rests centred</td>
+<td>every locked run rests within 1.1 degrees of centre over swings of 0.06 to 0.46 turns, where a damped lock's resting angle slides to a quarter turn at its edges</td>
+<td>test; knob</td>
+<td>row 675</td>
+</tr>
+<tr>
+<td>The drag turns the ellipse back</td>
+<td>the resonance holds back the turning of the star's orbit in a straight line with its grip (R² 0.958); the centre's ellipse stands still at the star's eccentricity 0.2811, registered at 0.2817, and turns backward beyond it</td>
+<td>test and new</td>
+<td>rows 450, 661</td>
+</tr>
+<tr>
+<td>One doubling, then escape</td>
+<td>island 7's centre doubles once and every star round it escapes within 1,600 passes; the bench gives the area-keeping cascade's 8.721082 on a known map (Greene, MacKay, Vivaldi and Feigenbaum, 1981) and the damped one's 4.669197</td>
+<td>new and test; benchmark matched</td>
+<td>probe 32 20261007_224303, stage A 20261007_051341; row 680</td>
+</tr>
+<tr>
+<td>What the arithmetic fakes</td>
+<td>at a relative tolerance of 10⁻⁹ every unlocked rocking rate falls about 2.8 × 10⁻⁸ cycles a pass in every pass, faking a lock's slide and part of its wear; 100 times tighter leaves 0.0093 of it, and the energy's drift falls by the same powers per tenfold tightening as the creep left in the rates, 1.46 and 1.92 against 1.41 and about 2.0</td>
+<td>method; a flag for a numerical analyst</td>
+<td>FA0 20261018_031414, DR1 20261018_031349, EN1 20261028_140844; rows 741, 858</td>
+</tr>
+<tr>
+<td>Verdicts on a second machine</td>
+<td>the long runs made again from nothing on a laptop: of 103 lines, 83 the same, 20 the same verdict with other digits, none different</td>
+<td>method</td>
+<td>XC1 20261028_132326; row 810</td>
+</tr>
+<tr>
+<td>Reads by eye</td>
+<td>reads naming a relation held 19 times in 30 (0.633), reads naming a shape 11 in 28 (0.393): +0.240 against a bar of +0.2, a narrow pass</td>
+<td>method</td>
+<td>RC1 20261017_040300; rows 100, 714</td>
+</tr>
+</tbody>
+</table>
+<p>The table below is R2W's register at its close, for <em>A Rider in Two Waves</em> (<em>Different music, the same moves</em>), published on 5 November (concept DOI 10.5281/zenodo.23999853), which reads a damped pendulum pushed by a wave, and the standard model equation of a Josephson junction run on the same bench, with a stroboscope that counts. It is drawn from the book's own list of what it achieved and its abstract; its count is given above. A dash in the last column marks a result no row of this guide yet tells.</p>
+<table>
+<thead>
+<tr>
+<th>What held</th>
+<th>Ours against known</th>
+<th>Kind</th>
+<th>Run; rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A law with nothing fitted for how a locked pair of dances answers an extra tone</td>
+<td>the move a·sin(2πx)/(2π n² ω²), the tone's size times a sine of the pair's place, divided by 2π, by the harmonic number squared and by the drive's frequency squared; the first-order theory, worked out after the moves were measured, reproduced all 56 of them (harmonics 1 to 8 at seven dances) within 0.00004 of a turn, and the tenth and twelfth harmonics, written down first, landed 14 of 14 within 0.000015</td>
+<td>law; test</td>
+<td>KERNEL-1, EAR-2, EAR-3; rows 699, 737</td>
+</tr>
+<tr>
+<td>One gearbox in two media</td>
+<td>each extra step of a dance multiplies its extra grip by the same factor, in the toy and in the junction: blind at 8 of 8 rows in the toy and 4 of 4 in the junction; one curve fitted on 28 rows predicted the stretch no run had visited in both within 0.017, and the toy's bend within 0.0073 where the plain power law missed by 0.10 to 0.18</td>
+<td>new connection between media</td>
+<td>TOY-SIDE-3g, 4g, JJ-SMALL-1c, GAP-1, TOY-BEND-1, TOY-WALK-1; rows 79, 649, 742, 840</td>
+</tr>
+<tr>
+<td>A selection rule and its break, each predicted</td>
+<td>a touch of weight keeps the dance that leaps across the far side (19 of 19 toy fractions, 44 junction roots, 48 junction settings); counting the radio wave's quanta says one tone can never flip that choice and two can; the grip's power read blind as 1.06 to 1.07, 1.95 to 1.98 and 2.78 to 2.89, closing on 1, 2 and 3; the flip moves as the strength squared within 3 to 6%, came where predicted, and held under real weight to four figures at three weights</td>
+<td>test; knob</td>
+<td>FAR-1, PINCH-1, PINCH-2, WALK-1; rows 106, 308, 666, 686, 736, 739</td>
+</tr>
+<tr>
+<td>Exact counts from the toy to the junction</td>
+<td>a lattice count built on the toy and registered for the junction agreed with 205 of 205 junction rows; the window count, found after the data, then landed exactly at four new fractions</td>
+<td>count; test</td>
+<td>LATTICE-JJ-1, PIN68-1w; rows 514, 821</td>
+</tr>
+<tr>
+<td>The junction's grip has one knob</td>
+<td>the grip follows the wave's strength over its frequency squared: predicted blind where the rival disagreed, held at ten fresh settings within 0.063; in the strong, slow corner, where the straight line fails, one curve predicted eight new settings within 4.5%</td>
+<td>engineering knob with its setting</td>
+<td>JJ-4a, JJ-GRID-1, JJ-CORNER-2; row 541</td>
+</tr>
+<tr>
+<td>The grip forgets and the slip remembers</td>
+<td>written down before the read: at weight 0.05, 99.1% of 110 locked runs had a stretch rate below −0.005 and all 101 slipping runs sat within 0.005 of zero; at weight 0.25, 100.0% and 99.0%</td>
+<td>first measurement</td>
+<td>MEM; rows 686, 813</td>
+</tr>
+<tr>
+<td>A weight-proof setting for a two-tone rectifier</td>
+<td>at one drive ratio the window moves 60 times less than on the usual setting at weight 0.04; one number, the weight times the frequency, sets how far that holds: predicted before each run, the band ended at 0.2446 against 0.2445 (frequency 0.40), 0.1395 against 0.138 (0.70), 0.11475 against 0.11508 (0.85) and 0.09742 against 0.09743 (1.00), at one value of the weight times the frequency within 0.44%</td>
+<td>engineering knob with its setting</td>
+<td>RATCHET-26, 30, 65, EDGE-85, EDGE-100; rows 731, 801</td>
+</tr>
+<tr>
+<td>A dark point placed by a symmetry</td>
+<td>the mirror pins the dark point to one timing, and runs placed it within seven parts in a million of the prediction; its sibling, the flat point, placed blind from four runs of a small dial within 0.16%, at fast drives within 0.14%, the dark points within 0.012%</td>
+<td>test</td>
+<td>RATCHET-53, 63, 64; rows 400, 581, 672, 786, 794, 799, 805</td>
+</tr>
+<tr>
+<td>A weight meter that drift cannot fool</td>
+<td>the drive's drift predicted to move the push by 1.8607 × 10⁻⁶ and measured at 1.862829 × 10⁻⁶, the weight's channel exactly blank; a second engine written from scratch agreed to 5 parts in 10 million of the move's size</td>
+<td>instrument; test</td>
+<td>RATCHET-71, WITNESS-1, RATCHET-72; rows 75, 106</td>
+</tr>
+<tr>
+<td>A whole number inside the rectifier</td>
+<td>the timing that gives no drift makes exactly one half-turn along the weight knob at all nine settings run; its heavy end, 181 degrees divided by the weight times the frequency, predicted from one frequency, came out 183.2, 180.4 and 179.3 at three others</td>
+<td>test</td>
+<td>RATCHET-8, 11 to 13; —</td>
+</tr>
+<tr>
+<td>A fade predicted to the fourth decimal</td>
+<td>the rectifier's height fades nearly as the weight to the minus fourth; the next rung's power, written down as −3.977, came −3.9771 at weight 24.5, and at all seven heavy weights from 8.2 to 24.5 doubling the second tone doubles the height to one part in ten thousand</td>
+<td>test</td>
+<td>RATCHET-80; row 821</td>
+</tr>
+<tr>
+<td>Bear's coin</td>
+<td>a rider lands heads or tails by where it is set down and nothing else, along an edge between the faces that stays ragged however closely it is examined, with an uncertainty exponent of 0.592; a second engine written from scratch, sharing only the equation, flips every one of the coin's 1,800 riders of record the same way</td>
+<td>first measurement; a second engine's check</td>
+<td>the book's §4.17, WITNESS-COIN-1; —</td>
+</tr>
+</tbody>
+</table>
+<p>The table below is the Loop Atlas's register at its close, for <em>The Loop Atlas</em> (<em>A loop comes home to where it started. What did it leave behind?</em>), published on 9 November (concept DOI 10.5281/zenodo.24100672) with its record, <em>The Loop Atlas: the record</em> (concept DOI 10.5281/zenodo.24100980), and its note on the odd-order constants (concept DOI 10.5281/zenodo.24101154), which follows one question across toy machines and bodies: when a loop comes home to where it started, what did it leave behind? It is drawn from the book's own list of what it found, in its record's description, each result read against the row of this guide that holds it; its count is 1,104 registered predictions judged, 706 held, 369 missed and 29 undecided, with 572 planted checks beside them, 555 held. One result that list gives, a listening blade's drift of 0.124 in an even soup of waves against a clock-switched blade's 0.009, is left out: the book bills it as a toy that did not pay for its charge, and billed honestly the pull comes only from a difference in push across the blade's length (row 590).</p>
+<table>
+<thead>
+<tr>
+<th>What held</th>
+<th>Ours against known</th>
+<th>Kind</th>
+<th>Run; rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fifty-one meetings with the published record</td>
+<td>from Feigenbaum's ratio, met at 4.66920159 for a rounded top, to Kane and Scher's falling cat and Tong and Dullin's diver, the diver's model rebuilt from its own table within 0.02 to 0.15 per cent once one entry their table most likely drops is restored (theirs to confirm)</td>
+<td>benchmarks matched</td>
+<td>TONG_DULLIN_SCAN 20261017_181953; rows 771, 814, 818</td>
+</tr>
+<tr>
+<td>One cat under two rules</td>
+<td>a cat that twists at its waist and a cat that turns twist-free turn alike, at every shape, through a fixed half turn of the rates, and on every path: within 2.842 × 10⁻¹³ degrees on nine swelling paths</td>
+<td>new, claimed on a limited, noncommercial review of the citations and references</td>
+<td>rows 820, 836</td>
+</tr>
+<tr>
+<td>A widely copied table's odd entries</td>
+<td>the published δ for maps of odd order is off at every odd order and right at every even one and in α: 5.9679687038 for the maps' own 6.0846890743 at order 3, 8.3494991320 for 8.3443847487 at order 5; one sign may explain the difference</td>
+<td>correction of a published table, as its own record</td>
+<td>rows 874, 875</td>
+</tr>
+<tr>
+<td>A rider who listens works on any swing</td>
+<td>timed by the swing's own phase, every rider on swings of 0.5 to 12.5 m passed 90 degrees within 12 of its own swings; reading by the wrong rate has a price that can be written down</td>
+<td>not found in print in the pages reached; knob</td>
+<td>row 681</td>
+</tr>
+<tr>
+<td>Smoke rings that leapfrog</td>
+<td>given exactly a leapfrogging pair's budget, one ring travels at 0.84 to 0.88 of the pair's speed, so on one budget the pair is 14 to 19 per cent faster</td>
+<td>first measurement on one budget</td>
+<td>RING_BUDGET 20261004_080107; row 788</td>
+</tr>
+<tr>
+<td>A maintenance alarm read where nothing hides the wear</td>
+<td>at equal catch, one fixed level of a balancing rider's own lag threw away 0.031 to 0.051 of a life against the calendar's 0.250 to 0.333</td>
+<td>engineering knob with its setting</td>
+<td>RESTED_LAG 20261016_205504; rows 636, 746</td>
+</tr>
+<tr>
+<td>A diver cued by the body</td>
+<td>a kick-out cued by the body's angle missed by 0.420 of a clock-timed one's miss, a number predicted before the run</td>
+<td>test of a prediction</td>
+<td>DIVE_CUE 20261017_082454; row 581</td>
+</tr>
+<tr>
+<td>A latch that holds until the push turns</td>
+<td>above an edge of 1.5 of the push's typical size a latch and a memoryless crest-firer switch exactly as often, and the latch pushes 1.36, 1.51, 1.75 and 1.82 times as much at edges of 1.5, 2, 2.5 and 3</td>
+<td>engineering knob</td>
+<td>LATCH_EVENT 20261015_232643; row 669</td>
+</tr>
+<tr>
+<td>An ear that stops where its own ring dies</td>
+<td>a spring bead's listening ear stalls at critical damping, sharply: 0.054 to 0.175 of the soup's push at 0.95 of critical damping, and exactly nothing at and above it</td>
+<td>first measurement</td>
+<td>row 753</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-two-voices-papers-registers">The two-voices papers' registers</h3>
+<p>Two papers of the author's two-voices series, on what a learning mind keeps when what checks its work cannot be trusted, were published after the three projects closed. <em>Question the Substrate: Why a Learning Mind Can't Grade Its Own Homework</em> (published on 9 November; concept DOI 10.5281/zenodo.24094163) ran 41 experiments on a small network that counts how many times a loop winds about a point, a task with an exact checker, so every checker under test could be scored against the truth; it registered 212 predictions before their runs: 122 held, seven of them with a qualifier, 89 missed and 1 held in part. <em>Two Arrows: Why a Learning Mind Heals Its Answers Long Before Its Self</em> (published on 10 November; concept DOI 10.5281/zenodo.24120415) registered 170, counting one independent run registered and carried out in the first paper's sessions: 87 held and 83 missed, and 4 of its 11 redesign re-checks held; the independent run held 6 of 6. Their lessons are rows 883 to 891 and additions to 20 earlier rows. The first table is drawn from the first paper's close-out, its lessons each with its run and its after-action review; the second from the second paper's headline register. A dash in the last column marks a result no row of this guide yet tells.</p>
+<p>The table below is <em>Question the Substrate</em>'s.</p>
+<table>
+<thead>
+<tr>
+<th>What held</th>
+<th>Ours against known</th>
+<th>Kind</th>
+<th>Run; rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A mind's own certainty is a rich-get-richer filter</td>
+<td>keeping the surest half of its own labels lost 25.3 points in world 1 and 12.9 in world 2, and an answer holding 11 per cent of the data went extinct, 10.6 per cent to 0.0, while overall accuracy barely moved; in world 3, tidy clusters, the rule came second best (+3.6)</td>
+<td>known at the scale of large language models; measured here against an exact checker</td>
+<td>E1e, E1w2, E1w3, E14; rows 280, 883</td>
+</tr>
+<tr>
+<td>Every failure grades itself, and every cure is an outside reference</td>
+<td>the same half-size cut, ranked by the frozen first network instead of the chain, lost 2.1 points against 25.3 and kept an 11 per cent answer alive (survival 0.83 against 0.02); a twin taught once from the truth and then held fixed kept the chain level (−2.5)</td>
+<td>test of the paper's spine</td>
+<td>E41, E35; row 77</td>
+</tr>
+<tr>
+<td>Who ranks matters more than how many are kept</td>
+<td>the same keep-half rule lost 25.3 points when the chain ranked its own labels and gained 2.7 when a strong outsider ranked them</td>
+<td>test</td>
+<td>E26; row 77</td>
+</tr>
+<tr>
+<td>Buy any real check</td>
+<td>a checker that catches a quarter of the errors earns 40 per cent of the benefit, one that catches half 68 per cent; even a half-blind, wasteful checker beats the mind's own certainty, by 28.6 points in world 1 and 10.9 in world 2</td>
+<td>engineering knob with its setting; the knobs are ratios</td>
+<td>E7; row 884</td>
+</tr>
+<tr>
+<td>Every listener is deaf to its own echo</td>
+<td>the student's batch of its surest labels pulled 0.004, about 50 times quieter than any other; a strong outsider ranked batches by their true share of wrong labels at +0.829, against +0.213 for the student</td>
+<td>first measurement</td>
+<td>E8, E8b; row 884</td>
+</tr>
+<tr>
+<td>One knob makes it causal</td>
+<td>tidy clusters gave +3.6 with equal answers and −14.7 with unequal ones, the two smallest answers falling from 12 to 0.7 per cent and from 8 to 1.1</td>
+<td>test</td>
+<td>E15; row 584</td>
+</tr>
+<tr>
+<td>The field's known fix, gauged both ways</td>
+<td>selecting within each answer removed the survival cliff, then over-predicted the small answer, 1.17 times its true share at 12 per cent and 2.51 times at 3 per cent, while accuracy rewarded the extinction (+2.1) over the rescue (−0.4)</td>
+<td>test of a known fix</td>
+<td>E22; row 883</td>
+</tr>
+<tr>
+<td>A tipping zone</td>
+<td>ten starts at a 1-point step found a band between 14 and 12 per cent of the world where identical setups live or die by their start; the end-state switch shows the same between size ratios of 0.61 and 0.64</td>
+<td>first measurement</td>
+<td>E31, E37r; row 886</td>
+</tr>
+<tr>
+<td>A noise floor's fingerprint</td>
+<td>the aimed fix's deaths matched (1 − p)³⁰ start by start; the survival cliff moved about 0.8 point of share per doubling of the data, so it is mostly not a noise floor</td>
+<td>test; method</td>
+<td>E38z, E39, E39b; row 218</td>
+</tr>
+<tr>
+<td>A copying chain's restoring force</td>
+<td>a chain that held level for six generations slid 7.9 points at a leak of 5 per cent of its labels a generation, and absorbed a leak of 0.5 per cent entirely</td>
+<td>first measurement</td>
+<td>E25, E34; row 887</td>
+</tr>
+<tr>
+<td>A contradiction settled by running it</td>
+<td>a published rule whose abstract seemed to contradict the paper, confidence filtering that prevents collapse (Fu and colleagues, 2025), held when run in the paper's chain: its confidence belongs to a frozen base model, a fixed outside reference</td>
+<td>known result reached by a new route</td>
+<td>E41; row 77</td>
+</tr>
+</tbody>
+</table>
+<p>The table below is <em>Two Arrows</em>'.</p>
+<table>
+<thead>
+<tr>
+<th>What held</th>
+<th>Ours against known</th>
+<th>Kind</th>
+<th>Run; rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An area law in a learner</td>
+<td>after a closed loop of tasks, the part of the leftover that flips with direction doubles when the enclosed area doubles: log-log slopes 0.9545 to 1.0092 against the loop's radius squared, five of five seeds, and 0.9503 to 1.0067 in the hidden layer</td>
+<td>new in this setting; the closed-loop form of the lesson comma</td>
+<td>s1; rows 419, 644</td>
+</tr>
+<tr>
+<td>Answers come home; the inside does not</td>
+<td>after 30,000 practice steps the answers keep 0.0167 of their change and the hidden layer 0.3049, so the answers come home 18.49 times better (the mean of five starts' ratios)</td>
+<td>first measurement</td>
+<td>r3; row 888</td>
+</tr>
+<tr>
+<td>Only a kept record of the self restores it</td>
+<td>a pull toward a record of the hidden layer from before the loop leaves 0.0003 of the inner mark; the true answers 0.3049, its own answers recorded on return 1.7621, its own current answers 4.6840, a stranger's 5.6064</td>
+<td>first measurement</td>
+<td>b2; row 889</td>
+</tr>
+<tr>
+<td>Hold on after the trip, not during it</td>
+<td>holding the inner record throughout the journey follows the moving task 1.382 to 2.156 times worse; switched on only after the trip it leaves 0.00019 to 0.00085, at no cost to the journey</td>
+<td>the stability-plasticity trade-off, known in kind, with a number</td>
+<td>b16, b17; row 889</td>
+</tr>
+<tr>
+<td>A forecast replaces 30,000 steps</td>
+<td>linear relaxation, with no practice run, within 25 per cent in 37 of 45 cases, median ratio 1.003; re-linearised in segments, the two hardest cases within 25 per cent in 9 of 10</td>
+<td>instrument</td>
+<td>b7, b18; row 259</td>
+</tr>
+<tr>
+<td>Correct from the first map</td>
+<td>a lineage corrected against the first generation's map stays level for twelve generations (largest over smallest 1.02 to 1.06); one corrected against its parent ends 4.97 to 7.83 times higher</td>
+<td>first measurement</td>
+<td>b11; row 308</td>
+</tr>
+<tr>
+<td>The yardstick decides whether drift is heard</td>
+<td>against a kept copy of home, the healed mark is 8.888 to 9.876 times its home gap on inputs three times wider, 6 of 6 predictions held (registered and run in the first paper's sessions); a later run resized it: a soft random change of the same home gap is about as loud</td>
+<td>test; resized</td>
+<td>bridge_b1, b12; row 884</td>
+</tr>
+<tr>
+<td>A relabelling, not a drift</td>
+<td>half a turn on a direction-blind task exchanged two hidden units; renaming them removes 68 to 85 per cent of the distance from home, and the exchange is one event, just past a quarter turn</td>
+<td>first measurement</td>
+<td>b4, b5; row 890</td>
+</tr>
+<tr>
+<td>A real outside anchor bounds identity drift</td>
+<td>after 12 laps: no anchor 147.070 degrees, a real anchor 3.106, a yes-man and a mirror identical to none, an internal copy 146.884</td>
+<td>test</td>
+<td>q3; —</td>
+</tr>
+<tr>
+<td>Flat worlds heal, curved worlds keep the area</td>
+<td>a rigid partner on a circle drifts at most 2.226 × 10⁻¹⁴ degrees; on a globe the drift equals the enclosed solid angle within 1.4023 degrees, 0.036779 with the exact rotation rule</td>
+<td>known geometry, reproduced</td>
+<td>q2, q2_redesign; —</td>
+</tr>
+<tr>
+<td>Right after a crisis, subtract the slow arrow</td>
+<td>one thinking round: the best mix, at −42 degrees, scores 0.7775 against 0.4426 for the outer arrow alone</td>
+<td>a lead compensator, known engineering</td>
+<td>q5_redesign; row 633</td>
+</tr>
+<tr>
+<td>The one command, rerun in a fresh copy</td>
+<td>after one runner fix, 148 files compared: data and figures byte for byte, printed output apart from timing lines</td>
+<td>benchmark of the paper's own crate</td>
+<td>rerun of 10 November; row 862</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-specimen-from-the-guide-s-own-session">A specimen from the guide's own session</h3>
+<p>On 17 October the guide's publishing session called R2W's lesson 178 &quot;a solid addition to the toolbox, not a big moment for the guide&quot;, sizing it against the guide as a whole. Sized against its niche it reads differently: four tests that separate a true null from a cancellation for knobs that cannot be reversed, where the classical reversal technique needs a knob with a sign, each test carried by numbers from named runs (row 805). That is a method result, and it belongs in a register.</p>
+<h2 id="what-kept-arriving">What kept arriving</h2>
+<p>Three projects, the triple-star sessions, R2W and the Loop Atlas, ran side by side, each on its own machine, and each sent this guide its lessons. Some lessons arrived again and again, from projects that never shared a run. Those repeats are this guide's own finding: a lesson that keeps arriving on its own is a lesson about the work, not about one machine. So from 6 October the guide counted them. Each family of lessons was defined in one sentence before it was counted, so that the count cannot drift with the definition. An arrival is a project meeting the idea in its own run, on its own system; a lesson relayed through two letters is one arrival, and a duplicate file is none. And each arrival says whether its session had read the guide first, because a lesson found before reading weighs more than one found after.</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Family</th>
+<th>What it says</th>
+<th>At version 6</th>
+<th>Counted by 10 October</th>
+<th>Counted after</th>
+<th>In version 7's fold</th>
+<th>Found blind</th>
+<th>Projects and papers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>A check that cannot fail</strong></td>
+<td>A test whose outcome was guaranteed, or whose bar the data could not miss, says nothing by passing.</td>
+<td>2</td>
+<td>21</td>
+<td>110</td>
+<td>131</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>The built artifact is the evidence</strong></td>
+<td>An edit or a build is a claim until the finished artifact is read back.</td>
+<td>0</td>
+<td>15</td>
+<td>75</td>
+<td>90</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>A word that changes meaning across a boundary</strong></td>
+<td>One word or symbol carries two denotations across a boundary, and the claim rides on whichever was assumed.</td>
+<td>10</td>
+<td>14</td>
+<td>54</td>
+<td>68</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Chaos and binning</strong></td>
+<td>A system near a boundary between bins, locks or levels flickers across it, and the apparent signal belongs to the boundary, not to the physics.</td>
+<td>12</td>
+<td>12</td>
+<td>51</td>
+<td>63</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>A second reader</strong></td>
+<td>An independent re-reading of the same files finds what the author's own checks were blind to.</td>
+<td>not counted</td>
+<td>15</td>
+<td>35</td>
+<td>50</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Coupled clocks and event time</strong></td>
+<td>A loop keeps time by its own events, and when two such clocks are coupled, what is measured depends on which clock reads it and on how nearly the two agree.</td>
+<td>one vocabulary entry</td>
+<td>17</td>
+<td>20</td>
+<td>37</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>The eye proposes, the ruler decides (proposed)</strong></td>
+<td>A reading of a picture or a pattern by eye, a person's or a model's, is a proposal until a measurement that could have failed settles it.</td>
+<td>not counted</td>
+<td>—</td>
+<td>29</td>
+<td>29</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>The mirror audit</strong></td>
+<td>Run the mirror on the pipeline, and read what flips and what stays; a symmetry operation tests handedness more sharply than randomising.</td>
+<td>6</td>
+<td>12</td>
+<td>16</td>
+<td>28</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Count the right unit</strong></td>
+<td>A count's unit must be the independent thing: runs not episodes, time not episodes, landings not stumbles, net crossings not raw ones.</td>
+<td>not counted</td>
+<td>11</td>
+<td>14</td>
+<td>25</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>A law carried past its range (proposed)</strong></td>
+<td>A fit or a law measured over one range is used outside it, and the claim rests on a regime the measurement never saw.</td>
+<td>not counted</td>
+<td>—</td>
+<td>22</td>
+<td>22</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>The integer diagnostic</strong></td>
+<td>A count must be able to come out only whole; a near-integer is a measure until it is read from closed pieces.</td>
+<td>3</td>
+<td>11</td>
+<td>8</td>
+<td>19</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>The knee</strong></td>
+<td>A switch or counter that commits only past a margin holds its choice, and a round trip costs the area between the two thresholds.</td>
+<td>0</td>
+<td>7</td>
+<td>11</td>
+<td>18</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Rate over level</strong></td>
+<td>The signal is in the rate of change, not the value.</td>
+<td>5</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><em>The families, ranked by their arrivals in version 7's fold, from 6 to 23 October; families with equal counts share a rank. Version 6's counts are only a baseline: four of them are a judgment or a sample of the register. Found blind: met before the session had read the guide. Projects and papers: how many separate sources the fold's arrivals came from. The two families marked proposed were defined on 23 October and are counted from that day's sort, not ranked; coupled clocks, proposed on 7 October, was accepted on 22 October and is ranked from 23 October. Every arrival is listed, family by family, in the appendix after the ledger.</em></p>
+<p><strong>What the ranking shows.</strong> The lesson that arrived most often is not about any machine's physics. A check that cannot fail arrived 131 times, from five projects and papers: bars set below the instrument's own floor, controls that passed as readily as the guesses they were meant to test, and tests that a theorem or the run's own setup had already decided. Second comes the built artifact is the evidence, 90 arrivals. The two commonest lessons are both about the tools of checking, the test and the build, before they are about the system under test. Third, since 23 October, is a word that changes meaning across a boundary, 68 arrivals, which also came from more projects and papers than any other, seven. Chaos and binning, 63, is fourth, and it is the family that arrived most from the physics itself: one session of the Loop Atlas met it nine times in three days, in its needle, its long snake, its rings, its spring bead and its counters of crossings, each time a count or a threshold that sat on a boundary and read the boundary instead of the toy; and where the family's own question was put to a test, the chaos on the borders between R2W's treads came out the same at three chaos thresholds, structure and not binning (row 655). It also carries the strongest sign that these lessons are found rather than taught: 3 of its arrivals came from sessions that had not yet read the guide. None of the 446 arrivals counted after 10 October was found blind: 445 came from sessions that had read the guide, and for one, the Loop Atlas's arrival on the jellyfish paper's swimmer (row 769), it is not known, so from here the count measures how often a lesson is met again, not whether it is discovered. Rate over level, which version 6 had counted five times, arrived twice in the fold: Bear's lattice taught it to three sessions at once, so it was counted once (row 708).</p>
+<p><strong>Two families defined on 23 October.</strong> The ranking of 17 October promised a sentence for each lesson the readers kept meeting outside the families before the next count, and the two they had named most often got theirs on 23 October, before that day's sort. They are counted as proposed families, as coupled clocks was. A law carried past its range (a fit or a law measured over one range is used outside it, and the claim rests on a regime the measurement never saw) arrived 22 times, meeting a forecast registered on 17 October of at least 20 arrivals from at least three projects, and the eye proposes, the ruler decides (a reading of a picture or a pattern by eye, a person's or a model's, is a proposal until a measurement that could have failed settles it) 29 times, each from all three projects. Both were counted in the lessons placed since 17 October and in the 37 earlier units whose readers had flagged them, so each count is a floor: an earlier unit no reader flagged was not read again.</p>
+<p><strong>How it was counted.</strong> The count of 10 October was made by the session that gathered version 7, arrival by arrival. Everything placed after it, 1,527 lesson units, R2W's and the triple-star thread's lessons of 16 October, R2W's and the Loop Atlas's of 17 October and the three projects' sends at their move to final publishing on 22 October among them, was sorted by fourteen fresh readers against the families' own sentences, each arrival backed by a quotation from its source that a script then found word for word; 46 of their entries were arrivals already counted. Where one event reached the guide through several records, a lesson, a record of misses, a letter, it counts once (a further reader found 37 groups of entries that were one event, and on 23 October 4 more pairs of entries of one family naming the same run were joined): 446 new arrivals from 607 entries, and 582 in the fold. One arrival counted on 17 October was withdrawn on 23 October because its own project had withdrawn the reading behind it: the Loop Atlas's tied bells read as choosing between two answers, which its session G found was the toy's thin cores (row 807). One more reader sorted 60 of the first 801 units, drawn at random, without seeing the first readers' answers. The two agreed on 85 per cent of them (Cohen's kappa, which discounts the agreement chance alone would give, was 0.67), and wherever both saw an arrival they named the same family, 16 times in 16. The second reader was stricter about what counts as an arrival, keeping 16 of the 24 sampled units the first readers had marked; with the later arrivals scaled down by that rate, the ranking keeps its order.</p>
+<p><strong>What fits no family yet.</strong> The readers also met lessons that recurred and fit none of the families. The commonest named on 23 October were testing every scale a toy carries (6 of the Loop Atlas's units), a later finding reaching the claims already written (5 of the triple-star thread's), and keeping a register of what landed (4, from the Loop Atlas and the Field Guide sessions); earlier rounds had named a session's files as its only memory, a finish line and what waiting costs, and a floor or a control measured before the law. They were noticed while counting, not defined before it, so they are not counted here; each gets its one sentence before the next count. From here a second example of a lesson adds a count to its family and a line to the appendix, not a new row (row 798).</p>
+<h2 id="how-the-lessons-travelled-and-where-they-live">How the lessons travelled, and where they live</h2>
+<p><strong>Where each lesson lives.</strong> Every row of the register and every arrival in the ranking carries one to three domains from a fixed list of sixteen, written before any tagging so that a tag cannot drift with its reader: three body, driven oscillators, maps and chaos, kinematics, waves, quadrature, geodesy, solar, biology, number theory, materials, control and circuits, topology, reading pictures, records and tools, and measurement. The appendix &quot;The register by domain&quot; lists every row under each domain, so that a reader, or a reader's AI, can start from the domain it knows and walk out from there. A lesson that keeps arriving in new domains is a lesson about the method, not about one system, and the families differ most in how far they reach: a word that changes meaning across a boundary arrived in 15 domains and a check that cannot fail in 14, while the built artifact is the evidence, though it arrived 90 times, stayed almost entirely inside the projects' own records.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Domains its arrivals reached</th>
+<th>The commonest three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A check that cannot fail</td>
+<td>14</td>
+<td>measurement (126), driven oscillators (42), records and tools (32)</td>
+</tr>
+<tr>
+<td>The built artifact is the evidence</td>
+<td>8</td>
+<td>records and tools (89), measurement (12), driven oscillators (3)</td>
+</tr>
+<tr>
+<td>A word that changes meaning across a boundary</td>
+<td>15</td>
+<td>records and tools (38), measurement (25), driven oscillators (24)</td>
+</tr>
+<tr>
+<td>Chaos and binning</td>
+<td>13</td>
+<td>measurement (57), driven oscillators (29), maps and chaos (18)</td>
+</tr>
+<tr>
+<td>A second reader</td>
+<td>9</td>
+<td>records and tools (29), measurement (24), three body (13)</td>
+</tr>
+<tr>
+<td>Coupled clocks and event time</td>
+<td>10</td>
+<td>quadrature (19), driven oscillators (19), three body (14)</td>
+</tr>
+<tr>
+<td>The eye proposes, the ruler decides (proposed)</td>
+<td>7</td>
+<td>reading pictures (23), three body (13), driven oscillators (11)</td>
+</tr>
+<tr>
+<td>The mirror audit</td>
+<td>11</td>
+<td>driven oscillators (17), measurement (14), kinematics (5)</td>
+</tr>
+<tr>
+<td>Count the right unit</td>
+<td>10</td>
+<td>measurement (25), driven oscillators (12), three body (5)</td>
+</tr>
+<tr>
+<td>A law carried past its range (proposed)</td>
+<td>9</td>
+<td>driven oscillators (17), measurement (14), maps and chaos (5)</td>
+</tr>
+<tr>
+<td>The integer diagnostic</td>
+<td>9</td>
+<td>measurement (12), driven oscillators (9), topology (7)</td>
+</tr>
+<tr>
+<td>The knee</td>
+<td>11</td>
+<td>driven oscillators (16), measurement (6), maps and chaos (5)</td>
+</tr>
+<tr>
+<td>Rate over level</td>
+<td>4</td>
+<td>reading pictures (2), maps and chaos (1), measurement (1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How lessons travelled.</strong> Bear's question of every carried lesson is &quot;it worked in X but not as well in Y? Is it a wall, a seam, a substrate?&quot; Read row by row through row 847, the register records, on 322 of its rows, 519 places where a lesson, a tool, a law or a reading was carried from one system or setting to another and the text says how it fared. It held 222 times, held weaker 79 times and failed 218 times. When it did not hold, the break had an owner:</p>
+<table>
+<thead>
+<tr>
+<th>Owner</th>
+<th>What broke</th>
+<th>Weaker or failed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ruler</td>
+<td>the instrument, grid, threshold or reading was too coarse or wrong there</td>
+<td>62</td>
+</tr>
+<tr>
+<td>not stated</td>
+<td>the text does not say</td>
+<td>60</td>
+</tr>
+<tr>
+<td>substrate</td>
+<td>the new system lacked the geometry or ingredient the method reads</td>
+<td>58</td>
+</tr>
+<tr>
+<td>seam</td>
+<td>a boundary between regimes lay between them</td>
+<td>48</td>
+</tr>
+<tr>
+<td>knob</td>
+<td>another setting had moved between the two places</td>
+<td>41</td>
+</tr>
+<tr>
+<td>wall</td>
+<td>a symmetry or structural limit of the method itself</td>
+<td>28</td>
+</tr>
+</tbody>
+</table>
+<p>Of the breaks whose owner the text names, two lead and are close: the ruler, the instrument, the grid or the threshold that read it in the new place (62), and the substrate, a new system without the geometry the method reads (58), against 60 whose text names no owner. The lead is not settled. When the 96 rows that changed on 17 October were read again by fresh readers, the ruler's count among them fell from 20 to 13 and the seam's rose from 10 to 16, so which of the two comes first depends partly on the reader. Every reading agrees on the other end: a wall of the method itself owns the fewest breaks, 28. The ruler's share is the ranking's own finding met from the other side, where a check that cannot fail leads every family, and the substrate is the owner that the guide's three causes of a null call by the same name. Every transfer is listed in the appendix &quot;Transfers, row by row&quot;.</p>
+<p><strong>How it was read.</strong> Six fresh readers tagged the register's first 792 rows, and three more its first 326 arrivals; one more tagged the 24 rows changed or added on 16 October and one more the 18 arrivals counted that day, on 17 October two more tagged the 96 rows changed or added and one more the 60 arrivals counted, and on 23 October four more tagged the 141 rows new or changed from 18 to 23 October and two more the 179 arrivals counted that day, against the fixed list and definitions, each transfer backed by a quotation from its row that a script then found word for word. On 1 November one more reader gave domains alone to the 34 rows new from 848 to 881, matching the sets of like rows already tagged, on 2 November the publishing session tagged row 882 the same way, and on 10 November rows 883 to 891, from the two-voices papers; their transfers are not yet read, so the transfer counts here are of rows 1 to 847. The four readers of 23 October said where they drew the line, and drew it in slightly different places: one counted a lesson named a second specimen in another project as carried, another counted only what the text marks as carried and says how it fared, so the newest rows' transfers are the least evenly read. A second reader, blind to the first, tagged 40 rows drawn at random: every one of the 40 shared at least one domain between the two readers, 32 shared the first domain, and the two sets of domains overlapped by 0.87 on average. The two readers agreed on whether a row records any transfer at all in 37 of the 40; where both found transfers, the commonest outcome matched in 7 of 8. The second reader found 15 transfers where the first readers had found 12 in the same rows, so the count of 519 is more likely low than high.</p>
+<p><strong>The data.</strong> The register's domains, the arrivals and the transfers also travel with this guide as three tables of data, FieldGuide_v7_ROWS.csv, FieldGuide_v7_ARRIVALS.csv and FieldGuide_v7_TRANSFERS.csv, so that a later reader can sort them by domain, family or owner and keep adding to them; each transfer there carries the words of its row that record it.</p>
+<hr />
+
+</main>
+<nav class="guide"><a href="../">Start</a> · <a href="../the-walk/">THE WALK</a> · <a href="../two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="../the-register/" class=here>The Register</a> · <a href="../l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="../l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="../l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="../l4-the-ledger/">L4 — The Ledger</a> · <a href="../appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="../appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="../appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="../references/">References</a> · <a href="../search/">Search</a></nav>
+<p class="meta">Found a problem? <a href="https://github.com/BareMetalHacker/matthewschulz.net/issues/new/choose">Report it</a> on a short public form on GitHub, naming the row or section. <a href="../../how-we-work/#found-a-problem">How we work</a> says what happens next.</p>
+<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
+None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
+Corrections are shown on the page of the paper they correct.</footer>
+</div></body></html>

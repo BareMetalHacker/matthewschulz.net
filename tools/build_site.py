@@ -175,7 +175,7 @@ def head(title, desc, canonical, extra="", root=""):
 <link rel="stylesheet" href="{root}style.css">
 {extra}</head><body><div class="wrap">
 <header class="site"><a class="name" href="{root or './'}">{AUTHOR_DISPLAY}</a>
-<nav><a href="{root}papers/">Papers</a><a href="{root}atlas/">Atlas</a><a href="{root}toys/">Toys</a><a href="{root}how-we-work/">How we work</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
+<nav><a href="{root}papers/">Papers</a><a href="{root}atlas/">Atlas</a><a href="{root}toys/">Toys</a><a href="{root}field-guide/">Field Guide</a><a href="{root}how-we-work/">How we work</a><a href="https://orcid.org/{ORCID}">ORCID</a></nav></header>
 """
 FOOT = f"""<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
 None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
@@ -451,6 +451,14 @@ def note_html(p):
 os.makedirs(SITE, exist_ok=True)
 open(f"{SITE}/style.css", "w").write(CSS)
 manifest = []
+# ---------- the Field Guide online (guide_pages.py): the guide's published markdown as web pages, every register row at its own address ----------
+import importlib.util as _ilu
+sys.dont_write_bytecode = True   # no cache file left beside the tools
+_gspec = _ilu.spec_from_file_location("guide_pages", os.path.join(os.path.dirname(os.path.abspath(__file__)), "guide_pages.py"))
+guide_pages = _ilu.module_from_spec(_gspec); _gspec.loader.exec_module(guide_pages)
+GUIDE_C = guide_pages.concept()
+GUIDE_ONLINE_LINK = {GUIDE_C: '<a href="../../field-guide/">Read and search it online</a>',
+                     "10.5281/zenodo.24126137": '<a href="../../field-guide/">Search the full edition online</a>'}   # the reader's edition
 for p in papers:
     d = f"{SITE}/papers/{p['slug']}"; os.makedirs(d, exist_ok=True)
     url = f"{BASE}/papers/{p['slug']}/"
@@ -500,7 +508,8 @@ for p in papers:
         if p["concept"] in OWN_VERSION_BY_CONCEPT:
             dates += f" ({version_label(p)})"
     year = p["first"][:4]
-    actions = f'<div class="actions">{pdf_html}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
+    online = GUIDE_ONLINE_LINK.get(p["concept"], "")   # the Field Guide's pages link to the guide online
+    actions = f'<div class="actions">{pdf_html}{online}<a href="{p["zenodo_url"]}">Record on Zenodo</a></div>'
     frame, short, pline = PLAIN[p["concept"]]
     plain_sentence = f"{frame} {pline}."
     desc = plain_sentence + " " + (summary_lead(p) or LEAD_BY_CONCEPT.get(p["concept"]) or lead(p["abstract_plain"], p["title"], limit=300))
@@ -869,10 +878,13 @@ def how_we_work_page():
     return len([w for w in src.split() if w != ">"])
 _hww = how_we_work_page()
 
+_guide_rec = next(h for h in recs.values() if h["conceptdoi"] == GUIDE_C)
+_guide = guide_pages.build(DATA, SITE, BASE, _guide_rec, by_concept[GUIDE_C]["nver"], head, FOOT, nice_date)
+
 # ---------- robots, sitemap, CNAME, 404, .nojekyll ----------
 open(f"{SITE}/robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 urls = ([f"{BASE}/", f"{BASE}/papers/", f"{BASE}/atlas/", f"{BASE}/toys/", f"{BASE}/how-we-work/"] + [f"{BASE}/papers/{p['slug']}/" for p in papers_sorted]
-        + [f"{BASE}/{t['path']}" for t in TOYS])
+        + [f"{BASE}/{t['path']}" for t in TOYS] + _guide["urls"])
 open(f"{SITE}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{u}</loc><lastmod>{BUILD_DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 if len(sys.argv) > 4 and sys.argv[4] == "cname":
@@ -892,4 +904,5 @@ print("summaries", len(SUMMARY), "| summaries of an older version:", STALE)
 print("notes", len(NOTES), "pages:", sorted(NOTES))
 print("toy lines", len(TRY), "of", len(TOYS), "toys")
 print("how we work page:", _hww, "words")
+print("field guide online: record", _guide["record"], "md5", _guide["md5"], "| pages", _guide["parts"], "+ search | rows", _guide["rows"], "| pictures", _guide["pictures"], f"({_guide['picture_bytes']} bytes) | domains", _guide["domains"], "| rows.json", _guide["rows_file_bytes"], "bytes")
 print("papers", len(papers), "pdfs", len(manifest), "| atlas: papers %d, links %d, shared keywords %d of %d" % _atlas, "| toys %d from %d papers" % _toys)

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Walking — Loop Walking, the Field Guide</title>
+<meta name="description" content="Matthew &quot;Bear&quot; Schulz , with Claude (Anthropic)">
+<link rel="canonical" href="https://matthewschulz.net/field-guide/">
+<link rel="stylesheet" href="../style.css">
+<style>nav.guide{font-size:.85rem;line-height:1.8;margin:.4rem 0 1rem}nav.guide a.here{font-weight:bold;color:var(--ink)}main img{max-width:100%;height:auto}main table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;margin:.8rem 0}main td,main th{border:1px solid var(--line);padding:.2rem .4rem;vertical-align:top}main [id^=row-]{scroll-margin-top:1rem}main [id^=row-]:target{background:var(--note);outline:4px solid var(--note)}mark{background:var(--note);color:var(--ink);font-weight:bold}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="name" href="../">Matthew “Bear” Schulz</a>
+<nav><a href="../papers/">Papers</a><a href="../atlas/">Atlas</a><a href="../toys/">Toys</a><a href="../field-guide/">Field Guide</a><a href="../how-we-work/">How we work</a><a href="https://orcid.org/0009-0000-0956-5743">ORCID</a></nav></header>
+<p class="meta">Loop Walking: A Field Guide to Hacking the Universe with Holonomy. Version 7 of the guide, published 10 November 2026 (Zenodo counts it as version 6). These pages show the guide's own published text, rendered for the web. The PDF on Zenodo is the copy to cite: <a href="https://doi.org/10.5281/zenodo.21811588">doi.org/10.5281/zenodo.21811588</a>.</p>
+<nav class="guide"><a href="./" class=here>Start</a> · <a href="the-walk/">THE WALK</a> · <a href="two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="the-register/">The Register</a> · <a href="l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="l4-the-ledger/">L4 — The Ledger</a> · <a href="appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="references/">References</a> · <a href="search/">Search</a></nav>
+<main>
+<h1 id="loop-walking">Loop Walking</h1>
+<h2 id="a-field-guide-to-hacking-the-universe-with-holonomy">A Field Guide to Hacking the Universe with Holonomy</h2>
+<p><strong>Matthew &quot;Bear&quot; Schulz</strong>, with Claude (Anthropic)</p>
+<p>Independent Researcher, Belmont, CA · ORCID 0009-0000-0956-5743 · mattschulz97@protonmail.com</p>
+<p><em>Preprint. This guide has not been peer reviewed, and its search of the literature is limited. It comes from a part-time research team that works in the open and gives its tools away. Version 7, 2026-11-10, with the work through Question the Substrate and Two Arrows. Concept DOI 10.5281/zenodo.21811588, which resolves to the latest version. CC BY 4.0.</em></p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Loop Walking is a field guide to reading systems by holonomy: what a quantity carried round a closed path comes home changed by. Version 7 gathers the lessons of three projects, registered from 29 September to 2 November 2026, a triple-star toy, a driven rider in two waves and the Loop Atlas of toy machines, and of the two-voices papers on learning minds, <em>Question the Substrate</em> and <em>Two Arrows</em>, published on 9 and 10 November, into 884 register rows, 344 of them new since version 6, tagged with 16 domains. It reports what the method achieved as well as how to use it. Across rows 1 to 847 of the register, 519 times a lesson was carried from the setting where it was learned to another; 222 held, 79 held weaker and 218 failed, and the 222 that held sit in rows spanning all 16 domains. The three projects watch one object, an angle carried round a circle by a flow and read once per tick of an outside clock, and one fork decides most of what follows: the area-keeping triple star's class doubles with the constant 8.72 (its own island doubled once, then lost its stars), the dissipative rider's with 4.669, and a lightly leaky map crosses over once a trip keeps less than about half its area (0.440 to 0.524 across five leaks). A reading of pictures made after seeing the data was tested blind: chaos on the borders between treads, read at 84 per cent on a map already seen, held at 97 per cent on a fresh grid. A power law registered with two rivals held blind, 8 of 8 and then 4 of 4, and both rivals failed. The 582 arrivals of lessons gathered from 6 to 23 October were counted into 13 families, two of them defined on 23 October, 446 of the arrivals by fresh readers, and a blind re-sort of a sample agreed 85 per cent of the time (Cohen's kappa 0.67). Two falling cats that look like strangers, one twisting at its waist and one twist-free, turn out to be one cat under two rules, alike within 2.842 × 10⁻¹³ degrees on nine swelling paths. New in this version is a register of results beside the record of misses, so that what holds reaches the front page: the triple-star thread landed 236 of 490 predictions registered before their runs (to its paper's publication, 28 October), the Loop Atlas held 706 of 1,104 judged (at its book's publication on 9 November, concept DOI 10.5281/zenodo.24100672), and R2W, whose book <em>A Rider in Two Waves</em> was published on 5 November (concept DOI 10.5281/zenodo.23999853), landed at least one prediction in 448 of 527 graded tests. The two-voices papers held 122 of 212 and 87 of 170 predictions registered before their runs: a learning mind cannot grade its own homework, since a self-training chain that keeps the half of its labels it is surest of lost 25.3 points where the same cut ranked by a frozen first network lost 2.1, and it heals its answers long before its self, keeping 0.0167 of a loop's change in its answers and 0.3049 in its hidden layer. The largest results include the Loop Atlas's 51 matches with the published record, the sign slip behind a widely copied table's odd-order doubling constants, and the triple-star paper's one-sided door (163 of 166 escapes). The guide is a preprint, not peer reviewed, with a limited literature pass.</p>
+<h2 id="what-this-guide-achieved">What this guide achieved</h2>
+<ol>
+<li><strong>The method travels, and the guide counts where.</strong> In rows 1 to 847, 519 times a lesson was carried from where it was learned to another setting, on 322 of the 840 rows read; 222 held, 79 held weaker and 218 failed, and the rows holding the 222 that held span all 16 of the guide's domains (appendix &quot;Transfers, row by row&quot;); the 44 rows from 848 to 891 are not yet read for transfers, so each count is a floor.</li>
+<li><strong>One fork decides most of what follows.</strong> The triple star keeps area, and its class's doubling constant, 8.72, was matched on an area-keeping test map (8.721082), while the triple's own island doubled once and every star round it then escaped within 1,600 passes; the rider loses energy, and its class's constant, 4.669, was matched on a damped test map (4.669197); both constants are benchmarks, known and matched here; a lightly leaky map reads the frictionless constant for its first doublings and crosses over once one trip round its orbit keeps less than about half its area, 0.440 to 0.524 across five leaks, a crossover known in kind whose threshold is measured here (row 680; Two Readers, section 8).</li>
+<li><strong>A slip time forecast from an island's width.</strong> At a lock's clean edge the time to slip grows like a pendulum's logarithm: 7.57 and 7.37 passes per decade of distance at two clean rims, against 7.29 and 7.83 forecast from the island's own width with nothing fitted, where a square-root law would have grown the slip period 4.5 times over the span and it grew 2.4; the logarithm is known in kind, and its forecast from the width is measured here (row 675; Two Readers, section 8).</li>
+<li><strong>A law read after the data, then tested blind.</strong> A power law seen after one table (δ₂ = δ₁²) was registered with two rivals before the next rows were opened; it held blind, 8 of 8 and then 4 of 4 in the junction, and both rivals failed (runs TOY-SIDE-3g, TOY-SIDE-4g and JJ-SMALL-1c; row 79).</li>
+<li><strong>The eye, tested blind.</strong> Chaos on the borders between treads, read after seeing the data at 84 per cent on a map already seen, held at 97 per cent on a fresh grid and at three chaos thresholds, so it is structure, not binning (row 655); a second reading, a staircase's turns marked by a change of word, failed blind and stays on the record (row 369). Reads by eye that named a relation held 19 times in 30, against 11 in 28 for reads that named a shape (rows 100 and 714; Two Readers, section 9), and the four straight lines Bear drew over a converter's chaos are each a real edge of it, within 0.12 A (row 873).</li>
+<li><strong>Counts survive a change of machine.</strong> Four riders run on a laptop and again in the container agreed on their slips, and on their stretch rates only within 0.012 (row 103). The triple-star thread's long runs, made again from nothing on a second machine, gave 103 lines: 83 the same, 20 the same verdict with other digits and none different; verdicts carry across machines, last digits do not (run XC1; row 810).</li>
+<li><strong>A count reads through an instrument's turning.</strong> A turning of 5.5 degrees put in on purpose across 38 sunspot maps moved 31 of 154,267 readable loop counts; the offset found in every sunspot's current behaves like exactly such a turning, and it survived blind tests on 24 of 26 and 45 of 50 fresh regions (row 567; from <em>Dancing on the Sun</em>, concept DOI 10.5281/zenodo.23067245).</li>
+<li><strong>Four tests tell a true nothing from two hands cancelling when a knob has no sign.</strong> A symmetry's nothing sits at the arithmetic floor, 6.994 × 10⁻¹⁵ against one rider's 2.599775 × 10⁻²; a balance was placed blind within 0.04 and 0.006 per cent. The size sweep alone is not enough when both hands share a factor of the knob: on the Loop Atlas's crest-firer it came out flat within 1.5 per cent at every level, and the other three tests found the two hands (row 805).</li>
+<li><strong>What keeps happening, counted rather than remembered.</strong> 582 arrivals of lessons, gathered from 6 to 23 October, sorted into 13 families, 446 of them by fresh readers and 136 by the session that gathered version 7; a blind re-sort of 60 of the first 801 units, made before the two families of 23 October were defined, agreed 85 per cent of the time (Cohen's kappa 0.67) and named the same family 16 times in 16 where both saw a lesson; the commonest move, making every check able to fail, arrived 131 times (the Register's opening).</li>
+<li><strong>A project's record of misses finds what its summaries drop.</strong> Of the Loop Atlas's misses 1 to 457, 85 (18.6 per cent: 63 of the first 288 and 22 of the next 169) carried a lesson that had never reached the guide, whole or in part, through the project's own list of items; for misses 219 to 288 that count was forecast before it was made, at about 15 of 70, and came to 16. The triple-star thread's 268 missed and unread readings, read the same way on 23 October, gave 13 carried only in part and none missing (rows 784 to 789, 794, 806 and 834 to 837, and additions elsewhere).</li>
+<li><strong>Two falling cats are one cat under two rules.</strong> A cat twisting at its waist and a thinner twist-free cat bent to the mirror angle turn alike at every shape and on every path, within 2.842 × 10⁻¹³ degrees on nine swelling paths and with the rates within 9.3 × 10⁻¹⁵ at 2,000 random shapes; the pairing was not found in six sources read in full, among them Rademaker and ter Braak 1935, Kane and Scher 1969, Montgomery 1993, Gbur 2019 and Batterman 2003, nor in two more read on 22 October, when the Loop Atlas claimed it as new on a limited, noncommercial review, the claim held until advised otherwise; across Iwai's general model of 2010, two cylinders on a joint that allows any twist, the mirror holds only with the hinge at the tubes' centres, and his book of 2021 is the likeliest place left for it (rows 820, 742 and 511).</li>
+<li><strong>A widely copied table's odd entries, and the one slip that makes them.</strong> Briggs's table of doubling constants (1991; copied by MathWorld and by Finch's Mathematical Constants, 2003) is right in α at every order from 2 to 12 and in δ at every even order, and off in δ at every odd one, 5.9679687038 for 6.0846890743 at order 3; one sign slip in the doubling operator reproduces every odd entry, the printed δ(3) to 2 × 10⁻²⁹, and a fresh helper given no number re-derived the map's values and the printed one with code of its own, all five of its registered predictions holding. McCartney (2020) found the odd orders wrong first, and the corrected values are his; the cause is new as far as a limited pass shows, a pointer for a specialist (rows 874 and 875, and the Loop Atlas's note, <em>A Mirror in Feigenbaum's Table</em>, concept DOI 10.5281/zenodo.24101154).</li>
+<li><strong>The toys meet the published record 51 times.</strong> At its book's publication on 9 November the Loop Atlas counted 51 benchmarks against the published record, among them Feigenbaum's δ measured at 4.66920159 for a rounded top (row 771), Adler's slip period met exact to 1.1 × 10⁻⁸ (row 675), the needle's slips meeting the exact escape rate at 0.9885 ± 0.0122 where Kramers' formula runs 9 per cent high (row 725), and the pull between distant vortex rings falling as the cube of their distance, read from a chaotic train two ways, 3.17 and 2.97 (row 865). Beside them stand 16 found-here candidates, one claimed (item 11), and a corner ratio, −1.9644458, on which the logistic and sine maps agree to the ninth figure and which a limited pass did not find named (row 877).</li>
+<li><strong>One toy's road forecasts another's.</strong> A rule R2W read in its rider's locked step, each gap to 4.669 about a quarter of the last, forecast the Loop Atlas needle's fourth band ratio at 4.6585 and 4.6591; the needle gave 4.6599 and 4.6604, and its fifth, forecast at 4.6672 and 4.6673, came in at 4.6673 from above and 4.6672 from below (row 872).</li>
+<li><strong>One resonance measured from the inside, and published.</strong> <em>Held, Rocking, Locked</em> (28 October; concept DOI 10.5281/zenodo.23755473) follows a body a millionth of either star's mass round an eccentric pair of equal stars, a circumbinary planet's setting. Mardling's resonance pendulum, tested piece by piece, holds in its relation between the rocking rate and the island's width, within 1.1 per cent at the pair's eccentricity 0.10, while her widths run 20 to 31 per cent wide (rows 506 and 678); and past the stability limit the island loses its stars by one side: with the star's eccentricity at 0.20, 163 of 166 escapes leave toward the pair, where the published stability rules smooth the resonance over (rows 599 and 863; its register in the part on the headline register).</li>
+<li><strong>The arithmetic can fake resonance physics.</strong> At a tolerance that looks tight, a general-purpose integrator dragged every unlocked rocking rate of the triple star down by about 2.8 × 10⁻⁸ cycles a pass in every pass, enough to fake a lock's slide and part of its wear, and a tolerance 100 times tighter left 0.0093 of it (rows 599 and 741); the energy's drift falls by the same powers per tenfold tightening as the creep left in the rates, 1.46 and 1.92 against 1.41 and about 2.0, so that creep is the integrator's own (row 858).</li>
+<li><strong>A law with nothing fitted.</strong> When one extra tone is added to R2W's drive, the dancing pair moves by a closed form with no free number in it; rewritten on the passing matrix, it reproduced all 56 measured moves, harmonics 1 to 8 at seven dances, within 0.00004 of a turn (run KERNEL-1; row 699).</li>
+<li><strong>Every project counted what landed, not only what missed.</strong> By its paper's publication on 28 October the triple-star thread had registered 490 predictions before their runs: 236 landed, 211 missed and 43 could not be read, and 35 of its 92 redesigns of earlier misses landed; at its book's publication on 9 November the Loop Atlas had judged 1,104 registered predictions, 706 held, 369 missed and 29 undecided, with 572 planted checks beside them, 555 held; and at its book's publication on 5 November R2W had graded 527 tests against predictions written first, 448 with at least one prediction landed (223 with every prediction and 30 only through the named rival) and 79 missed outright (rows 646, 661, 854 and 882; the part on the headline register).</li>
+<li><strong>A learning mind cannot grade its own homework, and heals its answers long before its self.</strong> <em>Question the Substrate</em> (9 November; concept DOI 10.5281/zenodo.24094163) registered 212 predictions before their runs, 122 held, 89 missed and 1 held in part: a self-training chain that keeps the half of its own labels it is surest of lost 25.3 points and let an answer holding 11 per cent of the data die out, while the same cut ranked by the frozen first network lost 2.1 and kept it alive (survival 0.83 against 0.02); every failing rule ranked or copied by the chain itself, and every cure was a fixed reference from outside (rows 77 and 883). <em>Two Arrows</em> (10 November; concept DOI 10.5281/zenodo.24120415) registered 170, 87 held and 83 missed: after a closed loop of tasks a learner's answers keep 0.0167 of their change and its hidden layer 0.3049, and only a pull toward a record of the hidden layer taken before the loop brings it home, to 0.0003 (rows 888 and 889; the part on the headline register).</li>
+</ol>
+<h2 id="about-this-guide">About this guide</h2>
+<p>The cosmos is an amazingly interconnected place. Every relationship between any two or more points in spacetime — from
+the way a DNA strand twists, to the way a fault line accumulates
+stress, to the way starlight curves around mass — is a fiber bundle
+waiting to be read. The bundles are always there.
+What varies is whether we have the sensor data and the geometry to
+reach them.</p>
+<p>Loop walking is the method for reaching them. You choose a path that
+comes back to where it started. You walk it. You measure what fails
+to close when you return. That gap — the holonomy — is the geometry
+telling you something. Not a size. A rotation, a winding, a count:
+something written into the structure of the substrate that no smooth
+push can erase and no noise can manufacture.</p>
+<p>A word about what this is. This is a working guide, kept up to date as the work goes. It records best practices even when
+we choose to ignore them, and bad results as eagerly as good ones. Do not be afraid
+to fork and pivot; just maintain full documentation and disclosure practices. The
+failures are as important as the findings, and in this work they usually arrive first.</p>
+<p>Think of this guide as a holiday tree. The four limbs are the branches.
+The ornaments hanging from them are treasured lessons, each one earned
+on a specific project and priced so it travels to the next one. The
+tree keeps growing — limbs can be differentiated or added as the method
+finds new substrates. This document is the tree at version 7.</p>
+<p><strong>Why it exists.</strong> Two reasons, and the selfish one is worth naming.
+When I run an agentic AI research partner on these methods, it needs
+to be spun up: it needs the vocabulary, the lessons, the rule system
+built over these months, and the knowledge that the rules help
+but are not sacred. They keep results legitimate and save enormous
+time, but they are tuned down carefully depending on the project —
+because the rules teach through failure, and that is their whole
+point. This guide is that spin-up document. It is also what I wish
+had existed when I started. And it was not built alone — it is the
+record of a collaboration: the researcher, an AI assistant, and the
+subconscious that kept surfacing connections at 3 a.m. The 'we'
+and 'our' throughout are real.</p>
+<p><strong>How version 7 was gathered.</strong> We opened a session on 23 September 2026 to hold the guide's next upgrade after version 6. The lessons we learned formed its structure, and the papers themselves filled out the limbs of the tree as we recorded the questions that grew out of the data. Reading loops became writing loops in the Latch Atlas. Loops that needed walls, or each other, for a push became loops without history or walls in the Loop Atlas. The Loop Atlas spun off A Rider in Two Waves (R2W, called the RF Spoke in its early records), to work out how quadrature and timing make gearboxes and drive trains. We engineered with and through more chaos and binning in these weeks than in the six weeks before them combined. We watched the discovery tests and the behaviours on the pictures cross the projects like a ripple: driven pendulums turned up in all three projects in the same window, damped in two of them and frictionless in the triple star, and these little patterns clustered loudly. At moments it was a little eerie; I would lose track of which project's results I was reviewing, because the language was the same in all three. Each paper still had its own views and branches: fast and slow chaos in the three-body work; R2W sharing its depth-axis explorer, a toy with knobs, with the Loop Atlas, which reshaped it into the stretch-and-squeeze explorer, the same ideas under different names; and R2W mapping its own toy's atlas of where and how we can grip RF and use it as an engine and a gearbox. I am still learning the language for what is in my head, because some part of me still expects to walk into a dark room, have the lights snap on, and hear everyone shout &quot;Surprise! It was all an elaborate joke.&quot; That is how it feels to play loop walker with holonomy every night at my dining table, in a way that connects with so many cool spaces and geometries.</p>
+<p><strong>What version 7 includes.</strong> This version includes the work through the two-voices papers, <em>Question the Substrate</em> (published on 9 November 2026, concept DOI 10.5281/zenodo.24094163) and <em>Two Arrows</em> (published on 10 November 2026, concept DOI 10.5281/zenodo.24120415). Their lessons are rows 883 to 891 and additions to 20 earlier rows, each naming its paper.</p>
+<p><strong>Quotations.</strong> Bear's words from working conversations, and the labels he wrote on pictures, are quoted in his own words, with typing slips and capitals set right; the projects' own records keep them as typed.</p>
+<hr />
+<h2 id="the-glasses">The glasses</h2>
+<p>I want to describe how I see things, because it will show up
+everywhere in this guide and the research papers that companion it,
+and knowing it in advance may save you some confusion.</p>
+<p><strong>I experience the universe as mostly ternary.</strong> Slopes go up, sit
+flat, or fall: −1, 0, +1. Curvature turns left, keeps straight, or
+turns right. A ternary operator is not a simplification — it is the
+native language of the thing changing direction. Rates of change, rates of change of those rates, and rates of change of those — expressed in three signs — describe almost everything this method reads. The hierarchy goes: value, slope, curvature, and beyond. Each level is ternary. When I find a substrate that
+resists the ternary frame, I pay attention to that resistance.</p>
+<p><strong>I see fiber bundles everywhere.</strong> Every pair of points in space
+has a relationship. The collection of all those relationships is the
+fiber bundle network. It is always there — the instrument does not
+create it, only exposes it. The instrument's job is to find a seam or
+a junction where the geometry is readable, walk a loop around it, and
+report what the geometry accumulated. Some substrates offer that seam
+readily. Others hide it behind instrumentation limits. But the bundle
+is there regardless.</p>
+<p><strong>I treat every failure as a lesson that has to be extracted
+deliberately.</strong> The method delivers failure routinely, and that is
+the point. A null result, read correctly, is more valuable than a
+positive result read carelessly, because a null with a cause is a
+specification: it tells you exactly where the instrument ends and the
+substrate begins.</p>
+<hr />
+<h2 id="a-vocabulary-for-this-guide">A vocabulary for this guide</h2>
+<p>These words appear throughout, often without warning. The definitions
+below are how this corpus uses them — not necessarily how a textbook
+would, though the textbook usually agrees.</p>
+<p><strong>Invariant.</strong> Something that stays the same even when everything around it changes.
+An invariant is not a coincidence — it is a consequence: the geometry forces it
+constant, and no noise, calibration drift, or perturbation can move it without
+crossing a threshold that has a name and a measurement. In this corpus we hunt
+non-trivial invariants: quantities that topology makes permanent. When you find one,
+you have found a direct readout of the substrate's geometry. An invariant is not a
+bad thing — it is the whole point.</p>
+<p><strong>Loop walking.</strong> You pick a closed path — a route that returns to
+its starting point. You carry some quantity along that path and
+observe how it has changed when you return. The change is the
+reading. This is the entire method. Every technique in this guide is
+a way to choose the loop, carry the quantity, or interpret the
+reading.</p>
+<p><strong>Holonomy.</strong> The change that accumulates when you transport
+something around a closed loop. A compass carried around a mountain
+may point in a different direction when it arrives back at the
+start — that difference is the holonomy of that path in that field.
+This guide reads holonomy not as a curiosity but as an instrument:
+the holonomy reports what the geometry did to whatever you were
+carrying. Not every leftover is a holonomy: run the loop out and back along one line, enclosing no area, and a holonomy leaves nothing there, while a knee (hysteresis) leaves its band (row 116).</p>
+<p><strong>Fiber bundle.</strong> Imagine every point in space has a small room
+attached to it. The space you are moving through is the base. The
+rooms are the fibers. The rules for how you move from one room to the
+next as you travel are the connection. The whole system — space,
+rooms, and rules — is the fiber bundle. The key fact in this corpus:
+the bundles are always there. What varies is our ability to access
+them, which depends on what sensors we have and what the geometry
+looks like at the seams and junctions.</p>
+<p><strong>Differential geometry.</strong> The mathematics of curved spaces. This
+guide uses it as a gateway into the geometry of the substrate, not as
+the destination. You do not need to compute it — you need to know
+that it organizes which loops are equivalent, which gaps are
+meaningful, and why the winding number is protected.</p>
+<p><strong>Winding number and integer channels.</strong> How many times something
+wraps around. One full wrap is winding number 1. Two is 2. The
+crucial property: it cannot change by fractions. It cannot drift
+between checks. White noise cannot push it from 3 to 3.7 — it can
+only jump by a whole step, and that jump requires a crossing event
+with a number on it. This is the protection this method exploits.</p>
+<p><strong>Residual.</strong> What remains after the integer part is extracted. The
+continuous signal that rides alongside the winding count. The
+residual tells you about the substrate's smooth properties; the
+winding tells you about its topology.</p>
+<p><strong>Amplitude blindness.</strong> This instrument does not care how large the
+signal is, only about its topological structure. Magnitude is
+deliberately discarded. That is not a limitation — it is the design.
+Amplitude-blindness is what makes the read immune to calibration
+drift, to scaling errors, to the difference between a big version and
+a small version of the same geometry.</p>
+<p><strong>The competence surface.</strong> Not &quot;the instrument works&quot; — but &quot;here
+is where it works, here is where it goes dark, and here is the
+measurement that tells them apart.&quot; Every instrument this guide
+describes ships with its own visibility matrix: the list of what it
+can see, at what aperture, and what it cannot see and why. A
+limitation with a known cause and a named price is a design
+parameter, not a failure. The surface is drawn from the ruler (defined below, after the floor): wherever the effect outgrows the ruler's step, scatter and bias together, the instrument sees, and wherever it does not, the instrument goes dark, however good the ruler is elsewhere.</p>
+<p><strong>Common mode.</strong> When the same signal arrives at all your sensors
+simultaneously. Common-mode signals are indistinguishable from
+reality — every sensor agrees, and that agreement is the trap. An
+instrument that cannot reject common mode cannot separate a global
+perturbation from a local one. Common-mode rejection is the art of
+building readings that depend on <em>differences</em> between sensors rather
+than their shared level.</p>
+<p><strong>The floor.</strong> How much your measurement moves when nothing is
+happening. Before any reading means anything, you measure the floor:
+the amplitude of your quantity across an ensemble where nothing is
+wrong. If the effect you are looking for is smaller than the floor,
+no processing downstream can recover it. That comparison — effect
+divided by floor — is one division, and it costs about a minute, and
+it kills more bad projects than any other check in this guide.</p>
+<p><strong>The ruler.</strong> Whatever turns a claim into a number: a count, a fit, a grid, a reader, a picture's pixels read on its own axes. In this guide a person's eye and a blind reader propose and the ruler decides, but the ruler has limits of its own, and each leaves a mark that can be told apart from the others. Its <em>step</em> is the smallest change it can see: a reading on a grid is good only to the grid, a number carried to too few digits is good only to its digits, and a system that will not commit to one side of a step's edge makes signal out of the edge (chaos and binning; rows 686 and 738). Its <em>scatter</em> is how far it wanders when nothing is happening: scatter changes sign from run to run and shrinks when readings are averaged (the floor). Its <em>bias</em> is a lean it adds to every reading: small, steady, the same everywhere, and it does not average away, so an effect with those three properties is the ruler's fingerprint until a known answer says otherwise (row 741). Its <em>frame</em> is what it measures against: a ratio's partner, a zero that can move, a coordinate that bunches its marks in one place; when the frame moves, the reading moves with it (rows 308 and 730). Each mark has its own test. Scatter shrinks with averaging and changes with the seed. Bias survives averaging and changes when the ruler is changed. A step's edge moves when the grid is shifted by half a step. A frame's motion disappears when both ends are measured. The ruler is not the competence surface: the ruler is the instrument in the hand, and the competence surface is its map.</p>
+<p><strong>Chaos and binning.</strong> A recurring partner in this work, named as a family in version 7, which counted 63 arrivals of it, 3 of them from sessions that had not yet read the guide (the Register, &quot;What kept arriving&quot;); a test at three chaos thresholds can tell it from structure (row 655). When a chaotic or near-chaotic system sits
+near the boundary between two measurement bins, it flickers back and forth across
+the edge, producing apparent signal that is really the bin boundary, not the physics.
+The formal name shifts by domain — Arnold tongues in oscillators, level repulsion in
+quantum chaos, resolution walk in numerical analysis — but the structure is the same:
+discretisation meets a system that would rather not commit to one side. Recognising
+this pattern is one of the most transferable skills in this corpus.</p>
+<p><strong>Memory reading.</strong> A per-cycle measurement that changes by its own size when
+the clock shifts a tenth of a period — reported as a slope and a crossing,
+not a value. Before quoting any per-cycle number from a medium with memory,
+sweep at least five phase points and report the line.</p>
+<p><strong>Floor (instrument zero).</strong> The instrument's own answer where the true answer
+is known to be zero. For a synthetic instrument, this floor is stated on the
+first page of results. A result inside the floor has a magnitude and no sign.</p>
+<p><strong>Station-keeping within the floor.</strong> The honest verdict for a body or
+measurement whose motion is smaller than the instrument's floor. The sign is
+not resolved — this is not a failure, it is a precisely stated result.</p>
+<p><strong>Two clocks.</strong> The verdict when two time scales of one process are shown not
+to scale together, with the predicted ratio committed at a band before the
+runs. A falsified ratio is a finding about the medium, not a failure.</p>
+<p><strong>Duct.</strong> A mechanism the instrument found that the object being modelled does
+not possess. Kept, fenced as not a design, pointed at a specialist.</p>
+<p><strong>Latch.</strong> A whole number that costs energy to hold and sits behind a wall higher than heat's jiggle. It holds nothing itself; it forbids the store beneath it from emptying below a floor. The Latch Atlas prices one in each of thirteen media.</p>
+<p><strong>Label.</strong> A whole number that travels and holds nothing: twisted light, radio, sound. It becomes a latch only when it lands on matter whose phase must close on itself.</p>
+<p><strong>Powered lock.</strong> A lock that holds its count only while it is driven, like a voltage standard's steps, which vanish when the tone stops.</p>
+<p><strong>Undecided.</strong> A verdict, not a failure to reach one: a pre-registered test whose result landed in the gap its own rule left, reported as written. It differs from HELD, which waits on a missing artifact.</p>
+<p><strong>Tread.</strong> A flat step in a two-rhythm rider's staircase, where its slip holds a fixed ratio across a range of pace. Treads appear only where phase is carried forward from one cycle to the next (row 605), and one is accepted only with flat shoulders and after the null case has run (row 603). It is not the Pythagorean comma, which is a closure gap (row 202).</p>
+<p><strong>Memory.</strong> A word with four senses in this project, each right in its own room, so a sentence that carries it across rooms says which. A medium that remembers, so that a per-cycle number moves with the clock: the &quot;Memory reading&quot; above, whose five-point sweep proved itself on the Loop Atlas's own rows where the line was steep and was not needed where it was flat. A rider that does not forget its start, read as a largest Lyapunov exponent near zero (row 605). Route-dependence, where two locks overlap and the state you hold depends on the road you came by, which needs mass (row 670). And a dial in the Loop Atlas's needle called &quot;memory&quot;, which is its inertia (row 643). The needle's equation sets its drag to 1, so that dial is the needle's mass over its drag, the time it takes to forget its speed, and in the toys memory and mass are one number. A method that erases memory, such as heavy drag or a reset of the speed, removes the mass's coasting from the motion. Whether every effect of mass goes with it, its weight and its stored energy among them, is an open question this guide carries for a future project.</p>
+<p><strong>Anomalistic lag.</strong> A binary's periapsis clock running behind its energy clock, as the Moon's anomalistic month, perigee to perigee, runs longer than its sidereal month. The name the triple-star sessions gave a lag of this kind in their runs. &quot;Two clocks&quot; keeps its narrow sense, two time scales of one process shown not to scale together, and two clocks tied to each other by their events are coupled clocks.</p>
+<p><strong>Coupled clocks.</strong> Two clocks that each keep time by their own events and are tied to each other. They come home together after the denominators of the continued fraction of their ratio, and a lock is where they agree. &quot;Two clocks&quot; itself keeps only its narrow sense: the verdict when two time scales of one process are shown not to scale together.</p>
+<p><strong>Outside tick.</strong> In a strobed picture, the tick set from outside that never feels the rider: the passing of a ripple, a star's closest approach, a drive's period. Its partner is the rider's own pace, set by the rider's slope and its drag; a lock is the rider's own pace giving in to the outside tick where the two are already close. A third timing reads neither: the event, which opens a gate when something arrives. A motion that keeps its rhythm between kicks, set against chaos, is called regular, not a clock.</p>
+<hr />
+<h2 id="how-to-read-this-guide">How to read this guide</h2>
+<p><strong>If you are a returning session or an AI partner:</strong> start at Station
+0 of <em>The Walk</em>. That station tells you what has already been tried,
+what is on hold, and what has been closed. Then walk forward from
+there. Load limb sections when a station raises a question you cannot
+answer from the prose.</p>
+<p><strong>If you are new to this:</strong> start at Station 1. Skip Station 0. Walk
+the ten stations, which are written to be followed in order on the
+first trip. When a station points you at a row number, that number is
+an entry in the register at the back. The register is the dictionary;
+the walk is the phrasebook.</p>
+<p><strong>If you are reading for the pleasure of it:</strong> this guide is also
+written for people who do not know anything about this yet. There is
+a great deal left to discover, and no certificate is required to
+start looking. Holonomy is in no hurry.</p>
+<p><strong>If you are reading a picture of data:</strong> the part after the walk, <em>Two Readers and a Ruler</em>, is an
+order of operations for it. A person's eye and a blind second reader propose, and a ruler decides.
+Each of its lessons is also a row in the register, and it cites them by number.</p>
+<p>The Walk's four figures are embedded at the stations that need them. <em>Two Readers and a Ruler</em> carries 20 of the pictures it calls for, most of them Bear's marked pictures and R2W's figures; where a picture is still missing, a note in italics says what it would show.</p>
+<hr />
+
+</main>
+<nav class="guide"><a href="./" class=here>Start</a> · <a href="the-walk/">THE WALK</a> · <a href="two-readers-and-a-ruler/">TWO READERS AND A RULER</a> · <a href="the-register/">The Register</a> · <a href="l1-the-method-as-an-instrument/">L1 — The Method as an Instrument</a> · <a href="l2-the-geometry-substrate-you-walk/">L2 — The Geometry &amp; Substrate You Walk</a> · <a href="l3-holonomy-you-write/">L3 — Holonomy You Write</a> · <a href="l4-the-ledger/">L4 — The Ledger</a> · <a href="appendix-the-arrivals-family-by-family/">Appendix — The arrivals, family by family</a> · <a href="appendix-the-register-by-domain/">Appendix — The register by domain</a> · <a href="appendix-transfers-row-by-row/">Appendix — Transfers, row by row</a> · <a href="references/">References</a> · <a href="search/">Search</a></nav>
+<p class="meta">Found a problem? <a href="https://github.com/BareMetalHacker/matthewschulz.net/issues/new/choose">Report it</a> on a short public form on GitHub, naming the row or section. <a href="../how-we-work/#found-a-problem">How we work</a> says what happens next.</p>
+<footer>Preprints from an independent, part-time research team, free to the world under CC BY 4.0.
+None of this work has been peer reviewed, and each paper's literature search is limited; each paper says so and lists its own limits.
+Corrections are shown on the page of the paper they correct.</footer>
+</div></body></html>
