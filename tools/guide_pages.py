@@ -84,7 +84,8 @@ def build(DATA, SITE, BASE, rec, nver, head, FOOT, nice_date):
         root = "../" if cur == "" else "../../"
         canon = f"{BASE}/field-guide/" + (cur + "/" if cur else "")
         top = f'<p class="meta">Loop Walking: A Field Guide to Hacking the Universe with Holonomy. {VER}</p>\n{nav(cur)}\n'
-        return (head(f"{title} — Loop Walking, the Field Guide", desc, canon, STYLE, root=root) + top
+        page_title = f"{title} — Loop Walking, the Field Guide" if cur else f"{m['title'].strip()} — read and search it online"   # the front page names the guide once, from the record
+        return (head(page_title, desc, canon, STYLE, root=root) + top
                 + f"<main>\n{body}\n</main>\n" + nav(cur) + "\n" + PROBLEM.format(root=root) + "\n" + FOOT)
 
     seen = {}
@@ -120,7 +121,9 @@ def build(DATA, SITE, BASE, rec, nver, head, FOOT, nice_date):
     for r in rows:
         mt = re.search(rf'<p id="row-{re.escape(r["row"])}">(.*?)</p>', bodies[page_of[r["row"]]], re.S)
         ents.append({"n": r["row"], "t": r["title"], "l": r["limb"], "d": [x.strip() for x in r["domains"].split(";") if x.strip()],
-                     "p": page_of[r["row"]], "x": plain(mt.group(1))})
+                     "p": page_of[r["row"]], "x": re.sub(r"^\s*[—–-]\s*", "", plain(mt.group(1))[len(f'{r["title"]} ({r["row"]})'):])})
+        # the row's title and number are already in "t" and "n", so the text starts after them (the result shows them once, as its link)
+        assert plain(mt.group(1)).startswith(f'{r["title"]} ({r["row"]})'), f"row {r['row']} does not open with its own title"
     json.dump(ents, open(f"{G}/search/rows.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     doms = sorted({d for e in ents for d in e["d"]})
     limbs = {}
